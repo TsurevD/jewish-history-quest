@@ -79,10 +79,10 @@ export function Navbar() {
               <BookOpen className="h-4.5 w-4.5" />
             </span>
             <div className="leading-tight">
-              <div className="font-display text-base font-bold tracking-tight text-[var(--color-ink)]">
+              <div className="whitespace-nowrap font-display text-base font-bold tracking-tight text-[var(--color-ink)]">
                 Jewish History Quest
               </div>
-              <div className="hidden text-[10px] font-semibold uppercase tracking-widest text-[var(--color-ink-muted)] sm:block">
+              <div className="hidden whitespace-nowrap text-[10px] font-semibold uppercase tracking-widest text-[var(--color-ink-muted)] sm:block xl:hidden 2xl:block">
                 Архив JCWC · Интерактивные квесты
               </div>
             </div>
@@ -99,7 +99,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`btn-tactile rounded-full px-3.5 py-1.5 text-sm font-medium ${
+                  className={`btn-tactile whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium 2xl:px-3.5 2xl:text-sm ${
                     active
                       ? "bg-[var(--color-ink)] text-white shadow-2xs"
                       : "text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment)] hover:text-[var(--color-ink)]"
@@ -112,15 +112,15 @@ export function Navbar() {
           </nav>
 
           {/* Right Actions: Instant Search + Prominent Play CTA + Profile + Admin */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="btn-tactile inline-flex h-9 items-center gap-2 rounded-full border border-[var(--color-border-warm)] bg-white px-3 text-xs font-medium text-[var(--color-ink-muted)] shadow-2xs hover:border-[var(--color-brass)] hover:text-[var(--color-ink)]"
+              className="btn-tactile inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-border-warm)] bg-white px-3 text-xs font-medium text-[var(--color-ink-muted)] shadow-2xs hover:border-[var(--color-brass)] hover:text-[var(--color-ink)]"
               aria-label="Быстрый поиск (Ctrl+K)"
             >
               <Search className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />
-              <span className="hidden sm:inline">Поиск...</span>
+              <span className="hidden sm:inline">Поиск</span>
               <kbd className="hidden rounded border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-ink-muted)] md:inline">
                 ⌘K
               </kbd>
@@ -128,7 +128,7 @@ export function Navbar() {
 
             <Link
               href="/play"
-              className={`btn-tactile hidden items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold shadow-sm sm:inline-flex ${
+              className={`btn-tactile hidden items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold shadow-sm sm:inline-flex ${
                 isActive("/play")
                   ? "bg-[var(--color-brass-dark)] text-white ring-2 ring-[var(--color-brass)]/30"
                   : "bg-[var(--color-brass)] text-white hover:bg-[var(--color-brass-dark)]"
@@ -140,14 +140,16 @@ export function Navbar() {
 
             <Link
               href="/profile"
-              className={`btn-tactile hidden h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold lg:inline-flex ${
+              className={`btn-tactile hidden h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold lg:inline-flex 2xl:px-3 ${
                 isActive("/profile")
                   ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
                   : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] hover:border-[var(--color-brass)]"
               }`}
+              title="Профиль игрока"
+              aria-label="Профиль игрока"
             >
               <User className="h-3.5 w-3.5" />
-              <span>Профиль</span>
+              <span className="hidden 2xl:inline">Профиль</span>
             </Link>
 
             <Link
