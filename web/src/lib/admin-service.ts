@@ -106,6 +106,7 @@ export function getAdminOverviewData() {
   const personList = db
     .select({
       id: persons.id,
+      batchId: persons.batchId,
       fullName: persons.fullName,
       era: persons.era,
       primaryCategory: persons.primaryCategory,
@@ -118,11 +119,43 @@ export function getAdminOverviewData() {
     .from(persons)
     .all();
 
+  const batchMap = new Map<
+    string,
+    {
+      batchId: string;
+      total: number;
+      published: number;
+      draft: number;
+      reviewed: number;
+      archived: number;
+    }
+  >();
+  for (const p of personList) {
+    const b = batchMap.get(p.batchId) ?? {
+      batchId: p.batchId,
+      total: 0,
+      published: 0,
+      draft: 0,
+      reviewed: 0,
+      archived: 0,
+    };
+    b.total += 1;
+    if (p.publicationStatus === "published") b.published += 1;
+    else if (p.publicationStatus === "draft") b.draft += 1;
+    else if (p.publicationStatus === "reviewed") b.reviewed += 1;
+    else if (p.publicationStatus === "archived") b.archived += 1;
+    batchMap.set(p.batchId, b);
+  }
+  const batchesSummary = [...batchMap.values()].sort((a, b) =>
+    a.batchId.localeCompare(b.batchId)
+  );
+
   return {
     content: {
       personsByStatus: Object.fromEntries(
         personStatusRows.map((r) => [r.status, r.count])
       ),
+      batchesSummary,
       totalPersons: personList.length,
       totalRiddles,
       totalQuests,

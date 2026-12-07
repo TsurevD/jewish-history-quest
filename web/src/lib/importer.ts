@@ -18,12 +18,14 @@ import {
 import { parsePilotQuestsFromMarkdown } from "./quest-parser";
 
 export interface ImportSummary {
+  batchesProcessed: string[];
   personsImported: number;
   riddlesImported: number;
   questsImported: number;
   visualAssetsImported: number;
   quizNightPacksImported: number;
-  publicationStatus: "draft" | "published";
+  publishedBatches: string[];
+  draftBatches: string[];
   validationErrors: string[];
 }
 
@@ -38,6 +40,26 @@ function createValidator(schemaRelPath: string) {
   addFormats(ajv);
   const schemaObj = loadJson<Record<string, unknown>>(schemaRelPath);
   return ajv.compile(schemaObj);
+}
+
+function discoverBatchIds(): string[] {
+  const dataDir = path.join(REPO_ROOT, "data");
+  if (!fs.existsSync(dataDir)) return [];
+  return fs
+    .readdirSync(dataDir)
+    .filter((name) => /^batch_\d{2}\.json$/.test(name))
+    .sort()
+    .map((name) => name.replace(/\.json$/, ""));
+}
+
+function discoverQuizNightFiles(): string[] {
+  const qDir = path.join(REPO_ROOT, "data", "quizzes");
+  if (!fs.existsSync(qDir)) return [];
+  return fs
+    .readdirSync(qDir)
+    .filter((name) => name.endsWith(".json"))
+    .sort()
+    .map((name) => path.join("data", "quizzes", name));
 }
 
 interface RawPerson {
@@ -132,41 +154,71 @@ interface RawQuizNight {
   [key: string]: unknown;
 }
 
+/**
+ * Validates and imports all discovered batch_XX.json, batch_XX_quiz.json,
+ * visual_assets.json, data/quizzes/*.json, and pilot_quests_20.md.
+ *
+ * Governance rule: NEVER auto-publish unreviewed content.
+ * Only batches explicitly listed in `publishBatches` (or when `publishVerified: true`,
+ * ONLY the baseline `batch_01` + ready visuals + pilot quests + quiz_night_01) are marked
+ * `published` on initial insert. All newer batches (e.g. `batch_02`) enter strictly as `draft`
+ * until manually approved by an editor/admin in `/admin`.
+ */
 export function importCoreDatasets(options?: {
   publishVerified?: boolean;
+  publishBatches?: string[];
   actor?: string;
 }): ImportSummary {
   const publishVerified = options?.publishVerified ?? false;
+  const approvedBatchSet = new Set(
+    options?.publishBatches ?? (publishVerified ? ["batch_01"] : [])
+  );
   const actor = options?.actor ?? "system:importer";
   const now = new Date().toISOString();
   const validationErrors: string[] = [];
 
-  // 1. Validate Layer 1 (Research Core)
+  const batchIds = discoverBatchIds();
   const validatePerson = createValidator("schema/person.schema.json");
-  const rawPersons = loadJson<RawPerson[]>("data/batch_01.json");
-  rawPersons.forEach((p, idx) => {
-    const id = p.id;
-    if (!validatePerson(p)) {
-      validationErrors.push(
-        `batch_01.json[${idx}] (${id ?? "unknown"}): ${JSON.stringify(validatePerson.errors)}`
-      );
-    }
-  });
-
-  // 2. Validate Layer 2 (Quiz Pack)
   const validateQuizPack = createValidator("schema/quiz_pack.schema.json");
-  const rawQuizPacks = loadJson<RawQuizPack[]>("data/batch_01_quiz.json");
-  rawQuizPacks.forEach((q, idx) => {
-    const pid = q.person_id;
-    if (!validateQuizPack(q)) {
-      validationErrors.push(
-        `batch_01_quiz.json[${idx}] (${pid ?? "unknown"}): ${JSON.stringify(validateQuizPack.errors)}`
-      );
+  const validateVisual = createValidator("schema/visual_asset.schema.json");
+  const validateQuizNight = createValidator("schema/quiz.schema.json");
+
+  const loadedBatches: Array<{
+    batchId: string;
+    persons: RawPerson[];
+    quizPacks: RawQuizPack[];
+  }> = [];
+
+  // 1 & 2. Validate every discovered batch_XX.json + batch_XX_quiz.json
+  for (const batchId of batchIds) {
+    const rawPersons = loadJson<RawPerson[]>(`data/${batchId}.json`);
+    rawPersons.forEach((p, idx) => {
+      const id = p.id;
+      if (!validatePerson(p)) {
+        validationErrors.push(
+          `${batchId}.json[${idx}] (${id ?? "unknown"}): ${JSON.stringify(validatePerson.errors)}`
+        );
+      }
+    });
+
+    const quizRel = `data/${batchId}_quiz.json`;
+    let rawQuizPacks: RawQuizPack[] = [];
+    if (fs.existsSync(path.join(REPO_ROOT, quizRel))) {
+      rawQuizPacks = loadJson<RawQuizPack[]>(quizRel);
+      rawQuizPacks.forEach((q, idx) => {
+        const pid = q.person_id;
+        if (!validateQuizPack(q)) {
+          validationErrors.push(
+            `${batchId}_quiz.json[${idx}] (${pid ?? "unknown"}): ${JSON.stringify(validateQuizPack.errors)}`
+          );
+        }
+      });
     }
-  });
+
+    loadedBatches.push({ batchId, persons: rawPersons, quizPacks: rawQuizPacks });
+  }
 
   // 3. Validate Layer 3 (Visual Assets)
-  const validateVisual = createValidator("schema/visual_asset.schema.json");
   const rawVisuals = loadJson<RawVisualAsset[]>("data/visual_assets.json");
   rawVisuals.forEach((v, idx) => {
     const aid = v.asset_id;
@@ -177,73 +229,54 @@ export function importCoreDatasets(options?: {
     }
   });
 
-  // 4. Validate Quiz Night Pack
-  const validateQuizNight = createValidator("schema/quiz.schema.json");
-  const rawQuizNight = loadJson<RawQuizNight>("data/quizzes/quiz_night_01.json");
-  if (!validateQuizNight(rawQuizNight)) {
-    validationErrors.push(
-      `quiz_night_01.json: ${JSON.stringify(validateQuizNight.errors)}`
-    );
+  // 4. Validate Quiz Night Packs
+  const quizFiles = discoverQuizNightFiles();
+  const rawQuizNights: RawQuizNight[] = [];
+  for (const rel of quizFiles) {
+    const qn = loadJson<RawQuizNight>(rel);
+    if (!validateQuizNight(qn)) {
+      validationErrors.push(`${rel}: ${JSON.stringify(validateQuizNight.errors)}`);
+    } else {
+      rawQuizNights.push(qn);
+    }
   }
 
   if (validationErrors.length > 0) {
     return {
+      batchesProcessed: batchIds,
       personsImported: 0,
       riddlesImported: 0,
       questsImported: 0,
       visualAssetsImported: 0,
       quizNightPacksImported: 0,
-      publicationStatus: "draft",
+      publishedBatches: [],
+      draftBatches: [],
       validationErrors,
     };
   }
 
   const parsedQuests = parsePilotQuestsFromMarkdown();
-
-  // Atomic SQLite transaction
   const sqlite = getSqlite();
+  let personsCount = 0;
   let riddlesCount = 0;
+  const publishedBatches: string[] = [];
+  const draftBatches: string[] = [];
 
   const tx = sqlite.transaction(() => {
-    for (const p of rawPersons) {
-      const canPublish =
-        publishVerified && p.verification_status === "Подтверждено";
-      const pubStatus = canPublish ? "published" : "draft";
+    for (const batch of loadedBatches) {
+      const batchApproved = approvedBatchSet.has(batch.batchId);
+      if (batchApproved) publishedBatches.push(batch.batchId);
+      else draftBatches.push(batch.batchId);
 
-      db.insert(persons)
-        .values({
-          id: p.id,
-          fullName: p.full_name,
-          alternativeNamesJson: JSON.stringify(p.alternative_names),
-          birthYear: String(p.birth_year),
-          deathYear: String(p.death_year),
-          birthPlace: p.birth_place,
-          countryRegion: p.country_region,
-          era: p.era,
-          profession: p.profession,
-          primaryCategory: p.primary_category,
-          mainAchievement: p.main_achievement,
-          detailedBiography: p.detailed_biography,
-          jewishOriginConfirmation: p.jewish_origin_confirmation,
-          confirmationType: p.confirmation_type,
-          originSource: p.origin_source,
-          achievementSource: p.achievement_source,
-          additionalSourcesJson: JSON.stringify(p.additional_sources),
-          littleKnownFact: p.little_known_fact,
-          quizRiddle: p.quiz_riddle,
-          quizAnswer: p.quiz_answer,
-          quizDifficulty: p.quiz_difficulty,
-          verificationStatus: p.verification_status,
-          confidenceLevel: p.confidence_level,
-          publicationStatus: pubStatus,
-          batchId: "batch_01",
-          reviewedBy: canPublish ? actor : null,
-          publishedAt: canPublish ? now : null,
-          updatedAt: now,
-        })
-        .onConflictDoUpdate({
-          target: persons.id,
-          set: {
+      for (const p of batch.persons) {
+        personsCount += 1;
+        const canPublish =
+          batchApproved && p.verification_status === "Подтверждено";
+        const initialStatus = canPublish ? "published" : "draft";
+
+        db.insert(persons)
+          .values({
+            id: p.id,
             fullName: p.full_name,
             alternativeNamesJson: JSON.stringify(p.alternative_names),
             birthYear: String(p.birth_year),
@@ -266,30 +299,49 @@ export function importCoreDatasets(options?: {
             quizDifficulty: p.quiz_difficulty,
             verificationStatus: p.verification_status,
             confidenceLevel: p.confidence_level,
+            publicationStatus: initialStatus,
+            batchId: batch.batchId,
+            reviewedBy: canPublish ? actor : null,
+            publishedAt: canPublish ? now : null,
             updatedAt: now,
-          },
-        })
-        .run();
-    }
+          })
+          .onConflictDoUpdate({
+            target: persons.id,
+            // Note: preserves existing publicationStatus on re-import!
+            set: {
+              fullName: p.full_name,
+              alternativeNamesJson: JSON.stringify(p.alternative_names),
+              birthYear: String(p.birth_year),
+              deathYear: String(p.death_year),
+              birthPlace: p.birth_place,
+              countryRegion: p.country_region,
+              era: p.era,
+              profession: p.profession,
+              primaryCategory: p.primary_category,
+              mainAchievement: p.main_achievement,
+              detailedBiography: p.detailed_biography,
+              jewishOriginConfirmation: p.jewish_origin_confirmation,
+              confirmationType: p.confirmation_type,
+              originSource: p.origin_source,
+              achievementSource: p.achievement_source,
+              additionalSourcesJson: JSON.stringify(p.additional_sources),
+              littleKnownFact: p.little_known_fact,
+              quizRiddle: p.quiz_riddle,
+              quizAnswer: p.quiz_answer,
+              quizDifficulty: p.quiz_difficulty,
+              verificationStatus: p.verification_status,
+              confidenceLevel: p.confidence_level,
+              batchId: batch.batchId,
+              updatedAt: now,
+            },
+          })
+          .run();
+      }
 
-    for (const q of rawQuizPacks) {
-      db.insert(personGameMetadata)
-        .values({
-          personId: q.person_id,
-          lifespan: q.lifespan,
-          countrySummary: q.country_summary,
-          baseDifficulty: q.base_difficulty,
-          supportedModesJson: JSON.stringify(q.game_metadata.supported_modes),
-          eraSortYear: q.game_metadata.era_sort_year,
-          geoMacroRegion: q.game_metadata.geo_macro_region,
-          cardRarity: q.game_metadata.card_rarity,
-          cardTagline: q.game_metadata.card_tagline,
-          detectiveCluesJson: JSON.stringify(q.game_metadata.detective_clues),
-          whoAmongThemPrompt: q.game_metadata.who_among_them_prompt,
-        })
-        .onConflictDoUpdate({
-          target: personGameMetadata.personId,
-          set: {
+      for (const q of batch.quizPacks) {
+        db.insert(personGameMetadata)
+          .values({
+            personId: q.person_id,
             lifespan: q.lifespan,
             countrySummary: q.country_summary,
             baseDifficulty: q.base_difficulty,
@@ -300,30 +352,31 @@ export function importCoreDatasets(options?: {
             cardTagline: q.game_metadata.card_tagline,
             detectiveCluesJson: JSON.stringify(q.game_metadata.detective_clues),
             whoAmongThemPrompt: q.game_metadata.who_among_them_prompt,
-          },
-        })
-        .run();
-
-      const pubStatus = publishVerified ? "published" : "draft";
-      for (const r of q.riddles) {
-        riddlesCount += 1;
-        db.insert(riddles)
-          .values({
-            riddleId: r.riddle_id,
-            personId: q.person_id,
-            angle: r.angle,
-            question: r.question,
-            optionsJson: JSON.stringify(r.options),
-            correctOptionIndex: r.correct_option_index,
-            correctAnswer: r.correct_answer,
-            explanation: r.explanation,
-            difficulty: r.difficulty,
-            gameModesJson: JSON.stringify(r.game_modes),
-            publicationStatus: pubStatus,
           })
           .onConflictDoUpdate({
-            target: riddles.riddleId,
+            target: personGameMetadata.personId,
             set: {
+              lifespan: q.lifespan,
+              countrySummary: q.country_summary,
+              baseDifficulty: q.base_difficulty,
+              supportedModesJson: JSON.stringify(q.game_metadata.supported_modes),
+              eraSortYear: q.game_metadata.era_sort_year,
+              geoMacroRegion: q.game_metadata.geo_macro_region,
+              cardRarity: q.game_metadata.card_rarity,
+              cardTagline: q.game_metadata.card_tagline,
+              detectiveCluesJson: JSON.stringify(q.game_metadata.detective_clues),
+              whoAmongThemPrompt: q.game_metadata.who_among_them_prompt,
+            },
+          })
+          .run();
+
+        const initialRiddleStatus = batchApproved ? "published" : "draft";
+        for (const r of q.riddles) {
+          riddlesCount += 1;
+          db.insert(riddles)
+            .values({
+              riddleId: r.riddle_id,
+              personId: q.person_id,
               angle: r.angle,
               question: r.question,
               optionsJson: JSON.stringify(r.options),
@@ -332,9 +385,23 @@ export function importCoreDatasets(options?: {
               explanation: r.explanation,
               difficulty: r.difficulty,
               gameModesJson: JSON.stringify(r.game_modes),
-            },
-          })
-          .run();
+              publicationStatus: initialRiddleStatus,
+            })
+            .onConflictDoUpdate({
+              target: riddles.riddleId,
+              set: {
+                angle: r.angle,
+                question: r.question,
+                optionsJson: JSON.stringify(r.options),
+                correctOptionIndex: r.correct_option_index,
+                correctAnswer: r.correct_answer,
+                explanation: r.explanation,
+                difficulty: r.difficulty,
+                gameModesJson: JSON.stringify(r.game_modes),
+              },
+            })
+            .run();
+        }
       }
     }
 
@@ -344,7 +411,7 @@ export function importCoreDatasets(options?: {
         v.readiness_status === "ready" &&
         (v.verification_status === "verified_archival" ||
           v.verification_status === "verified_ai_reconstruction");
-      const pubStatus = canPublish ? "published" : "draft";
+      const initialVisStatus = canPublish ? "published" : "draft";
 
       db.insert(visualAssets)
         .values({
@@ -370,7 +437,7 @@ export function importCoreDatasets(options?: {
           reuseTagsJson: JSON.stringify(v.reuse_tags ?? []),
           readinessStatus: v.readiness_status,
           notes: v.notes ?? null,
-          publicationStatus: pubStatus,
+          publicationStatus: initialVisStatus,
         })
         .onConflictDoUpdate({
           target: visualAssets.assetId,
@@ -401,7 +468,7 @@ export function importCoreDatasets(options?: {
         .run();
     }
 
-    const qnPubStatus = publishVerified ? "published" : "draft";
+    const qnInitialStatus = publishVerified ? "published" : "draft";
     for (const q of parsedQuests) {
       db.insert(quests)
         .values({
@@ -420,7 +487,7 @@ export function importCoreDatasets(options?: {
           littleKnownFact: q.littleKnownFact,
           originConfirmation: q.originConfirmation,
           difficulty: q.difficulty,
-          publicationStatus: qnPubStatus,
+          publicationStatus: qnInitialStatus,
         })
         .onConflictDoUpdate({
           target: quests.questId,
@@ -443,22 +510,10 @@ export function importCoreDatasets(options?: {
         .run();
     }
 
-    db.insert(quizNightPacks)
-      .values({
-        quizId: rawQuizNight.quiz_id,
-        title: rawQuizNight.title,
-        theme: rawQuizNight.theme,
-        description: rawQuizNight.description,
-        mode: rawQuizNight.mode,
-        durationMinutes: rawQuizNight.duration_minutes,
-        roundsCount: rawQuizNight.rounds_count,
-        payloadJson: JSON.stringify(rawQuizNight),
-        publicationStatus: qnPubStatus,
-        updatedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: quizNightPacks.quizId,
-        set: {
+    for (const rawQuizNight of rawQuizNights) {
+      db.insert(quizNightPacks)
+        .values({
+          quizId: rawQuizNight.quiz_id,
           title: rawQuizNight.title,
           theme: rawQuizNight.theme,
           description: rawQuizNight.description,
@@ -466,19 +521,36 @@ export function importCoreDatasets(options?: {
           durationMinutes: rawQuizNight.duration_minutes,
           roundsCount: rawQuizNight.rounds_count,
           payloadJson: JSON.stringify(rawQuizNight),
+          publicationStatus:
+            publishVerified && rawQuizNight.quiz_id === "QUIZ_NIGHT_01"
+              ? "published"
+              : "draft",
           updatedAt: now,
-        },
-      })
-      .run();
+        })
+        .onConflictDoUpdate({
+          target: quizNightPacks.quizId,
+          set: {
+            title: rawQuizNight.title,
+            theme: rawQuizNight.theme,
+            description: rawQuizNight.description,
+            mode: rawQuizNight.mode,
+            durationMinutes: rawQuizNight.duration_minutes,
+            roundsCount: rawQuizNight.rounds_count,
+            payloadJson: JSON.stringify(rawQuizNight),
+            updatedAt: now,
+          },
+        })
+        .run();
+    }
 
     db.insert(contentAuditLogs)
       .values({
         id: crypto.randomUUID(),
         actor,
-        action: publishVerified ? "publish" : "import_draft",
+        action: publishedBatches.length > 0 ? "publish" : "import_draft",
         entityType: "batch",
-        entityId: "batch_01",
-        summary: `Validated & imported ${rawPersons.length} persons, ${riddlesCount} riddles, ${parsedQuests.length} quests, ${rawVisuals.length} visual assets, 1 quiz_night pack (publishVerified=${publishVerified}).`,
+        entityId: batchIds.join(","),
+        summary: `Validated & synced [${batchIds.join(", ")}]: ${personsCount} persons, ${riddlesCount} riddles, ${parsedQuests.length} quests, ${rawVisuals.length} visuals, ${rawQuizNights.length} quiz packs. Draft batches awaiting review: [${draftBatches.join(", ") || "none"}].`,
         createdAt: now,
       })
       .run();
@@ -487,12 +559,14 @@ export function importCoreDatasets(options?: {
   tx();
 
   return {
-    personsImported: rawPersons.length,
+    batchesProcessed: batchIds,
+    personsImported: personsCount,
     riddlesImported: riddlesCount,
     questsImported: parsedQuests.length,
     visualAssetsImported: rawVisuals.length,
-    quizNightPacksImported: 1,
-    publicationStatus: publishVerified ? "published" : "draft",
+    quizNightPacksImported: rawQuizNights.length,
+    publishedBatches,
+    draftBatches,
     validationErrors: [],
   };
 }

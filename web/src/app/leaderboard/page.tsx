@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { eq, sql } from "drizzle-orm";
 import { Trophy } from "lucide-react";
+import { db, persons } from "@/db";
 import { getLeaderboard } from "@/lib/leaderboard";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +23,11 @@ export default async function LeaderboardPage({
 }) {
   const { mode = "all" } = await searchParams;
   const entries = getLeaderboard(mode);
+  const [{ count: totalPublishedCards }] = db
+    .select({ count: sql<number>`count(*)` })
+    .from(persons)
+    .where(eq(persons.publicationStatus, "published"))
+    .all();
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
@@ -93,7 +100,7 @@ export default async function LeaderboardPage({
                     </td>
                     <td className="px-4 py-3">{row.gamesCompleted}</td>
                     <td className="px-4 py-3 text-emerald-800">{row.accuracyPct}%</td>
-                    <td className="px-4 py-3">{row.cardsCollected} / 100</td>
+                    <td className="px-4 py-3">{row.cardsCollected} / {totalPublishedCards}</td>
                   </tr>
                 ))}
               </tbody>

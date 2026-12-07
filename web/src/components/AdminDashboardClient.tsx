@@ -16,12 +16,21 @@ import {
 interface AdminOverview {
   content: {
     personsByStatus: Record<string, number>;
+    batchesSummary: Array<{
+      batchId: string;
+      total: number;
+      published: number;
+      draft: number;
+      reviewed: number;
+      archived: number;
+    }>;
     totalPersons: number;
     totalRiddles: number;
     totalQuests: number;
     totalQuizPacks: number;
     persons: Array<{
       id: string;
+      batchId: string;
       fullName: string;
       era: string;
       primaryCategory: string;
@@ -85,9 +94,12 @@ export function AdminDashboardClient({
     "analytics"
   );
   const [statusFilter, setStatusFilter] = useState("all");
+  const [batchFilter, setBatchFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const pendingDrafts = initialData.content.personsByStatus["draft"] ?? 0;
 
   const runAction = async (
     url: string,
@@ -115,9 +127,10 @@ export function AdminDashboardClient({
 
   const filteredPersons = initialData.content.persons.filter((p) => {
     if (statusFilter !== "all" && p.publicationStatus !== statusFilter) return false;
+    if (batchFilter !== "all" && p.batchId !== batchFilter) return false;
     if (
       search.trim() &&
-      !`${p.id} ${p.fullName} ${p.era} ${p.primaryCategory}`
+      !`${p.id} ${p.batchId} ${p.fullName} ${p.era} ${p.primaryCategory}`
         .toLowerCase()
         .includes(search.trim().toLowerCase())
     ) {
@@ -134,7 +147,11 @@ export function AdminDashboardClient({
           {(
             [
               ["analytics", "Аналитика и KPI", BarChart3],
-              ["content", `Модерация (${initialData.content.totalPersons})`, FileCheck2],
+              [
+                "content",
+                `Модерация (${initialData.content.totalPersons}${pendingDrafts > 0 ? ` · ${pendingDrafts} draft` : ""})`,
+                FileCheck2,
+              ],
               ["visuals", `Визуальный слой (${initialData.visuals.total})`, ImageIcon],
               ["audit", "Журнал аудита", Activity],
             ] as const
@@ -322,38 +339,149 @@ export function AdminDashboardClient({
 
       {/* TAB 2: CONTENT MODERATION */}
       {tab === "content" && (
-        <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-display text-lg font-bold text-[var(--color-ink)]">
-                Реестр публикации исторических личностей
-              </h2>
-              <p className="text-xs text-[var(--color-ink-muted)]">
-                Политика безопасности: новые импорты попадают в <code>draft</code> и требуют
-                ручного подтверждения редактором ({actorEmail}).
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Поиск по ID или имени..."
-                className="rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-1.5 text-xs"
-              />
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-1.5 text-xs"
-              >
-                <option value="all">Все статусы</option>
-                <option value="published">published</option>
-                <option value="draft">draft</option>
-                <option value="reviewed">reviewed</option>
-                <option value="archived">archived</option>
-              </select>
+        <div className="space-y-5">
+          {/* Batch-level Review Queue */}
+          <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-5 shadow-sm">
+            <h2 className="font-display text-lg font-bold text-[var(--color-ink)]">
+              Очередь партий (Batches · ручная публикация)
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
+              Новые партии от Research / Quest агентов импортируются строго в статус{" "}
+              <code>draft</code> и публикуются вместе со связанными загадками только после
+              подтверждения редактором.
+            </p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {initialData.content.batchesSummary.map((b) => (
+                <div
+                  key={b.batchId}
+                  className={`flex flex-col justify-between rounded-xl border p-4 ${
+                    b.draft > 0
+                      ? "border-amber-300 bg-amber-50/60"
+                      : "border-emerald-200 bg-emerald-50/40"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-sm font-bold text-[var(--color-ink)]">
+                        {b.batchId}
+                      </span>
+                      <span className="text-xs font-semibold text-[var(--color-ink-muted)]">
+                        {b.total} записей
+                      </span>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap gap-2 text-[11px]">
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-900">
+                        published: {b.published}
+                      </span>
+                      {b.draft > 0 && (
+                        <span className="rounded-full bg-amber-200 px-2 py-0.5 font-semibold text-amber-950">
+                          draft: {b.draft}
+                        </span>
+                      )}
+                      {b.reviewed > 0 && (
+                        <span className="rounded-full bg-blue-100 px-2 py-0.5 font-semibold text-blue-900">
+                          reviewed: {b.reviewed}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {b.draft > 0 || b.published < b.total ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          runAction(
+                            "/api/admin/content/status",
+                            {
+                              entityType: "batch",
+                              entityId: b.batchId,
+                              publicationStatus: "published",
+                            },
+                            `Партия ${b.batchId} подтверждена и опубликована вместе с загадками.`
+                          )
+                        }
+                        className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                      >
+                        Опубликовать партию
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          runAction(
+                            "/api/admin/content/status",
+                            {
+                              entityType: "batch",
+                              entityId: b.batchId,
+                              publicationStatus: "draft",
+                            },
+                            `Партия ${b.batchId} переведена в черновики.`
+                          )
+                        }
+                        className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-50 disabled:opacity-50"
+                      >
+                        Снять в черновик
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setBatchFilter(b.batchId)}
+                      className="rounded-lg border border-[var(--color-border-warm)] bg-white px-2.5 py-1.5 text-xs font-medium text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+                    >
+                      Показать записи
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
+
+          <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display text-lg font-bold text-[var(--color-ink)]">
+                  Реестр публикации исторических личностей
+                </h2>
+                <p className="text-xs text-[var(--color-ink-muted)]">
+                  Политика безопасности: новые импорты попадают в <code>draft</code> и требуют
+                  ручного подтверждения редактором ({actorEmail}).
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Поиск по ID или имени..."
+                  className="rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-1.5 text-xs"
+                />
+                <select
+                  value={batchFilter}
+                  onChange={(e) => setBatchFilter(e.target.value)}
+                  className="rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-1.5 text-xs"
+                >
+                  <option value="all">Все партии</option>
+                  {initialData.content.batchesSummary.map((b) => (
+                    <option key={b.batchId} value={b.batchId}>
+                      {b.batchId} ({b.total})
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-1.5 text-xs"
+                >
+                  <option value="all">Все статусы</option>
+                  <option value="published">published</option>
+                  <option value="draft">draft</option>
+                  <option value="reviewed">reviewed</option>
+                  <option value="archived">archived</option>
+                </select>
+              </div>
+            </div>
 
           <div className="mt-4 max-h-[540px] overflow-auto">
             <table className="w-full text-left text-xs">
@@ -439,6 +567,7 @@ export function AdminDashboardClient({
                 ))}
               </tbody>
             </table>
+          </div>
           </div>
         </div>
       )}

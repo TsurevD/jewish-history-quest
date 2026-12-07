@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { Award, Gamepad2, ShieldCheck, Sparkles, Trophy, User } from "lucide-react";
-import { db, gameSessions, userCollection } from "@/db";
+import { db, gameSessions, persons, userCollection } from "@/db";
 import { getRequestIdentity } from "@/lib/identity";
 import { getLeaderboard } from "@/lib/leaderboard";
 import { AuthForms, LogoutButton } from "@/components/AuthForms";
@@ -108,6 +108,12 @@ export default async function ProfilePage() {
     .where(eq(userCollection.ownerKey, `user:${user.id}`))
     .all();
 
+  const [{ count: totalPublishedCards }] = db
+    .select({ count: sql<number>`count(*)` })
+    .from(persons)
+    .where(eq(persons.publicationStatus, "published"))
+    .all();
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       {/* Header */}
@@ -187,7 +193,7 @@ export default async function ProfilePage() {
             <Sparkles className="h-4 w-4 text-amber-600" />
           </div>
           <div className="mt-1 font-display text-3xl font-bold text-[var(--color-ink)]">
-            {cards.length} / 100
+            {cards.length} / {totalPublishedCards}
           </div>
         </Link>
       </div>

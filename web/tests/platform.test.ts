@@ -8,21 +8,32 @@ import { hashPassword, verifyPassword } from "../src/lib/auth";
 import { resolveGeoPoint } from "../src/lib/geo-coords";
 import { createQuizNightRoom, getRoomSnapshot } from "../src/lib/quiz-night";
 
-test("1. Core datasets validate cleanly against JSON Schemas and seed expected counts", () => {
+test("1. Core datasets validate cleanly against JSON Schemas and keep new batches in draft", () => {
   const res = importCoreDatasets({ publishVerified: true, actor: "test:suite" });
   assert.equal(res.validationErrors.length, 0);
-  assert.equal(res.personsImported, 100);
-  assert.equal(res.riddlesImported, 300);
+  assert.ok(res.batchesProcessed.includes("batch_01"));
+  assert.ok(res.batchesProcessed.includes("batch_02"));
+  assert.ok(res.personsImported >= 200);
+  assert.ok(res.riddlesImported >= 600);
   assert.equal(res.questsImported, 20);
-  assert.equal(res.visualAssetsImported, 48);
-  assert.equal(res.quizNightPacksImported, 1);
+  assert.ok(res.visualAssetsImported >= 48);
+  assert.ok(res.quizNightPacksImported >= 1);
 
+  // Governance check: batch_01 is published, every newer batch stays strictly in draft!
   const pubPersons = db
     .select()
     .from(persons)
     .where(eq(persons.publicationStatus, "published"))
     .all();
   assert.equal(pubPersons.length, 100);
+  assert.ok(pubPersons.every((p) => p.batchId === "batch_01"));
+
+  const draftPersons = db
+    .select()
+    .from(persons)
+    .where(eq(persons.publicationStatus, "draft"))
+    .all();
+  assert.equal(draftPersons.length, res.personsImported - 100);
 
   const pubRiddles = db
     .select()
@@ -30,6 +41,13 @@ test("1. Core datasets validate cleanly against JSON Schemas and seed expected c
     .where(eq(riddles.publicationStatus, "published"))
     .all();
   assert.equal(pubRiddles.length, 300);
+
+  const draftRiddles = db
+    .select()
+    .from(riddles)
+    .where(eq(riddles.publicationStatus, "draft"))
+    .all();
+  assert.equal(draftRiddles.length, res.riddlesImported - 300);
 
   const pubQuests = db
     .select()
@@ -53,7 +71,7 @@ test("1. Core datasets validate cleanly against JSON Schemas and seed expected c
   }
 
   const qnPacks = db.select().from(quizNightPacks).all();
-  assert.equal(qnPacks.length, 1);
+  assert.ok(qnPacks.length >= 1);
 });
 
 test("2. Game Engine enforces anti-cheat (no answer leakage) and grades on server", () => {
@@ -139,12 +157,18 @@ test("5. Quiz Night hides answers on projector/team views until host reveals", (
   );
 });
 
-test("6. Geo coordinate resolver maps all 100 published personalities to valid coordinates", () => {
+test("6. Geo coordinate resolver maps all imported personalities to valid coordinates", () => {
   const all = db.select().from(persons).all();
-  assert.equal(all.length, 100);
+  assert.ok(all.length >= 200);
   for (const p of all) {
     const pt = resolveGeoPoint(p.birthPlace, p.countryRegion);
     assert.ok(pt.lat >= -90 && pt.lat <= 90, `Invalid lat for ${p.id}`);
     assert.ok(pt.lng >= -180 && pt.lng <= 180, `Invalid lng for ${p.id}`);
+    if (p.batchId === "batch_01" || p.batchId === "batch_02") {
+      assert.ok(
+        !(pt.lat === 48.8 && pt.lng === 14.0),
+        `Fell back to generic Europe default for ${p.id}: ${p.birthPlace}`
+      );
+    }
   }
 });
