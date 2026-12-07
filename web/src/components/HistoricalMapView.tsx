@@ -65,8 +65,8 @@ const ROUTES = [
 ];
 
 function project(lat: number, lng: number) {
-  const x = ((lng + 180) / 360) * 1000;
-  const y = ((90 - lat) / 180) * 500;
+  const x = Number((((lng + 180) / 360) * 1000).toFixed(2));
+  const y = Number((((90 - lat) / 180) * 500).toFixed(2));
   return { x, y };
 }
 
@@ -330,9 +330,7 @@ export function HistoricalMapView({ items, eras, categories }: HistoricalMapView
                         {cluster.people.length}
                       </text>
                     )}
-                    <title>
-                      {cluster.label} ({cluster.people.length})
-                    </title>
+                    <title>{`${cluster.label} (${cluster.people.length})`}</title>
                   </g>
                 );
               })}

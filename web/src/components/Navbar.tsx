@@ -113,7 +113,8 @@ export function Navbar() {
             type="button"
             onClick={() => setOpen((v) => !v)}
             className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] lg:hidden"
-            aria-label="Открыть меню"
+            aria-label={open ? "Закрыть меню" : "Открыть меню"}
+            aria-expanded={open}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
