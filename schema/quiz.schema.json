@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcwc-database.org/schemas/quiz.schema.json",
+  "title": "JCWC Quiz & Game Engine Package",
+  "description": "Schema for verified QUIZ NIGHT and 9-mode interactive historical game packages.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "quiz_id",
+    "title",
+    "theme",
+    "description",
+    "mode",
+    "duration_minutes",
+    "rounds_count",
+    "team_rules",
+    "scoring_summary",
+    "host_instructions",
+    "rounds",
+    "tie_breaker"
+  ],
+  "properties": {
+    "quiz_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9_-]{3,40}$"
+    },
+    "title": { "type": "string", "minLength": 5 },
+    "theme": { "type": "string", "minLength": 5 },
+    "description": { "type": "string", "minLength": 20 },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "quiz_night",
+        "historical_detective",
+        "jewish_footprint",
+        "who_is_jewish",
+        "time_machine",
+        "day_in_history",
+        "historical_connections",
+        "historical_auction",
+        "historical_collection",
+        "what_if"
+      ]
+    },
+    "duration_minutes": { "type": "integer", "minimum": 5, "maximum": 240 },
+    "rounds_count": { "type": "integer", "minimum": 1, "maximum": 20 },
+    "team_rules": {
+      "type": "object",
+      "required": ["min_teams", "max_teams", "min_players", "max_players"],
+      "properties": {
+        "min_teams": { "type": "integer", "minimum": 1 },
+        "max_teams": { "type": "integer", "minimum": 1 },
+        "min_players": { "type": "integer", "minimum": 1 },
+        "max_players": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "scoring_summary": {
+      "type": "object",
+      "required": ["max_points", "notes"],
+      "properties": {
+        "max_points": { "type": "integer", "minimum": 1 },
+        "notes": { "type": "string" }
+      }
+    },
+    "host_instructions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 5 }
+    },
+    "rounds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "round_number",
+          "title",
+          "subtitle",
+          "timer_seconds",
+          "points_per_question",
+          "questions"
+        ],
+        "properties": {
+          "round_number": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "minLength": 3 },
+          "subtitle": { "type": "string" },
+          "timer_seconds": { "type": "integer", "minimum": 10 },
+          "points_per_question": { "type": "integer", "minimum": 1 },
+          "round_bonus": { "type": "string" },
+          "supports_bet_x2": { "type": "boolean" },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "person_ids",
+                "question_type",
+                "difficulty",
+                "prompt",
+                "answer",
+                "explanation",
+                "sources"
+              ],
+              "properties": {
+                "id": { "type": "string", "minLength": 2 },
+                "person_ids": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": { "type": "string", "pattern": "^JCWC-[0-9]{4}$" }
+                },
+                "question_type": {
+                  "type": "string",
+                  "enum": [
+                    "single_choice",
+                    "multi_choice",
+                    "true_false",
+                    "order",
+                    "matching",
+                    "media_photo",
+                    "media_audio",
+                    "progressive_hints",
+                    "open_text"
+                  ]
+                },
+                "difficulty": {
+                  "type": "string",
+                  "enum": ["Beginner", "Intermediate", "Advanced", "Expert"]
+                },
+                "prompt": { "type": "string", "minLength": 15 },
+                "media_note": { "type": "string" },
+                "media_url": { "type": "string" },
+                "options": {
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "hints": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["step", "points", "text"],
+                    "properties": {
+                      "step": { "type": "integer" },
+                      "points": { "type": "integer" },
+                      "text": { "type": "string" }
+                    }
+                  }
+                },
+                "answer": { "type": "string", "minLength": 1 },
+                "correct_indices": {
+                  "type": "array",
+                  "items": { "type": "integer" }
+                },
+                "explanation": { "type": "string", "minLength": 10 },
+                "sources": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": { "type": "string", "minLength": 3 }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tie_breaker": {
+      "type": "object",
+      "required": ["person_ids", "prompt", "numeric_answer", "unit", "explanation", "sources"],
+      "properties": {
+        "person_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^JCWC-[0-9]{4}$" }
+        },
+        "prompt": { "type": "string" },
+        "numeric_answer": { "type": "number" },
+        "unit": { "type": "string" },
+        "explanation": { "type": "string" },
+        "sources": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    }
+  }
+}

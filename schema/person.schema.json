@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcwc-database.org/schemas/person.schema.json",
+  "title": "JCWC Historical Person Record",
+  "description": "Schema for a verified biographical entry in the Jewish Contribution to World Civilization research database.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "full_name",
+    "alternative_names",
+    "birth_year",
+    "death_year",
+    "birth_place",
+    "country_region",
+    "era",
+    "profession",
+    "primary_category",
+    "main_achievement",
+    "detailed_biography",
+    "jewish_origin_confirmation",
+    "confirmation_type",
+    "origin_source",
+    "achievement_source",
+    "additional_sources",
+    "little_known_fact",
+    "quiz_riddle",
+    "quiz_answer",
+    "quiz_difficulty",
+    "verification_status",
+    "confidence_level"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^JCWC-[0-9]{4}$"
+    },
+    "full_name": {
+      "type": "string",
+      "minLength": 2
+    },
+    "alternative_names": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "birth_year": {
+      "type": ["integer", "string"]
+    },
+    "death_year": {
+      "type": ["integer", "string"]
+    },
+    "birth_place": {
+      "type": "string",
+      "minLength": 2
+    },
+    "country_region": {
+      "type": "string",
+      "minLength": 2
+    },
+    "era": {
+      "type": "string",
+      "enum": [
+        "Древний мир",
+        "Средние века",
+        "Раннее Новое время",
+        "XIX век",
+        "XX век",
+        "XXI век"
+      ]
+    },
+    "profession": {
+      "type": "string",
+      "minLength": 2
+    },
+    "primary_category": {
+      "type": "string",
+      "enum": [
+        "Наука",
+        "Медицина",
+        "Философия и гуманитарные науки",
+        "Экономика и бизнес",
+        "Культура и искусство",
+        "Киноиндустрия",
+        "История и политика",
+        "Необычные и неожиданные категории"
+      ]
+    },
+    "main_achievement": {
+      "type": "string",
+      "minLength": 10
+    },
+    "detailed_biography": {
+      "type": "string",
+      "minLength": 400
+    },
+    "jewish_origin_confirmation": {
+      "type": "string",
+      "minLength": 20
+    },
+    "confirmation_type": {
+      "type": "string",
+      "minLength": 5
+    },
+    "origin_source": {
+      "type": "string",
+      "minLength": 5
+    },
+    "achievement_source": {
+      "type": "string",
+      "minLength": 5
+    },
+    "additional_sources": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 5 },
+      "minItems": 1
+    },
+    "little_known_fact": {
+      "type": "string",
+      "minLength": 15
+    },
+    "quiz_riddle": {
+      "type": "string",
+      "minLength": 30
+    },
+    "quiz_answer": {
+      "type": "string",
+      "minLength": 30
+    },
+    "quiz_difficulty": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": ["Подтверждено"]
+    },
+    "confidence_level": {
+      "type": "string",
+      "enum": ["Высокий", "Средне-высокий"]
+    }
+  }
+}

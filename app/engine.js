@@ -1,0 +1,947 @@
+(() => {
+  const DB = window.JCWC_DB || [];
+  const QUIZ = window.QUIZ_NIGHT_01;
+  const DB_MAP = new Map(DB.map(p => [p.id, p]));
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+
+  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const TYPE_LABELS = {
+    single_choice: '4 варианта',
+    multi_choice: 'Несколько ответов',
+    true_false: 'Правда / Миф',
+    order: 'Хронология',
+    matching: 'Сопоставление',
+    media_photo: 'Фото / артефакт',
+    media_audio: 'Аудиозагадка',
+    progressive_hints: '3 подсказки',
+    open_text: 'Открытый ответ'
+  };
+
+  document.getElementById('dbCountBadge').textContent = DB.length;
+
+  // --- Subtle Web Audio chime ---
+  function playChime() {
+    if (!document.getElementById('soundToggle')?.checked) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.12);
+        osc.stop(ctx.currentTime + i * 0.12 + 0.5);
+      });
+    } catch (_) {}
+  }
+
+  // --- Tabs & Projector Mode ---
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+    });
+  });
+
+  const projectorBtn = document.getElementById('projectorBtn');
+  projectorBtn.addEventListener('click', () => {
+    document.body.classList.toggle('projector-mode');
+    projectorBtn.textContent = document.body.classList.contains('projector-mode')
+      ? 'Выйти из экрана'
+      : 'Режим экрана';
+  });
+
+  // --- Person Detail Modal ---
+  const modal = document.getElementById('personModal');
+  const modalBody = document.getElementById('modalBody');
+  function openPersonModal(id) {
+    const p = DB_MAP.get(id);
+    if (!p) return;
+    modalBody.innerHTML = `
+      <div class="badges" style="margin-bottom:0.5rem">
+        <span class="badge badge-gold">${esc(p.id)}</span>
+        <span class="badge badge-dim">${esc(p.era)}</span>
+        <span class="badge badge-type">${esc(p.primary_category)}</span>
+        <span class="badge badge-diff Beginner">✓ ${esc(p.verification_status)} (${esc(p.confidence_level)})</span>
+      </div>
+      <h2>${esc(p.full_name)}</h2>
+      <p class="muted">${esc(p.birth_year)} — ${esc(p.death_year)} · ${esc(p.birth_place)} · ${esc(p.country_region)}<br/><strong>${esc(p.profession)}</strong></p>
+      <div class="modal-block">
+        <h4>Главное достижение</h4>
+        <p>${esc(p.main_achievement)}</p>
+      </div>
+      <div class="modal-block">
+        <h4>Биография</h4>
+        <p>${esc(p.detailed_biography)}</p>
+      </div>
+      <div class="modal-block">
+        <h4>Малоизвестный факт</h4>
+        <p>${esc(p.little_known_fact)}</p>
+      </div>
+      <div class="modal-block">
+        <h4>Подтверждение еврейского происхождения</h4>
+        <p>${esc(p.jewish_origin_confirmation)}</p>
+        <p class="muted"><em>Тип: ${esc(p.confirmation_type)}</em></p>
+      </div>
+      <div class="modal-block">
+        <h4>Источники</h4>
+        <ul class="muted" style="padding-left:1.2rem;margin:0">
+          <li><strong>Происхождение:</strong> ${esc(p.origin_source)}</li>
+          <li><strong>Достижения:</strong> ${esc(p.achievement_source)}</li>
+          ${(p.additional_sources || []).map(s => `<li>${esc(s)}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="modal-block">
+        <h4>Загадка для квиза (сложность ${p.quiz_difficulty}/5)</h4>
+        <p>${esc(p.quiz_riddle)}</p>
+      </div>
+    `;
+    modal.classList.remove('hidden');
+  }
+  window.openPersonModal = openPersonModal;
+  document.getElementById('modalCloseBtn').addEventListener('click', () => modal.classList.add('hidden'));
+  document.getElementById('modalBackdrop').addEventListener('click', () => modal.classList.add('hidden'));
+
+  // =========================================================================
+  // TAB 1: QUIZ NIGHT (HOST ENGINE)
+  // =========================================================================
+  const flatQuestions = [];
+  QUIZ.rounds.forEach(r => {
+    r.questions.forEach((q, qi) => flatQuestions.push({ round: r, q, qi }));
+  });
+  let qnIndex = 0;
+  let isTieBreaker = false;
+  let answerRevealed = false;
+  let revealedHints = 1;
+
+  // Timer state
+  let timerTotal = 30;
+  let timerLeft = 30;
+  let timerId = null;
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+  function updateTimerUI() {
+    const disp = document.getElementById('timerDisplay');
+    const bar = document.getElementById('timerBar');
+    disp.textContent = formatTime(timerLeft);
+    const pct = timerTotal > 0 ? Math.max(0, (timerLeft / timerTotal) * 100) : 0;
+    bar.style.width = `${pct}%`;
+    const low = timerLeft <= 10;
+    disp.classList.toggle('low', low);
+    bar.classList.toggle('low', low);
+    document.getElementById('timerToggleBtn').textContent = timerId ? '⏸ Пауза' : '▶ Старт';
+  }
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    updateTimerUI();
+  }
+  function resetTimer(seconds) {
+    stopTimer();
+    timerTotal = seconds;
+    timerLeft = seconds;
+    updateTimerUI();
+  }
+  function toggleTimer() {
+    if (timerId) { stopTimer(); return; }
+    if (timerLeft <= 0) timerLeft = timerTotal;
+    timerId = setInterval(() => {
+      timerLeft = Math.max(0, timerLeft - 1);
+      updateTimerUI();
+      if (timerLeft === 0) {
+        stopTimer();
+        playChime();
+      }
+    }, 1000);
+    updateTimerUI();
+  }
+
+  document.getElementById('timerToggleBtn').addEventListener('click', toggleTimer);
+  document.getElementById('timerResetBtn').addEventListener('click', () => resetTimer(timerTotal));
+  document.getElementById('timerPlusBtn').addEventListener('click', () => {
+    timerLeft += 15;
+    timerTotal = Math.max(timerTotal, timerLeft);
+    updateTimerUI();
+  });
+
+  // Render Host instructions
+  document.getElementById('hostInstructionsList').innerHTML =
+    QUIZ.host_instructions.map(t => `<li>${esc(t)}</li>`).join('');
+  document.getElementById('scoringNotes').textContent =
+    `Макс. ${QUIZ.scoring_summary.max_points} баллов · ${QUIZ.scoring_summary.notes}`;
+
+  function renderRoundStrip() {
+    const strip = document.getElementById('roundStrip');
+    const curRound = isTieBreaker ? -1 : flatQuestions[qnIndex].round.round_number;
+    strip.innerHTML = QUIZ.rounds.map(r => `
+      <button class="round-pill ${r.round_number === curRound ? 'active' : ''}" data-rn="${r.round_number}">
+        Р${r.round_number}. ${esc(r.title)}
+      </button>
+    `).join('');
+    strip.querySelectorAll('.round-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rn = Number(btn.dataset.rn);
+        const idx = flatQuestions.findIndex(x => x.round.round_number === rn);
+        if (idx >= 0) { isTieBreaker = false; qnIndex = idx; answerRevealed = false; revealedHints = 1; renderQN(); }
+      });
+    });
+  }
+
+  function renderQN() {
+    renderRoundStrip();
+    const mediaBox = document.getElementById('qnMediaBox');
+    const optsEl = document.getElementById('qnOptions');
+    const hintsEl = document.getElementById('qnHintsArea');
+    const ansBox = document.getElementById('qnAnswerBox');
+    const nextHintBtn = document.getElementById('nextHintBtn');
+    const revealBtn = document.getElementById('revealAnswerBtn');
+
+    if (isTieBreaker) {
+      const tb = QUIZ.tie_breaker;
+      document.getElementById('qnRoundBadge').textContent = 'Тай-брейк';
+      document.getElementById('qnQBadge').textContent = 'Доп. вопрос';
+      const diffB = document.getElementById('qnDiffBadge');
+      diffB.textContent = 'Числовой'; diffB.className = 'badge badge-diff Advanced';
+      document.getElementById('qnTypeBadge').textContent = 'Ближайшее число';
+      document.getElementById('qnPointsBadge').textContent = 'Победа при равенстве';
+      mediaBox.classList.add('hidden');
+      optsEl.innerHTML = '';
+      hintsEl.classList.add('hidden');
+      nextHintBtn.classList.add('hidden');
+      document.getElementById('qnPrompt').textContent = tb.prompt;
+      document.getElementById('qnAnswerText').textContent = `${tb.numeric_answer.toLocaleString('ru-RU')} ${tb.unit}`;
+      document.getElementById('qnAnswerExp').textContent = tb.explanation;
+      document.getElementById('qnPersonLinks').innerHTML = renderPersonChips(tb.person_ids);
+      document.getElementById('qnSources').textContent = 'Источники: ' + tb.sources.join(' · ');
+      ansBox.classList.toggle('hidden', !answerRevealed);
+      revealBtn.textContent = answerRevealed ? 'Скрыть ответ (R)' : 'Показать ответ (R)';
+      resetTimer(45);
+      return;
+    }
+
+    const { round, q } = flatQuestions[qnIndex];
+    document.getElementById('qnRoundBadge').textContent = `Раунд ${round.round_number}: ${round.title}`;
+    document.getElementById('qnQBadge').textContent = `Вопрос ${q.id} (${qnIndex + 1}/${flatQuestions.length})`;
+    const diffB = document.getElementById('qnDiffBadge');
+    diffB.textContent = q.difficulty;
+    diffB.className = `badge badge-diff ${q.difficulty}`;
+    document.getElementById('qnTypeBadge').textContent = TYPE_LABELS[q.question_type] || q.question_type;
+    document.getElementById('qnPointsBadge').textContent = round.supports_bet_x2
+      ? '3 / 2 / 1 б. · ставка ×2'
+      : `${round.points_per_question} ${round.points_per_question === 1 ? 'балл' : 'балла'}`;
+
+    if (q.media_note) {
+      mediaBox.classList.remove('hidden');
+      mediaBox.innerHTML = `<strong>${q.question_type === 'media_audio' ? '🎵 Аудио' : '🖼 Изображение'}:</strong> ${esc(q.media_note)}` +
+        (q.media_url ? ` — <a href="${esc(q.media_url)}" target="_blank" rel="noopener">Открыть архив Wikimedia Commons ↗</a>` : '');
+    } else {
+      mediaBox.classList.add('hidden');
+    }
+
+    document.getElementById('qnPrompt').textContent = q.prompt;
+
+    if (q.options && q.options.length) {
+      optsEl.innerHTML = q.options.map((opt, idx) => {
+        const isCorrect = answerRevealed && (q.correct_indices || []).includes(idx);
+        return `
+          <div class="option-item ${isCorrect ? 'correct' : ''}">
+            <span class="opt-letter">${q.question_type === 'true_false' ? (idx === 0 ? '✓' : '✕') : LETTERS[idx]}</span>
+            <span>${esc(opt)}</span>
+          </div>
+        `;
+      }).join('');
+    } else {
+      optsEl.innerHTML = '';
+    }
+
+    if (q.hints && q.hints.length) {
+      hintsEl.classList.remove('hidden');
+      hintsEl.innerHTML = q.hints.map((h, i) => {
+        const open = i < revealedHints || answerRevealed;
+        return open
+          ? `<div class="hint-card"><div class="hint-tag">Подсказка ${h.step} · ${h.points} ${h.points === 1 ? 'балл' : 'балла'}</div>${esc(h.text)}</div>`
+          : `<div class="hint-card locked">Подсказка ${h.step} (${h.points} ${h.points === 1 ? 'балл' : 'балла'}) — скрыта</div>`;
+      }).join('');
+      const hasMore = revealedHints < q.hints.length && !answerRevealed;
+      nextHintBtn.classList.toggle('hidden', !hasMore);
+    } else {
+      hintsEl.classList.add('hidden');
+      nextHintBtn.classList.add('hidden');
+    }
+
+    document.getElementById('qnAnswerText').textContent = q.answer;
+    document.getElementById('qnAnswerExp').textContent = q.explanation;
+    document.getElementById('qnPersonLinks').innerHTML = renderPersonChips(q.person_ids);
+    document.getElementById('qnSources').textContent = 'Источники: ' + q.sources.join(' · ');
+    ansBox.classList.toggle('hidden', !answerRevealed);
+    revealBtn.textContent = answerRevealed ? 'Скрыть ответ (R)' : 'Показать ответ (R)';
+
+    document.getElementById('prevQBtn').disabled = qnIndex === 0;
+    document.getElementById('nextQBtn').disabled = qnIndex === flatQuestions.length - 1;
+    resetTimer(round.timer_seconds);
+  }
+
+  function renderPersonChips(ids) {
+    return (ids || []).map(id => {
+      const p = DB_MAP.get(id);
+      return `<button class="person-chip" onclick="openPersonModal('${esc(id)}')">${esc(id)} · ${esc(p ? p.full_name : id)}</button>`;
+    }).join('');
+  }
+
+  document.getElementById('prevQBtn').addEventListener('click', () => {
+    if (isTieBreaker) { isTieBreaker = false; }
+    else if (qnIndex > 0) qnIndex--;
+    answerRevealed = false; revealedHints = 1; renderQN();
+  });
+  document.getElementById('nextQBtn').addEventListener('click', () => {
+    if (isTieBreaker) { isTieBreaker = false; }
+    else if (qnIndex < flatQuestions.length - 1) qnIndex++;
+    answerRevealed = false; revealedHints = 1; renderQN();
+  });
+  document.getElementById('tieBreakerBtn').addEventListener('click', () => {
+    isTieBreaker = !isTieBreaker; answerRevealed = false; renderQN();
+  });
+  document.getElementById('nextHintBtn').addEventListener('click', () => {
+    const q = flatQuestions[qnIndex]?.q;
+    if (q?.hints && revealedHints < q.hints.length) {
+      revealedHints++;
+      const curLeft = timerLeft;
+      renderQN();
+      timerLeft = curLeft;
+      updateTimerUI();
+    }
+  });
+  document.getElementById('revealAnswerBtn').addEventListener('click', () => {
+    answerRevealed = !answerRevealed;
+    const curLeft = timerLeft;
+    renderQN();
+    timerLeft = curLeft;
+    updateTimerUI();
+  });
+
+  // Keyboard shortcuts on QUIZ NIGHT tab
+  document.addEventListener('keydown', e => {
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (!document.getElementById('tab-quiznight').classList.contains('active')) return;
+    if (!modal.classList.contains('hidden')) {
+      if (e.key === 'Escape') modal.classList.add('hidden');
+      return;
+    }
+    if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
+    else if (e.key === 'ArrowRight') document.getElementById('nextQBtn').click();
+    else if (e.key === 'ArrowLeft') document.getElementById('prevQBtn').click();
+    else if (e.key.toLowerCase() === 'r' || e.key.toLowerCase() === 'к') document.getElementById('revealAnswerBtn').click();
+    else if (e.key.toLowerCase() === 'h' || e.key.toLowerCase() === 'р') document.getElementById('nextHintBtn').click();
+  });
+
+  // --- Team Scoreboard (localStorage) ---
+  const STORAGE_KEY = 'jcwc_qn_teams_v1';
+  let teams = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || [
+    { id: 1, name: 'Астролябия', score: 0, betUsed: false },
+    { id: 2, name: 'Золотой век', score: 0, betUsed: false },
+    { id: 3, name: 'Киноглаз', score: 0, betUsed: false },
+    { id: 4, name: 'Два пистолета', score: 0, betUsed: false }
+  ];
+  function saveTeams() { localStorage.setItem(STORAGE_KEY, JSON.stringify(teams)); }
+  function renderTeams() {
+    const sorted = [...teams].sort((a, b) => b.score - a.score);
+    const maxScore = sorted[0]?.score ?? 0;
+    const list = document.getElementById('teamsList');
+    list.innerHTML = sorted.map((t, i) => `
+      <div class="team-row ${maxScore > 0 && t.score === maxScore ? 'leader' : ''}">
+        <div class="team-top">
+          <span class="team-name"><span class="team-rank">#${i + 1}</span>${esc(t.name)}</span>
+          <span class="team-score">${t.score}</span>
+        </div>
+        <div class="team-btns">
+          <button class="btn btn-xs btn-success" data-act="add" data-id="${t.id}" data-v="1">+1</button>
+          <button class="btn btn-xs btn-success" data-act="add" data-id="${t.id}" data-v="2">+2</button>
+          <button class="btn btn-xs btn-success" data-act="add" data-id="${t.id}" data-v="3">+3</button>
+          <button class="btn btn-xs btn-gold" data-act="add" data-id="${t.id}" data-v="6" title="Ставка ×2 на 3 б.">+6</button>
+          <button class="btn btn-xs btn-danger" data-act="add" data-id="${t.id}" data-v="-2">−2</button>
+          <button class="btn btn-xs btn-ghost" data-act="add" data-id="${t.id}" data-v="-1">−1</button>
+          <button class="btn btn-xs ${t.betUsed ? 'badge-dim' : 'btn-outline'}" data-act="bet" data-id="${t.id}" title="Отметить фишку ×2">${t.betUsed ? '×2 исп.' : '×2'}</button>
+          <button class="btn btn-xs btn-ghost" data-act="del" data-id="${t.id}" title="Удалить команду">✕</button>
+        </div>
+      </div>
+    `).join('');
+    list.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        const id = Number(b.dataset.id);
+        const t = teams.find(x => x.id === id);
+        if (!t) return;
+        if (b.dataset.act === 'add') t.score += Number(b.dataset.v);
+        else if (b.dataset.act === 'bet') t.betUsed = !t.betUsed;
+        else if (b.dataset.act === 'del') teams = teams.filter(x => x.id !== id);
+        saveTeams(); renderTeams();
+      });
+    });
+  }
+  document.getElementById('addTeamBtn').addEventListener('click', () => {
+    const inp = document.getElementById('newTeamInput');
+    const name = inp.value.trim();
+    if (!name || teams.length >= 12) return;
+    teams.push({ id: Date.now(), name, score: 0, betUsed: false });
+    inp.value = ''; saveTeams(); renderTeams();
+  });
+  document.getElementById('newTeamInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('addTeamBtn').click();
+  });
+  document.getElementById('resetScoresBtn').addEventListener('click', () => {
+    teams.forEach(t => { t.score = 0; t.betUsed = false; });
+    saveTeams(); renderTeams();
+  });
+
+  // =========================================================================
+  // TAB 2: SOLO INTERACTIVE QUIZ
+  // =========================================================================
+  let soloPool = [];
+  let soloIdx = 0;
+  let soloScore = 0;
+  let soloCorrect = 0;
+  let soloStreak = 0;
+  let soloAnswered = false;
+  let soloSelectedMulti = new Set();
+
+  function startSolo() {
+    const filter = document.getElementById('soloDiffFilter').value;
+    soloPool = flatQuestions
+      .filter(({ q }) => ['single_choice', 'true_false', 'multi_choice'].includes(q.question_type))
+      .filter(({ q }) => filter === 'ALL' || q.difficulty === filter);
+    soloIdx = 0; soloScore = 0; soloCorrect = 0; soloStreak = 0; soloAnswered = false; soloSelectedMulti.clear();
+    renderSolo();
+  }
+
+  function renderSolo() {
+    const card = document.getElementById('soloCard');
+    document.getElementById('soloScore').textContent = soloScore;
+    document.getElementById('soloStreak').textContent = soloStreak;
+    document.getElementById('soloProgress').textContent = soloPool.length ? `${Math.min(soloIdx + 1, soloPool.length)} / ${soloPool.length}` : '0 / 0';
+    const done = soloAnswered ? soloIdx + 1 : soloIdx;
+    document.getElementById('soloAccuracy').textContent = done > 0 ? `${Math.round((soloCorrect / done) * 100)}%` : '—';
+
+    if (!soloPool.length) {
+      card.innerHTML = `<p class="muted">Нет вопросов для выбранного фильтра.</p>`;
+      return;
+    }
+    if (soloIdx >= soloPool.length) {
+      const pct = Math.round((soloCorrect / soloPool.length) * 100);
+      const rank = pct >= 85 ? 'Магистр исторических расследований' : pct >= 60 ? 'Опытный исследователь эпох' : 'Любопытный путешественник во времени';
+      card.innerHTML = `
+        <div style="text-align:center;padding:1.5rem 0">
+          <div class="badge badge-gold" style="margin-bottom:0.8rem">Финиш!</div>
+          <h2 class="q-prompt" style="margin-bottom:0.5rem">${rank}</h2>
+          <p class="muted">Правильных ответов: <strong>${soloCorrect} из ${soloPool.length} (${pct}%)</strong> · Итоговый счёт: <strong>${soloScore} баллов</strong></p>
+          <button class="btn btn-gold" onclick="document.getElementById('soloRestartBtn').click()">Сыграть ещё раз</button>
+        </div>
+      `;
+      return;
+    }
+
+    const { q } = soloPool[soloIdx];
+    const isMulti = q.question_type === 'multi_choice';
+    card.innerHTML = `
+      <div class="stage-meta">
+        <div class="badges">
+          <span class="badge badge-gold">Вопрос ${soloIdx + 1}</span>
+          <span class="badge badge-diff ${esc(q.difficulty)}">${esc(q.difficulty)}</span>
+          <span class="badge badge-type">${esc(TYPE_LABELS[q.question_type])}</span>
+        </div>
+        <div class="points-pill">+100 баллов</div>
+      </div>
+      <h2 class="q-prompt">${esc(q.prompt)}</h2>
+      <div class="options-grid" id="soloOpts">
+        ${q.options.map((opt, idx) => {
+          let cls = 'option-item clickable';
+          if (soloAnswered) {
+            cls = 'option-item';
+            if (q.correct_indices.includes(idx)) cls += ' correct';
+            else if (soloSelectedMulti.has(idx)) cls += ' wrong';
+          } else if (soloSelectedMulti.has(idx)) {
+            cls += ' selected';
+          }
+          return `<button class="${cls}" data-idx="${idx}"><span class="opt-letter">${q.question_type === 'true_false' ? (idx === 0 ? '✓' : '✕') : LETTERS[idx]}</span><span>${esc(opt)}</span></button>`;
+        }).join('')}
+      </div>
+      ${isMulti && !soloAnswered ? `<button class="btn btn-gold" id="soloSubmitMulti">Проверить выбор</button>` : ''}
+      ${soloAnswered ? `
+        <div class="answer-box">
+          <div class="answer-label">Разбор</div>
+          <div class="answer-main">${esc(q.answer)}</div>
+          <p class="answer-exp">${esc(q.explanation)}</p>
+          <div class="person-chips">${renderPersonChips(q.person_ids)}</div>
+          <div class="sources-line" style="margin-top:0.4rem">Источники: ${esc(q.sources.join(' · '))}</div>
+        </div>
+        <button class="btn btn-gold" id="soloNextBtn">${soloIdx + 1 < soloPool.length ? 'Следующий вопрос →' : 'Показать итог'}</button>
+      ` : ''}
+    `;
+
+    if (!soloAnswered) {
+      card.querySelectorAll('#soloOpts button').forEach(b => {
+        b.addEventListener('click', () => {
+          const idx = Number(b.dataset.idx);
+          if (isMulti) {
+            if (soloSelectedMulti.has(idx)) soloSelectedMulti.delete(idx);
+            else soloSelectedMulti.add(idx);
+            renderSolo();
+          } else {
+            soloSelectedMulti = new Set([idx]);
+            soloAnswered = true;
+            if (q.correct_indices.includes(idx)) { soloScore += 100; soloCorrect++; soloStreak++; }
+            else { soloStreak = 0; }
+            renderSolo();
+          }
+        });
+      });
+      document.getElementById('soloSubmitMulti')?.addEventListener('click', () => {
+        soloAnswered = true;
+        const expected = [...q.correct_indices].sort().join(',');
+        const got = [...soloSelectedMulti].sort().join(',');
+        if (expected === got) { soloScore += 100; soloCorrect++; soloStreak++; }
+        else { soloStreak = 0; }
+        renderSolo();
+      });
+    } else {
+      document.getElementById('soloNextBtn').addEventListener('click', () => {
+        soloIdx++; soloAnswered = false; soloSelectedMulti.clear(); renderSolo();
+      });
+    }
+  }
+  document.getElementById('soloRestartBtn').addEventListener('click', startSolo);
+  document.getElementById('soloDiffFilter').addEventListener('change', startSolo);
+
+  // =========================================================================
+  // TAB 3: ALL 9 GAME MODES (INTERACTIVE DEMOS)
+  // =========================================================================
+  const MODES = [
+    { id: 'detective', label: '1. Historical Detective' },
+    { id: 'footprint', label: '2. Jewish Footprint' },
+    { id: 'whois', label: '3. Who Is Jewish?' },
+    { id: 'timemachine', label: '4. Time Machine' },
+    { id: 'day', label: '5. A Day in History' },
+    { id: 'connections', label: '6. Historical Connections' },
+    { id: 'auction', label: '7. Historical Auction' },
+    { id: 'collection', label: '8. Historical Collection' },
+    { id: 'whatif', label: '9. What If?' }
+  ];
+  let activeMode = 'detective';
+
+  // Stateful mini-games
+  let detClueStep = 1;
+  let detRevealed = false;
+  let detPerson = DB_MAP.get('JCWC-0011') || DB[0];
+
+  const WHOIS_SET = [
+    { name: 'Саломоне Росси (ок. 1570 – ок. 1630)', desc: 'Придворный композитор и скрипач герцога Мантуи', isJewish: true, id: 'JCWC-0024', note: 'Член еврейской общины Мантуи, автор «Песен Соломона» (1622/23). Источник: Grove Music Online.' },
+    { name: 'Ада Лавлейс (1815–1852)', desc: 'Британский математик, автор первого алгоритма', isJewish: false, note: 'Английская аристократия (дочь лорда Байрона и Анны Милбэнк). Источник: Encyclopaedia Britannica.' },
+    { name: 'Никола Тесла (1856–1943)', desc: 'Изобретатель в области переменного тока', isJewish: false, note: 'Сербская православная семья (отец — священник Милутин Тесла). Источник: Encyclopaedia Britannica.' },
+    { name: 'Эмми Нётер (1882–1935)', desc: 'Немецкий математик, теорема Нётер', isJewish: true, id: 'JCWC-0028', note: 'Еврейская семья в Эрлангене; уволена нацистами в 1933 г. Источник: MacTutor, Britannica.' },
+    { name: 'Мария Склодовская-Кюри (1867–1934)', desc: 'Дважды лауреат Нобелевской премии', isJewish: false, note: 'Польская католическая семья. Источник: NobelPrize.org.' },
+    { name: 'Сулочана / Руби Майерс (1907–1983)', desc: 'Суперзвезда немого индийского кино (Болливуд)', isJewish: true, id: 'JCWC-0033', note: 'Семья багдадских евреев в Пуне (Индия). Источник: Jewish Women\'s Archive.' }
+  ];
+  let whoisPicked = new Set();
+  let whoisChecked = false;
+
+  const TM_ITEMS_INIT = [
+    { key: 'A', year: 2000, era: 'XXI век', id: 'JCWC-0040', text: 'Выход карманного USB-флеш-накопителя DiskOnKey (Дов Моран)' },
+    { key: 'B', year: 1170, era: 'Средние века', id: 'JCWC-0016', text: 'Путевой дневник «Книга странствий» за 100 лет до Марко Поло' },
+    { key: 'C', year: 1896, era: 'XIX век', id: 'JCWC-0026', text: 'Коридорная лаборатория в Бомбее и первая вакцина от чумы' },
+    { key: 'D', year: 1556, era: 'Раннее Новое время', id: 'JCWC-0022', text: 'Международный торговый бойкот папского порта Анкона' },
+    { key: 'E', year: 75, era: 'Древний мир', id: 'JCWC-0005', text: 'Политический визит иудейской царицы Береники в Рим' },
+    { key: 'F', year: 1957, era: 'XX век', id: 'JCWC-0035', text: 'Системы управления для запуска «Спутника-1» в ОКБ-1' }
+  ];
+  let tmOrder = [...TM_ITEMS_INIT];
+  let tmChecked = false;
+
+  let auctionBank = 1000;
+  let auctionScore = 0;
+  let auctionBid = 150;
+  let auctionOpenLot = null;
+  const AUCTION_LOTS = [
+    { id: 1, title: '«Приговор, который не исполнили»', era: 'XX век, СССР', pts: 300, min: 100, q: 'Первая женщина — академик АН СССР (1939) и единственная подсудимая процесса ЕАК 1952 года, избежавшая расстрела.', a: 'Лина Штерн (JCWC-0027)' },
+    { id: 2, title: '«Договор трёх миров»', era: 'XVII век', pts: 400, min: 150, q: 'Марокканский дипломат и капер из Феса, соавтор мароккано-нидерландского договора 1610 года.', a: 'Самуэль Паллаче (JCWC-0023)' },
+    { id: 3, title: '«Книга без единой цитаты из Библии»', era: 'XI век, Испания', pts: 500, min: 200, q: 'Поэт и философ из Малаги, 800 лет известный в Европе под именем «Авицеброн» (автор Fons Vitae).', a: 'Соломон ибн Габироль (JCWC-0013)' },
+    { id: 4, title: '«Кольца и симметрия»', era: 'XX век, Германия', pts: 300, min: 100, q: 'Математик, доказавшая теорему о связи непрерывных симметрий и законов сохранения.', a: 'Эмми Нётер (JCWC-0028)' }
+  ];
+
+  function renderModesNav() {
+    const nav = document.getElementById('modesNav');
+    nav.innerHTML = MODES.map(m =>
+      `<button class="mode-pill ${m.id === activeMode ? 'active' : ''}" data-m="${m.id}">${esc(m.label)}</button>`
+    ).join('');
+    nav.querySelectorAll('.mode-pill').forEach(b => {
+      b.addEventListener('click', () => { activeMode = b.dataset.m; renderModes(); });
+    });
+  }
+
+  function renderModes() {
+    renderModesNav();
+    const st = document.getElementById('modeStage');
+
+    if (activeMode === 'detective') {
+      const p = detPerson;
+      const clues = [
+        `Эпоха и география: ${p.era} · ${p.country_region}. Профессия: ${p.profession}.`,
+        `Ключевая загадка дела: ${p.quiz_riddle}`,
+        `Малоизвестная улика: ${p.little_known_fact}`,
+        `Место рождения и годы: ${p.birth_place} (${p.birth_year} — ${p.death_year}).`
+      ];
+      const pts = [100, 75, 50, 25][detClueStep - 1];
+      st.innerHTML = `
+        <div class="stage-meta">
+          <div class="badges"><span class="badge badge-gold">Historical Detective</span><span class="badge badge-dim">Генератор по всей базе (${DB.length} дел)</span></div>
+          <div class="points-pill">Текущая награда: ${pts} б.</div>
+        </div>
+        <h2 class="q-prompt">Секретное досье ${esc(p.id)}</h2>
+        <div class="hints-area">
+          ${clues.map((c, i) => (i < detClueStep || detRevealed)
+            ? `<div class="hint-card"><div class="hint-tag">Улика ${i + 1}</div>${esc(c)}</div>`
+            : `<div class="hint-card locked">Улика ${i + 1} — засекречена</div>`
+          ).join('')}
+        </div>
+        ${detRevealed ? `
+          <div class="answer-box">
+            <div class="answer-label">Дело раскрыто</div>
+            <div class="answer-main">${esc(p.full_name)}</div>
+            <p class="answer-exp">${esc(p.main_achievement)}</p>
+            <div class="person-chips">${renderPersonChips([p.id])}</div>
+          </div>
+        ` : ''}
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="detRandomBtn">🎲 Новое случайное дело</button>
+          <div class="reveal-btns">
+            ${detClueStep < 4 && !detRevealed ? `<button class="btn btn-outline" id="detNextClue">Открыть улику (${detClueStep + 1}/4)</button>` : ''}
+            <button class="btn btn-gold" id="detRevealBtn">${detRevealed ? 'Скрыть ответ' : 'Раскрыть личность'}</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('detRandomBtn').onclick = () => {
+        detPerson = DB[Math.floor(Math.random() * DB.length)];
+        detClueStep = 1; detRevealed = false; renderModes();
+      };
+      document.getElementById('detNextClue')?.addEventListener('click', () => { detClueStep++; renderModes(); });
+      document.getElementById('detRevealBtn').onclick = () => { detRevealed = !detRevealed; renderModes(); };
+    }
+
+    else if (activeMode === 'footprint') {
+      const pins = [
+        { city: 'Александрия', coords: '31.2°N, 29.9°E', id: 'JCWC-0002', clue: 'Учение о Логосе, синтез Платона и Торы (I в. н. э.)' },
+        { city: 'Багдад', coords: '33.3°N, 44.4°E', id: 'JCWC-0009', clue: 'Астрономические расчёты при основании столицы в 762 г.' },
+        { city: 'Саламанка → Лиссабон', coords: '40.9°N, 5.6°W', id: 'JCWC-0021', clue: 'Almanach Perpetuum (1496) для Васко да Гамы и Колумба' },
+        { city: 'Пуна → Бомбей', coords: '19.0°N, 72.8°E', id: 'JCWC-0033', clue: '8 ролей в одном немом фильме, премия Дадасахеба Фальке' },
+        { city: 'Рио-де-Жанейро', coords: '22.9°S, 43.2°W', id: 'JCWC-0037', clue: 'Уроженка Украины, классик бразильской прозы XX века' }
+      ];
+      st.innerHTML = `
+        <div class="badges" style="margin-bottom:0.7rem"><span class="badge badge-gold">Jewish Footprint</span><span class="badge badge-dim">Интерактивный маршрут · 5 точек</span></div>
+        <h2 class="q-prompt">Карта мирового следа: нажмите на точку, чтобы открыть героя</h2>
+        <div class="db-grid">
+          ${pins.map((pin, i) => {
+            const p = DB_MAP.get(pin.id);
+            return `
+              <div class="db-card" onclick="openPersonModal('${pin.id}')">
+                <span class="badge badge-gold" style="align-self:flex-start">📍 Пин ${i + 1} · ${esc(pin.coords)}</span>
+                <h3>${esc(pin.city)}</h3>
+                <p class="ach">${esc(pin.clue)}</p>
+                <p class="muted" style="margin-top:auto">Нажмите → <strong>${esc(p?.full_name)}</strong></p>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    else if (activeMode === 'whois') {
+      let scoreText = '';
+      if (whoisChecked) {
+        let pts = 0;
+        WHOIS_SET.forEach((item, i) => {
+          if (whoisPicked.has(i)) pts += item.isJewish ? 20 : -10;
+        });
+        scoreText = `Результат: ${pts} из 60 баллов`;
+      }
+      st.innerHTML = `
+        <div class="stage-meta">
+          <div class="badges"><span class="badge badge-gold">Who Is Jewish?</span><span class="badge badge-dim">Без спорных случаев</span></div>
+          <div class="points-pill">${whoisChecked ? scoreText : 'Найдите ровно 3 личности'}</div>
+        </div>
+        <h2 class="q-prompt">У кого из этих 6 фигур документально подтверждено еврейское происхождение?</h2>
+        <div class="options-grid">
+          ${WHOIS_SET.map((it, i) => {
+            let cls = 'option-item clickable';
+            if (whoisChecked) {
+              cls = 'option-item';
+              if (it.isJewish) cls += ' correct';
+              else if (whoisPicked.has(i)) cls += ' wrong';
+            } else if (whoisPicked.has(i)) cls += ' selected';
+            return `
+              <button class="${cls}" data-wi="${i}" style="flex-direction:column;gap:0.25rem">
+                <strong>${whoisPicked.has(i) ? '☑' : '☐'} ${esc(it.name)}</strong>
+                <span class="muted">${esc(it.desc)}</span>
+                ${whoisChecked ? `<span style="font-size:0.78rem;color:${it.isJewish ? 'var(--green)' : 'var(--muted)'}">${it.isJewish ? '✓ Подтверждено: ' : '✕ Нееврейское: '}${esc(it.note)}</span>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="wiReset">Сбросить</button>
+          <button class="btn btn-gold" id="wiCheck" ${whoisChecked ? 'disabled' : ''}>Проверить по источникам</button>
+        </div>
+      `;
+      if (!whoisChecked) {
+        st.querySelectorAll('[data-wi]').forEach(b => b.onclick = () => {
+          const i = Number(b.dataset.wi);
+          if (whoisPicked.has(i)) whoisPicked.delete(i); else whoisPicked.add(i);
+          renderModes();
+        });
+      }
+      document.getElementById('wiCheck').onclick = () => { whoisChecked = true; renderModes(); };
+      document.getElementById('wiReset').onclick = () => { whoisPicked.clear(); whoisChecked = false; renderModes(); };
+    }
+
+    else if (activeMode === 'timemachine') {
+      const sortedYears = [...TM_ITEMS_INIT].sort((a, b) => a.year - b.year).map(x => x.key);
+      const exactMatches = tmOrder.filter((x, i) => x.key === sortedYears[i]).length;
+      st.innerHTML = `
+        <div class="stage-meta">
+          <div class="badges"><span class="badge badge-gold">Time Machine</span><span class="badge badge-dim">6 эпох</span></div>
+          <div class="points-pill">${tmChecked ? `Точно на месте: ${exactMatches} / 6` : 'От древности к XXI веку'}</div>
+        </div>
+        <h2 class="q-prompt">Расставьте 6 событий в хронологическом порядке (сверху — самое раннее)</h2>
+        <div>
+          ${tmOrder.map((it, i) => {
+            const ok = tmChecked && it.key === sortedYears[i];
+            const bad = tmChecked && !ok;
+            return `
+              <div class="sort-item" style="${ok ? 'border-color:var(--green)' : bad ? 'border-color:var(--red)' : ''}">
+                <div>
+                  <strong>${i + 1}.</strong> ${esc(it.text)}
+                  ${tmChecked ? `<span class="badge badge-gold" style="margin-left:0.5rem">${it.year} г. · ${esc(it.era)}</span>` : ''}
+                </div>
+                <div class="sort-actions">
+                  <button class="btn btn-xs btn-ghost" data-mv="-1" data-i="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+                  <button class="btn btn-xs btn-ghost" data-mv="1" data-i="${i}" ${i === tmOrder.length - 1 ? 'disabled' : ''}>↓</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="stage-footer">
+          <button class="btn btn-ghost" id="tmReset">Перемешать</button>
+          <button class="btn btn-gold" id="tmCheck">Проверить ленту времени</button>
+        </div>
+      `;
+      st.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.i), d = Number(b.dataset.mv);
+        [tmOrder[i], tmOrder[i + d]] = [tmOrder[i + d], tmOrder[i]];
+        tmChecked = false; renderModes();
+      });
+      document.getElementById('tmCheck').onclick = () => { tmChecked = true; renderModes(); };
+      document.getElementById('tmReset').onclick = () => { tmOrder = [...TM_ITEMS_INIT]; tmChecked = false; renderModes(); };
+    }
+
+    else if (activeMode === 'day') {
+      st.innerHTML = `
+        <div class="badges" style="margin-bottom:0.7rem"><span class="badge badge-gold">A Day in History</span><span class="badge badge-dim">Документальная реконструкция</span></div>
+        <h2 class="q-prompt">10 января 1897 года · Бомбей, Грант-колледж</h2>
+        <p>В Бомбее бушует пандемия бубонной чумы. 36-летний бактериолог за несколько месяцев создал первую в мире противочумную вакцину в тесной коридорной лаборатории. Город охвачен паникой, испытаний на людях ещё не было. Как он поступил, чтобы доказать её безопасность?</p>
+        <div class="options-grid" id="dayOpts">
+          <button class="option-item clickable" data-ok="0"><span class="opt-letter">A</span>Приказал привить заключённых без предварительной проверки</button>
+          <button class="option-item clickable" data-ok="1"><span class="opt-letter">B</span>Ввёл повышенную дозу вакцины самому себе, зафиксировал реакцию и продолжил работу</button>
+          <button class="option-item clickable" data-ok="0"><span class="opt-letter">C</span>Отложил испытания на 5 лет и уехал в Париж</button>
+          <button class="option-item clickable" data-ok="0"><span class="opt-letter">D</span>Опубликовал рецепт в газете без проверки</button>
+        </div>
+        <div id="dayRes" class="answer-box hidden">
+          <div class="answer-label">Реальный исход</div>
+          <div class="answer-main">Владимир Хавкин (JCWC-0026) — вариант B</div>
+          <p class="answer-exp">Как и с холерной вакциной в 1892 году, Хавкин сначала испытал препарат на себе, перенёс жар, подтвердил безопасность и спас сотни тысяч жизней в Индии.</p>
+          <div class="person-chips">${renderPersonChips(['JCWC-0026'])}</div>
+        </div>
+      `;
+      st.querySelectorAll('#dayOpts button').forEach(b => b.onclick = () => {
+        st.querySelectorAll('#dayOpts button').forEach(x => { if (x.dataset.ok === '1') x.classList.add('correct'); });
+        if (b.dataset.ok === '0') b.classList.add('wrong');
+        document.getElementById('dayRes').classList.remove('hidden');
+      });
+    }
+
+    else if (activeMode === 'connections') {
+      st.innerHTML = `
+        <div class="badges" style="margin-bottom:0.7rem"><span class="badge badge-gold">Historical Connections</span><span class="badge badge-diff Expert">Expert</span></div>
+        <h2 class="q-prompt">От Багдада VIII века до Чили XXI века (1 200 лет астрономии)</h2>
+        <div class="db-grid">
+          ${[
+            { step: '1 · VIII век (Багдад)', id: 'JCWC-0009', note: 'Трактаты об астролябии → учебники в Европе' },
+            { step: '2 · XIV век (Прованс)', id: 'JCWC-0020', note: 'Изобретение «посоха Якова» и камера-обскура' },
+            { step: '3 · XV век (Саламанка)', id: 'JCWC-0021', note: 'Медная астролябия и Almanach Perpetuum (1496)' },
+            { step: '4 · XX–XXI вв. (США / Чили)', id: 'JCWC-0039', note: 'Кривые вращения галактик → тёмная материя' }
+          ].map(n => {
+            const p = DB_MAP.get(n.id);
+            return `<div class="db-card" onclick="openPersonModal('${n.id}')"><span class="badge badge-gold" style="align-self:flex-start">${esc(n.step)}</span><h3>${esc(p?.full_name)}</h3><p class="ach">${esc(n.note)}</p></div>`;
+          }).join('')}
+        </div>
+        <p class="muted" style="margin-top:1rem">Также в базе есть горизонтальная связь <strong>«Трое из Белостока»</strong>: ${renderPersonChips(['JCWC-0025', 'JCWC-0030', 'JCWC-0031'])}</p>
+      `;
+    }
+
+    else if (activeMode === 'auction') {
+      st.innerHTML = `
+        <div class="stage-meta">
+          <div class="badges"><span class="badge badge-gold">Historical Auction</span><span class="badge badge-dim">Банк: ${auctionBank} монет</span></div>
+          <div class="points-pill">Очки: ${auctionScore}</div>
+        </div>
+        <h2 class="q-prompt">Исторический аукцион: выберите закрытый лот и сделайте ставку</h2>
+        <div style="display:flex;gap:0.6rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap">
+          <span class="muted">Ваша ставка:</span>
+          <input type="text" id="aucBidInp" value="${auctionBid}" style="width:110px" />
+          <span class="muted">монет</span>
+          <button class="btn btn-xs btn-ghost" id="aucReset">Сбросить банк (1000)</button>
+        </div>
+        <div class="db-grid">
+          ${AUCTION_LOTS.map(l => `
+            <div class="db-card">
+              <span class="badge badge-gold" style="align-self:flex-start">Лот #${l.id} · ${esc(l.era)}</span>
+              <h3>${esc(l.title)}</h3>
+              <p class="muted">Мин. ставка: ${l.min} · Номинал: <strong>${l.pts} очков</strong></p>
+              <button class="btn btn-outline btn-sm" data-lot="${l.id}">Открыть лот</button>
+            </div>
+          `).join('')}
+        </div>
+        ${auctionOpenLot ? `
+          <div class="answer-box" style="margin-top:1rem;border-color:var(--gold);background:rgba(212,175,55,0.08)">
+            <div class="answer-label" style="color:var(--gold-hi)">Активный лот #${auctionOpenLot.id} · ${auctionOpenLot.pts} очков</div>
+            <p style="font-size:1.05rem;margin:0.4rem 0">${esc(auctionOpenLot.q)}</p>
+            <details style="margin:0.5rem 0"><summary style="cursor:pointer;color:var(--green)">Показать ответ ведущему</summary><p><strong>${esc(auctionOpenLot.a)}</strong></p></details>
+            <div style="display:flex;gap:0.5rem;margin-top:0.6rem">
+              <button class="btn btn-sm btn-success" id="aucWin">✓ Верно (+${auctionOpenLot.pts} очк., −50% ставки)</button>
+              <button class="btn btn-sm btn-danger" id="aucLose">✕ Ошибка (ставка сгорает)</button>
+            </div>
+          </div>
+        ` : ''}
+      `;
+      document.getElementById('aucBidInp').onchange = e => { auctionBid = Math.max(50, Number(e.target.value) || 100); };
+      document.getElementById('aucReset').onclick = () => { auctionBank = 1000; auctionScore = 0; auctionOpenLot = null; renderModes(); };
+      st.querySelectorAll('[data-lot]').forEach(b => b.onclick = () => {
+        auctionOpenLot = AUCTION_LOTS.find(x => x.id === Number(b.dataset.lot));
+        renderModes();
+      });
+      document.getElementById('aucWin')?.addEventListener('click', () => {
+        const spent = Math.min(auctionBank, auctionBid);
+        auctionBank -= Math.round(spent * 0.5);
+        auctionScore += auctionOpenLot.pts;
+        auctionOpenLot = null; renderModes();
+      });
+      document.getElementById('aucLose')?.addEventListener('click', () => {
+        auctionBank = Math.max(0, auctionBank - auctionBid);
+        auctionOpenLot = null; renderModes();
+      });
+    }
+
+    else if (activeMode === 'collection') {
+      const getRarity = p => p.quiz_difficulty >= 5 ? ['legendary', 'LEGENDARY'] : p.quiz_difficulty === 4 ? ['epic', 'EPIC'] : p.quiz_difficulty === 3 ? ['rare', 'RARE'] : ['common', 'COMMON'];
+      st.innerHTML = `
+        <div class="badges" style="margin-bottom:0.7rem"><span class="badge badge-gold">Historical Collection</span><span class="badge badge-dim">${DB.length} карточек</span></div>
+        <h2 class="q-prompt">Коллекционный альбом JCWC (нажмите на карточку для досье)</h2>
+        <div class="collect-grid">
+          ${DB.map(p => {
+            const [rCls, rLbl] = getRarity(p);
+            return `
+              <div class="collect-card ${rCls}" onclick="openPersonModal('${esc(p.id)}')">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span class="rarity-tag ${rCls}">★ ${rLbl}</span>
+                  <span class="muted" style="font-size:0.72rem">${esc(p.id)}</span>
+                </div>
+                <h3 style="font-family:var(--serif);margin:0.35rem 0 0.15rem;font-size:1.25rem;color:var(--gold-hi)">${esc(p.full_name)}</h3>
+                <p class="muted" style="font-size:0.76rem;margin:0 0 0.5rem">${esc(p.era)} · ${esc(p.primary_category)}</p>
+                <p style="font-size:0.8rem;margin:0;color:#dbe2ee">${esc(p.main_achievement.slice(0, 110))}…</p>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    else if (activeMode === 'whatif') {
+      const cases = [
+        { id: 'JCWC-0026', title: 'Что если бы Владимир Хавкин принял крещение и остался в Одессе?', fact: 'Отказ от крещения привёл его в Институт Пастера, а затем в Индию, где он создал первые вакцины от холеры (1892) и бубонной чумы (1896).', prompt: 'Как изменились бы темпы борьбы с третьей пандемией чумы в Бомбее (1896–1900)?' },
+        { id: 'JCWC-0021', title: 'Что если бы таблицы Авраама Закуто не издали на латыни в 1496 г.?', fact: 'После изгнания 1492 г. его ученик Жозе Визинью издал Almanach Perpetuum в Лейрии; им пользовались Васко да Гама и Колумб.', prompt: 'Как это повлияло бы на навигацию в Южном полушарии без Полярной звезды?' },
+        { id: 'JCWC-0036', title: 'Что если бы Гертруда Элайон ушла из науки после 15 отказов в аспирантуре?', fact: 'Она поступила в лабораторию в 1944 г. и без степени PhD создала 6-меркаптопурин, азатиоприн и ацикловир (Нобель 1988).', prompt: 'На сколько лет задержались бы трансплантация органов и противовирусная терапия?' }
+      ];
+      st.innerHTML = `
+        <div class="badges" style="margin-bottom:0.7rem"><span class="badge badge-gold">What If?</span><span class="badge badge-dim">Дискуссионный режим · факт ≠ гипотеза</span></div>
+        <h2 class="q-prompt">Альтернативные развилки на основе документальных биографий</h2>
+        <div class="db-grid">
+          ${cases.map((c, i) => `
+            <div class="db-card" onclick="openPersonModal('${c.id}')">
+              <span class="badge badge-gold" style="align-self:flex-start">Кейс #${i + 1} · ${c.id}</span>
+              <h3>${esc(c.title)}</h3>
+              <p class="ach"><strong>Реальный факт:</strong> ${esc(c.fact)}</p>
+              <p class="muted"><strong>Вопрос для команд (5 мин):</strong> ${esc(c.prompt)}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  }
+
+  // =========================================================================
+  // TAB 4: VERIFIED DATABASE EXPLORER
+  // =========================================================================
+  const eras = [...new Set(DB.map(p => p.era))];
+  const cats = [...new Set(DB.map(p => p.primary_category))];
+  const eraSel = document.getElementById('dbEraFilter');
+  const catSel = document.getElementById('dbCatFilter');
+  eras.forEach(e => { eraSel.innerHTML += `<option value="${esc(e)}">${esc(e)}</option>`; });
+  cats.forEach(c => { catSel.innerHTML += `<option value="${esc(c)}">${esc(c)}</option>`; });
+
+  function renderDB() {
+    const q = document.getElementById('dbSearch').value.trim().toLowerCase();
+    const era = eraSel.value;
+    const cat = catSel.value;
+    const filtered = DB.filter(p => {
+      if (era !== 'ALL' && p.era !== era) return false;
+      if (cat !== 'ALL' && p.primary_category !== cat) return false;
+      if (!q) return true;
+      const hay = `${p.id} ${p.full_name} ${(p.alternative_names || []).join(' ')} ${p.country_region} ${p.profession} ${p.main_achievement} ${p.little_known_fact}`.toLowerCase();
+      return hay.includes(q);
+    });
+    document.getElementById('dbShownCount').textContent = `Показано: ${filtered.length} из ${DB.length}`;
+    document.getElementById('dbGrid').innerHTML = filtered.map(p => `
+      <div class="db-card" onclick="openPersonModal('${esc(p.id)}')">
+        <div class="badges">
+          <span class="badge badge-gold">${esc(p.id)}</span>
+          <span class="badge badge-dim">${esc(p.era)}</span>
+        </div>
+        <h3>${esc(p.full_name)}</h3>
+        <p class="muted" style="margin:0;font-size:0.8rem">${esc(p.birth_year)} — ${esc(p.death_year)} · ${esc(p.country_region)}</p>
+        <p class="ach">${esc(p.main_achievement)}</p>
+        <div class="badges" style="margin-top:auto;padding-top:0.4rem">
+          <span class="badge badge-type">${esc(p.primary_category)}</span>
+          <span class="badge badge-diff Beginner">✓ Сложность ${p.quiz_difficulty}/5</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('dbSearch').addEventListener('input', renderDB);
+  eraSel.addEventListener('change', renderDB);
+  catSel.addEventListener('change', renderDB);
+
+  // Initial render
+  renderQN();
+  renderTeams();
+  startSolo();
+  renderModes();
+  renderDB();
+})();

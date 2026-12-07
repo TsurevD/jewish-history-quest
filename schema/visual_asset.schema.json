@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcwc-database.org/schemas/visual_asset.schema.json",
+  "title": "Jewish History Quest Visual Asset Record",
+  "description": "Strict metadata schema for the Visual Studio layer (Layer 3) with licensing, provenance, deduplication, mobile optimization, and AI-reconstruction transparency.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_id",
+    "title",
+    "linked_quests",
+    "visual_category",
+    "source_or_model",
+    "generation_prompt",
+    "license",
+    "file_path",
+    "dimensions",
+    "format",
+    "readiness_status",
+    "author",
+    "source_url",
+    "is_ai_reconstruction",
+    "verification_status"
+  ],
+  "properties": {
+    "asset_id": {
+      "type": "string",
+      "pattern": "^JQV-(PRT|ENV|ILL|MYS|CRD|QIZ|MAP|GAM)-[0-9]{4}$",
+      "description": "Unique Asset ID prefixed by visual category code."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "linked_quests": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(QUEST-[0-9]{2}|SHARED-[A-Z0-9_-]+)$"
+      }
+    },
+    "linked_person_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^JCWC-[0-9]{4}$"
+      }
+    },
+    "visual_category": {
+      "type": "string",
+      "enum": [
+        "Historical portraits",
+        "Historical environments",
+        "Historical illustrations",
+        "Mystery backgrounds",
+        "Character cards",
+        "Quiz illustrations",
+        "Interactive maps",
+        "Game assets"
+      ]
+    },
+    "source_or_model": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Archive/museum name (e.g. Wikimedia Commons, Europeana) or generative model name when is_ai_reconstruction is true."
+    },
+    "generation_prompt": {
+      "type": ["string", "null"],
+      "description": "Exact generation prompt for AI reconstructions; null for authentic archival materials."
+    },
+    "license": {
+      "type": "string",
+      "minLength": 2,
+      "description": "Explicit license (e.g. Public domain, CC0, CC BY-SA 4.0, AI-generated — project-owned)."
+    },
+    "author": {
+      "type": "string",
+      "minLength": 2
+    },
+    "source_url": {
+      "type": ["string", "null"]
+    },
+    "is_ai_reconstruction": {
+      "type": "boolean",
+      "description": "Must be true for any AI-generated visual; never present AI reconstructions as historical photographs."
+    },
+    "verification_status": {
+      "type": "string",
+      "enum": [
+        "verified_archival",
+        "verified_ai_reconstruction",
+        "pending_license_check",
+        "needs_generation",
+        "rejected"
+      ]
+    },
+    "file_path": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Primary production-ready asset path (typically mobile-optimized WebP)."
+    },
+    "original_path": {
+      "type": ["string", "null"],
+      "description": "Preserved unmodified archival original or master PNG/JPG path."
+    },
+    "derived_versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["variant", "file_path", "dimensions", "format", "file_size_bytes"],
+        "properties": {
+          "variant": {
+            "type": "string",
+            "enum": ["mobile_480w", "tablet_768w", "desktop_1200w", "card_600x840", "thumb_256w", "cutout_rgba"]
+          },
+          "file_path": { "type": "string", "minLength": 3 },
+          "dimensions": { "type": "string", "pattern": "^[0-9]+x[0-9]+$" },
+          "format": { "type": "string", "enum": ["webp", "png", "svg"] },
+          "file_size_bytes": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "dimensions": {
+      "type": "string",
+      "pattern": "^([0-9]+x[0-9]+|TBD)$"
+    },
+    "format": {
+      "type": "string",
+      "enum": ["webp", "png", "jpg", "jpeg", "svg", "TBD"]
+    },
+    "file_size_bytes": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    },
+    "sha256": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "reuse_tags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 2 }
+    },
+    "readiness_status": {
+      "type": "string",
+      "enum": [
+        "ready",
+        "original_downloaded",
+        "planned_archival",
+        "planned_colab_generation",
+        "needs_review"
+      ]
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

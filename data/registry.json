@@ -1,0 +1,1549 @@
+{
+  "schema_version": "1.0",
+  "target_scale": "3000-5000",
+  "total_verified_persons": 100,
+  "batches": [
+    "batch_01"
+  ],
+  "entries": [
+    {
+      "id": "JCWC-0001",
+      "batch": "batch_01",
+      "full_name": "Аристобул Александрийский",
+      "normalized_names": [
+        "aristobulus of alexandria",
+        "aristobulus of paneas",
+        "аристобул александрийский"
+      ],
+      "birth_year": "ок. II в. до н. э.",
+      "death_year": "II в. до н. э.",
+      "era": "Древний мир",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0002",
+      "batch": "batch_01",
+      "full_name": "Филон Александрийский",
+      "normalized_names": [
+        "philo judaeus",
+        "philo of alexandria",
+        "йедидия ха коэн",
+        "филон александрийский"
+      ],
+      "birth_year": "ок. 20 до н. э.",
+      "death_year": "ок. 50 н. э.",
+      "era": "Древний мир",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0003",
+      "batch": "batch_01",
+      "full_name": "Тиберий Юлий Александр",
+      "normalized_names": [
+        "tiberius julius alexander",
+        "тиберий юлий александр"
+      ],
+      "birth_year": "ок. 15 н. э.",
+      "death_year": "после 70 н. э.",
+      "era": "Древний мир",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0004",
+      "batch": "batch_01",
+      "full_name": "Иосиф Флавий",
+      "normalized_names": [
+        "flavius josephus",
+        "titus flavius josephus",
+        "иосиф флавий",
+        "йосеф бен матитьяху"
+      ],
+      "birth_year": 37,
+      "death_year": "ок. 100",
+      "era": "Древний мир",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0005",
+      "batch": "batch_01",
+      "full_name": "Береника Киликийская",
+      "normalized_names": [
+        "berenice of cilicia",
+        "julia berenice",
+        "береника иудейская",
+        "береника киликийская"
+      ],
+      "birth_year": 28,
+      "death_year": "после 81",
+      "era": "Древний мир",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0006",
+      "batch": "batch_01",
+      "full_name": "Мария Профетисса",
+      "normalized_names": [
+        "maria prophetissima",
+        "mary the jewess",
+        "miriam the prophetess",
+        "мария еврейка",
+        "мария профетисса"
+      ],
+      "birth_year": "ок. I–III вв. н. э.",
+      "death_year": "ок. I–III вв. н. э.",
+      "era": "Древний мир",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0007",
+      "batch": "batch_01",
+      "full_name": "Иехуда ха-Наси",
+      "normalized_names": [
+        "judah ha nasi",
+        "иехуда святой",
+        "иехуда ха наси",
+        "рабби"
+      ],
+      "birth_year": "ок. 135",
+      "death_year": "ок. 217",
+      "era": "Древний мир",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0008",
+      "batch": "batch_01",
+      "full_name": "Самуил из Нехардеи",
+      "normalized_names": [
+        "samuel of nehardea",
+        "мар шмуэль",
+        "самуил из нехардеи",
+        "шмуэль ярхинаа"
+      ],
+      "birth_year": "ок. 165",
+      "death_year": "ок. 254",
+      "era": "Древний мир",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0009",
+      "batch": "batch_01",
+      "full_name": "Машаллах ибн Асари",
+      "normalized_names": [
+        "masha allah ibn athari",
+        "messahalla",
+        "машаллах ибн асари",
+        "менаше из басры"
+      ],
+      "birth_year": "ок. 740",
+      "death_year": "ок. 815",
+      "era": "Средние века",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0010",
+      "batch": "batch_01",
+      "full_name": "Исаак Исраэли Старший",
+      "normalized_names": [
+        "isaac israeli ben solomon",
+        "isaac judaeus",
+        "исаак исраэли старший",
+        "исхак ибн сулейман аль исраили"
+      ],
+      "birth_year": "ок. 855",
+      "death_year": "ок. 955",
+      "era": "Средние века",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0011",
+      "batch": "batch_01",
+      "full_name": "Хасдай ибн Шапрут",
+      "normalized_names": [
+        "hasdai ibn shaprut",
+        "абу юсуф хасдай бен ицхак ибн шапрут",
+        "хасдай ибн шапрут"
+      ],
+      "birth_year": "ок. 915",
+      "death_year": "ок. 970",
+      "era": "Средние века",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0012",
+      "batch": "batch_01",
+      "full_name": "Шмуэль ха-Нагид",
+      "normalized_names": [
+        "samuel ibn naghrillah",
+        "исмаил ибн нагрела",
+        "самуил ха нагид",
+        "шмуэль ха нагид"
+      ],
+      "birth_year": 993,
+      "death_year": 1056,
+      "era": "Средние века",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0013",
+      "batch": "batch_01",
+      "full_name": "Соломон ибн Габироль",
+      "normalized_names": [
+        "avicebron",
+        "solomon ibn gabirol",
+        "авицеброн",
+        "соломон ибн габироль",
+        "шломо бен иехуда ибн габироль"
+      ],
+      "birth_year": "ок. 1021",
+      "death_year": "ок. 1058",
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0014",
+      "batch": "batch_01",
+      "full_name": "Раши (Шломо Ицхаки)",
+      "normalized_names": [
+        "rabbi shlomo yitzchaki",
+        "rashi",
+        "раши",
+        "соломон из труа"
+      ],
+      "birth_year": 1040,
+      "death_year": 1105,
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0015",
+      "batch": "batch_01",
+      "full_name": "Авраам бар Хия",
+      "normalized_names": [
+        "abraham bar hiyya",
+        "abraham judaeus",
+        "savasorda",
+        "авраам бар хия",
+        "савасорда"
+      ],
+      "birth_year": "ок. 1070",
+      "death_year": "ок. 1136",
+      "era": "Средние века",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0016",
+      "batch": "batch_01",
+      "full_name": "Вениамин Тудельский",
+      "normalized_names": [
+        "benjamin of tudela",
+        "биньямин бен йона",
+        "биньямин из туделы",
+        "вениамин тудельский"
+      ],
+      "birth_year": "ок. 1130",
+      "death_year": "ок. 1173",
+      "era": "Средние века",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0017",
+      "batch": "batch_01",
+      "full_name": "Маймонид (Моше бен Маймон)",
+      "normalized_names": [
+        "maimonides",
+        "абу имран муса ибн маймун",
+        "маймонид",
+        "рамбам"
+      ],
+      "birth_year": 1138,
+      "death_year": 1204,
+      "era": "Средние века",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0018",
+      "batch": "batch_01",
+      "full_name": "Дольче из Вормса",
+      "normalized_names": [
+        "dulce of worms",
+        "дольца",
+        "дольче из вормса",
+        "дульце из вормса"
+      ],
+      "birth_year": "ок. 1165",
+      "death_year": 1196,
+      "era": "Средние века",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0019",
+      "batch": "batch_01",
+      "full_name": "Ибн Каммуна",
+      "normalized_names": [
+        "sa d ibn mansur ibn kammuna",
+        "ибн каммуна",
+        "саад ибн мансур ибн каммуна"
+      ],
+      "birth_year": "ок. 1215",
+      "death_year": 1284,
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0020",
+      "batch": "batch_01",
+      "full_name": "Леви бен Гершом (Герсонид)",
+      "normalized_names": [
+        "gersonides",
+        "leo hebraeus",
+        "levi ben gershon",
+        "леви бен гершом",
+        "ральбаг"
+      ],
+      "birth_year": 1288,
+      "death_year": 1344,
+      "era": "Средние века",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0021",
+      "batch": "batch_01",
+      "full_name": "Авраам Крескес",
+      "normalized_names": [
+        "abraham cresques",
+        "cresques abraham",
+        "авраам крескес",
+        "авраам крескес из майорки"
+      ],
+      "birth_year": 1325,
+      "death_year": 1387,
+      "era": "Средние века",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0022",
+      "batch": "batch_01",
+      "full_name": "Авраам Закуто",
+      "normalized_names": [
+        "abra o zacuto",
+        "abraham zacuto",
+        "авраам бен шмуэль закут",
+        "авраам закуто"
+      ],
+      "birth_year": 1452,
+      "death_year": "ок. 1515",
+      "era": "Средние века",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0023",
+      "batch": "batch_01",
+      "full_name": "Гарсия де Орта",
+      "normalized_names": [
+        "garcia da orta",
+        "garcia de orta",
+        "гарсия де орта"
+      ],
+      "birth_year": "ок. 1501",
+      "death_year": 1568,
+      "era": "Раннее Новое время",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0024",
+      "batch": "batch_01",
+      "full_name": "Грация Мендес Наси",
+      "normalized_names": [
+        "gracia mendes nasi",
+        "беатрис де луна микеш",
+        "грация мендес наси",
+        "донна грация",
+        "ла сеньора"
+      ],
+      "birth_year": 1510,
+      "death_year": 1569,
+      "era": "Раннее Новое время",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0025",
+      "batch": "batch_01",
+      "full_name": "Синан-реис",
+      "normalized_names": [
+        "sinan reis",
+        "sinan the great jew",
+        "великий еврей",
+        "синан аль яхуди",
+        "синан реис"
+      ],
+      "birth_year": "ок. 1492",
+      "death_year": 1546,
+      "era": "Раннее Новое время",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0026",
+      "batch": "batch_01",
+      "full_name": "Самуэль Паллаче",
+      "normalized_names": [
+        "samuel palache",
+        "samuel pallache",
+        "самуэль паллаче",
+        "шмуэль паладжи"
+      ],
+      "birth_year": "ок. 1550",
+      "death_year": 1616,
+      "era": "Раннее Новое время",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0027",
+      "batch": "batch_01",
+      "full_name": "Саломоне Росси",
+      "normalized_names": [
+        "salamone rossi",
+        "salamone rossi ebreo",
+        "саломоне росси",
+        "шломо мин ха адумим"
+      ],
+      "birth_year": "ок. 1570",
+      "death_year": "ок. 1630",
+      "era": "Раннее Новое время",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0028",
+      "batch": "batch_01",
+      "full_name": "Сара Копио Суллам",
+      "normalized_names": [
+        "sara copio sullam",
+        "sarra copia sullam",
+        "сара копио суллам"
+      ],
+      "birth_year": "ок. 1592",
+      "death_year": 1641,
+      "era": "Раннее Новое время",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0029",
+      "batch": "batch_01",
+      "full_name": "Мозес Коэн Энрикес",
+      "normalized_names": [
+        "antonio vaez henriques",
+        "moses cohen henriques",
+        "антонио ваэс энрикес",
+        "мозес коэн энрикес"
+      ],
+      "birth_year": "ок. 1595",
+      "death_year": "после 1654",
+      "era": "Раннее Новое время",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0030",
+      "batch": "batch_01",
+      "full_name": "Барух Спиноза",
+      "normalized_names": [
+        "baruch spinoza",
+        "benedictus de spinoza",
+        "bento de espinosa",
+        "барух спиноза",
+        "бенедикт спиноза"
+      ],
+      "birth_year": 1632,
+      "death_year": 1677,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0031",
+      "batch": "batch_01",
+      "full_name": "Глюкель из Хамельна",
+      "normalized_names": [
+        "gl ckel of hameln",
+        "glikl of hameln",
+        "гликл бас иехуда лейб",
+        "глюкель из хамельна"
+      ],
+      "birth_year": 1646,
+      "death_year": 1724,
+      "era": "Раннее Новое время",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0032",
+      "batch": "batch_01",
+      "full_name": "Давид Ньето",
+      "normalized_names": [
+        "david nieto",
+        "давид бен пинхас ньето",
+        "давид ньето"
+      ],
+      "birth_year": 1654,
+      "death_year": 1728,
+      "era": "Раннее Новое время",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0033",
+      "batch": "batch_01",
+      "full_name": "Мозес Мендельсон",
+      "normalized_names": [
+        "moses mendelssohn",
+        "мозес мендельсон",
+        "моше бен менахем из дессау"
+      ],
+      "birth_year": 1729,
+      "death_year": 1786,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0034",
+      "batch": "batch_01",
+      "full_name": "Хаим Соломон",
+      "normalized_names": [
+        "haym salomon",
+        "хаим соломон",
+        "хайм саломон"
+      ],
+      "birth_year": 1740,
+      "death_year": 1785,
+      "era": "Раннее Новое время",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0035",
+      "batch": "batch_01",
+      "full_name": "Самуэль Романелли",
+      "normalized_names": [
+        "samuel aaron romanelli",
+        "самуэль романелли",
+        "шмуэль аарон романелли"
+      ],
+      "birth_year": 1757,
+      "death_year": 1814,
+      "era": "Раннее Новое время",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0036",
+      "batch": "batch_01",
+      "full_name": "Даниэль Мендоса",
+      "normalized_names": [
+        "daniel mendoza",
+        "the star of israel",
+        "даниэль мендоса"
+      ],
+      "birth_year": 1764,
+      "death_year": 1836,
+      "era": "Раннее Новое время",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0037",
+      "batch": "batch_01",
+      "full_name": "Давид Рикардо",
+      "normalized_names": [
+        "david ricardo",
+        "давид рикардо"
+      ],
+      "birth_year": 1772,
+      "death_year": 1823,
+      "era": "XIX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0038",
+      "batch": "batch_01",
+      "full_name": "Дэвид Сассун",
+      "normalized_names": [
+        "david sassoon",
+        "давид бен салех сассун",
+        "дэвид сассун"
+      ],
+      "birth_year": 1792,
+      "death_year": 1864,
+      "era": "XIX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0039",
+      "batch": "batch_01",
+      "full_name": "Карл Густав Якоб Якоби",
+      "normalized_names": [
+        "carl gustav jacob jacobi",
+        "карл густав якоб якоби"
+      ],
+      "birth_year": 1804,
+      "death_year": 1851,
+      "era": "XIX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0040",
+      "batch": "batch_01",
+      "full_name": "Бенджамин Дизраэли",
+      "normalized_names": [
+        "benjamin disraeli",
+        "earl of beaconsfield",
+        "бенджамин дизраэли",
+        "граф биконсфилд"
+      ],
+      "birth_year": 1804,
+      "death_year": 1881,
+      "era": "XIX век",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0041",
+      "batch": "batch_01",
+      "full_name": "Эрнестин Роуз",
+      "normalized_names": [
+        "ernestine rose",
+        "эрнестин роуз",
+        "эрнестина луиза потовская"
+      ],
+      "birth_year": 1810,
+      "death_year": 1892,
+      "era": "XIX век",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0042",
+      "batch": "batch_01",
+      "full_name": "Джеймс Джозеф Сильвестр",
+      "normalized_names": [
+        "james joseph sylvester",
+        "джеймс джозеф сильвестр"
+      ],
+      "birth_year": 1814,
+      "death_year": 1897,
+      "era": "XIX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0043",
+      "batch": "batch_01",
+      "full_name": "Пол Юлиус Рейтер",
+      "normalized_names": [
+        "israel beer josaphat",
+        "paul julius reuter",
+        "израэль бер йозафат",
+        "пол юлиус рейтер"
+      ],
+      "birth_year": 1816,
+      "death_year": 1899,
+      "era": "XIX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0044",
+      "batch": "batch_01",
+      "full_name": "Фердинанд Юлиус Кон",
+      "normalized_names": [
+        "ferdinand julius cohn",
+        "фердинанд юлиус кон"
+      ],
+      "birth_year": 1828,
+      "death_year": 1898,
+      "era": "XIX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0045",
+      "batch": "batch_01",
+      "full_name": "Ливай Страусс",
+      "normalized_names": [
+        "l b strau",
+        "levi strauss",
+        "ливай страусс",
+        "лёб штраус"
+      ],
+      "birth_year": 1829,
+      "death_year": 1902,
+      "era": "XIX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0046",
+      "batch": "batch_01",
+      "full_name": "Антон Григорьевич Рубинштейн",
+      "normalized_names": [
+        "anton rubinstein",
+        "антон григорьевич рубинштейн"
+      ],
+      "birth_year": 1829,
+      "death_year": 1894,
+      "era": "XIX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0047",
+      "batch": "batch_01",
+      "full_name": "Джейкоб Дэвис",
+      "normalized_names": [
+        "jacob w davis",
+        "jacob youphes",
+        "джейкоб дэвис",
+        "якоб юфес"
+      ],
+      "birth_year": 1831,
+      "death_year": 1908,
+      "era": "XIX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0048",
+      "batch": "batch_01",
+      "full_name": "Адольф Франк",
+      "normalized_names": [
+        "adolph frank",
+        "адольф франк",
+        "адольф франк из клётце"
+      ],
+      "birth_year": 1834,
+      "death_year": 1916,
+      "era": "XIX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0049",
+      "batch": "batch_01",
+      "full_name": "Вильгельм Стейниц",
+      "normalized_names": [
+        "wilhelm steinitz",
+        "william steinitz",
+        "вильгельм стейниц"
+      ],
+      "birth_year": 1836,
+      "death_year": 1900,
+      "era": "XIX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0050",
+      "batch": "batch_01",
+      "full_name": "Яков Сануа",
+      "normalized_names": [
+        "james sanua",
+        "ya qub sanu",
+        "абу наддара",
+        "человек в очках",
+        "яков сануа"
+      ],
+      "birth_year": 1839,
+      "death_year": 1912,
+      "era": "XIX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0051",
+      "batch": "batch_01",
+      "full_name": "Эмин-паша (Эдуард Шницер)",
+      "normalized_names": [
+        "emin pasha",
+        "mehmed emin pasha",
+        "исаак эдуард шницер",
+        "эмин паша"
+      ],
+      "birth_year": 1840,
+      "death_year": 1892,
+      "era": "XIX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0052",
+      "batch": "batch_01",
+      "full_name": "Эмма Лазарус",
+      "normalized_names": [
+        "emma lazarus",
+        "эмма лазарус"
+      ],
+      "birth_year": 1849,
+      "death_year": 1887,
+      "era": "XIX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0053",
+      "batch": "batch_01",
+      "full_name": "Эмиль Берлинер",
+      "normalized_names": [
+        "emile berliner",
+        "эмиль берлинер",
+        "эмиль берлинер из ганновера"
+      ],
+      "birth_year": 1851,
+      "death_year": 1929,
+      "era": "XIX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0054",
+      "batch": "batch_01",
+      "full_name": "Пауль Эрлих",
+      "normalized_names": [
+        "paul ehrlich",
+        "пауль эрлих"
+      ],
+      "birth_year": 1854,
+      "death_year": 1915,
+      "era": "XIX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0055",
+      "batch": "batch_01",
+      "full_name": "Генрих Рудольф Герц",
+      "normalized_names": [
+        "heinrich rudolf hertz",
+        "генрих рудольф герц"
+      ],
+      "birth_year": 1857,
+      "death_year": 1894,
+      "era": "XIX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0056",
+      "batch": "batch_01",
+      "full_name": "Рейчел Сассун Бир",
+      "normalized_names": [
+        "rachel sassoon beer",
+        "рейчел сассун бир"
+      ],
+      "birth_year": 1858,
+      "death_year": 1927,
+      "era": "XIX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0057",
+      "batch": "batch_01",
+      "full_name": "Людвик Лазарь Заменгоф",
+      "normalized_names": [
+        "l l zamenhof",
+        "доктор эсперанто",
+        "лейзер маркович заменгоф",
+        "людвик лазарь заменгоф"
+      ],
+      "birth_year": 1859,
+      "death_year": 1917,
+      "era": "XIX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0058",
+      "batch": "batch_01",
+      "full_name": "Вальдемар (Владимир Аронович) Хавкин",
+      "normalized_names": [
+        "waldemar haffkine",
+        "вальдемар хавкин",
+        "махатма хавкин",
+        "мордехай вольф хавкин"
+      ],
+      "birth_year": 1860,
+      "death_year": 1930,
+      "era": "XIX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0059",
+      "batch": "batch_01",
+      "full_name": "Исаак Ильич Левитан",
+      "normalized_names": [
+        "isaac levitan",
+        "исаак ильич левитан"
+      ],
+      "birth_year": 1860,
+      "death_year": 1900,
+      "era": "XIX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0060",
+      "batch": "batch_01",
+      "full_name": "Сэр Джон Монаш",
+      "normalized_names": [
+        "sir john monash",
+        "сэр джон монаш"
+      ],
+      "birth_year": 1865,
+      "death_year": 1931,
+      "era": "XIX век",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0061",
+      "batch": "batch_01",
+      "full_name": "Карл Ландштейнер",
+      "normalized_names": [
+        "karl landsteiner",
+        "карл ландштейнер"
+      ],
+      "birth_year": 1868,
+      "death_year": 1943,
+      "era": "XX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0062",
+      "batch": "batch_01",
+      "full_name": "Фриц Габер",
+      "normalized_names": [
+        "fritz haber",
+        "фриц габер"
+      ],
+      "birth_year": 1868,
+      "death_year": 1934,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0063",
+      "batch": "batch_01",
+      "full_name": "Лина Соломоновна Штерн",
+      "normalized_names": [
+        "lina stern",
+        "лина соломоновна штерн"
+      ],
+      "birth_year": 1878,
+      "death_year": 1968,
+      "era": "XX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0064",
+      "batch": "batch_01",
+      "full_name": "Лиза Мейтнер",
+      "normalized_names": [
+        "lise meitner",
+        "лиза мейтнер",
+        "элизе мейтнер"
+      ],
+      "birth_year": 1878,
+      "death_year": 1968,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0065",
+      "batch": "batch_01",
+      "full_name": "Альберт Эйнштейн",
+      "normalized_names": [
+        "albert einstein",
+        "альберт эйнштейн"
+      ],
+      "birth_year": 1879,
+      "death_year": 1955,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0066",
+      "batch": "batch_01",
+      "full_name": "Эмми Нётер",
+      "normalized_names": [
+        "emmy noether",
+        "амалия эмми нётер",
+        "эмми нётер"
+      ],
+      "birth_year": 1882,
+      "death_year": 1935,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0067",
+      "batch": "batch_01",
+      "full_name": "Луис Барт Майер",
+      "normalized_names": [
+        "lazar meir",
+        "louis b mayer",
+        "лазарь меир",
+        "луис барт майер"
+      ],
+      "birth_year": 1884,
+      "death_year": 1957,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0068",
+      "batch": "batch_01",
+      "full_name": "Ида Розенталь",
+      "normalized_names": [
+        "ida cohen",
+        "ida rosenthal",
+        "ида каганович",
+        "ида розенталь"
+      ],
+      "birth_year": 1886,
+      "death_year": 1973,
+      "era": "XX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0069",
+      "batch": "batch_01",
+      "full_name": "Моррис «Два Пистолета» Коэн",
+      "normalized_names": [
+        "morris two gun cohen",
+        "moszek abram mi czyn",
+        "ма кун",
+        "моррис два пистолета коэн",
+        "мошек абрам мёнчин"
+      ],
+      "birth_year": 1887,
+      "death_year": 1970,
+      "era": "XX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0070",
+      "batch": "batch_01",
+      "full_name": "Сулейман Хаим",
+      "normalized_names": [
+        "soleyman hayyim",
+        "suleiman haim",
+        "сулейман хаим"
+      ],
+      "birth_year": "ок. 1887",
+      "death_year": 1970,
+      "era": "XX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0071",
+      "batch": "batch_01",
+      "full_name": "Зельман Абрахам Ваксман",
+      "normalized_names": [
+        "selman abraham waksman",
+        "залман яковлевич ваксман",
+        "зельман абрахам ваксман"
+      ],
+      "birth_year": 1888,
+      "death_year": 1973,
+      "era": "XX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0072",
+      "batch": "batch_01",
+      "full_name": "Сара Ааронсон",
+      "normalized_names": [
+        "sarah aaronsohn",
+        "сара ааронзон",
+        "сара ааронсон"
+      ],
+      "birth_year": 1890,
+      "death_year": 1917,
+      "era": "XX век",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0073",
+      "batch": "batch_01",
+      "full_name": "Норберт Винер",
+      "normalized_names": [
+        "norbert wiener",
+        "норберт винер"
+      ],
+      "birth_year": 1894,
+      "death_year": 1964,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0074",
+      "batch": "batch_01",
+      "full_name": "Дзига Вертов",
+      "normalized_names": [
+        "dziga vertov",
+        "давид абелевич кауфман",
+        "денис аркадьевич кауфман",
+        "дзига вертов"
+      ],
+      "birth_year": 1896,
+      "death_year": 1954,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0075",
+      "batch": "batch_01",
+      "full_name": "Тристан Тцара",
+      "normalized_names": [
+        "samuel rosenstock",
+        "tristan tzara",
+        "самуэль розеншток",
+        "тристан тцара"
+      ],
+      "birth_year": 1896,
+      "death_year": 1963,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0076",
+      "batch": "batch_01",
+      "full_name": "Ласло Йожеф Биро",
+      "normalized_names": [
+        "l szl j zsef b r",
+        "ладислао хосе биро",
+        "ласло йожеф биро",
+        "ласло швейгер"
+      ],
+      "birth_year": 1899,
+      "death_year": 1985,
+      "era": "XX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0077",
+      "batch": "batch_01",
+      "full_name": "Мейер Лански",
+      "normalized_names": [
+        "meier suchowla ski",
+        "meyer lansky",
+        "меер суховлянский",
+        "мейер лански"
+      ],
+      "birth_year": 1902,
+      "death_year": 1983,
+      "era": "XX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0078",
+      "batch": "batch_01",
+      "full_name": "Джон фон Нейман",
+      "normalized_names": [
+        "j nos lajos neumann",
+        "john von neumann",
+        "джон фон нейман",
+        "янош лайош нейман"
+      ],
+      "birth_year": 1903,
+      "death_year": 1957,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0079",
+      "batch": "batch_01",
+      "full_name": "Альберт Брюс Сэйбин",
+      "normalized_names": [
+        "abram saperstejn",
+        "albert bruce sabin",
+        "абрам саперштейн",
+        "альберт брюс сэйбин"
+      ],
+      "birth_year": 1906,
+      "death_year": 1993,
+      "era": "XX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0080",
+      "batch": "batch_01",
+      "full_name": "Эммануэль Левинас",
+      "normalized_names": [
+        "emanuelis levinas",
+        "emmanuel levinas",
+        "эмануэлис левинас",
+        "эммануэль левинас"
+      ],
+      "birth_year": 1906,
+      "death_year": 1995,
+      "era": "XX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0081",
+      "batch": "batch_01",
+      "full_name": "Ханна Арендт",
+      "normalized_names": [
+        "hannah arendt",
+        "йоханна кон арендт",
+        "ханна арендт"
+      ],
+      "birth_year": 1906,
+      "death_year": 1975,
+      "era": "XX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0082",
+      "batch": "batch_01",
+      "full_name": "Сулочана (Руби Майерс)",
+      "normalized_names": [
+        "ruby myers",
+        "sulochana",
+        "руби майерс",
+        "сулочана"
+      ],
+      "birth_year": 1907,
+      "death_year": 1983,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0083",
+      "batch": "batch_01",
+      "full_name": "Лев Давидович Ландау",
+      "normalized_names": [
+        "lev landau",
+        "дау",
+        "лев давидович ландау"
+      ],
+      "birth_year": 1908,
+      "death_year": 1968,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0084",
+      "batch": "batch_01",
+      "full_name": "Ян Петрович Черняк",
+      "normalized_names": [
+        "jankel cherniak",
+        "yan chernyak",
+        "джен",
+        "человек без тени",
+        "ян петрович черняк",
+        "янкель черняк"
+      ],
+      "birth_year": 1909,
+      "death_year": 1995,
+      "era": "XX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0085",
+      "batch": "batch_01",
+      "full_name": "Леонид Витальевич Канторович",
+      "normalized_names": [
+        "leonid kantorovich",
+        "леонид витальевич канторович"
+      ],
+      "birth_year": 1912,
+      "death_year": 1986,
+      "era": "XX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0086",
+      "batch": "batch_01",
+      "full_name": "Джонас Эдвард Солк",
+      "normalized_names": [
+        "jonas edward salk",
+        "джонас эдвард солк"
+      ],
+      "birth_year": 1914,
+      "death_year": 1995,
+      "era": "XX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0087",
+      "batch": "batch_01",
+      "full_name": "Хеди Ламарр",
+      "normalized_names": [
+        "hedwig eva maria kiesler",
+        "hedy lamarr",
+        "хедвиг ева мария кислер",
+        "хеди ламарр"
+      ],
+      "birth_year": 1914,
+      "death_year": 2000,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0088",
+      "batch": "batch_01",
+      "full_name": "Рут Хэндлер",
+      "normalized_names": [
+        "ruth handler",
+        "ruth marianna mosko",
+        "рут марианна москович",
+        "рут хэндлер"
+      ],
+      "birth_year": 1916,
+      "death_year": 2002,
+      "era": "XX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0089",
+      "batch": "batch_01",
+      "full_name": "Гертруда Белл Элайон",
+      "normalized_names": [
+        "gertrude belle elion",
+        "гертруда белл элайон",
+        "труди элайон"
+      ],
+      "birth_year": 1918,
+      "death_year": 1999,
+      "era": "XX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0090",
+      "batch": "batch_01",
+      "full_name": "Розалинд Элси Франклин",
+      "normalized_names": [
+        "rosalind elsie franklin",
+        "розалинд элси франклин"
+      ],
+      "birth_year": 1920,
+      "death_year": 1958,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0091",
+      "batch": "batch_01",
+      "full_name": "Клариси Лиспектор",
+      "normalized_names": [
+        "chaya pinkhasovna lispector",
+        "clarice lispector",
+        "клариси лиспектор",
+        "хая пинхасовна лиспектор"
+      ],
+      "birth_year": 1920,
+      "death_year": 1977,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0092",
+      "batch": "batch_01",
+      "full_name": "Агнеш Келети",
+      "normalized_names": [
+        "gnes keleti",
+        "gnes klein",
+        "агнеш келети",
+        "агнеш кляйн"
+      ],
+      "birth_year": 1921,
+      "death_year": 2025,
+      "era": "XX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0093",
+      "batch": "batch_01",
+      "full_name": "Надира (Флоренс Иезекииль)",
+      "normalized_names": [
+        "florence ezekiel",
+        "nadira",
+        "надира",
+        "фархат иезекииль надира"
+      ],
+      "birth_year": 1932,
+      "death_year": 2006,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0094",
+      "batch": "batch_01",
+      "full_name": "Сидни Альтман",
+      "normalized_names": [
+        "sidney altman",
+        "сидни альтман"
+      ],
+      "birth_year": 1939,
+      "death_year": 2022,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0095",
+      "batch": "batch_01",
+      "full_name": "Джуда Перл",
+      "normalized_names": [
+        "judea pearl",
+        "джуда перл",
+        "йехуда перл"
+      ],
+      "birth_year": 1936,
+      "death_year": "ныне жив",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0096",
+      "batch": "batch_01",
+      "full_name": "Ада Йонат",
+      "normalized_names": [
+        "ada e yonath",
+        "ada lifshitz",
+        "ада йонат",
+        "ада лифшиц"
+      ],
+      "birth_year": 1939,
+      "death_year": 2026,
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0097",
+      "batch": "batch_01",
+      "full_name": "Клаудия Дейл Голдин",
+      "normalized_names": [
+        "claudia dale goldin",
+        "клаудия дейл голдин"
+      ],
+      "birth_year": 1946,
+      "death_year": "ныне жива",
+      "era": "XXI век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0098",
+      "batch": "batch_01",
+      "full_name": "Ави Вигдерсон",
+      "normalized_names": [
+        "avi wigderson",
+        "ави вигдерзон",
+        "ави вигдерсон"
+      ],
+      "birth_year": 1956,
+      "death_year": "ныне жив",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0099",
+      "batch": "batch_01",
+      "full_name": "Юдит Полгар",
+      "normalized_names": [
+        "judit polg r",
+        "джудит полгар",
+        "юдит полгар"
+      ],
+      "birth_year": 1976,
+      "death_year": "ныне жива",
+      "era": "XXI век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-0100",
+      "batch": "batch_01",
+      "full_name": "Дрю Вайсман",
+      "normalized_names": [
+        "drew weissman",
+        "дрю вайсман"
+      ],
+      "birth_year": 1959,
+      "death_year": "ныне жив",
+      "era": "XXI век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    }
+  ]
+}

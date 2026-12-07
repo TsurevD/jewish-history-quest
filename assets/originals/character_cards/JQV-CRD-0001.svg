@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" width="600" height="840">
+  <rect x="0" y="0" width="600" height="840" rx="28" fill="#F4EFE6"/>
+  <rect x="18" y="18" width="564" height="804" rx="20" fill="none" stroke="#8C7853" stroke-width="6"/>
+  <rect x="30" y="30" width="540" height="780" rx="14" fill="none" stroke="#8C7853" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <rect x="54" y="88" width="492" height="460" rx="12" fill="none" stroke="#8C7853" stroke-width="3"/>
+  <rect x="150" y="34" width="300" height="36" rx="18" fill="#8C7853"/>
+  <text x="300" y="58" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="bold" fill="#FFFFFF" letter-spacing="2">КЛАССИЧЕСКАЯ</text>
+  <line x1="64" y1="588" x2="536" y2="588" stroke="#8C7853" stroke-width="2"/>
+  <text x="300" y="794" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#8C7853" letter-spacing="3">JEWISH HISTORY QUEST</text>
+</svg>

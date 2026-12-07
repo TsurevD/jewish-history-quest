@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" width="220" height="48">
+  <rect x="2" y="2" width="216" height="44" rx="22" fill="#1B4332" stroke="#95D5B2" stroke-width="2"/>
+  <circle cx="28" cy="24" r="10" fill="#95D5B2"/>
+  <path d="M23 24l3.5 3.5L34 20" fill="none" stroke="#1B4332" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="122" y="29" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF">АРХИВНОЕ ФОТО</text>
+</svg>
