@@ -58,6 +58,8 @@ function SelectPill({
   );
 }
 
+const PAGE_SIZE = 36;
+
 export function PersonalitiesCatalog({
   initialPersons,
   eras,
@@ -74,6 +76,7 @@ export function PersonalitiesCatalog({
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [sort, setSort] = useState<SortKey>("era_asc");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -355,12 +358,13 @@ export function PersonalitiesCatalog({
         </div>
       ) : viewMode === "list" ? (
         <div className="card-surface divide-y divide-[var(--color-border-warm)]/70 overflow-hidden rounded-3xl">
-          {filtered.map((person) => {
+          {filtered.slice(0, visibleCount).map((person) => {
             const rarityStyle = RARITY_STYLES[person.cardRarity] ?? RARITY_STYLES["Классическая"];
             return (
               <Link
                 key={person.id}
                 href={`/personalities/${person.id}`}
+                prefetch={false}
                 className="group flex items-center gap-4 px-4 py-3 transition-colors hover:bg-[var(--color-brass-soft)]/40 sm:px-5"
               >
                 <div className="w-12 shrink-0">
@@ -399,10 +403,10 @@ export function PersonalitiesCatalog({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filtered.map((person) => {
+          {filtered.slice(0, visibleCount).map((person) => {
             const rarityStyle = RARITY_STYLES[person.cardRarity] ?? RARITY_STYLES["Классическая"];
             return (
-              <Link key={person.id} href={`/personalities/${person.id}`} className="group flex flex-col">
+              <Link key={person.id} href={`/personalities/${person.id}`} prefetch={false} className="group flex flex-col">
                 <div className="relative transition-transform duration-300 [transition-timing-function:var(--ease-out-strong)] group-hover:-translate-y-1">
                   <PersonVisual
                     fullName={person.fullName}
@@ -437,6 +441,21 @@ export function PersonalitiesCatalog({
               </Link>
             );
           })}
+        </div>
+      )}
+
+      {visibleCount < filtered.length && (
+        <div className="flex flex-col items-center gap-2 pt-2">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+            className="btn-tactile rounded-full border border-[var(--color-border-warm)] bg-white px-6 py-2.5 text-sm font-semibold text-[var(--color-ink)] shadow-xs hover:border-[var(--color-brass)] hover:bg-[var(--color-parchment)]"
+          >
+            Показать ещё ({Math.min(PAGE_SIZE, filtered.length - visibleCount)} из {filtered.length - visibleCount})
+          </button>
+          <span className="text-xs text-[var(--color-ink-muted)]">
+            Показано {Math.min(visibleCount, filtered.length)} из {filtered.length}
+          </span>
         </div>
       )}
     </div>
