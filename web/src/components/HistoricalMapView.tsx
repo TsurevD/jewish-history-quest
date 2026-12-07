@@ -51,10 +51,10 @@ const BASE_H = 445;
 
 const PRESETS: Record<string, { label: string; cam: Camera }> = {
   world: { label: "Весь мир", cam: { cx: 515, cy: 175, zoom: 1 } },
-  europe_west: { label: "Зап. и Центр. Европа", cam: { cx: 525, cy: 108, zoom: 5.2 } },
-  europe_east: { label: "Вост. Европа", cam: { cx: 572, cy: 106, zoom: 5.0 } },
-  mediterranean: { label: "Средиземноморье и Восток", cam: { cx: 560, cy: 152, zoom: 3.6 } },
-  americas: { label: "Северная Америка", cam: { cx: 268, cy: 138, zoom: 3.4 } },
+  europe_west: { label: "Западная Европа", cam: { cx: 525, cy: 108, zoom: 5.2 } },
+  europe_east: { label: "Восточная Европа", cam: { cx: 572, cy: 106, zoom: 5.0 } },
+  mediterranean: { label: "Средиземноморье", cam: { cx: 560, cy: 152, zoom: 3.6 } },
+  americas: { label: "Сев. Америка", cam: { cx: 268, cy: 138, zoom: 3.4 } },
   asia: { label: "Азия и Океания", cam: { cx: 740, cy: 215, zoom: 2.1 } },
 };
 
@@ -400,13 +400,13 @@ export function HistoricalMapView({
     });
 
     // Pairwise screen-space repulsion pass so NO two circles ever touch or overlap!
-    for (let iter = 0; iter < 14; iter++) {
+    for (let iter = 0; iter < 18; iter++) {
       let moved = false;
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
           const a = nodes[i];
           const b = nodes[j];
-          const minGap = a.rPx + b.rPx + 4;
+          const minGap = a.rPx + b.rPx + 6;
           let dx = b.sx - a.sx;
           let dy = b.sy - a.sy;
           let dist = Math.hypot(dx, dy);
@@ -416,7 +416,7 @@ export function HistoricalMapView({
               dy = 0.3;
               dist = 1;
             }
-            const push = ((minGap - dist) / 2) * 0.85;
+            const push = ((minGap - dist) / 2) * 0.88;
             const ux = dx / dist;
             const uy = dy / dist;
             a.sx -= ux * push;
@@ -433,49 +433,6 @@ export function HistoricalMapView({
     return nodes.sort((a, b) => b.people.length - a.people.length);
   }, [citySites, camera.zoom, mapToStage]);
 
-  // Greedy collision-free city labels on the stage
-  const visibleLabels = useMemo(() => {
-    const allowedIds = new Set<string>();
-    const boxes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
-
-    // Reserve circle bounding boxes first so labels never draw across another pin!
-    for (const c of clusters) {
-      if (c.sx < -20 || c.sx > STAGE_W + 20 || c.sy < -20 || c.sy > STAGE_H + 20) continue;
-      boxes.push({
-        x1: c.sx - c.rPx - 2,
-        y1: c.sy - c.rPx - 2,
-        x2: c.sx + c.rPx + 2,
-        y2: c.sy + c.rPx + 2,
-      });
-    }
-
-    for (const c of clusters) {
-      if (c.sx < 24 || c.sx > STAGE_W - 90 || c.sy < 18 || c.sy > STAGE_H - 18) continue;
-      // At world zoom show major hubs (>=2 people) + selected; when zoomed >=2x show single-person cities too!
-      const isSelected = c.siteKeys.some((k) => selectedSiteKeys.includes(k));
-      if (camera.zoom < 1.8 && c.people.length < 2 && !isSelected) continue;
-
-      const labelW = Math.min(130, c.label.length * 6.4 + 10);
-      const labelH = 15;
-      const lx1 = c.sx + c.rPx + 5;
-      const ly1 = c.sy - labelH / 2;
-      const box = { x1: lx1, y1: ly1, x2: lx1 + labelW, y2: ly1 + labelH };
-
-      const collides = boxes.some(
-        (b) =>
-          box.x1 < b.x2 &&
-          box.x2 > b.x1 &&
-          box.y1 < b.y2 &&
-          box.y2 > b.y1
-      );
-      if (!collides) {
-        allowedIds.add(c.id);
-        boxes.push(box);
-      }
-    }
-    return allowedIds;
-  }, [clusters, camera.zoom, selectedSiteKeys]);
-
   const activeCluster = useMemo(() => {
     if (selectedSiteKeys.length > 0) {
       const exact = clusters.find((c) =>
@@ -485,6 +442,106 @@ export function HistoricalMapView({
     }
     return clusters[0] ?? null;
   }, [clusters, selectedSiteKeys]);
+
+  // Multi-direction collision-free city labels (right -> left -> bottom -> top)
+  const visibleLabels = useMemo(() => {
+    type LabelSide = "right" | "left" | "bottom" | "top";
+    const placements = new Map<string, LabelSide>();
+    const boxes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+
+    // Reserve circle bounding boxes first so labels NEVER draw across another pin!
+    for (const c of clusters) {
+      if (c.sx < -20 || c.sx > STAGE_W + 20 || c.sy < -20 || c.sy > STAGE_H + 20) continue;
+      boxes.push({
+        x1: c.sx - c.rPx - 3,
+        y1: c.sy - c.rPx - 3,
+        x2: c.sx + c.rPx + 3,
+        y2: c.sy + c.rPx + 3,
+      });
+    }
+
+    // Prioritize activeCluster first so the selected pin gets first choice of non-colliding side
+    const ordered = activeCluster
+      ? [activeCluster, ...clusters.filter((c) => c.id !== activeCluster.id)]
+      : clusters;
+
+    for (const c of ordered) {
+      if (c.sx < 18 || c.sx > STAGE_W - 18 || c.sy < 16 || c.sy > STAGE_H - 16) continue;
+      const isSelected = activeCluster?.id === c.id;
+      if (camera.zoom < 1.8 && c.people.length < 2 && !isSelected) continue;
+
+      const charW = isSelected ? 6.8 : 6.3;
+      const labelW = Math.min(138, c.label.length * charW + 10);
+      const labelH = 15;
+
+      const candidates: Array<{
+        side: LabelSide;
+        box: { x1: number; y1: number; x2: number; y2: number };
+      }> = [
+        {
+          side: "right",
+          box: {
+            x1: c.sx + c.rPx + 5,
+            y1: c.sy - labelH / 2,
+            x2: c.sx + c.rPx + 5 + labelW,
+            y2: c.sy + labelH / 2,
+          },
+        },
+        {
+          side: "left",
+          box: {
+            x1: c.sx - c.rPx - 5 - labelW,
+            y1: c.sy - labelH / 2,
+            x2: c.sx - c.rPx - 5,
+            y2: c.sy + labelH / 2,
+          },
+        },
+        {
+          side: "bottom",
+          box: {
+            x1: c.sx - labelW / 2,
+            y1: c.sy + c.rPx + 4,
+            x2: c.sx + labelW / 2,
+            y2: c.sy + c.rPx + 4 + labelH,
+          },
+        },
+        {
+          side: "top",
+          box: {
+            x1: c.sx - labelW / 2,
+            y1: c.sy - c.rPx - 4 - labelH,
+            x2: c.sx + labelW / 2,
+            y2: c.sy - c.rPx - 4,
+          },
+        },
+      ];
+
+      for (const cand of candidates) {
+        const { box, side } = cand;
+        if (
+          box.x1 < 8 ||
+          box.x2 > STAGE_W - 8 ||
+          box.y1 < 6 ||
+          box.y2 > STAGE_H - 6
+        ) {
+          continue;
+        }
+        const collides = boxes.some(
+          (b) =>
+            box.x1 < b.x2 &&
+            box.x2 > b.x1 &&
+            box.y1 < b.y2 &&
+            box.y2 > b.y1
+        );
+        if (!collides) {
+          placements.set(c.id, side);
+          boxes.push(box);
+          break;
+        }
+      }
+    }
+    return placements;
+  }, [clusters, camera.zoom, activeCluster]);
 
   const hoveredCluster = useMemo(
     () => clusters.find((c) => c.id === hoveredClusterId) ?? null,
@@ -633,13 +690,13 @@ export function HistoricalMapView({
       <div className="card-surface rounded-3xl p-4 sm:p-5">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           {/* Region Camera Pills */}
-          <div className="fade-x no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {Object.entries(PRESETS).map(([key, cfg]) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => applyPreset(key)}
-                className={`btn-tactile shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                className={`btn-tactile shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${
                   activePreset === key
                     ? "bg-[var(--color-ink)] text-white shadow-xs"
                     : "bg-[var(--color-parchment)] text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment-deep)] hover:text-[var(--color-ink)]"
@@ -1025,7 +1082,6 @@ export function HistoricalMapView({
                   const isSelected = activeCluster?.id === cluster.id;
                   const isHovered = hoveredClusterId === cluster.id;
                   const n = cluster.people.length;
-                  const showLabel = visibleLabels.has(cluster.id) || isSelected;
 
                   return (
                     <g
@@ -1082,27 +1138,54 @@ export function HistoricalMapView({
                       ) : (
                         <circle r="2.2" fill="#FFFFFF" opacity="0.9" />
                       )}
-
-                      {/* Crisp Haloed City Name Label */}
-                      {showLabel && (
-                        <text
-                          x={cluster.rPx + 5}
-                          y="0.5"
-                          dominantBaseline="central"
-                          fontSize={isSelected ? "11.5" : "10.5"}
-                          fontWeight={isSelected ? "700" : "600"}
-                          fill="#0F1D30"
-                          stroke="#F8F5EC"
-                          strokeWidth="3.2"
-                          paintOrder="stroke"
-                          pointerEvents="none"
-                        >
-                          {cluster.label}
-                        </text>
-                      )}
                     </g>
                   );
                 })}
+
+                {/* Top-Layer Collision-Free Haloed City Labels */}
+                <g pointerEvents="none">
+                  {clusters.map((cluster) => {
+                    const side = visibleLabels.get(cluster.id);
+                    if (!side) return null;
+                    const isSelected = activeCluster?.id === cluster.id;
+                    const lx =
+                      side === "right"
+                        ? cluster.sx + cluster.rPx + 5
+                        : side === "left"
+                          ? cluster.sx - cluster.rPx - 5
+                          : cluster.sx;
+                    const ly =
+                      side === "bottom"
+                        ? cluster.sy + cluster.rPx + 11
+                        : side === "top"
+                          ? cluster.sy - cluster.rPx - 9
+                          : cluster.sy + 0.5;
+                    const anchor =
+                      side === "right"
+                        ? "start"
+                        : side === "left"
+                          ? "end"
+                          : "middle";
+
+                    return (
+                      <text
+                        key={`lbl-${cluster.id}`}
+                        x={lx.toFixed(1)}
+                        y={ly.toFixed(1)}
+                        textAnchor={anchor}
+                        dominantBaseline="central"
+                        fontSize={isSelected ? "11.5" : "10.5"}
+                        fontWeight={isSelected ? "700" : "600"}
+                        fill="#0F1D30"
+                        stroke="#F8F5EC"
+                        strokeWidth="3.2"
+                        paintOrder="stroke"
+                      >
+                        {cluster.label}
+                      </text>
+                    );
+                  })}
+                </g>
 
                 {/* Route Step Medallions on top */}
                 {routeStops.map((stop) => (
