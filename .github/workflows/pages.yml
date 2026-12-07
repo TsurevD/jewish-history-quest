@@ -1,0 +1,59 @@
+name: Deploy Static App to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Assemble static site
+        run: |
+          mkdir -p _site/app _site/assets/derived _site/assets/originals
+          cp -r app/. _site/app/
+          cp -r assets/derived/webp _site/assets/derived/webp
+          [ -d assets/originals/character_cards ] && cp -r assets/originals/character_cards _site/assets/originals/character_cards || true
+          [ -d assets/originals/game_assets ] && cp -r assets/originals/game_assets _site/assets/originals/game_assets || true
+          cat > _site/index.html << 'EOF'
+          <!DOCTYPE html>
+          <html lang="ru">
+          <head>
+            <meta charset="UTF-8" />
+            <meta http-equiv="refresh" content="0; url=./app/" />
+            <title>Код цивилизации — Jewish History Quiz</title>
+          </head>
+          <body>
+            <p>Переход к приложению… <a href="./app/">Открыть «Код цивилизации»</a></p>
+          </body>
+          </html>
+          EOF
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
