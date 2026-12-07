@@ -10,14 +10,17 @@ import {
   persons,
   personGameMetadata,
   riddles,
+  quests,
   visualAssets,
   quizNightPacks,
   contentAuditLogs,
 } from "../db";
+import { parsePilotQuestsFromMarkdown } from "./quest-parser";
 
 export interface ImportSummary {
   personsImported: number;
   riddlesImported: number;
+  questsImported: number;
   visualAssetsImported: number;
   quizNightPacksImported: number;
   publicationStatus: "draft" | "published";
@@ -187,12 +190,15 @@ export function importCoreDatasets(options?: {
     return {
       personsImported: 0,
       riddlesImported: 0,
+      questsImported: 0,
       visualAssetsImported: 0,
       quizNightPacksImported: 0,
       publicationStatus: "draft",
       validationErrors,
     };
   }
+
+  const parsedQuests = parsePilotQuestsFromMarkdown();
 
   // Atomic SQLite transaction
   const sqlite = getSqlite();
@@ -396,6 +402,47 @@ export function importCoreDatasets(options?: {
     }
 
     const qnPubStatus = publishVerified ? "published" : "draft";
+    for (const q of parsedQuests) {
+      db.insert(quests)
+        .values({
+          questId: q.questId,
+          questNumber: q.questNumber,
+          title: q.title,
+          personId: q.personId,
+          intro: q.intro,
+          situation: q.situation,
+          riddle: q.riddle,
+          hintsJson: JSON.stringify(q.hints),
+          optionsJson: JSON.stringify(q.options),
+          correctOptionIndex: q.correctOptionIndex,
+          correctAnswer: q.correctAnswer,
+          explanation: q.explanation,
+          littleKnownFact: q.littleKnownFact,
+          originConfirmation: q.originConfirmation,
+          difficulty: q.difficulty,
+          publicationStatus: qnPubStatus,
+        })
+        .onConflictDoUpdate({
+          target: quests.questId,
+          set: {
+            title: q.title,
+            personId: q.personId,
+            intro: q.intro,
+            situation: q.situation,
+            riddle: q.riddle,
+            hintsJson: JSON.stringify(q.hints),
+            optionsJson: JSON.stringify(q.options),
+            correctOptionIndex: q.correctOptionIndex,
+            correctAnswer: q.correctAnswer,
+            explanation: q.explanation,
+            littleKnownFact: q.littleKnownFact,
+            originConfirmation: q.originConfirmation,
+            difficulty: q.difficulty,
+          },
+        })
+        .run();
+    }
+
     db.insert(quizNightPacks)
       .values({
         quizId: rawQuizNight.quiz_id,
@@ -431,7 +478,7 @@ export function importCoreDatasets(options?: {
         action: publishVerified ? "publish" : "import_draft",
         entityType: "batch",
         entityId: "batch_01",
-        summary: `Validated & imported ${rawPersons.length} persons, ${riddlesCount} riddles, ${rawVisuals.length} visual assets, 1 quiz_night pack (publishVerified=${publishVerified}).`,
+        summary: `Validated & imported ${rawPersons.length} persons, ${riddlesCount} riddles, ${parsedQuests.length} quests, ${rawVisuals.length} visual assets, 1 quiz_night pack (publishVerified=${publishVerified}).`,
         createdAt: now,
       })
       .run();
@@ -442,6 +489,7 @@ export function importCoreDatasets(options?: {
   return {
     personsImported: rawPersons.length,
     riddlesImported: riddlesCount,
+    questsImported: parsedQuests.length,
     visualAssetsImported: rawVisuals.length,
     quizNightPacksImported: 1,
     publicationStatus: publishVerified ? "published" : "draft",
