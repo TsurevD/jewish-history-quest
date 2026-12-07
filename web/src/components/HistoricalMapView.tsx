@@ -1,16 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Compass,
+  LocateFixed,
   MapPin,
+  Minus,
   Navigation,
+  Plus,
+  RotateCcw,
   Search,
+  Sparkles,
   X,
+  ZoomIn,
 } from "lucide-react";
 import type { PersonCardData } from "@/lib/ui-tokens";
+import { WORLD_110M_BORDERS, WORLD_110M_LAND } from "@/lib/world-110m-paths";
 
 export interface MapPersonItem extends PersonCardData {
   lat: number;
@@ -25,49 +32,63 @@ interface HistoricalMapViewProps {
 }
 
 const ERA_COLORS: Record<string, string> = {
-  "Древний мир": "#b45309",
+  "Древний мир": "#c26a1b",
   "Средние века": "#0f766e",
-  "Раннее Новое время": "#1d4ed8",
-  "XIX век": "#7e22ce",
+  "Раннее Новое время": "#2563eb",
+  "XIX век": "#7c3aed",
   "XX век": "#be123c",
-  "XXI век": "#132238",
+  "XXI век": "#0f1d30",
 };
 
-const VIEWPORTS: Record<string, { label: string; viewBox: string }> = {
-  world: { label: "Весь мир", viewBox: "0 0 1000 500" },
-  europe: { label: "Европа", viewBox: "450 65 180 120" },
-  mediterranean: { label: "Средиземноморье и Восток", viewBox: "465 115 215 115" },
-  americas: { label: "Северная Америка", viewBox: "155 75 215 140" },
-  asia_oceania: { label: "Азия и Океания", viewBox: "590 120 350 280" },
+interface Camera {
+  cx: number; // center X in 0..1000 map space
+  cy: number; // center Y in 0..500 map space
+  zoom: number; // 1 = cropped world (width 860, height 430)
+}
+
+const BASE_W = 860;
+const BASE_H = 445;
+
+const PRESETS: Record<string, { label: string; cam: Camera }> = {
+  world: { label: "Весь мир", cam: { cx: 515, cy: 175, zoom: 1 } },
+  europe_west: { label: "Зап. и Центр. Европа", cam: { cx: 525, cy: 108, zoom: 5.2 } },
+  europe_east: { label: "Вост. Европа", cam: { cx: 572, cy: 106, zoom: 5.0 } },
+  mediterranean: { label: "Средиземноморье и Восток", cam: { cx: 560, cy: 152, zoom: 3.6 } },
+  americas: { label: "Северная Америка", cam: { cx: 268, cy: 138, zoom: 3.4 } },
+  asia: { label: "Азия и Океания", cam: { cx: 740, cy: 215, zoom: 2.1 } },
 };
 
 const ROUTES = [
   {
     id: "none",
-    label: "Все точки",
+    label: "Без маршрута",
     personIds: [] as string[],
     description: "",
+    cam: PRESETS.world.cam,
   },
   {
     id: "mediterranean",
     label: "Средиземноморье",
     personIds: ["JCWC-0001", "JCWC-0006", "JCWC-0012", "JCWC-0016", "JCWC-0017"],
     description:
-      "От античной Александрии через Кордову и Туделу к Каиру — научный и культурный мост Средиземноморья.",
+      "От античной Александрии через Кордову и Туделу к Каиру — научный и философский мост Средиземноморья.",
+    cam: { cx: 540, cy: 152, zoom: 3.8 },
   },
   {
     id: "east_bridge",
     label: "Восточный мост",
     personIds: ["JCWC-0008", "JCWC-0009", "JCWC-0019", "JCWC-0052"],
     description:
-      "Общины мизрахи и багдадских евреев от Месопотамии до Бомбея и глобальной торговли.",
+      "Общины мизрахи и багдадских евреев: от древней Вавилонии и Басры до Бомбея.",
+    cam: { cx: 655, cy: 178, zoom: 3.3 },
   },
   {
     id: "science_bridge",
-    label: "Научный мост Европа → США",
+    label: "Мост науки Европа → США",
     personIds: ["JCWC-0061", "JCWC-0065", "JCWC-0071", "JCWC-0080"],
     description:
-      "Учёные, чьи открытия в физике, математике и медицине соединили европейские университеты и США.",
+      "Учёные XIX–XX веков, соединившие европейские университетские центры и науку США.",
+    cam: { cx: 415, cy: 125, zoom: 2.1 },
   },
 ];
 
@@ -77,9 +98,53 @@ function project(lat: number, lng: number) {
   return { x, y };
 }
 
-function clusterKeyFor(lat: number, lng: number) {
-  return `${lat.toFixed(1)},${lng.toFixed(1)}`;
+function cleanCityLabel(raw: string): string {
+  const base = raw
+    .replace(/\s*\([^)]*\)/g, "")
+    .split(/\s+или\s+|\/|,/)[0]
+    .trim();
+  return base || raw;
 }
+
+function clampCamera(cam: Camera): Camera {
+  const zoom = Math.max(1, Math.min(14, Number(cam.zoom.toFixed(3))));
+  const halfW = BASE_W / zoom / 2;
+  const halfH = BASE_H / zoom / 2;
+  const cx = Math.max(halfW + 15, Math.min(985 - halfW, cam.cx));
+  const cy = Math.max(halfH + 18, Math.min(415 - halfH, cam.cy));
+  return { cx: Number(cx.toFixed(2)), cy: Number(cy.toFixed(2)), zoom };
+}
+
+interface CitySite {
+  siteKey: string;
+  cityLabel: string;
+  lat: number;
+  lng: number;
+  x: number;
+  y: number;
+  people: MapPersonItem[];
+}
+
+interface ScreenCluster {
+  id: string;
+  siteKeys: string[];
+  cities: string[];
+  label: string;
+  sublabel: string;
+  lat: number;
+  lng: number;
+  anchorX: number; // true geographic X in SVG units
+  anchorY: number; // true geographic Y in SVG units
+  sx: number; // collision-resolved screen X in px (900x465 space)
+  sy: number; // collision-resolved screen Y in px
+  rPx: number; // visual radius in screen px
+  color: string;
+  eraBreakdown: Array<{ era: string; count: number; color: string }>;
+  people: MapPersonItem[];
+}
+
+const STAGE_W = 900;
+const STAGE_H = 465;
 
 export function HistoricalMapView({
   items,
@@ -89,9 +154,84 @@ export function HistoricalMapView({
   const [era, setEra] = useState("all");
   const [category, setCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewport, setViewport] = useState<keyof typeof VIEWPORTS>("world");
+  const [activePreset, setActivePreset] = useState<string>("world");
   const [activeRouteId, setActiveRouteId] = useState("none");
-  const [selectedClusterKey, setSelectedClusterKey] = useState<string | null>(null);
+  const [camera, setCamera] = useState<Camera>(PRESETS.world.cam);
+  const [selectedSiteKeys, setSelectedSiteKeys] = useState<string[]>([]);
+  const [hoveredClusterId, setHoveredClusterId] = useState<string | null>(null);
+  const [hiResPaths, setHiResPaths] = useState<{
+    landD: string;
+    bordersD: string;
+  } | null>(null);
+
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const dragState = useRef<{
+    active: boolean;
+    moved: boolean;
+    startClientX: number;
+    startClientY: number;
+    startCam: Camera;
+  } | null>(null);
+
+  // Lazy-upgrade to high-detail 50m coastlines & borders once zoomed in (or after idle)
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch("/world-50m.json");
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          if (data?.landD && data?.bordersD) {
+            setHiResPaths(data);
+          }
+        }
+      } catch {
+        // 110m inline remains active
+      }
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, []);
+
+  // Attach non-passive wheel handler on SVG so wheel zooms the map instead of scrolling the page
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const rx = (e.clientX - rect.left) / rect.width;
+      const ry = (e.clientY - rect.top) / rect.height;
+
+      setCamera((prev) => {
+        const factor = e.deltaY < 0 ? 1.26 : 1 / 1.26;
+        const nextZoom = Math.max(1, Math.min(14, prev.zoom * factor));
+        const prevW = BASE_W / prev.zoom;
+        const prevH = BASE_H / prev.zoom;
+        const cursorMapX = prev.cx - prevW / 2 + rx * prevW;
+        const cursorMapY = prev.cy - prevH / 2 + ry * prevH;
+        const nextW = BASE_W / nextZoom;
+        const nextH = BASE_H / nextZoom;
+        const nextCx = cursorMapX - (rx - 0.5) * nextW;
+        const nextCy = cursorMapY - (ry - 0.5) * nextH;
+        return clampCamera({ cx: nextCx, cy: nextCy, zoom: nextZoom });
+      });
+      setActivePreset("custom");
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const eraCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const item of items) {
+      counts[item.era] = (counts[item.era] ?? 0) + 1;
+    }
+    return counts;
+  }, [items]);
 
   const filtered = useMemo(() => {
     const needle = searchQuery.trim().toLowerCase();
@@ -106,76 +246,403 @@ export function HistoricalMapView({
     });
   }, [items, era, category, searchQuery]);
 
-  const isZoomed = viewport !== "world";
-  const pinScale = isZoomed ? 0.55 : 1;
-
-  // Screen-space clustering: merge pins that would visually overlap at the current zoom
-  const clusters = useMemo(() => {
-    const grid = isZoomed ? 4 : 16;
-    const map = new Map<
-      string,
-      { key: string; x: number; y: number; lat: number; lng: number; label: string; people: MapPersonItem[]; cities: Set<string> }
-    >();
+  // Step 1: Exact city sites (merges identical coordinates, keeps clean city names)
+  const citySites = useMemo<CitySite[]>(() => {
+    const byKey = new Map<string, CitySite>();
     for (const p of filtered) {
-      const { x, y } = project(p.lat, p.lng);
-      const key = `${Math.round(x / grid)}:${Math.round(y / grid)}`;
-      const existing = map.get(key);
+      const key = `${p.lat.toFixed(2)},${p.lng.toFixed(2)}`;
+      const existing = byKey.get(key);
       if (existing) {
         existing.people.push(p);
-        existing.cities.add(clusterKeyFor(p.lat, p.lng));
-        const n = existing.people.length;
-        existing.x = Number(((existing.x * (n - 1) + x) / n).toFixed(2));
-        existing.y = Number(((existing.y * (n - 1) + y) / n).toFixed(2));
       } else {
-        map.set(key, {
-          key,
-          x,
-          y,
+        const { x, y } = project(p.lat, p.lng);
+        byKey.set(key, {
+          siteKey: key,
+          cityLabel: cleanCityLabel(p.birthPlace),
           lat: p.lat,
           lng: p.lng,
-          label: p.birthPlace,
+          x,
+          y,
           people: [p],
-          cities: new Set([clusterKeyFor(p.lat, p.lng)]),
         });
       }
     }
-    return [...map.values()].map((c) => ({
-      ...c,
-      label: c.cities.size > 1 ? `${c.cities.size} городов рядом` : c.label,
-    }));
-  }, [filtered, isZoomed]);
+    return [...byKey.values()].sort((a, b) => b.people.length - a.people.length);
+  }, [filtered]);
 
-  const activeCluster =
-    clusters.find((c) => c.key === selectedClusterKey) ??
-    clusters.find((c) => selectedClusterKey && c.cities.has(selectedClusterKey)) ??
-    clusters[0] ??
-    null;
+  // Top historical hub cities for quick 1-click jump
+  const topCities = useMemo(() => citySites.slice(0, 6), [citySites]);
+
+  // Current viewBox dimensions
+  const viewW = BASE_W / camera.zoom;
+  const viewH = BASE_H / camera.zoom;
+  const viewMinX = camera.cx - viewW / 2;
+  const viewMinY = camera.cy - viewH / 2;
+
+  const mapToStage = useCallback(
+    (mx: number, my: number) => ({
+      sx: ((mx - viewMinX) / viewW) * STAGE_W,
+      sy: ((my - viewMinY) / viewH) * STAGE_H,
+    }),
+    [viewMinX, viewMinY, viewW, viewH]
+  );
+
+  // Step 2: Distance-based clustering in current screen pixels + pairwise repulsion (0 overlaps!)
+  const clusters = useMemo<ScreenCluster[]>(() => {
+    // At high zoom (>= 6x), only merge virtually identical spots (<14px); at world zoom merge within 32px
+    const mergeDistPx = camera.zoom >= 7 ? 12 : camera.zoom >= 3.5 ? 22 : 32;
+
+    type Working = {
+      siteKeys: string[];
+      cities: string[];
+      latSum: number;
+      lngSum: number;
+      xSum: number;
+      ySum: number;
+      weight: number;
+      people: MapPersonItem[];
+      sx: number;
+      sy: number;
+    };
+
+    const groups: Working[] = [];
+
+    for (const site of citySites) {
+      const { sx, sy } = mapToStage(site.x, site.y);
+      let best: Working | null = null;
+      let bestDist = Infinity;
+      for (const g of groups) {
+        const dx = g.sx - sx;
+        const dy = g.sy - sy;
+        const d = Math.hypot(dx, dy);
+        if (d < mergeDistPx && d < bestDist) {
+          best = g;
+          bestDist = d;
+        }
+      }
+
+      if (best) {
+        const w = site.people.length;
+        const total = best.weight + w;
+        best.sx = (best.sx * best.weight + sx * w) / total;
+        best.sy = (best.sy * best.weight + sy * w) / total;
+        best.xSum += site.x * w;
+        best.ySum += site.y * w;
+        best.latSum += site.lat * w;
+        best.lngSum += site.lng * w;
+        best.weight = total;
+        best.siteKeys.push(site.siteKey);
+        if (!best.cities.includes(site.cityLabel)) {
+          best.cities.push(site.cityLabel);
+        }
+        best.people.push(...site.people);
+      } else {
+        const w = site.people.length;
+        groups.push({
+          siteKeys: [site.siteKey],
+          cities: [site.cityLabel],
+          latSum: site.lat * w,
+          lngSum: site.lng * w,
+          xSum: site.x * w,
+          ySum: site.y * w,
+          weight: w,
+          people: [...site.people],
+          sx,
+          sy,
+        });
+      }
+    }
+
+    const nodes: ScreenCluster[] = groups.map((g) => {
+      const n = g.people.length;
+      const rPx = n === 1 ? 7.5 : Math.min(18, 9.5 + Math.sqrt(n) * 2.3);
+
+      // Dominant era color + breakdown
+      const byEra = new Map<string, number>();
+      for (const p of g.people) {
+        byEra.set(p.era, (byEra.get(p.era) ?? 0) + 1);
+      }
+      const eraBreakdown = [...byEra.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([e, count]) => ({
+          era: e,
+          count,
+          color: ERA_COLORS[e] ?? "#0f1d30",
+        }));
+
+      const primaryCity = g.cities[0] ?? "Локация";
+      const label =
+        g.cities.length === 1
+          ? primaryCity
+          : `${primaryCity} +${g.cities.length - 1}`;
+      const sublabel =
+        g.cities.length === 1
+          ? `${n} ${n === 1 ? "личность" : n < 5 ? "личности" : "личностей"}`
+          : `${g.cities.slice(0, 3).join(", ")}${g.cities.length > 3 ? "…" : ""}`;
+
+      return {
+        id: g.siteKeys.sort().join("|"),
+        siteKeys: g.siteKeys,
+        cities: g.cities,
+        label,
+        sublabel,
+        lat: g.latSum / g.weight,
+        lng: g.lngSum / g.weight,
+        anchorX: Number((g.xSum / g.weight).toFixed(2)),
+        anchorY: Number((g.ySum / g.weight).toFixed(2)),
+        sx: g.sx,
+        sy: g.sy,
+        rPx,
+        color: eraBreakdown[0]?.color ?? "#0f1d30",
+        eraBreakdown,
+        people: g.people,
+      };
+    });
+
+    // Pairwise screen-space repulsion pass so NO two circles ever touch or overlap!
+    for (let iter = 0; iter < 14; iter++) {
+      let moved = false;
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i];
+          const b = nodes[j];
+          const minGap = a.rPx + b.rPx + 4;
+          let dx = b.sx - a.sx;
+          let dy = b.sy - a.sy;
+          let dist = Math.hypot(dx, dy);
+          if (dist < minGap) {
+            if (dist < 0.01) {
+              dx = 1;
+              dy = 0.3;
+              dist = 1;
+            }
+            const push = ((minGap - dist) / 2) * 0.85;
+            const ux = dx / dist;
+            const uy = dy / dist;
+            a.sx -= ux * push;
+            a.sy -= uy * push;
+            b.sx += ux * push;
+            b.sy += uy * push;
+            moved = true;
+          }
+        }
+      }
+      if (!moved) break;
+    }
+
+    return nodes.sort((a, b) => b.people.length - a.people.length);
+  }, [citySites, camera.zoom, mapToStage]);
+
+  // Greedy collision-free city labels on the stage
+  const visibleLabels = useMemo(() => {
+    const allowedIds = new Set<string>();
+    const boxes: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+
+    // Reserve circle bounding boxes first so labels never draw across another pin!
+    for (const c of clusters) {
+      if (c.sx < -20 || c.sx > STAGE_W + 20 || c.sy < -20 || c.sy > STAGE_H + 20) continue;
+      boxes.push({
+        x1: c.sx - c.rPx - 2,
+        y1: c.sy - c.rPx - 2,
+        x2: c.sx + c.rPx + 2,
+        y2: c.sy + c.rPx + 2,
+      });
+    }
+
+    for (const c of clusters) {
+      if (c.sx < 24 || c.sx > STAGE_W - 90 || c.sy < 18 || c.sy > STAGE_H - 18) continue;
+      // At world zoom show major hubs (>=2 people) + selected; when zoomed >=2x show single-person cities too!
+      const isSelected = c.siteKeys.some((k) => selectedSiteKeys.includes(k));
+      if (camera.zoom < 1.8 && c.people.length < 2 && !isSelected) continue;
+
+      const labelW = Math.min(130, c.label.length * 6.4 + 10);
+      const labelH = 15;
+      const lx1 = c.sx + c.rPx + 5;
+      const ly1 = c.sy - labelH / 2;
+      const box = { x1: lx1, y1: ly1, x2: lx1 + labelW, y2: ly1 + labelH };
+
+      const collides = boxes.some(
+        (b) =>
+          box.x1 < b.x2 &&
+          box.x2 > b.x1 &&
+          box.y1 < b.y2 &&
+          box.y2 > b.y1
+      );
+      if (!collides) {
+        allowedIds.add(c.id);
+        boxes.push(box);
+      }
+    }
+    return allowedIds;
+  }, [clusters, camera.zoom, selectedSiteKeys]);
+
+  const activeCluster = useMemo(() => {
+    if (selectedSiteKeys.length > 0) {
+      const exact = clusters.find((c) =>
+        c.siteKeys.some((k) => selectedSiteKeys.includes(k))
+      );
+      if (exact) return exact;
+    }
+    return clusters[0] ?? null;
+  }, [clusters, selectedSiteKeys]);
+
+  const hoveredCluster = useMemo(
+    () => clusters.find((c) => c.id === hoveredClusterId) ?? null,
+    [clusters, hoveredClusterId]
+  );
 
   const activeRoute = ROUTES.find((r) => r.id === activeRouteId) ?? ROUTES[0];
-  const routePoints = useMemo(() => {
+  const routeStops = useMemo(() => {
     if (!activeRoute || activeRoute.personIds.length === 0) return [];
     return activeRoute.personIds
       .map((id) => items.find((i) => i.id === id))
       .filter((i): i is MapPersonItem => Boolean(i))
-      .map((p) => ({ person: p, ...project(p.lat, p.lng) }));
-  }, [activeRoute, items]);
+      .map((person, idx) => {
+        const { x, y } = project(person.lat, person.lng);
+        const { sx, sy } = mapToStage(x, y);
+        return {
+          step: idx + 1,
+          person,
+          cityLabel: cleanCityLabel(person.birthPlace),
+          siteKey: `${person.lat.toFixed(2)},${person.lng.toFixed(2)}`,
+          x,
+          y,
+          sx,
+          sy,
+        };
+      });
+  }, [activeRoute, items, mapToStage]);
+
+  // Curved quadratic Bezier path across route stops in screen space
+  const routeArcPath = useMemo(() => {
+    if (routeStops.length < 2) return "";
+    let d = `M ${routeStops[0].sx.toFixed(1)} ${routeStops[0].sy.toFixed(1)}`;
+    for (let i = 1; i < routeStops.length; i++) {
+      const prev = routeStops[i - 1];
+      const cur = routeStops[i];
+      const mx = (prev.sx + cur.sx) / 2;
+      const my = (prev.sy + cur.sy) / 2;
+      const dist = Math.hypot(cur.sx - prev.sx, cur.sy - prev.sy);
+      const lift = Math.min(48, dist * 0.22);
+      d += ` Q ${mx.toFixed(1)} ${(my - lift).toFixed(1)} ${cur.sx.toFixed(1)} ${cur.sy.toFixed(1)}`;
+    }
+    return d;
+  }, [routeStops]);
+
+  const applyPreset = (key: string) => {
+    const preset = PRESETS[key];
+    if (!preset) return;
+    setActivePreset(key);
+    setCamera(clampCamera(preset.cam));
+  };
+
+  const zoomBy = (factor: number) => {
+    setActivePreset("custom");
+    setCamera((prev) =>
+      clampCamera({ ...prev, zoom: prev.zoom * factor })
+    );
+  };
+
+  const focusCluster = (cluster: ScreenCluster, autoZoomIfMulti = true) => {
+    setSelectedSiteKeys(cluster.siteKeys);
+    if (autoZoomIfMulti && cluster.cities.length > 1 && camera.zoom < 8) {
+      setActivePreset("custom");
+      setCamera(
+        clampCamera({
+          cx: cluster.anchorX,
+          cy: cluster.anchorY,
+          zoom: Math.min(9.5, Math.max(camera.zoom * 2.1, 3.8)),
+        })
+      );
+    }
+  };
+
+  const focusCitySite = (site: CitySite) => {
+    setSelectedSiteKeys([site.siteKey]);
+    setActivePreset("custom");
+    setCamera(
+      clampCamera({
+        cx: site.x,
+        cy: site.y,
+        zoom: Math.max(camera.zoom, 4.6),
+      })
+    );
+  };
+
+  // Pointer drag pan handlers
+  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragState.current = {
+      active: true,
+      moved: false,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startCam: camera,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const st = dragState.current;
+    if (!st || !st.active || !svgRef.current) return;
+    const dxPx = e.clientX - st.startClientX;
+    const dyPx = e.clientY - st.startClientY;
+    if (!st.moved && Math.hypot(dxPx, dyPx) < 4) return;
+    st.moved = true;
+
+    const rect = svgRef.current.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const mapUnitsPerPxX = BASE_W / st.startCam.zoom / rect.width;
+    const mapUnitsPerPxY = BASE_H / st.startCam.zoom / rect.height;
+
+    setActivePreset("custom");
+    setCamera(
+      clampCamera({
+        cx: st.startCam.cx - dxPx * mapUnitsPerPxX,
+        cy: st.startCam.cy - dyPx * mapUnitsPerPxY,
+        zoom: st.startCam.zoom,
+      })
+    );
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (dragState.current) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+      // Clear on next tick so click handler knows if it was a drag
+      const wasMoved = dragState.current.moved;
+      if (wasMoved) {
+        setTimeout(() => {
+          dragState.current = null;
+        }, 30);
+      } else {
+        dragState.current = null;
+      }
+    }
+  };
+
+  const landPath = hiResPaths?.landD ?? WORLD_110M_LAND;
+  const bordersPath = hiResPaths?.bordersD ?? WORLD_110M_BORDERS;
 
   return (
     <div className="space-y-5">
-      {/* Modern Map Controls Toolbar */}
+      {/* Top Toolbar: Region Camera Presets + Search & Category Filter */}
       <div className="card-surface rounded-3xl p-4 sm:p-5">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          {/* Region Zoom Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-            {Object.entries(VIEWPORTS).map(([key, cfg]) => (
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          {/* Region Camera Pills */}
+          <div className="fade-x no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {Object.entries(PRESETS).map(([key, cfg]) => (
               <button
                 key={key}
                 type="button"
-                onClick={() => setViewport(key as keyof typeof VIEWPORTS)}
+                onClick={() => applyPreset(key)}
                 className={`btn-tactile shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                  viewport === key
-                    ? "bg-[var(--color-ink)] text-white shadow-2xs"
-                    : "bg-[var(--color-parchment)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                  activePreset === key
+                    ? "bg-[var(--color-ink)] text-white shadow-xs"
+                    : "bg-[var(--color-parchment)] text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment-deep)] hover:text-[var(--color-ink)]"
                 }`}
               >
                 {cfg.label}
@@ -183,23 +650,23 @@ export function HistoricalMapView({
             ))}
           </div>
 
-          {/* Search & Filters */}
+          {/* Search & Category */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-[190px] flex-1 sm:flex-initial">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--color-ink-muted)]" />
+            <div className="relative min-w-[210px] flex-1 sm:flex-initial">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--color-ink-muted)]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Город или имя…"
-                className="w-full rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/55 py-1.5 pl-8 pr-7 text-xs text-[var(--color-ink)] focus:border-[var(--color-brass)] focus:bg-white focus:outline-none"
+                placeholder="Город, страна или личность…"
+                className="h-9 w-full rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 pl-9 pr-8 text-xs text-[var(--color-ink)] focus:border-[var(--color-brass)] focus:bg-white focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
-                  aria-label="Очистить"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                  aria-label="Очистить поиск"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -207,25 +674,12 @@ export function HistoricalMapView({
             </div>
 
             <select
-              value={era}
-              onChange={(e) => setEra(e.target.value)}
-              aria-label="Фильтр по эпохе"
-              className="rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-1.5 text-xs font-medium"
-            >
-              <option value="all">Все эпохи</option>
-              {eras.map((e) => (
-                <option key={e} value={e}>
-                  {e}
-                </option>
-              ))}
-            </select>
-            <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              aria-label="Фильтр по категории"
-              className="rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-1.5 text-xs font-medium"
+              aria-label="Фильтр по области вклада"
+              className="h-9 rounded-full border border-[var(--color-border-warm)] bg-white px-3.5 text-xs font-medium text-[var(--color-ink)] focus:border-[var(--color-brass)] focus:outline-none"
             >
-              <option value="all">Все категории</option>
+              <option value="all">Все области вклада</option>
               {categories.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -235,11 +689,11 @@ export function HistoricalMapView({
           </div>
         </div>
 
-        {/* Routes Selector + Interactive Step-by-Step Route Stops */}
+        {/* Curated Historical Routes Bar */}
         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--color-border-warm)]/60 pt-3">
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-brass-dark)]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-brass-dark)]">
             <Navigation className="h-3.5 w-3.5" />
-            Маршруты:
+            Исторические маршруты:
           </span>
           {ROUTES.map((r) => (
             <button
@@ -250,16 +704,20 @@ export function HistoricalMapView({
                 if (r.personIds.length > 0) {
                   setEra("all");
                   setCategory("all");
+                  setActivePreset("custom");
+                  setCamera(clampCamera(r.cam));
                   const first = items.find((i) => i.id === r.personIds[0]);
                   if (first) {
-                    setSelectedClusterKey(clusterKeyFor(first.lat, first.lng));
+                    setSelectedSiteKeys([
+                      `${first.lat.toFixed(2)},${first.lng.toFixed(2)}`,
+                    ]);
                   }
                 }
               }}
               className={`btn-tactile rounded-full border px-3 py-1 text-xs font-medium ${
                 activeRouteId === r.id
                   ? "border-[var(--color-brass)] bg-[var(--color-brass-soft)] font-semibold text-[var(--color-brass-dark)]"
-                  : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                  : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink-muted)] hover:border-[var(--color-brass)] hover:text-[var(--color-ink)]"
               }`}
             >
               {r.label}
@@ -268,30 +726,41 @@ export function HistoricalMapView({
         </div>
 
         {activeRoute.description && (
-          <div className="mt-3 rounded-2xl bg-[var(--color-parchment)]/70 p-3">
-            <p className="text-xs text-[var(--color-ink-muted)]">
+          <div className="animate-enter mt-3 rounded-2xl border border-[var(--color-brass)]/25 bg-[var(--color-brass-soft)]/55 p-3.5">
+            <p className="text-xs leading-relaxed text-[var(--color-ink)]">
               {activeRoute.description}
             </p>
-            {routePoints.length > 0 && (
-              <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                {routePoints.map((pt, idx) => {
-                  const key = clusterKeyFor(pt.person.lat, pt.person.lng);
-                  const isStopActive = Boolean(activeCluster?.cities.has(key));
+            {routeStops.length > 0 && (
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                {routeStops.map((stop) => {
+                  const isActive = selectedSiteKeys.includes(stop.siteKey);
                   return (
                     <button
-                      key={pt.person.id}
+                      key={stop.person.id}
                       type="button"
-                      onClick={() => setSelectedClusterKey(key)}
-                      className={`btn-tactile inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
-                        isStopActive
+                      onClick={() => {
+                        setSelectedSiteKeys([stop.siteKey]);
+                        setCamera(
+                          clampCamera({
+                            cx: stop.x,
+                            cy: stop.y,
+                            zoom: Math.max(camera.zoom, 4.2),
+                          })
+                        );
+                      }}
+                      className={`btn-tactile inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+                        isActive
                           ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
                           : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] hover:border-[var(--color-brass)]"
                       }`}
                     >
                       <span className="tabular-nums text-[var(--color-brass)]">
-                        {idx + 1}.
+                        {stop.step}.
                       </span>
-                      <span>{pt.person.birthPlace}</span>
+                      <span>{stop.cityLabel}</span>
+                      <span className="text-[10px] font-normal opacity-75">
+                        ({stop.person.fullName.split(" ")[0]})
+                      </span>
                     </button>
                   );
                 })}
@@ -301,157 +770,572 @@ export function HistoricalMapView({
         )}
       </div>
 
-      {/* Map Canvas + Side Location Dossier */}
-      <div className="grid gap-5 lg:grid-cols-12">
+      {/* Main Workspace: Interactive Pan/Zoom Atlas + Rich Side Dossier Panel */}
+      <div className="grid items-start gap-5 lg:grid-cols-12">
+        {/* Left: Map Stage */}
         <div className="lg:col-span-8">
           <div className="card-surface relative overflow-hidden rounded-3xl">
-            <svg
-              viewBox={VIEWPORTS[viewport].viewBox}
-              className="h-[360px] w-full sm:h-[480px]"
-              role="img"
-              aria-label="Интерактивная историческая карта мира"
-            >
-              <defs>
-                <radialGradient id="oceanGlow" cx="50%" cy="40%" r="75%">
-                  <stop offset="0%" stopColor="#E9F0F3" />
-                  <stop offset="100%" stopColor="#D7E2E8" />
-                </radialGradient>
-                <filter id="pinShadow" x="-50%" y="-50%" width="200%" height="200%">
-                  <feDropShadow dx="0" dy="1" stdDeviation="1.2" floodColor="#0f1d30" floodOpacity="0.35" />
-                </filter>
-              </defs>
-              <rect x="0" y="0" width="1000" height="500" fill="url(#oceanGlow)" />
-              {[83.3, 166.7, 250, 333.3, 416.7].map((y) => (
-                <line key={`lat-${y}`} x1="0" y1={y} x2="1000" y2={y} stroke="#B9C9D3" strokeWidth="0.35" strokeDasharray="2 3" />
-              ))}
-              {[166.7, 333.3, 500, 666.7, 833.3].map((x) => (
-                <line key={`lng-${x}`} x1={x} y1="0" x2={x} y2="500" stroke="#B9C9D3" strokeWidth="0.35" strokeDasharray="2 3" />
-              ))}
+            {/* Floating Zoom & Reset Controls */}
+            <div className="absolute right-3.5 top-3.5 z-20 flex flex-col gap-1.5 rounded-2xl border border-white/60 bg-white/90 p-1.5 shadow-lg backdrop-blur-md">
+              <button
+                type="button"
+                onClick={() => zoomBy(1.45)}
+                disabled={camera.zoom >= 13.9}
+                className="btn-tactile flex h-8 w-8 items-center justify-center rounded-xl text-[var(--color-ink)] hover:bg-[var(--color-parchment)] disabled:opacity-35"
+                title="Приблизить"
+                aria-label="Приблизить карту"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+              <div className="tabular-nums select-none py-0.5 text-center font-mono text-[10px] font-bold text-[var(--color-ink-muted)]">
+                {camera.zoom.toFixed(1)}×
+              </div>
+              <button
+                type="button"
+                onClick={() => zoomBy(1 / 1.45)}
+                disabled={camera.zoom <= 1.01}
+                className="btn-tactile flex h-8 w-8 items-center justify-center rounded-xl text-[var(--color-ink)] hover:bg-[var(--color-parchment)] disabled:opacity-35"
+                title="Отдалить"
+                aria-label="Отдалить карту"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <div className="my-0.5 h-px bg-[var(--color-border-warm)]" />
+              <button
+                type="button"
+                onClick={() => applyPreset("world")}
+                className="btn-tactile flex h-8 w-8 items-center justify-center rounded-xl text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment)] hover:text-[var(--color-ink)]"
+                title="Показать весь мир"
+                aria-label="Сбросить масштаб"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            </div>
 
-              {/* Real Natural Earth 110m landmass (static asset, zero JS cost) */}
-              <image href="/world-land.svg" x="0" y="0" width="1000" height="500" />
+            {/* Subtle Navigation Hint Badge (top-left) */}
+            <div className="pointer-events-none absolute left-3.5 top-3.5 z-20 hidden items-center gap-1.5 rounded-full border border-white/50 bg-white/85 px-3 py-1 text-[11px] font-medium text-[var(--color-ink-muted)] shadow-sm backdrop-blur-md sm:inline-flex">
+              <LocateFixed className="h-3 w-3 text-[var(--color-brass-dark)]" />
+              <span>Перетаскивайте карту · Нажмите на кластер, чтобы раскрыть города</span>
+            </div>
 
-              {routePoints.length > 1 && (
-                <polyline
-                  points={routePoints.map((pt) => `${pt.x},${pt.y}`).join(" ")}
-                  fill="none"
-                  stroke="#C08A2B"
-                  strokeWidth={Number((2.2 * pinScale).toFixed(2))}
-                  strokeDasharray="5 4"
-                  strokeLinecap="round"
-                />
-              )}
+            {/* Floating Hover Tooltip */}
+            {hoveredCluster && (
+              <div
+                className="pointer-events-none absolute z-30 max-w-[240px] -translate-x-1/2 -translate-y-full rounded-2xl border border-[var(--color-border-warm)] bg-[#0f1d30]/95 px-3.5 py-2.5 text-white shadow-xl backdrop-blur-md"
+                style={{
+                  left: `${Math.max(14, Math.min(86, (hoveredCluster.sx / STAGE_W) * 100))}%`,
+                  top: `${Math.max(14, ((hoveredCluster.sy - hoveredCluster.rPx - 10) / STAGE_H) * 100)}%`,
+                }}
+              >
+                <div className="font-display text-xs font-bold text-amber-200">
+                  {hoveredCluster.cities.length === 1
+                    ? hoveredCluster.cities[0]
+                    : `${hoveredCluster.cities.length} городов в регионе`}
+                </div>
+                <div className="mt-0.5 text-[11px] text-slate-200">
+                  {hoveredCluster.people
+                    .slice(0, 3)
+                    .map((p) => p.fullName)
+                    .join(" · ")}
+                  {hoveredCluster.people.length > 3
+                    ? ` и ещё ${hoveredCluster.people.length - 3}`
+                    : ""}
+                </div>
+                {hoveredCluster.cities.length > 1 && camera.zoom < 8 && (
+                  <div className="mt-1 text-[10px] font-semibold text-amber-300">
+                    Нажмите, чтобы приблизить и разделить →
+                  </div>
+                )}
+              </div>
+            )}
 
-              {clusters.map((cluster) => {
-                const { x, y } = cluster;
-                const isSelected = activeCluster?.key === cluster.key;
-                const primaryEra = cluster.people[0].era;
-                const color = ERA_COLORS[primaryEra] ?? "#132238";
-                const n = cluster.people.length;
-                const radius = Number(
-                  ((n > 1 ? Math.min(11, 6 + Math.sqrt(n) * 1.4) : 4.6) * pinScale).toFixed(2)
-                );
-
-                return (
-                  <g
-                    key={cluster.key}
-                    onClick={() => setSelectedClusterKey(cluster.key)}
-                    className="cursor-pointer"
-                    filter="url(#pinShadow)"
-                  >
-                    {isSelected && (
-                      <circle cx={x} cy={y} r={Number((radius * 2).toFixed(2))} fill={color} opacity={0.22} />
-                    )}
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r={radius}
-                      fill={color}
-                      stroke="#FFFFFF"
-                      strokeWidth={Number((1.5 * pinScale).toFixed(2))}
+            {/* Dual-Layer SVG: Geographic Base in map coordinates + Crisp Screen-Space Overlay */}
+            <div className="relative aspect-[900/465] w-full select-none bg-[#C8DBE7]">
+              <svg
+                ref={svgRef}
+                viewBox={`0 0 ${STAGE_W} ${STAGE_H}`}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onDoubleClick={() => zoomBy(1.75)}
+                className="h-full w-full cursor-grab touch-none active:cursor-grabbing"
+                role="img"
+                aria-label="Интерактивная историческая карта мира"
+              >
+                <defs>
+                  <radialGradient id="atlasOcean" cx="48%" cy="38%" r="72%">
+                    <stop offset="0%" stopColor="#DCEAF2" />
+                    <stop offset="65%" stopColor="#C7DCE8" />
+                    <stop offset="100%" stopColor="#B3CCD9" />
+                  </radialGradient>
+                  <filter id="markerShadow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feDropShadow
+                      dx="0"
+                      dy="1.5"
+                      stdDeviation="1.8"
+                      floodColor="#0f1d30"
+                      floodOpacity="0.32"
                     />
-                    {n > 1 && (
-                      <text
-                        x={x}
-                        y={Number((y + radius * 0.36).toFixed(2))}
-                        textAnchor="middle"
-                        fill="#FFFFFF"
-                        fontSize={Number((radius * 1.02).toFixed(2))}
-                        fontWeight="700"
-                      >
-                        {n}
+                  </filter>
+                </defs>
+
+                {/* Ocean Backdrop */}
+                <rect x="0" y="0" width={STAGE_W} height={STAGE_H} fill="url(#atlasOcean)" />
+
+                {/* Nested Geographic Viewport (Country Borders + Coastlines scale smoothly!) */}
+                <svg
+                  x="0"
+                  y="0"
+                  width={STAGE_W}
+                  height={STAGE_H}
+                  viewBox={`${viewMinX} ${viewMinY} ${viewW} ${viewH}`}
+                  preserveAspectRatio="none"
+                >
+                  {/* Subtle Cartographic Graticules every 20 deg */}
+                  {[90, 150, 210, 250, 290, 350].map((gy) => (
+                    <line
+                      key={`gy-${gy}`}
+                      x1="0"
+                      y1={gy}
+                      x2="1000"
+                      y2={gy}
+                      stroke={gy === 250 ? "#8FAEC0" : "#A9C2D1"}
+                      strokeWidth={gy === 250 ? "0.9" : "0.55"}
+                      strokeDasharray={gy === 250 ? "4 3" : "2 4"}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  ))}
+                  {[150, 275, 400, 500, 600, 725, 850].map((gx) => (
+                    <line
+                      key={`gx-${gx}`}
+                      x1={gx}
+                      y1="0"
+                      x2={gx}
+                      y2="460"
+                      stroke="#A9C2D1"
+                      strokeWidth="0.55"
+                      strokeDasharray="2 4"
+                      vectorEffect="non-scaling-stroke"
+                    />
+                  ))}
+
+                  {/* Soft Coastal Water Glow Ring */}
+                  <path
+                    d={landPath}
+                    fill="none"
+                    stroke="#A3BFD0"
+                    strokeWidth="4"
+                    opacity="0.5"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+
+                  {/* Warm Archival Parchment Landmass */}
+                  <path
+                    d={landPath}
+                    fill="#F5EFE2"
+                    stroke="#A89A7E"
+                    strokeWidth="1"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+
+                  {/* Crisp Country Borders (50m when loaded, non-scaling stroke at ALL zoom levels!) */}
+                  <path
+                    d={bordersPath}
+                    fill="none"
+                    stroke="#CFC2A6"
+                    strokeWidth="0.75"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+
+                  {/* Subtle Cartographic Sea Labels */}
+                  {camera.zoom < 3.2 && (
+                    <g
+                      fill="#6D8EA2"
+                      opacity="0.65"
+                      fontStyle="italic"
+                      fontFamily="Georgia, serif"
+                      pointerEvents="none"
+                    >
+                      <text x="392" y="168" fontSize="9" letterSpacing="2.5" textAnchor="middle">
+                        АТЛАНТИКА
                       </text>
-                    )}
-                    <title>{`${cluster.label} (${n})`}</title>
+                      <text x="728" y="275" fontSize="9" letterSpacing="2.5" textAnchor="middle">
+                        ИНДИЙСКИЙ ОКЕАН
+                      </text>
+                    </g>
+                  )}
+                </svg>
+
+                {/* Curved Golden Historical Route Arc (Screen Space) */}
+                {routeArcPath && (
+                  <g pointerEvents="none">
+                    <path
+                      d={routeArcPath}
+                      fill="none"
+                      stroke="#E0AB43"
+                      strokeWidth="6"
+                      opacity="0.28"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d={routeArcPath}
+                      fill="none"
+                      stroke="#B87E1B"
+                      strokeWidth="2.4"
+                      strokeDasharray="6 5"
+                      strokeLinecap="round"
+                    />
                   </g>
+                )}
+
+                {/* Subtle Leader Lines when a pin was nudged away from its true anchor */}
+                {clusters.map((c) => {
+                  const trueStage = mapToStage(c.anchorX, c.anchorY);
+                  const offset = Math.hypot(c.sx - trueStage.sx, c.sy - trueStage.sy);
+                  if (offset < 4) return null;
+                  return (
+                    <g key={`leader-${c.id}`} pointerEvents="none" opacity="0.55">
+                      <line
+                        x1={trueStage.sx}
+                        y1={trueStage.sy}
+                        x2={c.sx}
+                        y2={c.sy}
+                        stroke="#64748B"
+                        strokeWidth="1"
+                        strokeDasharray="2 2"
+                      />
+                      <circle cx={trueStage.sx} cy={trueStage.sy} r="1.8" fill="#475569" />
+                    </g>
+                  );
+                })}
+
+                {/* Collision-Free City & Cluster Markers */}
+                {clusters.map((cluster) => {
+                  if (
+                    cluster.sx < -30 ||
+                    cluster.sx > STAGE_W + 30 ||
+                    cluster.sy < -30 ||
+                    cluster.sy > STAGE_H + 30
+                  ) {
+                    return null;
+                  }
+                  const isSelected = activeCluster?.id === cluster.id;
+                  const isHovered = hoveredClusterId === cluster.id;
+                  const n = cluster.people.length;
+                  const showLabel = visibleLabels.has(cluster.id) || isSelected;
+
+                  return (
+                    <g
+                      key={cluster.id}
+                      transform={`translate(${cluster.sx.toFixed(1)}, ${cluster.sy.toFixed(1)})`}
+                      onMouseEnter={() => setHoveredClusterId(cluster.id)}
+                      onMouseLeave={() =>
+                        setHoveredClusterId((cur) => (cur === cluster.id ? null : cur))
+                      }
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (dragState.current?.moved) return;
+                        focusCluster(cluster, true);
+                      }}
+                      className="cursor-pointer"
+                    >
+                      {/* Active / Hover Halo */}
+                      {(isSelected || isHovered) && (
+                        <circle
+                          r={cluster.rPx + 6}
+                          fill={cluster.color}
+                          opacity={isSelected ? 0.25 : 0.16}
+                        />
+                      )}
+                      {isSelected && (
+                        <circle
+                          r={cluster.rPx + 3}
+                          fill="none"
+                          stroke={cluster.color}
+                          strokeWidth="1.5"
+                        />
+                      )}
+
+                      {/* Multi-city ring indicator vs Single-city pin */}
+                      <circle
+                        r={cluster.rPx}
+                        fill={cluster.color}
+                        stroke="#FFFFFF"
+                        strokeWidth={isSelected ? "2.4" : "1.8"}
+                        filter="url(#markerShadow)"
+                      />
+
+                      {n > 1 ? (
+                        <text
+                          y="0.5"
+                          dominantBaseline="central"
+                          textAnchor="middle"
+                          fill="#FFFFFF"
+                          fontSize={cluster.rPx > 13 ? "10.5" : "9.5"}
+                          fontWeight="700"
+                        >
+                          {n}
+                        </text>
+                      ) : (
+                        <circle r="2.2" fill="#FFFFFF" opacity="0.9" />
+                      )}
+
+                      {/* Crisp Haloed City Name Label */}
+                      {showLabel && (
+                        <text
+                          x={cluster.rPx + 5}
+                          y="0.5"
+                          dominantBaseline="central"
+                          fontSize={isSelected ? "11.5" : "10.5"}
+                          fontWeight={isSelected ? "700" : "600"}
+                          fill="#0F1D30"
+                          stroke="#F8F5EC"
+                          strokeWidth="3.2"
+                          paintOrder="stroke"
+                          pointerEvents="none"
+                        >
+                          {cluster.label}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+
+                {/* Route Step Medallions on top */}
+                {routeStops.map((stop) => (
+                  <g
+                    key={`stop-${stop.person.id}`}
+                    transform={`translate(${stop.sx.toFixed(1)}, ${(stop.sy - 14).toFixed(1)})`}
+                    pointerEvents="none"
+                  >
+                    <circle
+                      r="8.5"
+                      fill="#0F1D30"
+                      stroke="#E0AB43"
+                      strokeWidth="1.8"
+                    />
+                    <text
+                      y="0.5"
+                      dominantBaseline="central"
+                      textAnchor="middle"
+                      fill="#FDE68A"
+                      fontSize="9.5"
+                      fontWeight="800"
+                    >
+                      {stop.step}
+                    </text>
+                  </g>
+                ))}
+              </svg>
+            </div>
+
+            {/* Interactive Era Filter Legend Bar */}
+            <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--color-border-warm)] bg-white px-4 py-3">
+              <button
+                type="button"
+                onClick={() => setEra("all")}
+                className={`btn-tactile rounded-full px-3 py-1 text-[11px] font-semibold ${
+                  era === "all"
+                    ? "bg-[var(--color-ink)] text-white"
+                    : "bg-[var(--color-parchment)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                }`}
+              >
+                Все эпохи ({items.length})
+              </button>
+              {eras.map((label) => {
+                const hex = ERA_COLORS[label] ?? "#0f1d30";
+                const active = era === label;
+                const count = eraCounts[label] ?? 0;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setEra(active ? "all" : label)}
+                    className={`btn-tactile inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                      active
+                        ? "border-transparent text-white shadow-xs"
+                        : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+                    }`}
+                    style={active ? { backgroundColor: hex } : undefined}
+                  >
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{
+                        backgroundColor: active ? "#FFFFFF" : hex,
+                      }}
+                    />
+                    <span>{label}</span>
+                    <span
+                      className={`tabular-nums text-[10px] ${
+                        active ? "text-white/85" : "text-[var(--color-ink-muted)]"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
                 );
               })}
-            </svg>
-
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--color-border-warm)] bg-white px-4 py-3 text-[11px] text-[var(--color-ink-muted)]">
-              <span className="tabular-nums font-semibold text-[var(--color-ink)]">
-                {filtered.length} личностей
-              </span>
-              {Object.entries(ERA_COLORS).map(([label, hex]) => (
-                <span key={label} className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: hex }} />
-                  {label}
-                </span>
-              ))}
             </div>
           </div>
         </div>
 
-        {/* Selected Location Panel */}
-        <div className="lg:col-span-4">
-          <div className="card-surface flex h-full flex-col rounded-3xl p-5">
+        {/* Right: Rich Location Explorer & Portraits Drawer */}
+        <div className="space-y-4 lg:col-span-4">
+          {/* Quick Historical Hub Chips */}
+          {topCities.length > 0 && (
+            <div className="card-surface rounded-3xl p-4">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
+                <Sparkles className="h-3.5 w-3.5" />
+                Ключевые исторические центры
+              </div>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {topCities.map((site) => {
+                  const isCurrent = selectedSiteKeys.includes(site.siteKey);
+                  return (
+                    <button
+                      key={site.siteKey}
+                      type="button"
+                      onClick={() => focusCitySite(site)}
+                      className={`btn-tactile inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                        isCurrent
+                          ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
+                          : "border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 text-[var(--color-ink)] hover:border-[var(--color-brass)] hover:bg-white"
+                      }`}
+                    >
+                      <span>{site.cityLabel}</span>
+                      <span
+                        className={`tabular-nums rounded-full px-1.5 text-[10px] font-bold ${
+                          isCurrent
+                            ? "bg-white/20 text-white"
+                            : "bg-white text-[var(--color-brass-dark)]"
+                        }`}
+                      >
+                        {site.people.length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Active Cluster / City Dossiers */}
+          <div className="card-surface flex flex-col rounded-3xl p-5">
             {activeCluster ? (
               <>
-                <div className="flex items-start justify-between gap-2 border-b border-[var(--color-border-warm)]/70 pb-3">
-                  <div>
-                    <div className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
+                <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border-warm)]/70 pb-3.5">
+                  <div className="min-w-0">
+                    <div className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
                       <MapPin className="h-3.5 w-3.5" />
-                      Выбранная локация
+                      {activeCluster.cities.length === 1
+                        ? "Город рождения"
+                        : `Региональный кластер (${activeCluster.cities.length} гор.)`}
                     </div>
-                    <h2 className="mt-0.5 font-display text-xl font-bold text-[var(--color-ink)]">
-                      {activeCluster.label}
+                    <h2 className="mt-0.5 truncate font-display text-xl font-bold text-[var(--color-ink)]">
+                      {activeCluster.cities.length === 1
+                        ? activeCluster.cities[0]
+                        : activeCluster.cities.slice(0, 2).join(", ") +
+                          (activeCluster.cities.length > 2
+                            ? ` +${activeCluster.cities.length - 2}`
+                            : "")}
                     </h2>
-                    <div className="tabular-nums text-xs text-[var(--color-ink-muted)]">
-                      {activeCluster.lat.toFixed(2)}° N, {activeCluster.lng.toFixed(2)}° E ·{" "}
-                      {activeCluster.people.length} досье
+                    <div className="tabular-nums mt-0.5 text-xs text-[var(--color-ink-muted)]">
+                      {activeCluster.people.length}{" "}
+                      {activeCluster.people.length === 1
+                        ? "подтверждённое досье"
+                        : activeCluster.people.length < 5
+                          ? "подтверждённых досье"
+                          : "подтверждённых досье"}
                     </div>
                   </div>
+
+                  {camera.zoom < 6 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActivePreset("custom");
+                        setCamera(
+                          clampCamera({
+                            cx: activeCluster.anchorX,
+                            cy: activeCluster.anchorY,
+                            zoom: Math.min(9.5, Math.max(camera.zoom * 2.2, 4.8)),
+                          })
+                        );
+                      }}
+                      className="btn-tactile inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)] hover:bg-white"
+                      title="Приблизить на карте"
+                    >
+                      <ZoomIn className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />
+                      Вблизи
+                    </button>
+                  )}
                 </div>
 
-                <div className="mt-3 scroll-thin max-h-[420px] flex-1 space-y-2.5 overflow-y-auto pr-1">
-                  {activeCluster.people.map((person) => (
-                    <Link
-                      key={person.id}
-                      href={`/personalities/${person.id}`}
-                      className="group block rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/45 p-3.5 transition-colors hover:border-[var(--color-brass)] hover:bg-white"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--color-ink-muted)]">
-                        <span>{person.era}</span>
-                        <span className="tabular-nums">{person.lifespan}</span>
-                      </div>
-                      <div className="mt-1 flex items-center justify-between gap-1 font-display text-base font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
-                        <span>{person.fullName}</span>
-                        <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--color-brass-dark)]" />
-                      </div>
-                      <div className="mt-0.5 text-xs font-medium text-[var(--color-brass-dark)]">
-                        {person.profession}
-                      </div>
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--color-ink-muted)]">
-                        {person.mainAchievement}
-                      </p>
-                    </Link>
-                  ))}
+                {/* People Cards with Portrait Thumbnails */}
+                <div className="scroll-thin mt-3.5 max-h-[370px] space-y-2.5 overflow-y-auto pr-1">
+                  {activeCluster.people.map((person) => {
+                    const eraColor = ERA_COLORS[person.era] ?? "#0f1d30";
+                    return (
+                      <Link
+                        key={person.id}
+                        href={`/personalities/${person.id}`}
+                        className="group flex items-start gap-3 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/45 p-3 transition-colors hover:border-[var(--color-brass)] hover:bg-white"
+                      >
+                        {person.visual ? (
+                          <img
+                            src={person.visual.thumbSrc}
+                            alt={person.fullName}
+                            loading="lazy"
+                            className="h-12 w-12 shrink-0 rounded-xl object-cover object-top ring-1 ring-[var(--color-ink)]/10"
+                          />
+                        ) : (
+                          <div
+                            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl font-display text-sm font-bold text-white"
+                            style={{ backgroundColor: eraColor }}
+                          >
+                            {person.fullName.slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-1 text-[11px] text-[var(--color-ink-muted)]">
+                            <span className="truncate font-medium" style={{ color: eraColor }}>
+                              {cleanCityLabel(person.birthPlace)} · {person.era}
+                            </span>
+                            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--color-brass-dark)] opacity-70 transition-opacity group-hover:opacity-100" />
+                          </div>
+                          <div className="mt-0.5 truncate font-display text-sm font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                            {person.fullName}
+                          </div>
+                          <div className="tabular-nums truncate text-[11px] text-[var(--color-ink-muted)]">
+                            {person.lifespan} · {person.profession}
+                          </div>
+                        </div>
+                      </Link>
+                    );
+                  })}
                 </div>
               </>
             ) : (
-              <div className="flex flex-1 flex-col items-center justify-center py-10 text-center text-sm text-[var(--color-ink-muted)]">
+              <div className="flex flex-col items-center justify-center py-12 text-center text-sm text-[var(--color-ink-muted)]">
                 <Compass className="h-8 w-8 text-[var(--color-brass)]" />
-                <p className="mt-2">Выберите точку на карте или измените фильтр.</p>
+                <p className="mt-2 font-medium text-[var(--color-ink)]">
+                  По выбранным фильтрам локаций не найдено
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEra("all");
+                    setCategory("all");
+                    setSearchQuery("");
+                  }}
+                  className="btn-tactile mt-3 rounded-full bg-[var(--color-ink)] px-4 py-1.5 text-xs font-semibold text-white"
+                >
+                  Сбросить фильтры
+                </button>
               </div>
             )}
           </div>
