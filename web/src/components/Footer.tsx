@@ -1,42 +1,85 @@
 import Link from "next/link";
+import { BookOpen, ShieldCheck } from "lucide-react";
+
+const LINK_GROUPS = [
+  {
+    title: "Играть",
+    links: [
+      { href: "/play", label: "Все игровые режимы" },
+      { href: "/play?mode=detective", label: "Исторический детектив" },
+      { href: "/play?mode=pilot_quest", label: "20 сюжетных квестов" },
+      { href: "/quiz-night", label: "Quiz Night для команд" },
+    ],
+  },
+  {
+    title: "Исследовать",
+    links: [
+      { href: "/personalities", label: "Исторические личности" },
+      { href: "/explore", label: "Эпохи и дисциплины" },
+      { href: "/map", label: "Карта мира" },
+      { href: "/collection", label: "Коллекция карточек" },
+    ],
+  },
+  {
+    title: "Аккаунт",
+    links: [
+      { href: "/profile", label: "Профиль игрока" },
+      { href: "/leaderboard", label: "Таблица лидеров" },
+    ],
+  },
+];
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-[var(--color-border-warm)] bg-[var(--color-parchment-deep)]/60 pb-20 lg:pb-8">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
-        <div>
-          <div className="font-display text-lg font-bold text-[var(--color-ink)]">
-            Jewish History Quest
+    <footer className="mt-20 bg-[#0d1828] pb-24 text-slate-300 lg:pb-0">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-brass)] text-white">
+                <BookOpen className="h-4 w-4" />
+              </span>
+              <span className="font-display text-lg font-bold text-white">
+                Jewish History Quest
+              </span>
+            </Link>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
+              Образовательная игровая платформа на базе верифицированного исследовательского
+              реестра JCWC. Каждая биография подкреплена проверяемыми источниками, а игровые
+              механики строго отделены от исторического ядра.
+            </p>
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              Критерии K1–K5 · Лицензии PD / CC · Маркировка AI
+            </div>
           </div>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-            Образовательная игровая платформа на базе верифицированного исследовательского
-            реестра JCWC. Все биографии подкреплены проверяемыми источниками, а игровые
-            механики отделены от исторического ядра.
-          </p>
+
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+            {LINK_GROUPS.map((group) => (
+              <div key={group.title}>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brass)]">
+                  {group.title}
+                </div>
+                <ul className="mt-4 space-y-2.5 text-sm">
+                  {group.links.map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        className="text-slate-400 transition-colors hover:text-white"
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div>
-          <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-            Разделы платформы
-          </div>
-          <ul className="mt-3 grid grid-cols-2 gap-y-2 text-sm">
-            <li><Link href="/play" className="hover:text-[var(--color-brass-dark)]">Играть</Link></li>
-            <li><Link href="/explore" className="hover:text-[var(--color-brass-dark)]">Исследовать</Link></li>
-            <li><Link href="/personalities" className="hover:text-[var(--color-brass-dark)]">Личности</Link></li>
-            <li><Link href="/map" className="hover:text-[var(--color-brass-dark)]">Карта</Link></li>
-            <li><Link href="/collection" className="hover:text-[var(--color-brass-dark)]">Коллекция</Link></li>
-            <li><Link href="/quiz-night" className="hover:text-[var(--color-brass-dark)]">Quiz Night</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-            Стандарты достоверности
-          </div>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-            Критерии подтверждения K1–K5 · Архивные лицензии (Public Domain / CC) ·
-            Прозрачная маркировка AI-реконструкций · Ручная модерация перед публикацией.
-          </p>
+        <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+          <span>© {new Date().getFullYear()} Jewish History Quest · Исследовательский реестр JCWC</span>
+          <span>Непроверенный контент никогда не публикуется автоматически</span>
         </div>
       </div>
     </footer>

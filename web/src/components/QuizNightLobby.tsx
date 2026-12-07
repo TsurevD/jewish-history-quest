@@ -89,7 +89,7 @@ export function QuizNightLobby({ packs }: { packs: PackSummary[] }) {
         {/* 1. Host Launch Card */}
         <form
           onSubmit={handleCreateRoom}
-          className="flex flex-col justify-between rounded-2xl border-2 border-[var(--color-brass)] bg-white p-6 shadow-sm"
+          className="flex flex-col justify-between rounded-3xl border border-[var(--color-brass)] bg-white p-6 ring-2 ring-[var(--color-brass)]/20 shadow-[var(--shadow-card-hover)]"
         >
           <div>
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-ink)] text-amber-200">
@@ -138,7 +138,7 @@ export function QuizNightLobby({ packs }: { packs: PackSummary[] }) {
           <button
             type="submit"
             disabled={creating}
-            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-ink)] py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--color-brass)] py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(192,138,43,0.8)] transition hover:bg-[#d29a35] disabled:opacity-50"
           >
             <Play className="h-4 w-4" />
             {creating ? "Создаём комнату..." : "Создать комнату ведущего"}
@@ -148,7 +148,7 @@ export function QuizNightLobby({ packs }: { packs: PackSummary[] }) {
         {/* 2. Team Join Card */}
         <form
           onSubmit={handleJoinTeam}
-          className="flex flex-col justify-between rounded-2xl border border-[var(--color-border-warm)] bg-white p-6 shadow-sm"
+          className="flex flex-col justify-between card-surface rounded-3xl p-6"
         >
           <div>
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
@@ -209,7 +209,7 @@ export function QuizNightLobby({ packs }: { packs: PackSummary[] }) {
           <button
             type="submit"
             disabled={joining}
-            className="mt-6 w-full rounded-xl bg-[var(--color-brass)] py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
+            className="mt-6 w-full rounded-full bg-[var(--color-ink)] py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
           >
             {joining ? "Подключаем..." : "Войти в игру"}
           </button>
@@ -218,7 +218,7 @@ export function QuizNightLobby({ packs }: { packs: PackSummary[] }) {
         {/* 3. Projector Screen Card */}
         <form
           onSubmit={handleOpenScreen}
-          className="flex flex-col justify-between rounded-2xl border border-[var(--color-border-warm)] bg-white p-6 shadow-sm"
+          className="flex flex-col justify-between card-surface rounded-3xl p-6"
         >
           <div>
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-[var(--color-ink)]">
@@ -246,11 +246,28 @@ export function QuizNightLobby({ packs }: { packs: PackSummary[] }) {
                 className="mt-1 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/40 px-3 py-2 font-mono text-sm uppercase tracking-widest"
               />
             </div>
+
+            <div className="mt-4 overflow-hidden rounded-2xl bg-[#0c1726] p-3 text-white" aria-hidden="true">
+              <div className="flex items-center justify-between text-[9px] uppercase tracking-widest text-amber-300/80">
+                <span>Раунд 3 · Вопрос 2</span>
+                <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-white">0:24</span>
+              </div>
+              <div className="mt-2 h-2 w-4/5 rounded-full bg-white/25" />
+              <div className="mt-1.5 h-2 w-3/5 rounded-full bg-white/15" />
+              <div className="mt-3 space-y-1">
+                {[78, 62, 41].map((w, i) => (
+                  <div key={i} className="flex items-center gap-2 text-[9px] text-white/60">
+                    <span className="w-3 font-mono text-amber-300">{i + 1}</span>
+                    <div className="h-1.5 rounded-full bg-amber-300/60" style={{ width: `${w}%` }} />
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
           <button
             type="submit"
-            className="mt-6 w-full rounded-xl border border-[var(--color-ink)] bg-white py-3 text-sm font-semibold text-[var(--color-ink)] transition hover:bg-[var(--color-ink)] hover:text-white"
+            className="mt-6 w-full rounded-full border border-[var(--color-ink)]/20 bg-white py-3 text-sm font-semibold text-[var(--color-ink)] transition hover:border-[var(--color-ink)] hover:bg-[var(--color-ink)] hover:text-white"
           >
             Открыть экран проектора
           </button>
@@ -259,7 +276,7 @@ export function QuizNightLobby({ packs }: { packs: PackSummary[] }) {
 
       {/* Pack Passport Preview */}
       {activePack && (
-        <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-6 shadow-sm">
+        <div className="card-surface rounded-3xl p-6">
           <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
             Готовый верифицированный пакет · {activePack.quizId}
           </div>

@@ -1,5 +1,5 @@
-import { Sparkles, Landmark } from "lucide-react";
-import { RARITY_STYLES, ResolvedVisual } from "@/lib/ui-tokens";
+import { Landmark, Sparkles } from "lucide-react";
+import type { ResolvedVisual } from "@/lib/ui-tokens";
 
 interface PersonVisualProps {
   fullName: string;
@@ -10,6 +10,15 @@ interface PersonVisualProps {
   size?: "card" | "hero" | "thumb";
   showAttribution?: boolean;
 }
+
+const ERA_ACCENT: Record<string, string> = {
+  "Древний мир": "#c08a2b",
+  "Средние века": "#2f8f83",
+  "Раннее Новое время": "#4f6fd1",
+  "XIX век": "#9a5cc7",
+  "XX век": "#c9485f",
+  "XXI век": "#3d8bd6",
+};
 
 function getInitials(name: string): string {
   const parts = name
@@ -31,45 +40,64 @@ export function PersonVisual({
   size = "card",
   showAttribution = false,
 }: PersonVisualProps) {
-  const rarityStyle = RARITY_STYLES[cardRarity] ?? RARITY_STYLES["Классическая"];
   const aspectClass =
     size === "hero"
-      ? "aspect-[4/5] max-h-[420px]"
+      ? "aspect-[4/5] max-h-[440px]"
       : size === "thumb"
         ? "aspect-square"
         : "aspect-[4/3]";
+  const radius = size === "thumb" ? "rounded-xl" : "rounded-2xl";
 
   if (visual) {
     const imgSrc =
       size === "hero" ? visual.src : size === "thumb" ? visual.thumbSrc : visual.mobileSrc;
 
     return (
-      <div className="overflow-hidden rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment-deep)]">
+      <div className={`overflow-hidden ${radius} bg-[#ece4d3] ring-1 ring-[var(--color-ink)]/[0.06]`}>
         <div className={`relative w-full overflow-hidden ${aspectClass}`}>
+          {/* multiply blends white scan backgrounds into warm paper → uniform archival look */}
           <img
             src={imgSrc}
             alt={fullName}
             loading={size === "hero" ? "eager" : "lazy"}
-            className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.02]"
+            className="img-zoom h-full w-full object-cover object-top mix-blend-multiply"
           />
-          {visual.isAiReconstruction ? (
-            <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-amber-950/85 px-2.5 py-0.5 text-[11px] font-medium text-amber-100 backdrop-blur">
-              <Sparkles className="h-3 w-3" />
-              Художественная реконструкция (AI)
-            </span>
-          ) : (
-            <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[var(--color-ink)]/80 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur">
-              <Landmark className="h-3 w-3" />
-              Архивный материал
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0f1d30]/35 to-transparent" />
+          {size !== "thumb" && (
+            <span
+              title={
+                visual.isAiReconstruction
+                  ? "Художественная AI-реконструкция, не историческая фотография"
+                  : "Подлинный архивный материал"
+              }
+              className={`absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide backdrop-blur-md ${
+                visual.isAiReconstruction
+                  ? "bg-amber-950/70 text-amber-100"
+                  : "bg-white/85 text-[var(--color-ink)]"
+              }`}
+            >
+              {visual.isAiReconstruction ? (
+                <>
+                  <Sparkles className="h-3 w-3" />
+                  AI-реконструкция
+                </>
+              ) : (
+                <>
+                  <Landmark className="h-3 w-3" />
+                  Архив
+                </>
+              )}
             </span>
           )}
         </div>
 
         {showAttribution && (
-          <div className="border-t border-[var(--color-border-warm)] bg-white px-3 py-2 text-[11px] leading-snug text-[var(--color-ink-muted)]">
-            <div className="font-medium text-[var(--color-ink)]">{visual.title}</div>
+          <div className="border-t border-[var(--color-border-warm)] bg-white px-3.5 py-2.5 text-[11px] leading-snug text-[var(--color-ink-muted)]">
+            <div className="font-medium text-[var(--color-ink)] [overflow-wrap:anywhere]">
+              {visual.title}
+            </div>
             <div className="mt-0.5">
-              Источник: {visual.sourceOrModel} · Автор: {visual.author} · Лицензия:{" "}
+              {visual.sourceOrModel} · {visual.author} ·{" "}
               <span className="font-medium">{visual.license}</span>
             </div>
           </div>
@@ -78,25 +106,46 @@ export function PersonVisual({
     );
   }
 
-  // Graceful museum-archival monogram fallback for personalities without portraits yet
+  // Elegant dark "archival seal" fallback for personalities without portraits yet
+  const accent = ERA_ACCENT[era] ?? "#c08a2b";
+  const isRare = cardRarity === "Архивная редкость" || cardRarity === "Эпическая";
+
   return (
     <div
-      className={`relative flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border bg-gradient-to-br p-5 text-center ${rarityStyle.border} ${rarityStyle.bg} ${aspectClass}`}
+      className={`relative flex w-full flex-col items-center justify-center overflow-hidden ${radius} bg-[#13233a] text-center ${aspectClass}`}
+      style={{
+        backgroundImage: `radial-gradient(120% 80% at 50% 0%, ${accent}38, transparent 60%), radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)`,
+        backgroundSize: "auto, 14px 14px",
+      }}
     >
       <div
-        className="pointer-events-none absolute inset-2 rounded-lg border border-dashed border-[var(--color-brass)]/35"
+        className="pointer-events-none absolute inset-2.5 rounded-xl border"
+        style={{ borderColor: `${accent}55` }}
         aria-hidden="true"
       />
-      <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--color-brass)]/60 bg-white/90 font-display text-2xl font-bold text-[var(--color-ink)] shadow-sm">
+      <div
+        className={`relative flex items-center justify-center rounded-full font-display font-bold text-white ${
+          size === "thumb" ? "h-10 w-10 text-sm" : "h-16 w-16 text-2xl"
+        }`}
+        style={{
+          background: `linear-gradient(145deg, ${accent}, ${accent}aa)`,
+          boxShadow: isRare ? `0 0 0 4px ${accent}33, 0 10px 30px -8px ${accent}` : `0 0 0 4px ${accent}22`,
+        }}
+      >
         {getInitials(fullName)}
       </div>
-      <div className="mt-3 max-w-[90%] text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
-        {era}
-      </div>
       {size !== "thumb" && (
-        <div className="mt-1 line-clamp-1 max-w-[90%] text-[11px] text-[var(--color-ink-muted)]">
-          {primaryCategory}
-        </div>
+        <>
+          <div
+            className="relative mt-3 max-w-[85%] text-[10px] font-semibold uppercase tracking-[0.18em]"
+            style={{ color: accent }}
+          >
+            {era}
+          </div>
+          <div className="relative mt-1 line-clamp-1 max-w-[85%] text-[11px] text-white/55">
+            {primaryCategory}
+          </div>
+        </>
       )}
     </div>
   );

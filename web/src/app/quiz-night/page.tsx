@@ -1,4 +1,6 @@
 import { eq } from "drizzle-orm";
+import { Trophy } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
 import { db, quizNightPacks } from "@/db";
 import { QuizNightLobby } from "@/components/QuizNightLobby";
 
@@ -19,22 +21,20 @@ export default function QuizNightPage() {
     .all();
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-8">
-        <div className="text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
-          Живой командный формат · Host Dashboard + Projector + Teams
-        </div>
-        <h1 className="mt-1 font-display text-3xl font-bold text-[var(--color-ink)] sm:text-4xl">
-          Quiz Night — командный исторический вечер
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--color-ink-muted)] sm:text-base">
-          Проведите полноценный 90-минутный квиз для общины, университета, офиса или
-          друзей: ведущий управляет раундами и таймером, команды отвечают с телефонов,
-          а зал следит за счётом на экране проектора.
-        </p>
+    <>
+      <PageHeader
+        icon={Trophy}
+        eyebrow="Командный формат"
+        title="Quiz Night"
+        description="90-минутный исторический вечер для общины, университета или офиса: пульт ведущего, экран проектора и ответы команд со смартфонов."
+        stats={[
+          { value: 7, label: "раундов" },
+          { value: "90", label: "минут" },
+        ]}
+      />
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <QuizNightLobby packs={packs} />
       </div>
-
-      <QuizNightLobby packs={packs} />
-    </div>
+    </>
   );
 }

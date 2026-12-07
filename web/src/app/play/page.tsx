@@ -1,7 +1,9 @@
 import { asc, eq } from "drizzle-orm";
+import { Gamepad2 } from "lucide-react";
 import { db, quests } from "@/db";
 import { CATEGORY_LIST, ERA_ORDER } from "@/lib/persons-repo";
 import { PlayHub } from "@/components/PlayHub";
+import { PageHeader } from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -44,27 +46,22 @@ export default async function PlayPage({
       : "classic";
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="mb-8">
-        <div className="text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
-          Игровой движок · Античит-подсчёт на сервере
-        </div>
-        <h1 className="mt-1 font-display text-3xl font-bold text-[var(--color-ink)] sm:text-4xl">
-          Играть в Jewish History Quest
-        </h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--color-ink-muted)] sm:text-base">
-          Выберите один из 6 режимов: от классической викторины и исторического
-          детектива до 20 сюжетных квестов и хронологической «Машины времени».
-        </p>
-      </div>
-
-      <PlayHub
-        eras={ERA_ORDER}
-        categories={CATEGORY_LIST}
-        pilotQuests={pilotQuests}
-        initialMode={initialMode}
-        initialCategory={params.category}
+    <>
+      <PageHeader
+        icon={Gamepad2}
+        eyebrow="Игровая арена"
+        title="Выберите, как играть"
+        description="6 режимов — от быстрой викторины до исторических расследований. Ответы проверяются на сервере, каждая победа открывает карточку в коллекции."
       />
-    </div>
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <PlayHub
+          eras={ERA_ORDER}
+          categories={CATEGORY_LIST}
+          pilotQuests={pilotQuests}
+          initialMode={initialMode}
+          initialCategory={params.category}
+        />
+      </div>
+    </>
   );
 }

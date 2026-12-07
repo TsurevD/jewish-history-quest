@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
 import { ArrowRight, Compass, Clock, Layers, Sparkles, Map as MapIcon } from "lucide-react";
 import {
   CATEGORY_LIST,
@@ -19,6 +20,15 @@ const ERA_DESCRIPTIONS: Record<string, string> = {
   "XXI век": "Современные алгоритмы, биотехнологии, ИИ и передовые научные прорывы.",
 };
 
+const ERA_ACCENT: Record<string, string> = {
+  "Древний мир": "#c08a2b",
+  "Средние века": "#2f8f83",
+  "Раннее Новое время": "#4f6fd1",
+  "XIX век": "#9a5cc7",
+  "XX век": "#c9485f",
+  "XXI век": "#3d8bd6",
+};
+
 export default function ExplorePage() {
   const all = getAllPublishedPersons();
   const facets = getCatalogFacets(all);
@@ -32,31 +42,23 @@ export default function ExplorePage() {
     .slice(0, 4);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
-            <Compass className="h-4 w-4" />
-            Навигатор по эпохам и открытиям
-          </div>
-          <h1 className="mt-1 font-display text-3xl font-bold text-[var(--color-ink)] sm:text-4xl">
-            Исследовать архив цивилизации
-          </h1>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--color-ink-muted)] sm:text-base">
-            Выбирайте историческую эпоху, сферу человеческих знаний или тематическую
-            подборку — каждый маршрут ведёт к подтверждённым досье и связанным квестам.
-          </p>
-        </div>
-
+    <>
+    <PageHeader
+      icon={Compass}
+      eyebrow="Навигатор по эпохам"
+      title="Исследовать архив цивилизации"
+      description="Выберите эпоху, сферу знаний или тематическую подборку — каждый путь ведёт к подтверждённым досье и связанным квестам."
+      actions={
         <Link
           href="/map"
-          className="inline-flex items-center gap-2 self-start rounded-xl border border-[var(--color-border-warm)] bg-white px-4 py-2.5 text-sm font-medium text-[var(--color-ink)] shadow-sm hover:border-[var(--color-brass)]"
+          className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-ink)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
         >
-          <MapIcon className="h-4 w-4 text-[var(--color-brass-dark)]" />
-          Открыть историческую карту
+          <MapIcon className="h-4 w-4" />
+          Открыть карту мира
         </Link>
-      </div>
-
+      }
+    />
+    <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6">
       {/* 6 Historical Eras */}
       <section className="mt-10">
         <div className="flex items-center gap-2">
@@ -73,6 +75,7 @@ export default function ExplorePage() {
               <Link
                 key={era}
                 href={`/personalities?era=${encodeURIComponent(era)}`}
+                style={{ borderTop: `4px solid ${ERA_ACCENT[era] ?? "#c08a2b"}`, backgroundImage: `radial-gradient(90% 60% at 100% 0%, ${ERA_ACCENT[era] ?? "#c08a2b"}14, transparent 60%)` }}
                 className="group relative flex flex-col justify-between rounded-2xl border border-[var(--color-border-warm)] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--color-brass)] hover:shadow-md"
               >
                 <div>
@@ -215,5 +218,6 @@ export default function ExplorePage() {
         </div>
       </section>
     </div>
+    </>
   );
 }

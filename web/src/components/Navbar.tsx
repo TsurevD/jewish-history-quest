@@ -240,19 +240,13 @@ export function Navbar() {
                   className="btn-tactile flex flex-col items-center justify-center"
                 >
                   <span
-                    className={`flex h-9 w-12 items-center justify-center rounded-2xl shadow-sm ${
-                      active
-                        ? "bg-[var(--color-ink)] text-amber-200"
-                        : "bg-[var(--color-brass)] text-white"
+                    className={`flex h-9 w-12 items-center justify-center rounded-2xl bg-[var(--color-brass)] text-white shadow-[0_6px_16px_-6px_rgba(192,138,43,0.8)] ${
+                      active ? "ring-2 ring-[var(--color-brass)]/35 ring-offset-2 ring-offset-white" : ""
                     }`}
                   >
                     <Icon className="h-4.5 w-4.5" />
                   </span>
-                  <span
-                    className={`mt-0.5 text-[10px] font-semibold ${
-                      active ? "text-[var(--color-ink)]" : "text-[var(--color-brass-dark)]"
-                    }`}
-                  >
+                  <span className="mt-0.5 text-[10px] font-semibold text-[var(--color-brass-dark)]">
                     {item.label}
                   </span>
                 </Link>

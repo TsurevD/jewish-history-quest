@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
+  ChevronDown,
   LayoutGrid,
   List,
   Search,
-  ShieldCheck,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -27,6 +27,44 @@ interface PersonalitiesCatalogProps {
   };
 }
 
+type SortKey = "era_asc" | "era_desc" | "name_asc" | "difficulty_desc" | "rarity";
+
+const selectCls =
+  "h-10 appearance-none rounded-full py-0 leading-10 border border-[var(--color-border-warm)] bg-white pl-3.5 pr-8 text-xs font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-brass)] focus:border-[var(--color-brass)] focus:outline-none";
+
+function SelectPill({
+  value,
+  onChange,
+  label,
+  children,
+  active,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  label: string;
+  children: React.ReactNode;
+  active?: boolean;
+}) {
+  return (
+    <div className="relative">
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={label}
+        style={{ appearance: "none", WebkitAppearance: "none", MozAppearance: "none" }}
+        className={`${selectCls} ${active ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white hover:border-[var(--color-ink)]" : ""}`}
+      >
+        {children}
+      </select>
+      <ChevronDown
+        className={`pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 ${
+          active ? "text-white/80" : "text-[var(--color-ink-muted)]"
+        }`}
+      />
+    </div>
+  );
+}
+
 export function PersonalitiesCatalog({
   initialPersons,
   eras,
@@ -41,9 +79,8 @@ export function PersonalitiesCatalog({
   const [difficulty, setDifficulty] = useState<string>("all");
   const [onlyPortraits, setOnlyPortraits] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [sort, setSort] = useState<
-    "era_asc" | "era_desc" | "name_asc" | "difficulty_desc" | "rarity"
-  >("era_asc");
+  const [sort, setSort] = useState<SortKey>("era_asc");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -90,25 +127,15 @@ export function PersonalitiesCatalog({
           return a.eraSortYear - b.eraSortYear || a.fullName.localeCompare(b.fullName, "ru");
       }
     });
-  }, [
-    initialPersons,
-    q,
-    era,
-    category,
-    rarity,
-    difficulty,
-    onlyPortraits,
-    sort,
-    rarities,
-  ]);
+  }, [initialPersons, q, era, category, rarity, difficulty, onlyPortraits, sort, rarities]);
 
-  const hasActiveFilters =
-    q.trim() !== "" ||
-    era !== "all" ||
-    category !== "all" ||
-    rarity !== "all" ||
-    difficulty !== "all" ||
-    onlyPortraits;
+  const secondaryActive =
+    (category !== "all" ? 1 : 0) +
+    (rarity !== "all" ? 1 : 0) +
+    (difficulty !== "all" ? 1 : 0) +
+    (onlyPortraits ? 1 : 0);
+
+  const hasActiveFilters = q.trim() !== "" || era !== "all" || secondaryActive > 0;
 
   const resetFilters = () => {
     setQ("");
@@ -120,51 +147,21 @@ export function PersonalitiesCatalog({
     setSort("era_asc");
   };
 
-  return (
-    <div className="space-y-5">
-      {/* 1-Tap Quick Era Chips Rail */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-        <button
-          type="button"
-          onClick={() => setEra("all")}
-          className={`btn-tactile shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold ${
-            era === "all"
-              ? "bg-[var(--color-ink)] text-white shadow-xs"
-              : "border border-[var(--color-border-warm)] bg-white text-[var(--color-ink-muted)] hover:border-[var(--color-brass)] hover:text-[var(--color-ink)]"
-          }`}
-        >
-          Все эпохи ({initialPersons.length})
-        </button>
-        {eras.map((item) => {
-          const active = era === item;
-          return (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setEra(active ? "all" : item)}
-              className={`btn-tactile shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium ${
-                active
-                  ? "bg-[var(--color-brass)] font-semibold text-white shadow-xs"
-                  : "border border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] hover:border-[var(--color-brass)]"
-              }`}
-            >
-              {item}
-            </button>
-          );
-        })}
-      </div>
+  const eraCount = (e: string) => initialPersons.filter((p) => p.era === e).length;
 
-      {/* Filter & Search Toolbar */}
-      <div className="card-surface rounded-3xl p-4 sm:p-5">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
+  return (
+    <div className="space-y-6">
+      {/* Sticky compact toolbar */}
+      <div className="sticky top-16 z-20 -mx-4 border-b border-[var(--color-border-warm)]/70 bg-[var(--color-parchment)]/90 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-ink-muted)]" />
             <input
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Имя, профессия, город рождения, открытие или код (JCWC-0001)..."
-              className="w-full rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/55 py-2.5 pl-10 pr-9 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:border-[var(--color-brass)] focus:bg-white focus:outline-none"
+              placeholder="Поиск по имени, городу, открытию…"
+              className="h-10 w-full rounded-full border border-[var(--color-border-warm)] bg-white pl-10 pr-9 text-sm text-[var(--color-ink)] shadow-[var(--shadow-card)] placeholder:text-[var(--color-ink-muted)] focus:border-[var(--color-brass)] focus:outline-none"
             />
             {q && (
               <button
@@ -178,246 +175,271 @@ export function PersonalitiesCatalog({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as typeof sort)}
-              aria-label="Сортировка"
-              className="rounded-2xl border border-[var(--color-border-warm)] bg-white px-3.5 py-2.5 text-xs font-medium text-[var(--color-ink)] focus:border-[var(--color-brass)] focus:outline-none"
-            >
-              <option value="era_asc">Хронология: от древности</option>
-              <option value="era_desc">Хронология: от XXI века</option>
-              <option value="name_asc">По алфавиту (А–Я)</option>
-              <option value="rarity">По редкости карточки</option>
-              <option value="difficulty_desc">По сложности загадок</option>
-            </select>
+          {/* Desktop inline secondary filters */}
+          <div className="hidden items-center gap-2 lg:flex">
+            <SelectPill value={category} onChange={setCategory} label="Область вклада" active={category !== "all"}>
+              <option value="all">Все области</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </SelectPill>
+            <SelectPill value={rarity} onChange={setRarity} label="Редкость" active={rarity !== "all"}>
+              <option value="all">Любая редкость</option>
+              {rarities.map((r) => (
+                <option key={r} value={r}>{r}</option>
+              ))}
+            </SelectPill>
+            <SelectPill value={difficulty} onChange={setDifficulty} label="Сложность" active={difficulty !== "all"}>
+              <option value="all">Сложность</option>
+              {[1, 2, 3, 4, 5].map((l) => (
+                <option key={l} value={l}>Уровень {l}</option>
+              ))}
+            </SelectPill>
+            <SelectPill value={sort} onChange={(v) => setSort(v as SortKey)} label="Сортировка">
+              <option value="era_asc">От древности</option>
+              <option value="era_desc">От современности</option>
+              <option value="name_asc">А → Я</option>
+              <option value="rarity">По редкости</option>
+              <option value="difficulty_desc">По сложности</option>
+            </SelectPill>
+          </div>
 
-            <button
-              type="button"
-              onClick={() => setOnlyPortraits((v) => !v)}
-              className={`btn-tactile rounded-2xl border px-3.5 py-2.5 text-xs font-semibold ${
-                onlyPortraits
-                  ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
-                  : "border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 text-[var(--color-ink)] hover:border-[var(--color-brass)]"
-              }`}
-            >
-              С портретом
-            </button>
+          {/* Mobile filters toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            className="btn-tactile relative inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--color-border-warm)] bg-white px-3.5 text-xs font-semibold text-[var(--color-ink)] lg:hidden"
+            aria-expanded={mobileFiltersOpen}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            <span className="hidden sm:inline">Фильтры</span>
+            {secondaryActive > 0 && (
+              <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[var(--color-brass)] px-1 text-[10px] font-bold text-white">
+                {secondaryActive}
+              </span>
+            )}
+          </button>
 
-            {/* View Toggle: Grid vs Compact List */}
-            <div
-              className="inline-flex rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 p-1"
-              role="group"
-              aria-label="Режим отображения"
-            >
+          <div
+            className="hidden h-10 items-center rounded-full border border-[var(--color-border-warm)] bg-white p-1 sm:inline-flex"
+            role="group"
+            aria-label="Режим отображения"
+          >
+            {(
+              [
+                ["grid", LayoutGrid, "Плитка"],
+                ["list", List, "Список"],
+              ] as const
+            ).map(([mode, Icon, label]) => (
               <button
+                key={mode}
                 type="button"
-                onClick={() => setViewMode("grid")}
-                className={`btn-tactile rounded-xl p-1.5 ${
-                  viewMode === "grid"
-                    ? "bg-white text-[var(--color-ink)] shadow-2xs"
-                    : "text-[var(--color-ink-muted)]"
+                onClick={() => setViewMode(mode)}
+                className={`btn-tactile flex h-8 w-8 items-center justify-center rounded-full ${
+                  viewMode === mode
+                    ? "bg-[var(--color-ink)] text-white"
+                    : "text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
                 }`}
-                aria-label="Плитка карточек"
-                title="Плитка карточек"
+                aria-label={label}
+                title={label}
               >
-                <LayoutGrid className="h-4 w-4" />
+                <Icon className="h-4 w-4" />
               </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("list")}
-                className={`btn-tactile rounded-xl p-1.5 ${
-                  viewMode === "list"
-                    ? "bg-white text-[var(--color-ink)] shadow-2xs"
-                    : "text-[var(--color-ink-muted)]"
-                }`}
-                aria-label="Компактный список"
-                title="Компактный список"
-              >
-                <List className="h-4 w-4" />
-              </button>
-            </div>
+            ))}
           </div>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            aria-label="Категория"
-            className="rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/40 px-3 py-2 text-xs font-medium text-[var(--color-ink)]"
-          >
-            <option value="all">Все области вклада (8)</option>
-            {categories.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={rarity}
-            onChange={(e) => setRarity(e.target.value)}
-            aria-label="Редкость"
-            className="rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/40 px-3 py-2 text-xs font-medium text-[var(--color-ink)]"
-          >
-            <option value="all">Любая редкость карточки</option>
-            {rarities.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value)}
-            aria-label="Сложность"
-            className="rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/40 px-3 py-2 text-xs font-medium text-[var(--color-ink)]"
-          >
-            <option value="all">Любая сложность загадок (1–5)</option>
-            {[1, 2, 3, 4, 5].map((lvl) => (
-              <option key={lvl} value={lvl}>
-                Уровень {lvl} / 5
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border-warm)]/60 pt-3 text-xs text-[var(--color-ink-muted)]">
-          <div className="inline-flex items-center gap-1.5">
-            <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span className="tabular-nums">
-              Показано: <strong className="text-[var(--color-ink)]">{filtered.length}</strong>{" "}
-              из {initialPersons.length} личностей
-            </span>
+        {/* Mobile expanded filters */}
+        {mobileFiltersOpen && (
+          <div className="animate-enter mt-3 grid grid-cols-2 gap-2 lg:hidden">
+            <SelectPill value={category} onChange={setCategory} label="Область вклада" active={category !== "all"}>
+              <option value="all">Все области</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </SelectPill>
+            <SelectPill value={rarity} onChange={setRarity} label="Редкость" active={rarity !== "all"}>
+              <option value="all">Любая редкость</option>
+              {rarities.map((r) => (
+                <option key={r} value={r}>{r}</option>
+              ))}
+            </SelectPill>
+            <SelectPill value={difficulty} onChange={setDifficulty} label="Сложность" active={difficulty !== "all"}>
+              <option value="all">Сложность</option>
+              {[1, 2, 3, 4, 5].map((l) => (
+                <option key={l} value={l}>Уровень {l}</option>
+              ))}
+            </SelectPill>
+            <SelectPill value={sort} onChange={(v) => setSort(v as SortKey)} label="Сортировка">
+              <option value="era_asc">От древности</option>
+              <option value="era_desc">От современности</option>
+              <option value="name_asc">А → Я</option>
+              <option value="rarity">По редкости</option>
+              <option value="difficulty_desc">По сложности</option>
+            </SelectPill>
           </div>
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="btn-tactile inline-flex items-center gap-1 rounded-full bg-[var(--color-brass-soft)] px-3 py-1 font-semibold text-[var(--color-brass-dark)] hover:bg-amber-100"
-            >
-              <X className="h-3.5 w-3.5" />
-              Сбросить все фильтры
-            </button>
+        )}
+
+        {/* Era chips rail */}
+        <div className="fade-x no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto">
+          {[["all", "Все эпохи", initialPersons.length] as const, ...eras.map((e) => [e, e, eraCount(e)] as const)].map(
+            ([value, label, count]) => {
+              const active = era === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setEra(active && value !== "all" ? "all" : value)}
+                  className={`btn-tactile inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ${
+                    active
+                      ? "bg-[var(--color-ink)] text-white shadow-sm"
+                      : "text-[var(--color-ink-muted)] hover:bg-white hover:text-[var(--color-ink)]"
+                  }`}
+                >
+                  {label}
+                  <span
+                    className={`tabular-nums rounded-full px-1.5 text-[10px] ${
+                      active ? "bg-white/15 text-white" : "bg-[var(--color-parchment-deep)] text-[var(--color-ink-muted)]"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            }
           )}
+          <span className="mx-1 h-4 w-px shrink-0 bg-[var(--color-border-warm)]" />
+          <button
+            type="button"
+            onClick={() => setOnlyPortraits((v) => !v)}
+            className={`btn-tactile shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium ${
+              onlyPortraits
+                ? "bg-[var(--color-brass)] text-white shadow-sm"
+                : "text-[var(--color-ink-muted)] hover:bg-white hover:text-[var(--color-ink)]"
+            }`}
+          >
+            Только с портретом
+          </button>
         </div>
       </div>
 
-      {/* Empty State */}
+      {/* Result meta */}
+      <div className="flex items-center justify-between text-sm">
+        <span className="tabular-nums text-[var(--color-ink-muted)]">
+          Найдено <strong className="font-semibold text-[var(--color-ink)]">{filtered.length}</strong> из{" "}
+          {initialPersons.length}
+        </span>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="btn-tactile inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-[var(--color-brass-dark)] hover:bg-[var(--color-brass-soft)]"
+          >
+            <X className="h-3.5 w-3.5" />
+            Сбросить
+          </button>
+        )}
+      </div>
+
       {filtered.length === 0 ? (
-        <div className="card-surface rounded-3xl p-12 text-center">
-          <p className="font-display text-xl font-bold text-[var(--color-ink)]">
-            По выбранным условиям записей не найдено
+        <div className="card-surface rounded-3xl p-14 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-parchment)]">
+            <Search className="h-5 w-5 text-[var(--color-ink-muted)]" />
+          </div>
+          <p className="mt-4 font-display text-xl font-bold text-[var(--color-ink)]">
+            Ничего не найдено
           </p>
           <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-            Попробуйте изменить поисковый запрос или сбросить активные фильтры.
+            Измените запрос или сбросьте фильтры.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="btn-tactile mt-4 rounded-full bg-[var(--color-ink)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
+            className="btn-tactile mt-5 rounded-full bg-[var(--color-ink)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
           >
-            Показать все досье ({initialPersons.length})
+            Показать всех ({initialPersons.length})
           </button>
         </div>
       ) : viewMode === "list" ? (
-        /* Compact Researcher List View */
         <div className="card-surface divide-y divide-[var(--color-border-warm)]/70 overflow-hidden rounded-3xl">
           {filtered.map((person) => {
-            const rarityStyle =
-              RARITY_STYLES[person.cardRarity] ?? RARITY_STYLES["Классическая"];
+            const rarityStyle = RARITY_STYLES[person.cardRarity] ?? RARITY_STYLES["Классическая"];
             return (
               <Link
                 key={person.id}
                 href={`/personalities/${person.id}`}
-                className="group flex flex-col justify-between gap-3 px-5 py-4 transition-colors hover:bg-[var(--color-brass-soft)]/35 sm:flex-row sm:items-center"
+                className="group flex items-center gap-4 px-4 py-3 transition-colors hover:bg-[var(--color-brass-soft)]/40 sm:px-5"
               >
+                <div className="w-12 shrink-0">
+                  <PersonVisual
+                    fullName={person.fullName}
+                    era={person.era}
+                    primaryCategory={person.primaryCategory}
+                    cardRarity={person.cardRarity}
+                    visual={person.visual}
+                    size="thumb"
+                  />
+                </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs text-[var(--color-ink-muted)]">
-                      {person.id}
-                    </span>
+                  <div className="flex flex-wrap items-baseline gap-x-2">
                     <span className="font-display text-base font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
                       {person.fullName}
                     </span>
-                    <span className="text-xs text-[var(--color-ink-muted)]">
-                      ({person.lifespan})
-                    </span>
+                    <span className="tabular-nums text-xs text-[var(--color-ink-muted)]">{person.lifespan}</span>
                   </div>
                   <p className="mt-0.5 truncate text-xs text-[var(--color-ink-muted)]">
-                    {person.profession} · {person.birthPlace} — {person.mainAchievement}
+                    {person.profession} · {person.mainAchievement}
                   </p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="hidden shrink-0 items-center gap-2 md:flex">
                   <span className="rounded-full bg-[var(--color-parchment)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-ink-muted)]">
                     {person.era}
                   </span>
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${rarityStyle.badge}`}
-                  >
+                  <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${rarityStyle.badge}`}>
                     {person.cardRarity}
                   </span>
-                  <ArrowUpRight className="h-4 w-4 text-[var(--color-brass-dark)]" />
                 </div>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--color-ink-muted)] transition-colors group-hover:text-[var(--color-brass-dark)]" />
               </Link>
             );
           })}
         </div>
       ) : (
-        /* Visual Cards Grid */
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((person) => {
-            const rarityStyle =
-              RARITY_STYLES[person.cardRarity] ?? RARITY_STYLES["Классическая"];
-
+            const rarityStyle = RARITY_STYLES[person.cardRarity] ?? RARITY_STYLES["Классическая"];
             return (
-              <Link
-                key={person.id}
-                href={`/personalities/${person.id}`}
-                className="card-surface card-interactive group flex flex-col overflow-hidden rounded-2xl p-3.5"
-              >
-                <PersonVisual
-                  fullName={person.fullName}
-                  era={person.era}
-                  primaryCategory={person.primaryCategory}
-                  cardRarity={person.cardRarity}
-                  visual={person.visual}
-                  size="card"
-                />
-
-                <div className="mt-3 flex flex-1 flex-col">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span
-                      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${rarityStyle.badge}`}
-                    >
-                      {person.cardRarity}
-                    </span>
-                    <span className="tabular-nums rounded-full bg-[var(--color-parchment)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-ink-muted)]">
-                      {person.lifespan}
-                    </span>
+              <Link key={person.id} href={`/personalities/${person.id}`} className="group flex flex-col">
+                <div className="relative transition-transform duration-300 [transition-timing-function:var(--ease-out-strong)] group-hover:-translate-y-1">
+                  <PersonVisual
+                    fullName={person.fullName}
+                    era={person.era}
+                    primaryCategory={person.primaryCategory}
+                    cardRarity={person.cardRarity}
+                    visual={person.visual}
+                    size="card"
+                  />
+                  <span
+                    className={`absolute right-2.5 top-2.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold shadow-sm ${rarityStyle.badge}`}
+                  >
+                    {person.cardRarity}
+                  </span>
+                </div>
+                <div className="mt-3.5 flex flex-1 flex-col px-0.5">
+                  <div className="flex items-center gap-2 text-[11px] font-medium text-[var(--color-ink-muted)]">
+                    <span className="text-[var(--color-brass-dark)]">{person.era}</span>
+                    <span className="h-1 w-1 rounded-full bg-[var(--color-border-warm)]" />
+                    <span className="tabular-nums">{person.lifespan}</span>
                   </div>
-
-                  <h3 className="mt-2 font-display text-lg font-bold leading-snug text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                  <h3 className="mt-1 line-clamp-2 font-display text-lg font-bold leading-snug text-[var(--color-ink)] transition-colors group-hover:text-[var(--color-brass-dark)]">
                     {person.fullName}
                   </h3>
-                  <p className="mt-0.5 text-xs font-medium text-[var(--color-ink-muted)]">
+                  <p className="mt-0.5 line-clamp-1 text-xs font-medium text-[var(--color-ink-muted)]">
                     {person.profession}
                   </p>
-                  <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-[var(--color-ink)]/85">
+                  <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-[var(--color-ink)]/80">
                     {person.mainAchievement}
                   </p>
-
-                  <div className="mt-3 flex items-center justify-between border-t border-[var(--color-border-warm)]/70 pt-2.5 text-[11px] text-[var(--color-ink-muted)]">
-                    <span className="inline-flex items-center gap-1 text-emerald-800">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      {person.id}
-                    </span>
-                    <span className="inline-flex items-center gap-0.5 font-semibold text-[var(--color-brass-dark)]">
-                      Открыть досье <ArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
                 </div>
               </Link>
             );

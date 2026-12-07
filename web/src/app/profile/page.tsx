@@ -97,6 +97,9 @@ export default async function ProfilePage() {
     .all();
 
   const completed = sessions.filter((s) => s.status === "completed");
+  // Hide abandoned/in-progress noise: show finished games plus at most one live session
+  const liveSession = sessions.find((s) => s.status !== "completed");
+  const historySessions = [...(liveSession ? [liveSession] : []), ...completed].slice(0, 12);
   const totalScore = completed.reduce((acc, s) => acc + s.score, 0);
   const totalCorrect = completed.reduce((acc, s) => acc + s.correctCount, 0);
   const totalQ = completed.reduce((acc, s) => acc + s.totalQuestions, 0);
@@ -160,25 +163,28 @@ export default async function ProfilePage() {
 
       {/* KPIs */}
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-5 shadow-sm">
-          <div className="text-xs font-semibold uppercase text-[var(--color-ink-muted)]">
-            Суммарный счёт
+        <div className="card-surface rounded-2xl p-5">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase text-[var(--color-ink-muted)]">
+            <span>Суммарный счёт</span>
+            <Trophy className="h-4 w-4 text-[var(--color-brass)]" />
           </div>
           <div className="mt-1 font-display text-3xl font-bold text-[var(--color-brass-dark)]">
             {totalScore}
           </div>
         </div>
-        <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-5 shadow-sm">
-          <div className="text-xs font-semibold uppercase text-[var(--color-ink-muted)]">
-            Завершено игр
+        <div className="card-surface rounded-2xl p-5">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase text-[var(--color-ink-muted)]">
+            <span>Завершено игр</span>
+            <Gamepad2 className="h-4 w-4 text-[var(--color-brass)]" />
           </div>
           <div className="mt-1 font-display text-3xl font-bold text-[var(--color-ink)]">
             {completed.length}
           </div>
         </div>
-        <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-5 shadow-sm">
-          <div className="text-xs font-semibold uppercase text-[var(--color-ink-muted)]">
-            Средняя точность
+        <div className="card-surface rounded-2xl p-5">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase text-[var(--color-ink-muted)]">
+            <span>Средняя точность</span>
+            <Award className="h-4 w-4 text-[var(--color-brass)]" />
           </div>
           <div className="mt-1 font-display text-3xl font-bold text-emerald-700">
             {accuracy}%
@@ -186,11 +192,11 @@ export default async function ProfilePage() {
         </div>
         <Link
           href="/collection"
-          className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-5 shadow-sm transition hover:border-[var(--color-brass)]"
+          className="card-surface card-interactive rounded-2xl p-5"
         >
           <div className="flex items-center justify-between text-xs font-semibold uppercase text-[var(--color-ink-muted)]">
             <span>Коллекция</span>
-            <Sparkles className="h-4 w-4 text-amber-600" />
+            <Sparkles className="h-4 w-4 text-[var(--color-brass)]" />
           </div>
           <div className="mt-1 font-display text-3xl font-bold text-[var(--color-ink)]">
             {cards.length} / {totalPublishedCards}
@@ -198,7 +204,7 @@ export default async function ProfilePage() {
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-12">
         {/* Session History */}
         <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-6 shadow-sm lg:col-span-7">
           <h2 className="flex items-center gap-2 font-display text-xl font-bold text-[var(--color-ink)]">
@@ -206,7 +212,7 @@ export default async function ProfilePage() {
             История игровых сессий
           </h2>
 
-          {sessions.length === 0 ? (
+          {historySessions.length === 0 ? (
             <p className="mt-4 text-sm text-[var(--color-ink-muted)]">
               Пока нет завершённых партий. Запустите первую игру в разделе «Играть»!
             </p>
@@ -222,7 +228,7 @@ export default async function ProfilePage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-border-warm)]/60">
-                  {sessions.map((s) => (
+                  {historySessions.map((s) => (
                     <tr key={s.id}>
                       <td className="py-2.5 pr-3 font-medium text-[var(--color-ink)]">
                         {MODE_LABELS[s.mode] ?? s.mode}

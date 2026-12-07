@@ -97,6 +97,15 @@ interface PlayHubProps {
   initialCategory?: string;
 }
 
+const MODE_ACCENT: Record<GameMode, { color: string; tint: string }> = {
+  classic: { color: "#c08a2b", tint: "rgba(192,138,43,0.10)" },
+  detective: { color: "#4f6fd1", tint: "rgba(79,111,209,0.10)" },
+  pilot_quest: { color: "#9a5cc7", tint: "rgba(154,92,199,0.10)" },
+  timeline: { color: "#2f8f83", tint: "rgba(47,143,131,0.10)" },
+  who_among_them: { color: "#c9485f", tint: "rgba(201,72,95,0.10)" },
+  geo: { color: "#3d8bd6", tint: "rgba(61,139,214,0.10)" },
+};
+
 const MODES: Array<{
   id: GameMode;
   title: string;
@@ -856,101 +865,137 @@ export function PlayHub({
   const currentModeMeta = MODES.find((m) => m.id === selectedMode) ?? MODES[0];
 
   return (
-    <div className="space-y-6">
-      {/* 1-Click Frictionless Quick Start Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-[#101F33] via-[#162A46] to-[#1E3658] p-5 text-white shadow-md sm:p-6">
-        <div className="flex items-start gap-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-300">
-            <Zap className="h-5 w-5" />
-          </span>
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-amber-300">
-              Быстрый старт без настроек
+    <div className="space-y-6 pb-4">
+      {/* Compact 1-click quick start */}
+      <div className="relative overflow-hidden rounded-3xl bg-[#0c1726] p-5 text-white sm:p-6">
+        <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(60%_120%_at_0%_0%,rgba(224,171,67,0.28),transparent_60%)]" />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-300/25">
+              <Zap className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300">
+                Быстрый старт
+              </div>
+              <h2 className="font-display text-lg font-bold leading-snug sm:text-xl">
+                10 случайных загадок из всех эпох
+              </h2>
             </div>
-            <h2 className="mt-0.5 font-display text-xl font-bold">
-              Случайная партия из 10 лучших загадок по всем эпохам
-            </h2>
           </div>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => startGame("classic", undefined, true)}
+            className="btn-tactile inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--color-brass)] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_-8px_rgba(192,138,43,0.7)] hover:bg-[#d29a35] disabled:opacity-50"
+          >
+            Играть сразу
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
-        <button
-          type="button"
-          disabled={loading}
-          onClick={() => startGame("classic", undefined, true)}
-          className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-brass)] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
-        >
-          <Gamepad2 className="h-4 w-4" />
-          Играть сразу
-          <ArrowRight className="h-4 w-4" />
-        </button>
       </div>
 
-      {/* 6 Mode Cards */}
-      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="flex items-end justify-between">
+        <h2 className="font-display text-xl font-bold text-[var(--color-ink)]">
+          Или выберите режим
+        </h2>
+        <span className="text-xs text-[var(--color-ink-muted)]">6 режимов</span>
+      </div>
+
+      {/* 6 Mode Cards with distinct accents */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {MODES.map((m) => {
           const Icon = m.icon;
           const active = selectedMode === m.id;
+          const accent = MODE_ACCENT[m.id];
           return (
             <button
               key={m.id}
               type="button"
               onClick={() => setSelectedMode(m.id)}
-              className={`btn-tactile flex flex-col justify-between rounded-2xl border p-5 text-left ${
+              aria-pressed={active}
+              className={`btn-tactile group relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-white p-5 text-left transition-shadow ${
                 active
-                  ? "border-[var(--color-brass)] bg-[var(--color-brass-soft)]/70 shadow-sm ring-2 ring-[var(--color-brass)]/25"
-                  : "card-surface hover:border-[var(--color-brass)]"
+                  ? "shadow-[var(--shadow-card-hover)]"
+                  : "border-[var(--color-border-warm)] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]"
               }`}
+              style={
+                active
+                  ? { borderColor: accent.color, boxShadow: `0 0 0 3px ${accent.tint}, var(--shadow-card-hover)` }
+                  : undefined
+              }
             >
-              <div>
+              <div
+                className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full transition-opacity"
+                style={{ background: accent.tint, opacity: active ? 1 : 0.6 }}
+              />
+              <div className="relative">
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                      active
-                        ? "bg-[var(--color-ink)] text-amber-200"
-                        : "bg-[var(--color-parchment)] text-[var(--color-ink)]"
-                    }`}
+                    className="flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-sm"
+                    style={{ background: accent.color }}
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-brass-dark)] shadow-2xs">
+                  <span
+                    className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                    style={{ color: accent.color, background: accent.tint }}
+                  >
                     {m.tag}
                   </span>
                 </div>
-                <h3 className="mt-3 font-display text-lg font-bold text-[var(--color-ink)]">
+                <h3 className="mt-4 font-display text-lg font-bold text-[var(--color-ink)]">
                   {m.title}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-ink-muted)]">
                   {m.subtitle}
                 </p>
               </div>
-              <div className="mt-4 text-[11px] font-medium text-[var(--color-ink-muted)]">
-                {m.rounds}
+              <div className="relative mt-5 flex items-center justify-between">
+                <span className="text-[11px] font-medium text-[var(--color-ink-muted)]">{m.rounds}</span>
+                <span
+                  className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${
+                    active ? "text-white" : "border-[var(--color-border-warm)] text-transparent"
+                  }`}
+                  style={active ? { background: accent.color, borderColor: accent.color } : undefined}
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                </span>
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* Selected Mode Launch Bar + Collapsible Filters */}
-      <div className="card-surface rounded-3xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
-              Выбранный режим
+      {/* Sticky launch bar — primary CTA always in reach */}
+      <div className="card-surface z-20 rounded-3xl p-4 sm:p-5 lg:sticky lg:bottom-4 lg:shadow-[0_-8px_40px_-12px_rgba(15,29,48,0.25)]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-white"
+              style={{ background: MODE_ACCENT[selectedMode].color }}
+            >
+              <currentModeMeta.icon className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
+                Выбран режим
+              </div>
+              <h3 className="font-display text-base font-bold text-[var(--color-ink)] sm:text-lg">
+                {currentModeMeta.title}
+              </h3>
             </div>
-            <h3 className="mt-0.5 font-display text-xl font-bold text-[var(--color-ink)]">
-              {currentModeMeta.title}
-            </h3>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {selectedMode !== "pilot_quest" && (
               <button
                 type="button"
                 onClick={() => setShowFilters((v) => !v)}
-                className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 px-4 py-2.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+                className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-warm)] bg-white px-4 py-2.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
-                Фильтры партии
+                Настроить
                 <ChevronDown
                   className={`h-3.5 w-3.5 transition-transform ${
                     showFilters ? "rotate-180" : ""
@@ -966,7 +1011,7 @@ export function PlayHub({
               className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-ink)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
             >
               <Gamepad2 className="h-4 w-4" />
-              {loading ? "Готовим партию..." : `Начать: ${currentModeMeta.title}`}
+              {loading ? "Готовим партию…" : "Начать игру"}
             </button>
           </div>
         </div>

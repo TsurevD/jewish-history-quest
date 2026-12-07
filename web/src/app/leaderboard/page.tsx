@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
 import { eq, sql } from "drizzle-orm";
 import { Trophy } from "lucide-react";
 import { db, persons } from "@/db";
@@ -30,14 +31,14 @@ export default async function LeaderboardPage({
     .all();
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
-        <Trophy className="h-4 w-4" />
-        Верифицированные результаты
-      </div>
-      <h1 className="mt-1 font-display text-3xl font-bold text-[var(--color-ink)] sm:text-4xl">
-        Таблица лидеров
-      </h1>
+    <>
+    <PageHeader
+      icon={Trophy}
+      eyebrow="Результаты проверены сервером"
+      title="Таблица лидеров"
+      description="Лучшие исследователи платформы по сумме баллов, точности и собранным карточкам."
+    />
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
 
       <div className="mt-6 flex flex-wrap gap-2">
         {MODE_TABS.map((t) => (
@@ -109,5 +110,6 @@ export default async function LeaderboardPage({
         )}
       </div>
     </div>
+    </>
   );
 }

@@ -36,35 +36,38 @@ export default function HomePage() {
   return (
     <div className="space-y-12 pb-8 sm:space-y-16">
       {/* Modern Editorial Hero */}
-      <section className="relative overflow-hidden border-b border-[var(--color-border-warm)] bg-gradient-to-br from-[#0E1A2B] via-[#13243B] to-[#1D3352] text-white">
+      <section className="relative overflow-hidden bg-[#0c1726] text-white">
         <div
-          className="pointer-events-none absolute inset-0 opacity-20"
+          className="pointer-events-none absolute inset-0"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 15% 20%, #e0ab43 0, transparent 42%), radial-gradient(circle at 85% 75%, #c08a2b 0, transparent 38%)",
+              "radial-gradient(60% 70% at 12% 10%, rgba(224,171,67,0.22), transparent 60%), radial-gradient(50% 60% at 90% 90%, rgba(61,139,214,0.16), transparent 60%)",
           }}
         />
-        <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-16">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,#000_30%,transparent)]" />
+        <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pb-14 pt-10 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-14 lg:pb-20 lg:pt-16">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-3.5 py-1 text-xs font-medium text-amber-200 backdrop-blur-xs">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-[11px] font-medium text-amber-200 backdrop-blur-xs sm:text-xs">
               <ShieldCheck className="h-3.5 w-3.5 text-amber-300" />
-              <span>Академическая база JCWC · Критерии достоверности K1–K5</span>
+              <span>Верифицировано по критериям K1–K5</span>
             </div>
 
-            <h1 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight sm:text-5xl">
-              Живая история открытий в формате умных квестов
+            <h1 className="mt-5 font-display text-[2.1rem] font-bold leading-[1.08] sm:text-6xl">
+              Живая история открытий{" "}
+              <span className="bg-gradient-to-r from-amber-200 via-amber-300 to-[#e0ab43] bg-clip-text text-transparent">
+                в формате квестов
+              </span>
             </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-200/95 sm:text-lg">
-              Исследуйте подтверждённые биографии от античной Александрии до XXI века,
-              играйте в 6 интерактивных режимах, открывайте редкие карточки и проводите
-              командные вечера Quiz Night.
+            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-slate-300 sm:text-lg">
+              Подтверждённые биографии от античной Александрии до XXI века — в 6 игровых
+              режимах, коллекции карточек и командных вечерах Quiz Night.
             </p>
 
-            {/* Primary & Secondary Action Hierarchy */}
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            {/* Clear primary → secondary → tertiary hierarchy */}
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Link
                 href="/play"
-                className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-brass)] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-950/30 hover:bg-[var(--color-brass-dark)]"
+                className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-brass)] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_30px_-8px_rgba(192,138,43,0.7)] hover:bg-[#d29a35]"
               >
                 <Gamepad2 className="h-4 w-4" />
                 Начать игру
@@ -72,83 +75,85 @@ export default function HomePage() {
               </Link>
               <Link
                 href="/personalities"
-                className="btn-tactile inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xs hover:bg-white/20"
+                className="btn-tactile inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3.5 text-sm font-semibold text-white ring-1 ring-white/20 backdrop-blur-xs hover:bg-white/15"
               >
                 <Users className="h-4 w-4" />
-                Каталог ({facets.total})
+                Каталог личностей
               </Link>
               <Link
                 href="/quiz-night"
-                className="btn-tactile inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-400/10 px-5 py-3 text-sm font-semibold text-amber-100 hover:bg-amber-400/20"
+                className="group inline-flex items-center gap-1.5 text-sm font-semibold text-amber-200/90 hover:text-amber-100"
               >
-                <Trophy className="h-4 w-4 text-amber-300" />
+                <Trophy className="h-4 w-4" />
                 Quiz Night
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
 
-            {/* Crisp Tabular Metrics Strip */}
-            <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {/* Airy inline metrics (no boxes) */}
+            <dl className="mt-10 grid max-w-xl grid-cols-4 divide-x divide-white/10 border-t border-white/10 pt-6">
               {[
-                { val: facets.total, label: "проверенных досье" },
-                { val: riddleCount, label: "авторских загадок" },
-                { val: "20", label: "сюжетных квестов" },
-                { val: "7", label: "раундов Quiz Night" },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-white/12 bg-white/[0.06] px-3.5 py-3 backdrop-blur-xs"
-                >
-                  <div className="tabular-nums font-display text-2xl font-bold text-amber-200">
+                { val: facets.total, label: "досье" },
+                { val: riddleCount, label: "загадок" },
+                { val: "20", label: "квестов" },
+                { val: "6", label: "эпох" },
+              ].map((stat, i) => (
+                <div key={stat.label} className={i === 0 ? "pr-3" : "px-3 sm:px-4"}>
+                  <dt className="sr-only">{stat.label}</dt>
+                  <dd className="tabular-nums font-display text-2xl font-bold text-white sm:text-3xl">
                     {stat.val}
+                  </dd>
+                  <div className="mt-0.5 text-[11px] uppercase tracking-wider text-slate-400 sm:text-xs">
+                    {stat.label}
                   </div>
-                  <div className="mt-0.5 text-xs text-slate-300">{stat.label}</div>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
 
-          {/* Person of the Day Floating Card */}
+          {/* Person of the Day — stacked card */}
           {featured && (
-            <div className="lg:col-span-5">
+            <div className="relative lg:col-span-5">
+              <div className="pointer-events-none absolute inset-0 hidden translate-x-4 translate-y-3 rotate-[4deg] rounded-[28px] bg-white/10 ring-1 ring-white/15 sm:block" />
+              <div className="pointer-events-none absolute inset-0 hidden -translate-x-2 translate-y-1.5 -rotate-[2deg] rounded-[28px] bg-[var(--color-brass)]/20 ring-1 ring-amber-300/20 sm:block" />
               <Link
                 href={`/personalities/${featured.id}`}
-                className="group block rounded-3xl border border-white/15 bg-white p-4 text-[var(--color-ink)] shadow-2xl transition-transform duration-200 hover:-translate-y-0.5 sm:p-5"
+                className="group relative block rounded-[28px] bg-white p-3 text-[var(--color-ink)] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] transition-transform duration-300 [transition-timing-function:var(--ease-out-strong)] hover:-translate-y-1 sm:p-3.5"
               >
-                <div className="mb-2.5 flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
-                  <span className="inline-flex items-center gap-1.5 text-[var(--color-brass-dark)]">
-                    <Sparkles className="h-3.5 w-3.5" />
+                <div className="relative">
+                  <PersonVisual
+                    fullName={featured.fullName}
+                    era={featured.era}
+                    primaryCategory={featured.primaryCategory}
+                    cardRarity={featured.cardRarity}
+                    visual={featured.visual}
+                    size="card"
+                  />
+                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-brass-dark)] shadow-sm backdrop-blur-md">
+                    <Sparkles className="h-3 w-3" />
                     Личность дня
-                  </span>
-                  <span className="rounded-full bg-[var(--color-parchment)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--color-ink-muted)]">
-                    {featured.id}
                   </span>
                 </div>
 
-                <PersonVisual
-                  fullName={featured.fullName}
-                  era={featured.era}
-                  primaryCategory={featured.primaryCategory}
-                  cardRarity={featured.cardRarity}
-                  visual={featured.visual}
-                  size="card"
-                />
-
-                <div className="mt-3.5">
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--color-ink-muted)]">
-                    <span className="font-medium text-[var(--color-brass-dark)]">
-                      {featured.era}
-                    </span>
-                    <span>·</span>
-                    <span>{featured.lifespan}</span>
+                <div className="px-2 pb-2 pt-4">
+                  <div className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)]">
+                    <span className="font-semibold text-[var(--color-brass-dark)]">{featured.era}</span>
+                    <span className="h-1 w-1 rounded-full bg-[var(--color-border-warm)]" />
+                    <span className="tabular-nums">{featured.lifespan}</span>
                   </div>
-                  <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                  <h2 className="mt-1 font-display text-2xl font-bold leading-tight text-[var(--color-ink)]">
                     {featured.fullName}
                   </h2>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:text-sm">
+                  <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">
                     {featured.mainAchievement}
                   </p>
-                  <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-brass-dark)]">
-                    Читать полное досье и источники <ArrowUpRight className="h-4 w-4" />
+                  <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border-warm)]/70 pt-3">
+                    <span className="text-xs font-semibold text-[var(--color-ink)]">
+                      Полное досье и источники
+                    </span>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-ink)] text-white transition-colors group-hover:bg-[var(--color-brass)]">
+                      <ArrowUpRight className="h-4 w-4" />
+                    </span>
                   </div>
                 </div>
               </Link>
@@ -157,28 +162,46 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Zero-Friction Interactive Mini-Quiz + Quick Era Strip */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6">
-        <QuickQuizTeaser />
-
-        {/* 1-Tap Era Quick Pills */}
-        <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-          <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-            Эпохи:
-          </span>
-          {ERA_ORDER.map((era) => (
-            <Link
-              key={era}
-              href={`/personalities?era=${encodeURIComponent(era)}`}
-              className="btn-tactile shrink-0 rounded-full border border-[var(--color-border-warm)] bg-white px-3.5 py-1.5 text-xs font-medium text-[var(--color-ink)] shadow-2xs hover:border-[var(--color-brass)] hover:bg-[var(--color-brass-soft)]"
-            >
-              {era}{" "}
-              <span className="tabular-nums text-[var(--color-ink-muted)]">
-                ({facets.byEra[era] ?? 0})
-              </span>
-            </Link>
-          ))}
+      {/* Zero-Friction Interactive Mini-Quiz + Era navigator side panel */}
+      <section className="mx-auto grid max-w-7xl gap-5 px-4 sm:px-6 lg:grid-cols-12">
+        <div className="lg:col-span-8 [&>div]:h-full">
+          <QuickQuizTeaser />
         </div>
+
+        <aside className="card-surface rounded-3xl p-5 sm:p-6 lg:col-span-4">
+          <div className="flex items-center justify-between">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brass-dark)]">
+              Путешествие по эпохам
+            </div>
+            <Clock className="h-4 w-4 text-[var(--color-ink-muted)]" />
+          </div>
+          <ol className="relative mt-4 space-y-1 before:absolute before:bottom-3 before:left-[11px] before:top-3 before:w-px before:bg-[var(--color-border-warm)]">
+            {ERA_ORDER.map((era, idx) => (
+              <li key={era}>
+                <Link
+                  href={`/personalities?era=${encodeURIComponent(era)}`}
+                  className="group relative flex items-center gap-3 rounded-xl py-2 pl-0 pr-2 transition-colors hover:bg-[var(--color-parchment)]"
+                >
+                  <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-warm)] bg-white text-[10px] font-bold text-[var(--color-ink-muted)] transition-colors group-hover:border-[var(--color-brass)] group-hover:bg-[var(--color-brass)] group-hover:text-white">
+                    {idx + 1}
+                  </span>
+                  <span className="flex-1 text-sm font-medium text-[var(--color-ink)]">{era}</span>
+                  <span className="tabular-nums text-xs text-[var(--color-ink-muted)]">
+                    {facets.byEra[era] ?? 0}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 -translate-x-1 text-[var(--color-brass-dark)] opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+                </Link>
+              </li>
+            ))}
+          </ol>
+          <Link
+            href="/map"
+            className="btn-tactile mt-4 flex items-center justify-center gap-2 rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 py-2.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+          >
+            <MapIcon className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />
+            Открыть на карте мира
+          </Link>
+        </aside>
       </section>
 
       {/* Modern Bento Grid for Platform Modes & Sections */}

@@ -171,8 +171,11 @@ export default async function PersonalityDetailPage({
                 href="/map"
                 className="inline-flex items-center gap-1.5 hover:text-[var(--color-ink)]"
               >
-                <MapPin className="h-4 w-4 text-[var(--color-brass-dark)]" />
-                {person.birthPlace} ({person.countryRegion})
+                <MapPin className="h-4 w-4 shrink-0 text-[var(--color-brass-dark)]" />
+                <span>
+                  <span className="font-medium text-[var(--color-ink)]">{person.birthPlace}</span>
+                  <span className="text-[var(--color-ink-muted)]"> · {person.countryRegion}</span>
+                </span>
               </Link>
             </div>
 

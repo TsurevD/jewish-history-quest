@@ -81,19 +81,6 @@ function clusterKeyFor(lat: number, lng: number) {
   return `${lat.toFixed(1)},${lng.toFixed(1)}`;
 }
 
-const CONTINENT_PATHS = [
-  "M 85 75 L 170 60 L 250 72 L 325 105 L 315 155 L 270 190 L 235 215 L 205 188 L 160 155 L 120 118 Z",
-  "M 340 28 L 415 24 L 425 58 L 368 72 Z",
-  "M 275 230 L 345 245 L 395 295 L 365 375 L 320 432 L 295 412 L 288 330 L 265 270 Z",
-  "M 472 138 L 485 108 L 515 88 L 558 68 L 605 72 L 620 112 L 598 135 L 560 148 L 525 142 L 495 146 Z",
-  "M 476 105 L 492 98 L 496 116 L 478 118 Z",
-  "M 470 165 L 545 158 L 592 175 L 628 228 L 605 315 L 558 365 L 526 355 L 502 280 L 465 225 Z",
-  "M 588 158 L 642 152 L 665 185 L 645 215 L 602 205 Z",
-  "M 605 72 L 735 58 L 865 72 L 905 110 L 855 170 L 805 205 L 745 218 L 712 248 L 688 212 L 642 185 L 605 148 Z",
-  "M 795 245 L 855 258 L 865 274 L 795 268 Z",
-  "M 815 305 L 902 298 L 930 345 L 892 385 L 822 365 Z",
-];
-
 export function HistoricalMapView({
   items,
   eras,
@@ -119,31 +106,50 @@ export function HistoricalMapView({
     });
   }, [items, era, category, searchQuery]);
 
+  const isZoomed = viewport !== "world";
+  const pinScale = isZoomed ? 0.55 : 1;
+
+  // Screen-space clustering: merge pins that would visually overlap at the current zoom
   const clusters = useMemo(() => {
+    const grid = isZoomed ? 4 : 16;
     const map = new Map<
       string,
-      { key: string; lat: number; lng: number; label: string; people: MapPersonItem[] }
+      { key: string; x: number; y: number; lat: number; lng: number; label: string; people: MapPersonItem[]; cities: Set<string> }
     >();
     for (const p of filtered) {
-      const key = clusterKeyFor(p.lat, p.lng);
+      const { x, y } = project(p.lat, p.lng);
+      const key = `${Math.round(x / grid)}:${Math.round(y / grid)}`;
       const existing = map.get(key);
       if (existing) {
         existing.people.push(p);
+        existing.cities.add(clusterKeyFor(p.lat, p.lng));
+        const n = existing.people.length;
+        existing.x = Number(((existing.x * (n - 1) + x) / n).toFixed(2));
+        existing.y = Number(((existing.y * (n - 1) + y) / n).toFixed(2));
       } else {
         map.set(key, {
           key,
+          x,
+          y,
           lat: p.lat,
           lng: p.lng,
           label: p.birthPlace,
           people: [p],
+          cities: new Set([clusterKeyFor(p.lat, p.lng)]),
         });
       }
     }
-    return [...map.values()];
-  }, [filtered]);
+    return [...map.values()].map((c) => ({
+      ...c,
+      label: c.cities.size > 1 ? `${c.cities.size} городов рядом` : c.label,
+    }));
+  }, [filtered, isZoomed]);
 
   const activeCluster =
-    clusters.find((c) => c.key === selectedClusterKey) ?? clusters[0] ?? null;
+    clusters.find((c) => c.key === selectedClusterKey) ??
+    clusters.find((c) => selectedClusterKey && c.cities.has(selectedClusterKey)) ??
+    clusters[0] ??
+    null;
 
   const activeRoute = ROUTES.find((r) => r.id === activeRouteId) ?? ROUTES[0];
   const routePoints = useMemo(() => {
@@ -153,9 +159,6 @@ export function HistoricalMapView({
       .filter((i): i is MapPersonItem => Boolean(i))
       .map((p) => ({ person: p, ...project(p.lat, p.lng) }));
   }, [activeRoute, items]);
-
-  const isZoomed = viewport !== "world";
-  const pinScale = isZoomed ? 0.55 : 1;
 
   return (
     <div className="space-y-5">
@@ -188,7 +191,7 @@ export function HistoricalMapView({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Город или имя на карте..."
+                placeholder="Город или имя…"
                 className="w-full rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/55 py-1.5 pl-8 pr-7 text-xs text-[var(--color-ink)] focus:border-[var(--color-brass)] focus:bg-white focus:outline-none"
               />
               {searchQuery && (
@@ -273,7 +276,7 @@ export function HistoricalMapView({
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 {routePoints.map((pt, idx) => {
                   const key = clusterKeyFor(pt.person.lat, pt.person.lng);
-                  const isStopActive = activeCluster?.key === key;
+                  const isStopActive = Boolean(activeCluster?.cities.has(key));
                   return (
                     <button
                       key={pt.person.id}
@@ -301,66 +304,52 @@ export function HistoricalMapView({
       {/* Map Canvas + Side Location Dossier */}
       <div className="grid gap-5 lg:grid-cols-12">
         <div className="lg:col-span-8">
-          <div className="card-surface overflow-hidden rounded-3xl bg-[#EDE5D5]">
+          <div className="card-surface relative overflow-hidden rounded-3xl">
             <svg
               viewBox={VIEWPORTS[viewport].viewBox}
-              className="h-[340px] w-full sm:h-[460px]"
+              className="h-[360px] w-full sm:h-[480px]"
               role="img"
               aria-label="Интерактивная историческая карта мира"
             >
-              <rect x="0" y="0" width="1000" height="500" fill="#E6EEF2" />
-              {[100, 200, 300, 400].map((y) => (
-                <line
-                  key={`lat-${y}`}
-                  x1="0"
-                  y1={y}
-                  x2="1000"
-                  y2={y}
-                  stroke="#CBD5E1"
-                  strokeWidth="0.6"
-                  strokeDasharray="3 3"
-                />
+              <defs>
+                <radialGradient id="oceanGlow" cx="50%" cy="40%" r="75%">
+                  <stop offset="0%" stopColor="#E9F0F3" />
+                  <stop offset="100%" stopColor="#D7E2E8" />
+                </radialGradient>
+                <filter id="pinShadow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feDropShadow dx="0" dy="1" stdDeviation="1.2" floodColor="#0f1d30" floodOpacity="0.35" />
+                </filter>
+              </defs>
+              <rect x="0" y="0" width="1000" height="500" fill="url(#oceanGlow)" />
+              {[83.3, 166.7, 250, 333.3, 416.7].map((y) => (
+                <line key={`lat-${y}`} x1="0" y1={y} x2="1000" y2={y} stroke="#B9C9D3" strokeWidth="0.35" strokeDasharray="2 3" />
               ))}
-              {[200, 400, 500, 600, 800].map((x) => (
-                <line
-                  key={`lng-${x}`}
-                  x1={x}
-                  y1="0"
-                  x2={x}
-                  y2="500"
-                  stroke="#CBD5E1"
-                  strokeWidth="0.6"
-                  strokeDasharray="3 3"
-                />
+              {[166.7, 333.3, 500, 666.7, 833.3].map((x) => (
+                <line key={`lng-${x}`} x1={x} y1="0" x2={x} y2="500" stroke="#B9C9D3" strokeWidth="0.35" strokeDasharray="2 3" />
               ))}
 
-              {CONTINENT_PATHS.map((d, idx) => (
-                <path
-                  key={idx}
-                  d={d}
-                  fill="#F5EFE2"
-                  stroke="#C9BEA7"
-                  strokeWidth="1.2"
-                />
-              ))}
+              {/* Real Natural Earth 110m landmass (static asset, zero JS cost) */}
+              <image href="/world-land.svg" x="0" y="0" width="1000" height="500" />
 
               {routePoints.length > 1 && (
                 <polyline
                   points={routePoints.map((pt) => `${pt.x},${pt.y}`).join(" ")}
                   fill="none"
                   stroke="#C08A2B"
-                  strokeWidth={2.4 * pinScale}
+                  strokeWidth={Number((2.2 * pinScale).toFixed(2))}
                   strokeDasharray="5 4"
+                  strokeLinecap="round"
                 />
               )}
 
               {clusters.map((cluster) => {
-                const { x, y } = project(cluster.lat, cluster.lng);
+                const { x, y } = cluster;
                 const isSelected = activeCluster?.key === cluster.key;
                 const primaryEra = cluster.people[0].era;
                 const color = ERA_COLORS[primaryEra] ?? "#132238";
+                const n = cluster.people.length;
                 const radius = Number(
-                  ((cluster.people.length > 1 ? 7.5 : 5.2) * pinScale).toFixed(2)
+                  ((n > 1 ? Math.min(11, 6 + Math.sqrt(n) * 1.4) : 4.6) * pinScale).toFixed(2)
                 );
 
                 return (
@@ -368,15 +357,10 @@ export function HistoricalMapView({
                     key={cluster.key}
                     onClick={() => setSelectedClusterKey(cluster.key)}
                     className="cursor-pointer"
+                    filter="url(#pinShadow)"
                   >
                     {isSelected && (
-                      <circle
-                        cx={x}
-                        cy={y}
-                        r={Number((radius * 1.95).toFixed(2))}
-                        fill={color}
-                        opacity={0.24}
-                      />
+                      <circle cx={x} cy={y} r={Number((radius * 2).toFixed(2))} fill={color} opacity={0.22} />
                     )}
                     <circle
                       cx={x}
@@ -384,36 +368,33 @@ export function HistoricalMapView({
                       r={radius}
                       fill={color}
                       stroke="#FFFFFF"
-                      strokeWidth={Number((1.6 * pinScale).toFixed(2))}
+                      strokeWidth={Number((1.5 * pinScale).toFixed(2))}
                     />
-                    {cluster.people.length > 1 && (
+                    {n > 1 && (
                       <text
                         x={x}
-                        y={Number((y + 2.6 * pinScale).toFixed(2))}
+                        y={Number((y + radius * 0.36).toFixed(2))}
                         textAnchor="middle"
                         fill="#FFFFFF"
-                        fontSize={Number((7.5 * pinScale).toFixed(2))}
-                        fontWeight="bold"
+                        fontSize={Number((radius * 1.02).toFixed(2))}
+                        fontWeight="700"
                       >
-                        {cluster.people.length}
+                        {n}
                       </text>
                     )}
-                    <title>{`${cluster.label} (${cluster.people.length})`}</title>
+                    <title>{`${cluster.label} (${n})`}</title>
                   </g>
                 );
               })}
             </svg>
 
-            <div className="flex flex-wrap items-center gap-3 border-t border-[var(--color-border-warm)] bg-white px-4 py-3 text-[11px] text-[var(--color-ink-muted)]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--color-border-warm)] bg-white px-4 py-3 text-[11px] text-[var(--color-ink-muted)]">
               <span className="tabular-nums font-semibold text-[var(--color-ink)]">
-                Локаций: {clusters.length} ({filtered.length} личностей)
+                {filtered.length} личностей
               </span>
               {Object.entries(ERA_COLORS).map(([label, hex]) => (
-                <span key={label} className="inline-flex items-center gap-1">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: hex }}
-                  />
+                <span key={label} className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: hex }} />
                   {label}
                 </span>
               ))}
@@ -442,7 +423,7 @@ export function HistoricalMapView({
                   </div>
                 </div>
 
-                <div className="mt-3 max-h-[390px] flex-1 space-y-2.5 overflow-y-auto pr-1">
+                <div className="mt-3 scroll-thin max-h-[420px] flex-1 space-y-2.5 overflow-y-auto pr-1">
                   {activeCluster.people.map((person) => (
                     <Link
                       key={person.id}

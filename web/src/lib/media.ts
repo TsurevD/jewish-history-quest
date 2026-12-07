@@ -20,6 +20,7 @@ export function toMediaUrl(rawPath: string): string {
 
 export function getReadyVisualsMap(): {
   byPersonId: Map<string, ResolvedVisual>;
+  cardByPersonId: Map<string, ResolvedVisual>;
   byCategory: Map<string, ResolvedVisual[]>;
   allReady: ResolvedVisual[];
 } {
@@ -29,7 +30,10 @@ export function getReadyVisualsMap(): {
     .where(eq(visualAssets.publicationStatus, "published"))
     .all();
 
+  // Portraits are the only visuals shown as a person's face; collectible card art
+  // is kept separately so cards never render "a card inside a card".
   const byPersonId = new Map<string, ResolvedVisual>();
+  const cardByPersonId = new Map<string, ResolvedVisual>();
   const byCategory = new Map<string, ResolvedVisual[]>();
   const allReady: ResolvedVisual[] = [];
 
@@ -63,15 +67,18 @@ export function getReadyVisualsMap(): {
 
     const linkedIds: string[] = JSON.parse(r.linkedPersonIdsJson || "[]");
     for (const pid of linkedIds) {
-      if (
-        !byPersonId.has(pid) ||
-        r.visualCategory === "Historical portraits"
-      ) {
-        byPersonId.set(pid, item);
+      if (r.visualCategory === "Historical portraits") {
+        // Prefer archival originals over AI reconstructions when both exist
+        const existing = byPersonId.get(pid);
+        if (!existing || (existing.isAiReconstruction && !item.isAiReconstruction)) {
+          byPersonId.set(pid, item);
+        }
+      } else if (r.visualCategory === "Character cards") {
+        if (!cardByPersonId.has(pid)) cardByPersonId.set(pid, item);
       }
     }
   }
 
-  return { byPersonId, byCategory, allReady };
+  return { byPersonId, cardByPersonId, byCategory, allReady };
 }
 

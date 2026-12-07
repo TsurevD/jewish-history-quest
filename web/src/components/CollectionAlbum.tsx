@@ -11,12 +11,20 @@ export interface CollectionCardEntry {
   unlocked: boolean;
   unlockedAt: string | null;
   unlockedVia: string | null;
+  cardArtSrc?: string | null;
 }
 
 interface CollectionAlbumProps {
   entries: CollectionCardEntry[];
   rarities: readonly string[];
 }
+
+const RARITY_GLOW: Record<string, string> = {
+  "Классическая": "#94a3b8",
+  "Редкая": "#3b82f6",
+  "Эпическая": "#a855f7",
+  "Архивная редкость": "#d4a03a",
+};
 
 export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
   const [rarity, setRarity] = useState("all");
@@ -60,7 +68,7 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
               Прогресс вашего альбома
             </div>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="tabular-nums font-display text-3xl font-bold text-[var(--color-ink)]">
+              <span className="font-display text-3xl font-bold text-[var(--color-ink)]">
                 {unlockedCount} / {entries.length}
               </span>
               <span className="tabular-nums text-sm font-medium text-[var(--color-ink-muted)]">
@@ -100,7 +108,7 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
                 }`}
               >
                 <div className="text-xs font-semibold">{rs.rarity}</div>
-                <div className="tabular-nums mt-1 font-display text-lg font-bold text-[var(--color-ink)]">
+                <div className="mt-1 font-display text-lg font-bold text-[var(--color-ink)]">
                   {rs.owned} / {rs.total}
                 </div>
               </button>
@@ -155,43 +163,44 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
         </div>
       </div>
 
-      {/* Cards Grid */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {filtered.map(({ person, unlocked, unlockedVia }) => {
+      {/* Trading-card grid */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {filtered.map(({ person, unlocked, unlockedVia, cardArtSrc }) => {
           const st = RARITY_STYLES[person.cardRarity] ?? RARITY_STYLES["Классическая"];
+          const glow = RARITY_GLOW[person.cardRarity] ?? RARITY_GLOW["Классическая"];
 
           if (!unlocked) {
             return (
-              <div
+              <Link
                 key={person.id}
-                className="flex flex-col justify-between rounded-2xl border border-dashed border-[var(--color-border-warm)] bg-white/70 p-4 text-center"
+                href={`/play?mode=classic&category=${encodeURIComponent(person.primaryCategory)}`}
+                className="group relative flex aspect-[3/4] flex-col items-center justify-between overflow-hidden rounded-2xl bg-[#13233a] p-3 text-center ring-1 ring-white/5 transition-transform duration-300 [transition-timing-function:var(--ease-out-strong)] hover:-translate-y-1"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), radial-gradient(100% 70% at 50% 0%, rgba(192,138,43,0.18), transparent 60%)",
+                  backgroundSize: "12px 12px, auto",
+                }}
               >
-                <div>
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className={`rounded-full border px-2 py-0.5 font-medium ${st.badge}`}>
-                      {person.cardRarity}
-                    </span>
-                    <span className="font-mono text-[var(--color-ink-muted)]">{person.id}</span>
-                  </div>
-                  <div className="my-7 flex flex-col items-center">
-                    <div className="flex h-13 w-13 items-center justify-center rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] text-[var(--color-ink-muted)]">
-                      <Lock className="h-5 w-5" />
-                    </div>
-                    <div className="mt-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
-                      {person.era}
-                    </div>
-                    <div className="mt-1 text-xs text-[var(--color-ink-muted)]">
-                      {person.primaryCategory}
-                    </div>
-                  </div>
+                <div className="pointer-events-none absolute inset-2 rounded-xl border border-white/10" />
+                <div className="relative flex w-full items-center justify-between text-[10px]">
+                  <span className="font-mono text-white/35">{person.id}</span>
+                  <span className="rounded-full px-1.5 py-0.5 font-semibold" style={{ color: glow, background: `${glow}22` }}>
+                    {person.cardRarity}
+                  </span>
                 </div>
-                <Link
-                  href={`/play?mode=classic&category=${encodeURIComponent(person.primaryCategory)}`}
-                  className="btn-tactile rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/70 py-2 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)] hover:bg-white"
-                >
-                  Открыть в теме «{person.primaryCategory.split(" ")[0]}» →
-                </Link>
-              </div>
+                <div className="relative flex flex-col items-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/5 text-white/50 ring-1 ring-white/10 transition-colors group-hover:bg-[var(--color-brass)] group-hover:text-white">
+                    <Lock className="h-5 w-5" />
+                  </div>
+                  <div className="mt-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brass)]">
+                    {person.era}
+                  </div>
+                  <div className="mt-1 line-clamp-2 px-2 text-[11px] text-white/45">{person.primaryCategory}</div>
+                </div>
+                <div className="relative text-[11px] font-semibold text-white/40 transition-colors group-hover:text-amber-200">
+                  Открыть в игре →
+                </div>
+              </Link>
             );
           }
 
@@ -199,41 +208,46 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
             <Link
               key={person.id}
               href={`/personalities/${person.id}`}
-              className={`card-surface card-interactive group flex flex-col overflow-hidden rounded-2xl border-2 p-3.5 ${st.border}`}
+              className="group relative flex aspect-[3/4] flex-col overflow-hidden rounded-2xl bg-white transition-transform duration-300 [transition-timing-function:var(--ease-out-strong)] hover:-translate-y-1"
+              style={{ boxShadow: `0 0 0 2px ${glow}, 0 14px 32px -14px ${glow}` }}
             >
-              <PersonVisual
-                fullName={person.fullName}
-                era={person.era}
-                primaryCategory={person.primaryCategory}
-                cardRarity={person.cardRarity}
-                visual={person.visual}
-                size="card"
-              />
-              <div className="mt-3 flex flex-1 flex-col">
-                <div className="flex items-center justify-between gap-1">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${st.badge}`}
-                  >
-                    <Sparkles className="h-3 w-3" />
-                    {person.cardRarity}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
-                    <Unlock className="h-3 w-3" />
-                    В коллекции
-                  </span>
-                </div>
-                <h3 className="mt-2 font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
-                  {person.fullName}
-                </h3>
-                <p className="mt-1 line-clamp-2 flex-1 text-xs italic text-[var(--color-ink-muted)]">
-                  «{person.cardTagline}»
-                </p>
-                {unlockedVia && (
-                  <div className="mt-2.5 border-t border-[var(--color-border-warm)]/60 pt-2 text-[11px] text-[var(--color-ink-muted)]">
-                    Открыта в режиме: {unlockedVia}
+              {cardArtSrc ? (
+                <img src={cardArtSrc} alt={person.fullName} loading="lazy" className="img-zoom h-full w-full object-cover" />
+              ) : (
+                <>
+                  <div className="p-2 pb-0">
+                    <PersonVisual
+                      fullName={person.fullName}
+                      era={person.era}
+                      primaryCategory={person.primaryCategory}
+                      cardRarity={person.cardRarity}
+                      visual={person.visual}
+                      size="thumb"
+                    />
                   </div>
-                )}
-              </div>
+                  <div className="flex flex-1 flex-col p-3">
+                    <h3 className="line-clamp-2 font-display text-sm font-bold leading-snug text-[var(--color-ink)]">
+                      {person.fullName}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-[11px] italic text-[var(--color-ink-muted)]">
+                      «{person.cardTagline}»
+                    </p>
+                  </div>
+                </>
+              )}
+              {!cardArtSrc && (
+              <span
+                className={`absolute left-2 top-2 inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] font-semibold shadow-sm ${st.badge}`}
+              >
+                <Sparkles className="h-2.5 w-2.5" />
+                {person.cardRarity}
+              </span>
+              )}
+              {unlockedVia && (
+                <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-sm">
+                  <Unlock className="h-2.5 w-2.5" />
+                </span>
+              )}
             </Link>
           );
         })}
