@@ -1,4 +1,5 @@
 import { importCoreDatasets } from "../src/lib/importer";
+import { ensureDefaultAdminUser } from "../src/lib/auth";
 
 const publishVerified = process.argv.includes("--publish-verified");
 
@@ -19,4 +20,5 @@ if (result.validationErrors.length > 0) {
   process.exit(1);
 }
 
-console.log("[seed] SUCCESS:", JSON.stringify(result, null, 2));
+const admin = ensureDefaultAdminUser();
+console.log("[seed] SUCCESS:", JSON.stringify({ ...result, adminEmail: admin.email }, null, 2));
