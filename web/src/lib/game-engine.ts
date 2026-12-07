@@ -87,6 +87,180 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
+const COMMON_NAME_TOKENS = new Set([
+  "великий",
+  "младший",
+  "старший",
+  "римский",
+  "первый",
+  "второй",
+  "александр",
+  "александра",
+  "иосиф",
+  "йосеф",
+  "давид",
+  "дэвид",
+  "авраам",
+  "соломон",
+  "самуил",
+  "самуэль",
+  "исаак",
+  "ицхак",
+  "мария",
+  "елена",
+  "михаил",
+  "роберт",
+  "альберт",
+  "генрих",
+  "карл",
+  "людвиг",
+  "джозеф",
+  "артур",
+  "мартин",
+  "борис",
+  "виктор",
+  "эдуард",
+  "франц",
+  "альфред",
+  "антон",
+  "георг",
+  "герман",
+  "николай",
+  "павел",
+  "ричард",
+  "стефан",
+  "уильям",
+  "эмиль",
+  "якоб",
+  "яков",
+  "юлиус",
+  "иегуда",
+  "иехуда",
+  "моше",
+  "хаим",
+  "рабби",
+  "бенджамин",
+  "джеймс",
+  "томас",
+  "чарльз",
+  "фредерик",
+  "генри",
+]);
+
+function isMentionedInTexts(candidateName: string, loweredText: string): boolean {
+  if (!loweredText) return false;
+  const tokens = candidateName.toLowerCase().match(/[а-яёa-z]{5,}/gi) ?? [];
+  for (const tok of tokens) {
+    if (COMMON_NAME_TOKENS.has(tok)) continue;
+    const stem = tok.slice(0, Math.max(5, tok.length - 2));
+    if (loweredText.includes(stem)) return true;
+  }
+  return false;
+}
+
+function loadPublishedDistractorsByPerson(): Map<string, string[]> {
+  const rows = db
+    .select({
+      personId: riddles.personId,
+      optionsJson: riddles.optionsJson,
+      correctAnswer: riddles.correctAnswer,
+    })
+    .from(riddles)
+    .where(eq(riddles.publicationStatus, "published"))
+    .all();
+
+  const map = new Map<string, Set<string>>();
+  for (const row of rows) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(row.optionsJson);
+    } catch {
+      continue;
+    }
+    if (!Array.isArray(parsed)) continue;
+    let bucket = map.get(row.personId);
+    if (!bucket) {
+      bucket = new Set<string>();
+      map.set(row.personId, bucket);
+    }
+    const targetLower = row.correctAnswer.trim().toLowerCase();
+    for (const opt of parsed) {
+      if (typeof opt !== "string") continue;
+      const trimmed = opt.trim();
+      if (!trimmed || trimmed.toLowerCase() === targetLower) continue;
+      bucket.add(trimmed);
+    }
+  }
+
+  return new Map([...map.entries()].map(([pid, set]) => [pid, [...set]]));
+}
+
+function buildCuratedPersonOptions<
+  T extends {
+    person: { id: string; fullName: string; era: string; primaryCategory: string };
+    meta: { eraSortYear: number };
+  },
+>(
+  target: T,
+  allPersonsRows: T[],
+  distractorsByPersonId: Map<string, string[]>,
+  promptTexts: string[]
+): { options: string[]; correctOptionIndex: number } {
+  const targetName = target.person.fullName.trim();
+  const seenLower = new Set<string>([targetName.toLowerCase()]);
+  const loweredPrompts = promptTexts.join(" ").toLowerCase();
+  const picked: string[] = [];
+
+  const curated = shuffle(distractorsByPersonId.get(target.person.id) ?? []);
+  for (const cand of curated) {
+    const key = cand.toLowerCase();
+    if (seenLower.has(key)) continue;
+    if (isMentionedInTexts(cand, loweredPrompts)) continue;
+    seenLower.add(key);
+    picked.push(cand);
+    if (picked.length === 3) break;
+  }
+
+  if (picked.length < 3) {
+    const others = allPersonsRows.filter((r) => r.person.id !== target.person.id);
+    const byProximity = (a: T, b: T) =>
+      Math.abs(a.meta.eraSortYear - target.meta.eraSortYear) -
+      Math.abs(b.meta.eraSortYear - target.meta.eraSortYear);
+
+    const tiers = [
+      others
+        .filter(
+          (r) =>
+            r.person.era === target.person.era &&
+            r.person.primaryCategory === target.person.primaryCategory
+        )
+        .sort(byProximity),
+      others.filter((r) => r.person.era === target.person.era).sort(byProximity),
+      others
+        .filter((r) => r.person.primaryCategory === target.person.primaryCategory)
+        .sort(byProximity),
+      [...others].sort(byProximity),
+    ];
+
+    for (const tier of tiers) {
+      for (const candRow of tier) {
+        const name = candRow.person.fullName.trim();
+        const key = name.toLowerCase();
+        if (seenLower.has(key)) continue;
+        if (isMentionedInTexts(name, loweredPrompts)) continue;
+        seenLower.add(key);
+        picked.push(name);
+        if (picked.length === 3) break;
+      }
+      if (picked.length === 3) break;
+    }
+  }
+
+  const options = shuffle([targetName, ...picked]);
+  const correctOptionIndex = options.indexOf(targetName);
+  return { options, correctOptionIndex };
+}
+
 export function sanitizeQuestionForClient(
   q: ServerQuestionBase,
   index: number
@@ -183,14 +357,16 @@ export function createGameSession(params: {
     let pool = allPersonsRows.filter(filterPerson);
     if (pool.length < 4) pool = allPersonsRows;
     const selected = shuffle(pool).slice(0, Math.min(config.count ?? 5, 10));
+    const distractorsByPersonId = loadPublishedDistractorsByPerson();
 
     questions = selected.map((target) => {
-      const distractors = shuffle(
-        allPersonsRows.filter((r) => r.person.id !== target.person.id)
-      ).slice(0, 3);
-      const opts = shuffle([target, ...distractors]);
-      const correctIdx = opts.findIndex((o) => o.person.id === target.person.id);
       const clues: string[] = JSON.parse(target.meta.detectiveCluesJson || "[]");
+      const { options, correctOptionIndex } = buildCuratedPersonOptions(
+        target,
+        allPersonsRows,
+        distractorsByPersonId,
+        clues
+      );
 
       return {
         questionId: `DET-${target.person.id}`,
@@ -203,8 +379,8 @@ export function createGameSession(params: {
         prompt:
           "Историческое расследование: определите личность по досье. Чем меньше улик откроете, тем больше баллов получите (100 / 70 / 40).",
         clues,
-        options: opts.map((o) => o.person.fullName),
-        correctOptionIndex: correctIdx,
+        options,
+        correctOptionIndex,
         correctAnswer: target.person.fullName,
         explanation: `${target.person.fullName} (${target.meta.lifespan}) — ${target.person.mainAchievement}`,
         littleKnownFact: target.person.littleKnownFact,
@@ -215,13 +391,15 @@ export function createGameSession(params: {
     let pool = allPersonsRows.filter(filterPerson);
     if (pool.length < 4) pool = allPersonsRows;
     const selected = shuffle(pool).slice(0, Math.min(config.count ?? 8, 12));
+    const distractorsByPersonId = loadPublishedDistractorsByPerson();
 
     questions = selected.map((target) => {
-      const distractors = shuffle(
-        allPersonsRows.filter((r) => r.person.id !== target.person.id)
-      ).slice(0, 3);
-      const opts = shuffle([target, ...distractors]);
-      const correctIdx = opts.findIndex((o) => o.person.id === target.person.id);
+      const { options, correctOptionIndex } = buildCuratedPersonOptions(
+        target,
+        allPersonsRows,
+        distractorsByPersonId,
+        [target.meta.whoAmongThemPrompt]
+      );
 
       return {
         questionId: `WAT-${target.person.id}`,
@@ -232,10 +410,10 @@ export function createGameSession(params: {
         category: target.person.primaryCategory,
         cardRarity: target.meta.cardRarity,
         prompt: target.meta.whoAmongThemPrompt,
-        options: opts.map((o) => `${o.person.fullName} (${o.meta.lifespan})`),
-        correctOptionIndex: correctIdx,
+        options,
+        correctOptionIndex,
         correctAnswer: target.person.fullName,
-        explanation: `${target.person.fullName} — ${target.person.mainAchievement}`,
+        explanation: `${target.person.fullName} (${target.meta.lifespan}) — ${target.person.mainAchievement}`,
         littleKnownFact: target.person.littleKnownFact,
         maxPoints: 100,
       };

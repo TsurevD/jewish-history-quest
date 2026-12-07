@@ -148,6 +148,7 @@
         "supported_modes",
         "era_sort_year",
         "geo_macro_region",
+        "geo_region_norm",
         "card_rarity",
         "card_tagline",
         "detective_clues",
@@ -178,6 +179,19 @@
         "geo_macro_region": {
           "type": "string",
           "minLength": 2
+        },
+        "geo_region_norm": {
+          "type": "string",
+          "enum": [
+            "Западная Европа",
+            "Восточная Европа и Российская империя / СССР",
+            "Ближний Восток",
+            "Пиренейский полуостров и Средиземноморье",
+            "Центральная и Юго-Восточная Европа",
+            "Северная Америка и Карибы",
+            "Африка",
+            "Азия, Океания и Латинская Америка"
+          ]
         },
         "card_rarity": {
           "type": "string",

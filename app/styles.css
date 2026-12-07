@@ -553,3 +553,229 @@ input:focus, select:focus { outline: none; border-color: var(--gold); }
 .modal-content h2 { font-family: var(--serif); font-size: 1.9rem; color: var(--gold-hi); margin: 0 0 0.25rem 0; }
 .modal-block { margin: 0.9rem 0; padding-top: 0.7rem; border-top: 1px solid var(--border-soft); }
 .modal-block h4 { margin: 0 0 0.3rem 0; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gold-hi); }
+
+/* VISUAL ASSETS INTEGRATION */
+.clue-figure {
+  margin: 0 0 1rem 0;
+  background: rgba(11, 17, 32, 0.72);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.clue-figure img {
+  width: 100%;
+  max-height: 310px;
+  object-fit: contain;
+  background: #080d19;
+  display: block;
+}
+.clue-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.76rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border-soft);
+}
+
+.vis-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.vis-tag.archival {
+  background: rgba(52, 211, 153, 0.16);
+  color: var(--green);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+.vis-tag.ai {
+  background: rgba(251, 191, 36, 0.18);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+}
+
+.answer-flex {
+  display: flex;
+  gap: 1.1rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.answer-copy { flex: 1 1 280px; min-width: 0; }
+.answer-visual {
+  flex: 0 0 148px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.answer-visual img {
+  width: 148px;
+  height: 185px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 10px;
+  border: 1px solid var(--gold);
+  background: #080d19;
+}
+
+.db-toolbar {
+  grid-template-columns: 1fr 175px 215px auto auto;
+}
+.db-card-head {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+.db-thumb {
+  width: 62px;
+  height: 78px;
+  border-radius: 9px;
+  object-fit: cover;
+  object-position: top center;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  background: #080d19;
+}
+
+.modal-hero {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+}
+.modal-portrait {
+  flex: 0 0 175px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.modal-portrait img {
+  width: 175px;
+  max-height: 235px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 12px;
+  border: 1px solid var(--gold);
+  background: #080d19;
+}
+.modal-hero-info { flex: 1 1 280px; min-width: 0; }
+.modal-extras-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+.modal-extras-grid img {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: #080d19;
+}
+
+.rendered-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.rendered-card-tile {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  display: flex;
+  flex-direction: column;
+}
+.rendered-card-tile:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-hi);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+.rendered-card-tile img {
+  width: 100%;
+  aspect-ratio: 600 / 840;
+  object-fit: cover;
+  display: block;
+  background: #080d19;
+}
+.rendered-card-meta {
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+}
+
+.map-showcase {
+  margin: 0.8rem 0 1.2rem;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #080d19;
+}
+.map-showcase img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  display: block;
+}
+
+.stage-card.with-mystery {
+  background-size: cover;
+  background-position: center;
+}
+.solo-controls { flex-wrap: wrap; }
+
+/* POLISH: responsive toolbar wrap, dark scrollbars, museum plate frame */
+@media (max-width: 1120px) {
+  .db-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+  .db-toolbar input[type="search"] {
+    flex: 1 1 100%;
+    min-width: 240px;
+  }
+  .db-toolbar select {
+    flex: 1 1 180px;
+  }
+}
+
+.round-strip {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.modal-content {
+  scrollbar-color: rgba(212, 175, 55, 0.45) #0b1120;
+  scrollbar-width: thin;
+}
+.modal-content::-webkit-scrollbar { width: 8px; }
+.modal-content::-webkit-scrollbar-track { background: #0b1120; border-radius: 8px; }
+.modal-content::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.4); border-radius: 8px; }
+.modal-content::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.7); }
+
+.clue-figure {
+  padding-top: 0.35rem;
+}
+.clue-figure img {
+  padding: 0.35rem;
+  border-radius: 10px;
+}

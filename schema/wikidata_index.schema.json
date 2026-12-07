@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jcwc-database.org/schemas/wikidata_index.schema.json",
+  "title": "JCWC Wikidata Routing & Geo-Index Record",
+  "description": "Linked external index (kept separate from the strict person.schema.json core) providing verified Wikidata Q-IDs, Commons categories, external archive authority links (NLI, LOC, BnF, Europeana, NPG, Getty, SNAC, Nobel), and birth/death coordinates for interactive maps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "person_id",
+    "full_name",
+    "era",
+    "wikidata_qid",
+    "wikidata_url",
+    "is_human_q5",
+    "year_check",
+    "labels",
+    "commons_p18",
+    "commons_category",
+    "commons_category_url",
+    "signature_file",
+    "birth_place_geo",
+    "death_place_geo",
+    "external_archives",
+    "linked_visual_asset_ids"
+  ],
+  "properties": {
+    "person_id": {
+      "type": "string",
+      "pattern": "^(JCWC-[0-9]{4}|PENDING-B2-[0-9]{2})$"
+    },
+    "full_name": { "type": "string", "minLength": 2 },
+    "era": { "type": "string", "minLength": 2 },
+    "wikidata_qid": {
+      "type": ["string", "null"],
+      "pattern": "^Q[0-9]+$"
+    },
+    "wikidata_url": { "type": ["string", "null"] },
+    "is_human_q5": { "type": "boolean" },
+    "birth_year_db": { "type": ["integer", "string", "null"] },
+    "death_year_db": { "type": ["integer", "string", "null"] },
+    "birth_year_wd": { "type": ["integer", "null"] },
+    "death_year_wd": { "type": ["integer", "null"] },
+    "year_check": {
+      "type": "string",
+      "enum": ["match", "approx", "mismatch", "missing"]
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en", "ru", "he"],
+      "properties": {
+        "en": { "type": ["string", "null"] },
+        "ru": { "type": ["string", "null"] },
+        "he": { "type": ["string", "null"] }
+      }
+    },
+    "commons_p18": { "type": ["string", "null"] },
+    "commons_category": { "type": ["string", "null"] },
+    "commons_category_url": { "type": ["string", "null"] },
+    "signature_file": { "type": ["string", "null"] },
+    "birth_place_geo": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["qid", "label_en", "label_ru", "lat", "lon"],
+      "properties": {
+        "qid": { "type": "string", "pattern": "^Q[0-9]+$" },
+        "label_en": { "type": ["string", "null"] },
+        "label_ru": { "type": ["string", "null"] },
+        "lat": { "type": ["number", "null"] },
+        "lon": { "type": ["number", "null"] }
+      }
+    },
+    "death_place_geo": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["qid", "label_en", "label_ru", "lat", "lon"],
+      "properties": {
+        "qid": { "type": "string", "pattern": "^Q[0-9]+$" },
+        "label_en": { "type": ["string", "null"] },
+        "label_ru": { "type": ["string", "null"] },
+        "lat": { "type": ["number", "null"] },
+        "lon": { "type": ["number", "null"] }
+      }
+    },
+    "external_archives": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["property", "id", "url"],
+        "properties": {
+          "property": { "type": "string", "pattern": "^P[0-9]+$" },
+          "id": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "minLength": 5 }
+        }
+      }
+    },
+    "linked_visual_asset_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string" }
+    }
+  }
+}

@@ -1,11 +1,41 @@
 (() => {
   const DB = window.JCWC_DB || [];
+  const VISUALS = window.JCWC_VISUALS || [];
   const QUIZ = window.QUIZ_NIGHT_01;
+  const BATCH_RIDDLES = window.BATCH_RIDDLES || [];
+
   const DB_MAP = new Map(DB.map(p => [p.id, p]));
+  const VIS_MAP = new Map(VISUALS.map(v => [v.asset_id, v]));
+
+  // Relative path resolver from app/index.html -> ../assets/...
+  const assetUrl = rel => rel ? `../${String(rel).replace(/^\.?\//, '')}` : '';
+
+  // Index portraits, rendered character cards, and related illustrations by person ID
+  const PORTRAIT_BY_PERSON = new Map();
+  const CARD_BY_PERSON = new Map();
+  const EXTRAS_BY_PERSON = new Map();
+
+  VISUALS.forEach(v => {
+    const pids = v.linked_person_ids || [];
+    if (v.visual_category === 'Historical portraits') {
+      pids.forEach(pid => { if (!PORTRAIT_BY_PERSON.has(pid)) PORTRAIT_BY_PERSON.set(pid, v); });
+    } else if (v.visual_category === 'Character cards' && pids.length) {
+      pids.forEach(pid => { if (!CARD_BY_PERSON.has(pid)) CARD_BY_PERSON.set(pid, v); });
+    } else if (['Historical environments', 'Historical illustrations', 'Quiz illustrations'].includes(v.visual_category)) {
+      pids.forEach(pid => {
+        if (!EXTRAS_BY_PERSON.has(pid)) EXTRAS_BY_PERSON.set(pid, []);
+        EXTRAS_BY_PERSON.get(pid).push(v);
+      });
+    }
+  });
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[m]));
+
+  const visTagHTML = v => v?.is_ai_reconstruction
+    ? `<span class="vis-tag ai" title="Художественная AI-реконструкция (JQV-GAM-0002): прижизненный портрет отсутствует">✦ AI-реконструкция</span>`
+    : `<span class="vis-tag archival" title="Подлинный архивный материал (JQV-GAM-0001)">✓ Архив</span>`;
 
   const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
   const TYPE_LABELS = {
@@ -20,7 +50,31 @@
     open_text: 'Открытый ответ'
   };
 
+  // Header stats
   document.getElementById('dbCountBadge').textContent = DB.length;
+  document.getElementById('visCountBadge').textContent = VISUALS.length;
+  const qnTotal = QUIZ.rounds.reduce((a, r) => a + r.questions.length, 0);
+  document.getElementById('riddleCountBadge').textContent = qnTotal + BATCH_RIDDLES.length;
+
+  // Era -> subtle mystery background asset
+  const ERA_BG = {
+    'Древний мир': 'JQV-MYS-0001',
+    'Средние века': 'JQV-MYS-0001',
+    'Раннее Новое время': 'JQV-MYS-0002',
+    'XIX век': 'JQV-MYS-0003',
+    'XX век': 'JQV-MYS-0004',
+    'XXI век': 'JQV-MYS-0004'
+  };
+  function applyStageBg(el, era) {
+    const bgAsset = VIS_MAP.get(ERA_BG[era]);
+    if (bgAsset) {
+      el.classList.add('with-mystery');
+      el.style.backgroundImage = `linear-gradient(180deg, rgba(21,31,51,0.92) 0%, rgba(15,23,40,0.96) 100%), url('${assetUrl(bgAsset.tablet || bgAsset.file_path)}')`;
+    } else {
+      el.classList.remove('with-mystery');
+      el.style.backgroundImage = '';
+    }
+  }
 
   // --- Subtle Web Audio chime ---
   function playChime() {
@@ -49,6 +103,7 @@
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
 
@@ -66,15 +121,30 @@
   function openPersonModal(id) {
     const p = DB_MAP.get(id);
     if (!p) return;
+    const prt = PORTRAIT_BY_PERSON.get(id);
+    const card = CARD_BY_PERSON.get(id);
+    const extras = EXTRAS_BY_PERSON.get(id) || [];
+
     modalBody.innerHTML = `
-      <div class="badges" style="margin-bottom:0.5rem">
-        <span class="badge badge-gold">${esc(p.id)}</span>
-        <span class="badge badge-dim">${esc(p.era)}</span>
-        <span class="badge badge-type">${esc(p.primary_category)}</span>
-        <span class="badge badge-diff Beginner">✓ ${esc(p.verification_status)} (${esc(p.confidence_level)})</span>
+      <div class="modal-hero">
+        ${prt ? `
+          <div class="modal-portrait">
+            <img src="${assetUrl(prt.mobile || prt.file_path)}" alt="${esc(p.full_name)}" loading="lazy" />
+            ${visTagHTML(prt)}
+            <span class="muted" style="font-size:0.7rem;line-height:1.3">${esc(prt.license)}${prt.author ? ' · ' + esc(prt.author) : ''}</span>
+          </div>
+        ` : ''}
+        <div class="modal-hero-info">
+          <div class="badges" style="margin-bottom:0.5rem">
+            <span class="badge badge-gold">${esc(p.id)}</span>
+            <span class="badge badge-dim">${esc(p.era)}</span>
+            <span class="badge badge-type">${esc(p.primary_category)}</span>
+            <span class="badge badge-diff Beginner">✓ ${esc(p.verification_status)} (${esc(p.confidence_level)})</span>
+          </div>
+          <h2>${esc(p.full_name)}</h2>
+          <p class="muted">${esc(p.birth_year)} — ${esc(p.death_year)} · ${esc(p.birth_place)} · ${esc(p.country_region)}<br/><strong>${esc(p.profession)}</strong></p>
+        </div>
       </div>
-      <h2>${esc(p.full_name)}</h2>
-      <p class="muted">${esc(p.birth_year)} — ${esc(p.death_year)} · ${esc(p.birth_place)} · ${esc(p.country_region)}<br/><strong>${esc(p.profession)}</strong></p>
       <div class="modal-block">
         <h4>Главное достижение</h4>
         <p>${esc(p.main_achievement)}</p>
@@ -100,6 +170,15 @@
           ${(p.additional_sources || []).map(s => `<li>${esc(s)}</li>`).join('')}
         </ul>
       </div>
+      ${(card || extras.length) ? `
+        <div class="modal-block">
+          <h4>Связанные визуальные материалы</h4>
+          <div class="modal-extras-grid">
+            ${card ? `<figure style="margin:0"><img src="${assetUrl(card.file_path)}" alt="${esc(card.title)}" style="height:200px;object-fit:contain" /><figcaption class="muted" style="font-size:0.7rem">Коллекционная карта (${esc(card.asset_id)})</figcaption></figure>` : ''}
+            ${extras.map(ex => `<figure style="margin:0"><img src="${assetUrl(ex.thumb || ex.file_path)}" alt="${esc(ex.title)}" /><figcaption class="muted" style="font-size:0.7rem">${esc(ex.title)}</figcaption></figure>`).join('')}
+          </div>
+        </div>
+      ` : ''}
       <div class="modal-block">
         <h4>Загадка для квиза (сложность ${p.quiz_difficulty}/5)</h4>
         <p>${esc(p.quiz_riddle)}</p>
@@ -110,6 +189,28 @@
   window.openPersonModal = openPersonModal;
   document.getElementById('modalCloseBtn').addEventListener('click', () => modal.classList.add('hidden'));
   document.getElementById('modalBackdrop').addEventListener('click', () => modal.classList.add('hidden'));
+
+  function renderPortraitSnippet(personIds) {
+    for (const id of (personIds || [])) {
+      const prt = PORTRAIT_BY_PERSON.get(id);
+      if (prt) {
+        const p = DB_MAP.get(id);
+        return `
+          <img src="${assetUrl(prt.mobile || prt.file_path)}" alt="${esc(p?.full_name || id)}" />
+          ${visTagHTML(prt)}
+          <span class="muted" style="font-size:0.68rem;line-height:1.25">${esc(prt.license)}</span>
+        `;
+      }
+    }
+    return '';
+  }
+
+  function renderPersonChips(ids) {
+    return (ids || []).map(id => {
+      const p = DB_MAP.get(id);
+      return `<button class="person-chip" onclick="openPersonModal('${esc(id)}')">${esc(id)} · ${esc(p ? p.full_name : id)}</button>`;
+    }).join('');
+  }
 
   // =========================================================================
   // TAB 1: QUIZ NIGHT (HOST ENGINE)
@@ -176,7 +277,6 @@
     updateTimerUI();
   });
 
-  // Render Host instructions
   document.getElementById('hostInstructionsList').innerHTML =
     QUIZ.host_instructions.map(t => `<li>${esc(t)}</li>`).join('');
   document.getElementById('scoringNotes').textContent =
@@ -201,22 +301,31 @@
 
   function renderQN() {
     renderRoundStrip();
+    const stageCard = document.getElementById('stageCard');
     const mediaBox = document.getElementById('qnMediaBox');
     const optsEl = document.getElementById('qnOptions');
     const hintsEl = document.getElementById('qnHintsArea');
     const ansBox = document.getElementById('qnAnswerBox');
+    const ansVis = document.getElementById('qnAnswerVisual');
     const nextHintBtn = document.getElementById('nextHintBtn');
     const revealBtn = document.getElementById('revealAnswerBtn');
 
     if (isTieBreaker) {
       const tb = QUIZ.tie_breaker;
+      applyStageBg(stageCard, 'XXI век');
       document.getElementById('qnRoundBadge').textContent = 'Тай-брейк';
       document.getElementById('qnQBadge').textContent = 'Доп. вопрос';
       const diffB = document.getElementById('qnDiffBadge');
       diffB.textContent = 'Числовой'; diffB.className = 'badge badge-diff Advanced';
       document.getElementById('qnTypeBadge').textContent = 'Ближайшее число';
       document.getElementById('qnPointsBadge').textContent = 'Победа при равенстве';
-      mediaBox.classList.add('hidden');
+      const usbAsset = VIS_MAP.get('JQV-QIZ-0002');
+      if (usbAsset) {
+        mediaBox.classList.remove('hidden');
+        mediaBox.innerHTML = `<figure class="clue-figure" style="margin:0"><img src="${assetUrl(usbAsset.tablet || usbAsset.file_path)}" alt="USB clue" /><figcaption class="clue-caption">${visTagHTML(usbAsset)}<span>${esc(usbAsset.license)}</span></figcaption></figure>`;
+      } else {
+        mediaBox.classList.add('hidden');
+      }
       optsEl.innerHTML = '';
       hintsEl.classList.add('hidden');
       nextHintBtn.classList.add('hidden');
@@ -225,6 +334,9 @@
       document.getElementById('qnAnswerExp').textContent = tb.explanation;
       document.getElementById('qnPersonLinks').innerHTML = renderPersonChips(tb.person_ids);
       document.getElementById('qnSources').textContent = 'Источники: ' + tb.sources.join(' · ');
+      const prtHtml = renderPortraitSnippet(tb.person_ids);
+      ansVis.innerHTML = prtHtml;
+      ansVis.classList.toggle('hidden', !prtHtml);
       ansBox.classList.toggle('hidden', !answerRevealed);
       revealBtn.textContent = answerRevealed ? 'Скрыть ответ (R)' : 'Показать ответ (R)';
       resetTimer(45);
@@ -232,6 +344,9 @@
     }
 
     const { round, q } = flatQuestions[qnIndex];
+    const firstPerson = DB_MAP.get(q.person_ids?.[0]);
+    applyStageBg(stageCard, firstPerson?.era);
+
     document.getElementById('qnRoundBadge').textContent = `Раунд ${round.round_number}: ${round.title}`;
     document.getElementById('qnQBadge').textContent = `Вопрос ${q.id} (${qnIndex + 1}/${flatQuestions.length})`;
     const diffB = document.getElementById('qnDiffBadge');
@@ -242,10 +357,20 @@
       ? '3 / 2 / 1 б. · ставка ×2'
       : `${round.points_per_question} ${round.points_per_question === 1 ? 'балл' : 'балла'}`;
 
-    if (q.media_note) {
+    const clueAsset = q.clue_asset_id ? VIS_MAP.get(q.clue_asset_id) : null;
+    if (clueAsset || q.media_note) {
       mediaBox.classList.remove('hidden');
-      mediaBox.innerHTML = `<strong>${q.question_type === 'media_audio' ? '🎵 Аудио' : '🖼 Изображение'}:</strong> ${esc(q.media_note)}` +
-        (q.media_url ? ` — <a href="${esc(q.media_url)}" target="_blank" rel="noopener">Открыть архив Wikimedia Commons ↗</a>` : '');
+      const imgBlock = clueAsset ? `
+        <figure class="clue-figure" style="margin:${q.media_note ? '0.6rem 0 0' : '0'}">
+          <img src="${assetUrl(clueAsset.tablet || clueAsset.file_path)}" alt="Историческая визуальная улика" />
+          <figcaption class="clue-caption">
+            <span>${visTagHTML(clueAsset)} ${answerRevealed ? esc(clueAsset.title) : 'Визуальная улика (имя скрыто до ответа)'}</span>
+            <span>${esc(clueAsset.asset_id)} · ${esc(clueAsset.license)}</span>
+          </figcaption>
+        </figure>
+      ` : '';
+      const noteBlock = q.media_note ? `<div><strong>${q.question_type === 'media_audio' ? '🎵 Аудио' : '🖼 Изображение'}:</strong> ${esc(q.media_note)}${q.media_url ? ` — <a href="${esc(q.media_url)}" target="_blank" rel="noopener">Архив ↗</a>` : ''}</div>` : '';
+      mediaBox.innerHTML = noteBlock + imgBlock;
     } else {
       mediaBox.classList.add('hidden');
     }
@@ -285,19 +410,17 @@
     document.getElementById('qnAnswerExp').textContent = q.explanation;
     document.getElementById('qnPersonLinks').innerHTML = renderPersonChips(q.person_ids);
     document.getElementById('qnSources').textContent = 'Источники: ' + q.sources.join(' · ');
+
+    const prtHtml = renderPortraitSnippet(q.person_ids);
+    ansVis.innerHTML = prtHtml;
+    ansVis.classList.toggle('hidden', !prtHtml);
+
     ansBox.classList.toggle('hidden', !answerRevealed);
     revealBtn.textContent = answerRevealed ? 'Скрыть ответ (R)' : 'Показать ответ (R)';
 
     document.getElementById('prevQBtn').disabled = qnIndex === 0;
     document.getElementById('nextQBtn').disabled = qnIndex === flatQuestions.length - 1;
     resetTimer(round.timer_seconds);
-  }
-
-  function renderPersonChips(ids) {
-    return (ids || []).map(id => {
-      const p = DB_MAP.get(id);
-      return `<button class="person-chip" onclick="openPersonModal('${esc(id)}')">${esc(id)} · ${esc(p ? p.full_name : id)}</button>`;
-    }).join('');
   }
 
   document.getElementById('prevQBtn').addEventListener('click', () => {
@@ -331,14 +454,13 @@
     updateTimerUI();
   });
 
-  // Keyboard shortcuts on QUIZ NIGHT tab
   document.addEventListener('keydown', e => {
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-    if (!document.getElementById('tab-quiznight').classList.contains('active')) return;
     if (!modal.classList.contains('hidden')) {
       if (e.key === 'Escape') modal.classList.add('hidden');
       return;
     }
+    if (!document.getElementById('tab-quiznight').classList.contains('active')) return;
     if (e.code === 'Space') { e.preventDefault(); toggleTimer(); }
     else if (e.key === 'ArrowRight') document.getElementById('nextQBtn').click();
     else if (e.key === 'ArrowLeft') document.getElementById('prevQBtn').click();
@@ -405,7 +527,7 @@
   });
 
   // =========================================================================
-  // TAB 2: SOLO INTERACTIVE QUIZ
+  // TAB 2: SOLO INTERACTIVE QUIZ (QUIZ NIGHT + 300-RIDDLE MARATHON)
   // =========================================================================
   let soloPool = [];
   let soloIdx = 0;
@@ -415,11 +537,52 @@
   let soloAnswered = false;
   let soloSelectedMulti = new Set();
 
-  function startSolo() {
+  function diffNumToLabel(n) {
+    if (n <= 1) return 'Beginner';
+    if (n <= 3) return 'Intermediate';
+    if (n === 4) return 'Advanced';
+    return 'Expert';
+  }
+
+  function shuffleArr(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startSolo(doShuffle = false) {
+    const deck = document.getElementById('soloDeckSelect').value;
     const filter = document.getElementById('soloDiffFilter').value;
-    soloPool = flatQuestions
-      .filter(({ q }) => ['single_choice', 'true_false', 'multi_choice'].includes(q.question_type))
-      .filter(({ q }) => filter === 'ALL' || q.difficulty === filter);
+
+    if (deck === 'marathon') {
+      soloPool = BATCH_RIDDLES.map(r => {
+        const p = DB_MAP.get(r.person_id);
+        return {
+          id: r.id,
+          person_ids: [r.person_id],
+          question_type: 'single_choice',
+          difficulty: diffNumToLabel(r.difficulty),
+          meta_tag: `${r.era} · ${r.angle || r.category}`,
+          prompt: r.prompt,
+          options: r.options,
+          correct_indices: [r.correct_index],
+          answer: r.answer,
+          explanation: r.explanation,
+          sources: p ? [p.origin_source, p.achievement_source] : ['JCWC Master Database']
+        };
+      }).filter(q => filter === 'ALL' || q.difficulty === filter);
+      if (doShuffle || deck === 'marathon') soloPool = shuffleArr(soloPool);
+    } else {
+      soloPool = flatQuestions
+        .filter(({ q }) => ['single_choice', 'true_false', 'multi_choice'].includes(q.question_type))
+        .map(({ q }) => q)
+        .filter(q => filter === 'ALL' || q.difficulty === filter);
+      if (doShuffle) soloPool = shuffleArr(soloPool);
+    }
+
     soloIdx = 0; soloScore = 0; soloCorrect = 0; soloStreak = 0; soloAnswered = false; soloSelectedMulti.clear();
     renderSolo();
   }
@@ -433,7 +596,7 @@
     document.getElementById('soloAccuracy').textContent = done > 0 ? `${Math.round((soloCorrect / done) * 100)}%` : '—';
 
     if (!soloPool.length) {
-      card.innerHTML = `<p class="muted">Нет вопросов для выбранного фильтра.</p>`;
+      card.innerHTML = `<p class="muted">Нет вопросов для выбранного фильтра. Попробуйте переключиться на «Большой марафон» или «Все сложности».</p>`;
       return;
     }
     if (soloIdx >= soloPool.length) {
@@ -450,14 +613,16 @@
       return;
     }
 
-    const { q } = soloPool[soloIdx];
+    const q = soloPool[soloIdx];
     const isMulti = q.question_type === 'multi_choice';
+    const prtHtml = soloAnswered ? renderPortraitSnippet(q.person_ids) : '';
+
     card.innerHTML = `
       <div class="stage-meta">
         <div class="badges">
           <span class="badge badge-gold">Вопрос ${soloIdx + 1}</span>
           <span class="badge badge-diff ${esc(q.difficulty)}">${esc(q.difficulty)}</span>
-          <span class="badge badge-type">${esc(TYPE_LABELS[q.question_type])}</span>
+          <span class="badge badge-type">${esc(q.meta_tag || TYPE_LABELS[q.question_type])}</span>
         </div>
         <div class="points-pill">+100 баллов</div>
       </div>
@@ -478,11 +643,16 @@
       ${isMulti && !soloAnswered ? `<button class="btn btn-gold" id="soloSubmitMulti">Проверить выбор</button>` : ''}
       ${soloAnswered ? `
         <div class="answer-box">
-          <div class="answer-label">Разбор</div>
-          <div class="answer-main">${esc(q.answer)}</div>
-          <p class="answer-exp">${esc(q.explanation)}</p>
-          <div class="person-chips">${renderPersonChips(q.person_ids)}</div>
-          <div class="sources-line" style="margin-top:0.4rem">Источники: ${esc(q.sources.join(' · '))}</div>
+          <div class="answer-flex">
+            ${prtHtml ? `<div class="answer-visual">${prtHtml}</div>` : ''}
+            <div class="answer-copy">
+              <div class="answer-label">Разбор</div>
+              <div class="answer-main">${esc(q.answer)}</div>
+              <p class="answer-exp">${esc(q.explanation)}</p>
+              <div class="person-chips">${renderPersonChips(q.person_ids)}</div>
+              <div class="sources-line" style="margin-top:0.4rem">Источники: ${esc(q.sources.join(' · '))}</div>
+            </div>
+          </div>
         </div>
         <button class="btn btn-gold" id="soloNextBtn">${soloIdx + 1 < soloPool.length ? 'Следующий вопрос →' : 'Показать итог'}</button>
       ` : ''}
@@ -519,11 +689,13 @@
       });
     }
   }
-  document.getElementById('soloRestartBtn').addEventListener('click', startSolo);
-  document.getElementById('soloDiffFilter').addEventListener('change', startSolo);
+  document.getElementById('soloRestartBtn').addEventListener('click', () => startSolo(false));
+  document.getElementById('soloShuffleBtn').addEventListener('click', () => startSolo(true));
+  document.getElementById('soloDiffFilter').addEventListener('change', () => startSolo(false));
+  document.getElementById('soloDeckSelect').addEventListener('change', () => startSolo(false));
 
   // =========================================================================
-  // TAB 3: ALL 9 GAME MODES (INTERACTIVE DEMOS)
+  // TAB 3: ALL 9 GAME MODES (CANONICAL JCWC-0001..0104 + WEBP VISUALS)
   // =========================================================================
   const MODES = [
     { id: 'detective', label: '1. Historical Detective' },
@@ -537,30 +709,31 @@
     { id: 'whatif', label: '9. What If?' }
   ];
   let activeMode = 'detective';
+  let activeMapId = 'JQV-MAP-0003';
+  let collectView = 'rendered'; // 'rendered' (22 WebP cards) | 'all' (104)
 
-  // Stateful mini-games
   let detClueStep = 1;
   let detRevealed = false;
   let detPerson = DB_MAP.get('JCWC-0011') || DB[0];
 
   const WHOIS_SET = [
-    { name: 'Саломоне Росси (ок. 1570 – ок. 1630)', desc: 'Придворный композитор и скрипач герцога Мантуи', isJewish: true, id: 'JCWC-0024', note: 'Член еврейской общины Мантуи, автор «Песен Соломона» (1622/23). Источник: Grove Music Online.' },
+    { name: 'Саломоне Росси (ок. 1570 – ок. 1630)', desc: 'Придворный композитор и скрипач герцога Мантуи', isJewish: true, id: 'JCWC-0027', note: 'Член еврейской общины Мантуи, автор «Песен Соломона» (1622/23). Источник: Grove Music Online.' },
     { name: 'Ада Лавлейс (1815–1852)', desc: 'Британский математик, автор первого алгоритма', isJewish: false, note: 'Английская аристократия (дочь лорда Байрона и Анны Милбэнк). Источник: Encyclopaedia Britannica.' },
     { name: 'Никола Тесла (1856–1943)', desc: 'Изобретатель в области переменного тока', isJewish: false, note: 'Сербская православная семья (отец — священник Милутин Тесла). Источник: Encyclopaedia Britannica.' },
-    { name: 'Эмми Нётер (1882–1935)', desc: 'Немецкий математик, теорема Нётер', isJewish: true, id: 'JCWC-0028', note: 'Еврейская семья в Эрлангене; уволена нацистами в 1933 г. Источник: MacTutor, Britannica.' },
+    { name: 'Эмми Нётер (1882–1935)', desc: 'Немецкий математик, теорема Нётер', isJewish: true, id: 'JCWC-0066', note: 'Еврейская семья в Эрлангене; уволена нацистами в 1933 г. Источник: MacTutor, Britannica.' },
     { name: 'Мария Склодовская-Кюри (1867–1934)', desc: 'Дважды лауреат Нобелевской премии', isJewish: false, note: 'Польская католическая семья. Источник: NobelPrize.org.' },
-    { name: 'Сулочана / Руби Майерс (1907–1983)', desc: 'Суперзвезда немого индийского кино (Болливуд)', isJewish: true, id: 'JCWC-0033', note: 'Семья багдадских евреев в Пуне (Индия). Источник: Jewish Women\'s Archive.' }
+    { name: 'Сулочана / Руби Майерс (1907–1983)', desc: 'Суперзвезда немого индийского кино (Болливуд)', isJewish: true, id: 'JCWC-0082', note: 'Семья багдадских евреев в Пуне (Индия). Источник: Jewish Women\'s Archive.' }
   ];
   let whoisPicked = new Set();
   let whoisChecked = false;
 
   const TM_ITEMS_INIT = [
-    { key: 'A', year: 2000, era: 'XXI век', id: 'JCWC-0040', text: 'Выход карманного USB-флеш-накопителя DiskOnKey (Дов Моран)' },
+    { key: 'A', year: 2000, era: 'XXI век', id: 'JCWC-0104', text: 'Выход карманного USB-флеш-накопителя DiskOnKey (Дов Моран)' },
     { key: 'B', year: 1170, era: 'Средние века', id: 'JCWC-0016', text: 'Путевой дневник «Книга странствий» за 100 лет до Марко Поло' },
-    { key: 'C', year: 1896, era: 'XIX век', id: 'JCWC-0026', text: 'Коридорная лаборатория в Бомбее и первая вакцина от чумы' },
-    { key: 'D', year: 1556, era: 'Раннее Новое время', id: 'JCWC-0022', text: 'Международный торговый бойкот папского порта Анкона' },
+    { key: 'C', year: 1896, era: 'XIX век', id: 'JCWC-0058', text: 'Коридорная лаборатория в Бомбее и первая вакцина от чумы' },
+    { key: 'D', year: 1556, era: 'Раннее Новое время', id: 'JCWC-0024', text: 'Международный торговый бойкот папского порта Анкона' },
     { key: 'E', year: 75, era: 'Древний мир', id: 'JCWC-0005', text: 'Политический визит иудейской царицы Береники в Рим' },
-    { key: 'F', year: 1957, era: 'XX век', id: 'JCWC-0035', text: 'Системы управления для запуска «Спутника-1» в ОКБ-1' }
+    { key: 'F', year: 1957, era: 'XX век', id: 'JCWC-0102', text: 'Системы управления для запуска «Спутника-1» в ОКБ-1' }
   ];
   let tmOrder = [...TM_ITEMS_INIT];
   let tmChecked = false;
@@ -570,10 +743,10 @@
   let auctionBid = 150;
   let auctionOpenLot = null;
   const AUCTION_LOTS = [
-    { id: 1, title: '«Приговор, который не исполнили»', era: 'XX век, СССР', pts: 300, min: 100, q: 'Первая женщина — академик АН СССР (1939) и единственная подсудимая процесса ЕАК 1952 года, избежавшая расстрела.', a: 'Лина Штерн (JCWC-0027)' },
-    { id: 2, title: '«Договор трёх миров»', era: 'XVII век', pts: 400, min: 150, q: 'Марокканский дипломат и капер из Феса, соавтор мароккано-нидерландского договора 1610 года.', a: 'Самуэль Паллаче (JCWC-0023)' },
-    { id: 3, title: '«Книга без единой цитаты из Библии»', era: 'XI век, Испания', pts: 500, min: 200, q: 'Поэт и философ из Малаги, 800 лет известный в Европе под именем «Авицеброн» (автор Fons Vitae).', a: 'Соломон ибн Габироль (JCWC-0013)' },
-    { id: 4, title: '«Кольца и симметрия»', era: 'XX век, Германия', pts: 300, min: 100, q: 'Математик, доказавшая теорему о связи непрерывных симметрий и законов сохранения.', a: 'Эмми Нётер (JCWC-0028)' }
+    { id: 1, title: '«Приговор, который не исполнили»', era: 'XX век, СССР', pts: 300, min: 100, pid: 'JCWC-0063', q: 'Первая женщина — академик АН СССР (1939) и единственная подсудимая процесса ЕАК 1952 года, избежавшая расстрела.', a: 'Лина Соломоновна Штерн (JCWC-0063)' },
+    { id: 2, title: '«Договор трёх миров»', era: 'XVII век', pts: 400, min: 150, pid: 'JCWC-0026', q: 'Марокканский дипломат и капер из Феса, соавтор мароккано-нидерландского договора 1610 года.', a: 'Самуэль Паллаче (JCWC-0026)' },
+    { id: 3, title: '«Книга без единой цитаты из Библии»', era: 'XI век, Испания', pts: 500, min: 200, pid: 'JCWC-0013', q: 'Поэт и философ из Малаги, 800 лет известный в Европе под именем «Авицеброн» (автор Fons Vitae).', a: 'Соломон ибн Габироль (JCWC-0013)' },
+    { id: 4, title: '«Кольца и симметрия»', era: 'XX век, Германия', pts: 300, min: 100, pid: 'JCWC-0066', q: 'Математик, доказавшая теорему о связи непрерывных симметрий и законов сохранения.', a: 'Эмми Нётер (JCWC-0066)' }
   ];
 
   function renderModesNav() {
@@ -589,9 +762,12 @@
   function renderModes() {
     renderModesNav();
     const st = document.getElementById('modeStage');
+    st.classList.remove('with-mystery');
+    st.style.backgroundImage = '';
 
     if (activeMode === 'detective') {
       const p = detPerson;
+      applyStageBg(st, p.era);
       const clues = [
         `Эпоха и география: ${p.era} · ${p.country_region}. Профессия: ${p.profession}.`,
         `Ключевая загадка дела: ${p.quiz_riddle}`,
@@ -599,6 +775,7 @@
         `Место рождения и годы: ${p.birth_place} (${p.birth_year} — ${p.death_year}).`
       ];
       const pts = [100, 75, 50, 25][detClueStep - 1];
+      const prtHtml = detRevealed ? renderPortraitSnippet([p.id]) : '';
       st.innerHTML = `
         <div class="stage-meta">
           <div class="badges"><span class="badge badge-gold">Historical Detective</span><span class="badge badge-dim">Генератор по всей базе (${DB.length} дел)</span></div>
@@ -613,10 +790,15 @@
         </div>
         ${detRevealed ? `
           <div class="answer-box">
-            <div class="answer-label">Дело раскрыто</div>
-            <div class="answer-main">${esc(p.full_name)}</div>
-            <p class="answer-exp">${esc(p.main_achievement)}</p>
-            <div class="person-chips">${renderPersonChips([p.id])}</div>
+            <div class="answer-flex">
+              ${prtHtml ? `<div class="answer-visual">${prtHtml}</div>` : ''}
+              <div class="answer-copy">
+                <div class="answer-label">Дело раскрыто</div>
+                <div class="answer-main">${esc(p.full_name)}</div>
+                <p class="answer-exp">${esc(p.main_achievement)}</p>
+                <div class="person-chips">${renderPersonChips([p.id])}</div>
+              </div>
+            </div>
           </div>
         ` : ''}
         <div class="stage-footer">
@@ -636,30 +818,50 @@
     }
 
     else if (activeMode === 'footprint') {
+      const maps = ['JQV-MAP-0001', 'JQV-MAP-0002', 'JQV-MAP-0003'].map(id => VIS_MAP.get(id)).filter(Boolean);
+      const curMap = VIS_MAP.get(activeMapId) || maps[0];
       const pins = [
         { city: 'Александрия', coords: '31.2°N, 29.9°E', id: 'JCWC-0002', clue: 'Учение о Логосе, синтез Платона и Торы (I в. н. э.)' },
         { city: 'Багдад', coords: '33.3°N, 44.4°E', id: 'JCWC-0009', clue: 'Астрономические расчёты при основании столицы в 762 г.' },
-        { city: 'Саламанка → Лиссабон', coords: '40.9°N, 5.6°W', id: 'JCWC-0021', clue: 'Almanach Perpetuum (1496) для Васко да Гамы и Колумба' },
-        { city: 'Пуна → Бомбей', coords: '19.0°N, 72.8°E', id: 'JCWC-0033', clue: '8 ролей в одном немом фильме, премия Дадасахеба Фальке' },
-        { city: 'Рио-де-Жанейро', coords: '22.9°S, 43.2°W', id: 'JCWC-0037', clue: 'Уроженка Украины, классик бразильской прозы XX века' }
+        { city: 'Саламанка → Лиссабон', coords: '40.9°N, 5.6°W', id: 'JCWC-0022', clue: 'Almanach Perpetuum (1496) для Васко да Гамы и Колумба' },
+        { city: 'Пуна → Бомбей', coords: '19.0°N, 72.8°E', id: 'JCWC-0082', clue: '8 ролей в одном немом фильме, премия Дадасахеба Фальке' },
+        { city: 'Рио-де-Жанейро', coords: '22.9°S, 43.2°W', id: 'JCWC-0091', clue: 'Уроженка Украины, классик бразильской прозы XX века' }
       ];
       st.innerHTML = `
-        <div class="badges" style="margin-bottom:0.7rem"><span class="badge badge-gold">Jewish Footprint</span><span class="badge badge-dim">Интерактивный маршрут · 5 точек</span></div>
-        <h2 class="q-prompt">Карта мирового следа: нажмите на точку, чтобы открыть героя</h2>
+        <div class="stage-meta">
+          <div class="badges"><span class="badge badge-gold">Jewish Footprint</span><span class="badge badge-dim">3 исторические карты · 5 точек</span></div>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap">
+            ${maps.map((m, i) => `<button class="btn btn-xs ${m.asset_id === curMap?.asset_id ? 'btn-gold' : 'btn-ghost'}" data-map="${m.asset_id}">Карта ${i + 1}</button>`).join('')}
+          </div>
+        </div>
+        <h2 class="q-prompt">Карта мирового следа: исторические маршруты</h2>
+        ${curMap ? `
+          <figure class="map-showcase">
+            <img src="${assetUrl(curMap.tablet || curMap.file_path)}" alt="${esc(curMap.title)}" />
+            <figcaption class="clue-caption">${visTagHTML(curMap)}<span>${esc(curMap.title)} · ${esc(curMap.license)}</span></figcaption>
+          </figure>
+        ` : ''}
         <div class="db-grid">
           ${pins.map((pin, i) => {
             const p = DB_MAP.get(pin.id);
+            const prt = PORTRAIT_BY_PERSON.get(pin.id);
             return `
               <div class="db-card" onclick="openPersonModal('${pin.id}')">
-                <span class="badge badge-gold" style="align-self:flex-start">📍 Пин ${i + 1} · ${esc(pin.coords)}</span>
-                <h3>${esc(pin.city)}</h3>
+                <div class="db-card-head">
+                  ${prt ? `<img class="db-thumb" src="${assetUrl(prt.thumb || prt.file_path)}" alt="${esc(p?.full_name)}" loading="lazy" />` : ''}
+                  <div>
+                    <span class="badge badge-gold">📍 Пин ${i + 1} · ${esc(pin.coords)}</span>
+                    <h3 style="margin-top:0.3rem">${esc(pin.city)}</h3>
+                  </div>
+                </div>
                 <p class="ach">${esc(pin.clue)}</p>
-                <p class="muted" style="margin-top:auto">Нажмите → <strong>${esc(p?.full_name)}</strong></p>
+                <p class="muted" style="margin-top:auto">Открыть → <strong>${esc(p?.full_name)}</strong></p>
               </div>
             `;
           }).join('')}
         </div>
       `;
+      st.querySelectorAll('[data-map]').forEach(b => b.onclick = () => { activeMapId = b.dataset.map; renderModes(); });
     }
 
     else if (activeMode === 'whois') {
@@ -685,10 +887,16 @@
               if (it.isJewish) cls += ' correct';
               else if (whoisPicked.has(i)) cls += ' wrong';
             } else if (whoisPicked.has(i)) cls += ' selected';
+            const prt = whoisChecked && it.id ? PORTRAIT_BY_PERSON.get(it.id) : null;
             return `
-              <button class="${cls}" data-wi="${i}" style="flex-direction:column;gap:0.25rem">
-                <strong>${whoisPicked.has(i) ? '☑' : '☐'} ${esc(it.name)}</strong>
-                <span class="muted">${esc(it.desc)}</span>
+              <button class="${cls}" data-wi="${i}" style="flex-direction:column;gap:0.35rem">
+                <div style="display:flex;gap:0.6rem;align-items:center;width:100%">
+                  ${prt ? `<img class="db-thumb" style="width:44px;height:54px" src="${assetUrl(prt.thumb)}" alt="" />` : ''}
+                  <div>
+                    <strong>${whoisPicked.has(i) ? '☑' : '☐'} ${esc(it.name)}</strong><br/>
+                    <span class="muted">${esc(it.desc)}</span>
+                  </div>
+                </div>
                 ${whoisChecked ? `<span style="font-size:0.78rem;color:${it.isJewish ? 'var(--green)' : 'var(--muted)'}">${it.isJewish ? '✓ Подтверждено: ' : '✕ Нееврейское: '}${esc(it.note)}</span>` : ''}
               </button>
             `;
@@ -752,6 +960,7 @@
     }
 
     else if (activeMode === 'day') {
+      const prtHtml = renderPortraitSnippet(['JCWC-0058']);
       st.innerHTML = `
         <div class="badges" style="margin-bottom:0.7rem"><span class="badge badge-gold">A Day in History</span><span class="badge badge-dim">Документальная реконструкция</span></div>
         <h2 class="q-prompt">10 января 1897 года · Бомбей, Грант-колледж</h2>
@@ -763,10 +972,15 @@
           <button class="option-item clickable" data-ok="0"><span class="opt-letter">D</span>Опубликовал рецепт в газете без проверки</button>
         </div>
         <div id="dayRes" class="answer-box hidden">
-          <div class="answer-label">Реальный исход</div>
-          <div class="answer-main">Владимир Хавкин (JCWC-0026) — вариант B</div>
-          <p class="answer-exp">Как и с холерной вакциной в 1892 году, Хавкин сначала испытал препарат на себе, перенёс жар, подтвердил безопасность и спас сотни тысяч жизней в Индии.</p>
-          <div class="person-chips">${renderPersonChips(['JCWC-0026'])}</div>
+          <div class="answer-flex">
+            ${prtHtml ? `<div class="answer-visual">${prtHtml}</div>` : ''}
+            <div class="answer-copy">
+              <div class="answer-label">Реальный исход</div>
+              <div class="answer-main">Вальдемар (Владимир) Хавкин (JCWC-0058) — вариант B</div>
+              <p class="answer-exp">Как и с холерной вакциной в 1892 году, Хавкин сначала испытал препарат на себе, перенёс жар, подтвердил безопасность и спас сотни тысяч жизней в Индии.</p>
+              <div class="person-chips">${renderPersonChips(['JCWC-0058'])}</div>
+            </div>
+          </div>
         </div>
       `;
       st.querySelectorAll('#dayOpts button').forEach(b => b.onclick = () => {
@@ -784,14 +998,23 @@
           ${[
             { step: '1 · VIII век (Багдад)', id: 'JCWC-0009', note: 'Трактаты об астролябии → учебники в Европе' },
             { step: '2 · XIV век (Прованс)', id: 'JCWC-0020', note: 'Изобретение «посоха Якова» и камера-обскура' },
-            { step: '3 · XV век (Саламанка)', id: 'JCWC-0021', note: 'Медная астролябия и Almanach Perpetuum (1496)' },
-            { step: '4 · XX–XXI вв. (США / Чили)', id: 'JCWC-0039', note: 'Кривые вращения галактик → тёмная материя' }
+            { step: '3 · XV век (Саламанка)', id: 'JCWC-0022', note: 'Медная астролябия и Almanach Perpetuum (1496)' },
+            { step: '4 · XX–XXI вв. (США / Чили)', id: 'JCWC-0103', note: 'Кривые вращения галактик → тёмная материя' }
           ].map(n => {
             const p = DB_MAP.get(n.id);
-            return `<div class="db-card" onclick="openPersonModal('${n.id}')"><span class="badge badge-gold" style="align-self:flex-start">${esc(n.step)}</span><h3>${esc(p?.full_name)}</h3><p class="ach">${esc(n.note)}</p></div>`;
+            const prt = PORTRAIT_BY_PERSON.get(n.id);
+            return `
+              <div class="db-card" onclick="openPersonModal('${n.id}')">
+                <div class="db-card-head">
+                  ${prt ? `<img class="db-thumb" src="${assetUrl(prt.thumb)}" alt="" />` : ''}
+                  <div><span class="badge badge-gold">${esc(n.step)}</span><h3 style="margin-top:0.3rem">${esc(p?.full_name)}</h3></div>
+                </div>
+                <p class="ach">${esc(n.note)}</p>
+              </div>
+            `;
           }).join('')}
         </div>
-        <p class="muted" style="margin-top:1rem">Также в базе есть горизонтальная связь <strong>«Трое из Белостока»</strong>: ${renderPersonChips(['JCWC-0025', 'JCWC-0030', 'JCWC-0031'])}</p>
+        <p class="muted" style="margin-top:1rem">Горизонтальная связь <strong>«Трое из Белостока»</strong>: ${renderPersonChips(['JCWC-0057', 'JCWC-0074', 'JCWC-0079'])}</p>
       `;
     }
 
@@ -849,59 +1072,99 @@
     }
 
     else if (activeMode === 'collection') {
+      const renderedCards = VISUALS.filter(v => v.visual_category === 'Character cards' && (v.linked_person_ids || []).length);
       const getRarity = p => p.quiz_difficulty >= 5 ? ['legendary', 'LEGENDARY'] : p.quiz_difficulty === 4 ? ['epic', 'EPIC'] : p.quiz_difficulty === 3 ? ['rare', 'RARE'] : ['common', 'COMMON'];
       st.innerHTML = `
-        <div class="badges" style="margin-bottom:0.7rem"><span class="badge badge-gold">Historical Collection</span><span class="badge badge-dim">${DB.length} карточек</span></div>
-        <h2 class="q-prompt">Коллекционный альбом JCWC (нажмите на карточку для досье)</h2>
-        <div class="collect-grid">
-          ${DB.map(p => {
-            const [rCls, rLbl] = getRarity(p);
-            return `
-              <div class="collect-card ${rCls}" onclick="openPersonModal('${esc(p.id)}')">
-                <div style="display:flex;justify-content:space-between;align-items:center">
-                  <span class="rarity-tag ${rCls}">★ ${rLbl}</span>
-                  <span class="muted" style="font-size:0.72rem">${esc(p.id)}</span>
+        <div class="stage-meta">
+          <div class="badges"><span class="badge badge-gold">Historical Collection</span><span class="badge badge-dim">${renderedCards.length} иллюстрированных карт · ${DB.length} всего</span></div>
+          <div style="display:flex;gap:0.4rem">
+            <button class="btn btn-xs ${collectView === 'rendered' ? 'btn-gold' : 'btn-ghost'}" id="cvRendered">Готовые карты (${renderedCards.length})</button>
+            <button class="btn btn-xs ${collectView === 'all' ? 'btn-gold' : 'btn-ghost'}" id="cvAll">Вся база (${DB.length})</button>
+          </div>
+        </div>
+        <h2 class="q-prompt">Коллекционный альбом JCWC (нажмите на карточку для полного досье)</h2>
+        ${collectView === 'rendered' ? `
+          <div class="rendered-cards-grid">
+            ${renderedCards.map(c => {
+              const pid = c.linked_person_ids[0];
+              const p = DB_MAP.get(pid);
+              const prt = PORTRAIT_BY_PERSON.get(pid);
+              return `
+                <div class="rendered-card-tile" onclick="openPersonModal('${esc(pid)}')">
+                  <img src="${assetUrl(c.file_path)}" alt="${esc(c.title)}" loading="lazy" />
+                  <div class="rendered-card-meta">
+                    <span class="muted">${esc(pid)} · ${esc(p?.full_name || '')}</span>
+                    ${prt?.is_ai_reconstruction ? '<span class="vis-tag ai">AI</span>' : '<span class="vis-tag archival">✓</span>'}
+                  </div>
                 </div>
-                <h3 style="font-family:var(--serif);margin:0.35rem 0 0.15rem;font-size:1.25rem;color:var(--gold-hi)">${esc(p.full_name)}</h3>
-                <p class="muted" style="font-size:0.76rem;margin:0 0 0.5rem">${esc(p.era)} · ${esc(p.primary_category)}</p>
-                <p style="font-size:0.8rem;margin:0;color:#dbe2ee">${esc(p.main_achievement.slice(0, 110))}…</p>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="collect-grid">
+            ${DB.map(p => {
+              const [rCls, rLbl] = getRarity(p);
+              const prt = PORTRAIT_BY_PERSON.get(p.id);
+              return `
+                <div class="collect-card ${rCls}" onclick="openPersonModal('${esc(p.id)}')">
+                  <div style="display:flex;justify-content:space-between;align-items:center">
+                    <span class="rarity-tag ${rCls}">★ ${rLbl}</span>
+                    <span class="muted" style="font-size:0.72rem">${esc(p.id)}</span>
+                  </div>
+                  <div class="db-card-head" style="margin-top:0.45rem">
+                    ${prt ? `<img class="db-thumb" style="width:48px;height:60px" src="${assetUrl(prt.thumb)}" alt="" loading="lazy" />` : ''}
+                    <div>
+                      <h3 style="font-family:var(--serif);margin:0 0 0.12rem;font-size:1.18rem;color:var(--gold-hi)">${esc(p.full_name)}</h3>
+                      <p class="muted" style="font-size:0.72rem;margin:0">${esc(p.era)} · ${esc(p.primary_category)}</p>
+                    </div>
+                  </div>
+                  <p style="font-size:0.78rem;margin:0.45rem 0 0;color:#dbe2ee">${esc(p.main_achievement.slice(0, 100))}…</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      `;
+      document.getElementById('cvRendered').onclick = () => { collectView = 'rendered'; renderModes(); };
+      document.getElementById('cvAll').onclick = () => { collectView = 'all'; renderModes(); };
+    }
+
+    else if (activeMode === 'whatif') {
+      const cases = [
+        { id: 'JCWC-0058', title: 'Что если бы Владимир Хавкин принял крещение и остался в Одессе?', fact: 'Отказ от крещения привёл его в Институт Пастера, а затем в Индию, где он создал первые вакцины от холеры (1892) и бубонной чумы (1896).', prompt: 'Как изменились бы темпы борьбы с третьей пандемией чумы в Бомбее (1896–1900)?' },
+        { id: 'JCWC-0022', title: 'Что если бы таблицы Авраама Закуто не издали на латыни в 1496 г.?', fact: 'После изгнания 1492 г. его ученик Жозе Визинью издал Almanach Perpetuum в Лейрии; им пользовались Васко да Гама и Колумб.', prompt: 'Как это повлияло бы на навигацию в Южном полушарии без Полярной звезды?' },
+        { id: 'JCWC-0089', title: 'Что если бы Гертруда Элайон ушла из науки после 15 отказов в аспирантуре?', fact: 'Она поступила в лабораторию в 1944 г. и без степени PhD создала 6-меркаптопурин, азатиоприн и ацикловир (Нобель 1988).', prompt: 'На сколько лет задержались бы трансплантация органов и противовирусная терапия?' }
+      ];
+      st.innerHTML = `
+        <div class="badges" style="margin-bottom:0.7rem"><span class="badge badge-gold">What If?</span><span class="badge badge-dim">Дискуссионный режим · факт ≠ гипотеза</span></div>
+        <h2 class="q-prompt">Альтернативные развилки на основе документальных биографий</h2>
+        <div class="db-grid">
+          ${cases.map((c, i) => {
+            const prt = PORTRAIT_BY_PERSON.get(c.id);
+            return `
+              <div class="db-card" onclick="openPersonModal('${c.id}')">
+                <div class="db-card-head">
+                  ${prt ? `<img class="db-thumb" src="${assetUrl(prt.thumb)}" alt="" />` : ''}
+                  <div><span class="badge badge-gold">Кейс #${i + 1} · ${c.id}</span><h3 style="margin-top:0.3rem;font-size:1.15rem">${esc(c.title)}</h3></div>
+                </div>
+                <p class="ach"><strong>Реальный факт:</strong> ${esc(c.fact)}</p>
+                <p class="muted"><strong>Вопрос для команд (5 мин):</strong> ${esc(c.prompt)}</p>
               </div>
             `;
           }).join('')}
         </div>
       `;
     }
-
-    else if (activeMode === 'whatif') {
-      const cases = [
-        { id: 'JCWC-0026', title: 'Что если бы Владимир Хавкин принял крещение и остался в Одессе?', fact: 'Отказ от крещения привёл его в Институт Пастера, а затем в Индию, где он создал первые вакцины от холеры (1892) и бубонной чумы (1896).', prompt: 'Как изменились бы темпы борьбы с третьей пандемией чумы в Бомбее (1896–1900)?' },
-        { id: 'JCWC-0021', title: 'Что если бы таблицы Авраама Закуто не издали на латыни в 1496 г.?', fact: 'После изгнания 1492 г. его ученик Жозе Визинью издал Almanach Perpetuum в Лейрии; им пользовались Васко да Гама и Колумб.', prompt: 'Как это повлияло бы на навигацию в Южном полушарии без Полярной звезды?' },
-        { id: 'JCWC-0036', title: 'Что если бы Гертруда Элайон ушла из науки после 15 отказов в аспирантуре?', fact: 'Она поступила в лабораторию в 1944 г. и без степени PhD создала 6-меркаптопурин, азатиоприн и ацикловир (Нобель 1988).', prompt: 'На сколько лет задержались бы трансплантация органов и противовирусная терапия?' }
-      ];
-      st.innerHTML = `
-        <div class="badges" style="margin-bottom:0.7rem"><span class="badge badge-gold">What If?</span><span class="badge badge-dim">Дискуссионный режим · факт ≠ гипотеза</span></div>
-        <h2 class="q-prompt">Альтернативные развилки на основе документальных биографий</h2>
-        <div class="db-grid">
-          ${cases.map((c, i) => `
-            <div class="db-card" onclick="openPersonModal('${c.id}')">
-              <span class="badge badge-gold" style="align-self:flex-start">Кейс #${i + 1} · ${c.id}</span>
-              <h3>${esc(c.title)}</h3>
-              <p class="ach"><strong>Реальный факт:</strong> ${esc(c.fact)}</p>
-              <p class="muted"><strong>Вопрос для команд (5 мин):</strong> ${esc(c.prompt)}</p>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
   }
 
   // =========================================================================
-  // TAB 4: VERIFIED DATABASE EXPLORER
+  // TAB 4: VERIFIED DATABASE EXPLORER (104 RECORDS + PORTRAITS)
   // =========================================================================
   const eras = [...new Set(DB.map(p => p.era))];
   const cats = [...new Set(DB.map(p => p.primary_category))];
   const eraSel = document.getElementById('dbEraFilter');
   const catSel = document.getElementById('dbCatFilter');
+  const onlyPrtCb = document.getElementById('dbOnlyPortraits');
   eras.forEach(e => { eraSel.innerHTML += `<option value="${esc(e)}">${esc(e)}</option>`; });
   cats.forEach(c => { catSel.innerHTML += `<option value="${esc(c)}">${esc(c)}</option>`; });
 
@@ -909,39 +1172,51 @@
     const q = document.getElementById('dbSearch').value.trim().toLowerCase();
     const era = eraSel.value;
     const cat = catSel.value;
+    const onlyPrt = onlyPrtCb.checked;
     const filtered = DB.filter(p => {
       if (era !== 'ALL' && p.era !== era) return false;
       if (cat !== 'ALL' && p.primary_category !== cat) return false;
+      if (onlyPrt && !PORTRAIT_BY_PERSON.has(p.id)) return false;
       if (!q) return true;
       const hay = `${p.id} ${p.full_name} ${(p.alternative_names || []).join(' ')} ${p.country_region} ${p.profession} ${p.main_achievement} ${p.little_known_fact}`.toLowerCase();
       return hay.includes(q);
     });
     document.getElementById('dbShownCount').textContent = `Показано: ${filtered.length} из ${DB.length}`;
-    document.getElementById('dbGrid').innerHTML = filtered.map(p => `
-      <div class="db-card" onclick="openPersonModal('${esc(p.id)}')">
-        <div class="badges">
-          <span class="badge badge-gold">${esc(p.id)}</span>
-          <span class="badge badge-dim">${esc(p.era)}</span>
+    document.getElementById('dbGrid').innerHTML = filtered.map(p => {
+      const prt = PORTRAIT_BY_PERSON.get(p.id);
+      return `
+        <div class="db-card" onclick="openPersonModal('${esc(p.id)}')">
+          <div class="db-card-head">
+            ${prt ? `<img class="db-thumb" src="${assetUrl(prt.thumb || prt.file_path)}" alt="${esc(p.full_name)}" loading="lazy" />` : ''}
+            <div style="min-width:0">
+              <div class="badges" style="margin-bottom:0.25rem">
+                <span class="badge badge-gold">${esc(p.id)}</span>
+                <span class="badge badge-dim">${esc(p.era)}</span>
+              </div>
+              <h3>${esc(p.full_name)}</h3>
+              <p class="muted" style="margin:0;font-size:0.78rem">${esc(p.birth_year)} — ${esc(p.death_year)} · ${esc(p.country_region)}</p>
+            </div>
+          </div>
+          <p class="ach">${esc(p.main_achievement)}</p>
+          <div class="badges" style="margin-top:auto;padding-top:0.4rem">
+            <span class="badge badge-type">${esc(p.primary_category)}</span>
+            <span class="badge badge-diff Beginner">✓ ${p.quiz_difficulty}/5</span>
+            ${prt ? visTagHTML(prt) : ''}
+          </div>
         </div>
-        <h3>${esc(p.full_name)}</h3>
-        <p class="muted" style="margin:0;font-size:0.8rem">${esc(p.birth_year)} — ${esc(p.death_year)} · ${esc(p.country_region)}</p>
-        <p class="ach">${esc(p.main_achievement)}</p>
-        <div class="badges" style="margin-top:auto;padding-top:0.4rem">
-          <span class="badge badge-type">${esc(p.primary_category)}</span>
-          <span class="badge badge-diff Beginner">✓ Сложность ${p.quiz_difficulty}/5</span>
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   document.getElementById('dbSearch').addEventListener('input', renderDB);
   eraSel.addEventListener('change', renderDB);
   catSel.addEventListener('change', renderDB);
+  onlyPrtCb.addEventListener('change', renderDB);
 
   // Initial render
   renderQN();
   renderTeams();
-  startSolo();
+  startSolo(false);
   renderModes();
   renderDB();
 })();

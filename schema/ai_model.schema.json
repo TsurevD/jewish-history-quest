@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jewish-history-quest.local/schema/ai_model.schema.json",
+  "title": "AI Model Registry Entry",
+  "description": "Validated record schema for the shared ai_models table used by all five Jewish History Quest agents.",
+  "type": "object",
+  "required": [
+    "model_id",
+    "model_name",
+    "source_platform",
+    "repository_url",
+    "category",
+    "model_task",
+    "license",
+    "api_available",
+    "local_exec_available",
+    "kaggle_compatible",
+    "pricing_model",
+    "evaluation_status",
+    "last_checked_at"
+  ],
+  "properties": {
+    "model_id": {
+      "type": "string",
+      "pattern": "^(hf|kaggle|local|other):[A-Za-z0-9._/-]+$"
+    },
+    "model_name": { "type": "string", "minLength": 2, "maxLength": 200 },
+    "source_platform": {
+      "type": "string",
+      "enum": ["huggingface", "kaggle", "local", "other"]
+    },
+    "repository_url": { "type": "string", "format": "uri" },
+    "category": {
+      "type": "string",
+      "enum": ["language", "research", "visual", "analytics"]
+    },
+    "model_task": { "type": "string", "minLength": 2 },
+    "tasks": { "type": "array", "items": { "type": "string" } },
+    "architecture": { "type": ["string", "null"] },
+    "framework": { "type": ["string", "null"] },
+    "license": { "type": "string", "minLength": 1 },
+    "commercial_use_allowed": { "type": ["boolean", "null"] },
+    "license_notes": { "type": ["string", "null"] },
+    "parameter_count_b": { "type": ["number", "null"], "minimum": 0 },
+    "context_length": { "type": ["integer", "null"], "minimum": 0 },
+    "quantization": { "type": ["string", "null"] },
+    "required_ram_gb": { "type": ["number", "null"], "minimum": 0 },
+    "required_vram_gb": { "type": ["number", "null"], "minimum": 0 },
+    "disk_size_gb": { "type": ["number", "null"], "minimum": 0 },
+    "supported_languages": { "type": "array", "items": { "type": "string" } },
+    "api_available": { "type": "boolean" },
+    "providers": { "type": "array", "items": { "type": "string" } },
+    "local_exec_available": { "type": "boolean" },
+    "kaggle_compatible": { "type": "boolean" },
+    "colab_compatible": { "type": "boolean" },
+    "pricing_model": {
+      "type": "string",
+      "enum": ["free_local", "free_quota_batch", "pay_per_token", "pay_per_image", "hybrid", "unknown"]
+    },
+    "estimated_cost": {
+      "type": "object",
+      "properties": {
+        "input_per_1m_usd": { "type": ["number", "null"], "minimum": 0 },
+        "output_per_1m_usd": { "type": ["number", "null"], "minimum": 0 },
+        "per_image_usd": { "type": ["number", "null"], "minimum": 0 },
+        "free_quota_note": { "type": ["string", "null"] },
+        "source": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "downloads_count": { "type": "integer", "minimum": 0 },
+    "likes_count": { "type": "integer", "minimum": 0 },
+    "upstream_updated_at": { "type": ["string", "null"] },
+    "benchmark_results": { "type": "object" },
+    "evaluation_status": {
+      "type": "string",
+      "enum": ["discovered", "shortlisted", "benchmarked", "approved", "restricted", "deprecated"]
+    },
+    "requires_human_review": { "type": "boolean" },
+    "is_enabled": { "type": "boolean" },
+    "last_checked_at": { "type": "string" }
+  },
+  "additionalProperties": false
+}

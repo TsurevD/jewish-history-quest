@@ -39,6 +39,47 @@ RARITY_BY_DIFFICULTY = {
 }
 
 
+def normalize_geo_region(raw: str) -> str:
+    """Normalizes free-form geo_macro_region into 8 canonical macro-regions for analytics and filtering."""
+    prefix = raw.strip().split("/")[0].strip().lower()
+    if prefix.startswith("ближний восток") or prefix.startswith("османская империя"):
+        return "Ближний Восток"
+    if prefix.startswith("северная африка") or prefix.startswith("африка"):
+        return "Африка"
+    if prefix.startswith("пиренейский полуостров") or prefix.startswith("средиземноморье"):
+        return "Пиренейский полуостров и Средиземноморье"
+    if prefix.startswith("западная европа") or prefix.startswith("северная европа") or prefix.startswith("скандинавия"):
+        return "Западная Европа"
+    if prefix.startswith("центральная европа") or prefix.startswith("юго-восточная европа") or prefix.startswith("балканы"):
+        return "Центральная и Юго-Восточная Европа"
+    if (
+        prefix.startswith("восточная европа")
+        or prefix.startswith("российская империя")
+        or prefix.startswith("прибалтика")
+        or prefix.startswith("кавказ")
+        or prefix.startswith("закавказье")
+        or prefix == "ссср"
+        or prefix.startswith("ссср")
+    ):
+        return "Восточная Европа и Российская империя / СССР"
+    if prefix.startswith("северная америка") or prefix.startswith("карибский регион") or prefix.startswith("вест-индия"):
+        return "Северная Америка и Карибы"
+    if (
+        prefix.startswith("южная азия")
+        or prefix.startswith("юго-восточная азия")
+        or prefix.startswith("восточная азия")
+        or prefix.startswith("центральная азия")
+        or prefix.startswith("средняя азия")
+        or prefix.startswith("австралия")
+        or prefix.startswith("новая зеландия")
+        or prefix.startswith("океания")
+        or prefix.startswith("латинская америка")
+        or prefix.startswith("южная америка")
+    ):
+        return "Азия, Океания и Латинская Америка"
+    raise ValueError(f"Unmapped geo_macro_region prefix: {raw!r}")
+
+
 def normalize_name(name: str) -> str:
     cleaned = re.sub(r"\([^)]*\)", "", name)
     cleaned = re.sub(r"[^a-zа-яё0-9]+", " ", cleaned.lower()).strip()
@@ -165,6 +206,7 @@ def build_quiz_layer(core_records: list[dict], quiz_inputs: list[dict]) -> list[
                 "supported_modes": list(ALL_GAME_MODES),
                 "era_sort_year": q_in["era_sort_year"],
                 "geo_macro_region": q_in["geo_macro_region"],
+                "geo_region_norm": q_in.get("geo_region_norm") or normalize_geo_region(q_in["geo_macro_region"]),
                 "card_rarity": RARITY_BY_DIFFICULTY[rec["quiz_difficulty"]],
                 "card_tagline": q_in["card_tagline"],
                 "detective_clues": q_in["detective_clues"],
@@ -183,6 +225,7 @@ def export_quiz_csv(quiz_records: list[dict], path: Path) -> None:
         "era",
         "primary_category",
         "geo_macro_region",
+        "geo_region_norm",
         "angle",
         "difficulty",
         "question",
@@ -208,6 +251,7 @@ def export_quiz_csv(quiz_records: list[dict], path: Path) -> None:
                     "era": qrec["era"],
                     "primary_category": qrec["primary_category"],
                     "geo_macro_region": qrec["game_metadata"]["geo_macro_region"],
+                    "geo_region_norm": qrec["game_metadata"].get("geo_region_norm") or normalize_geo_region(qrec["game_metadata"]["geo_macro_region"]),
                     "angle": r["angle"],
                     "difficulty": r["difficulty"],
                     "question": r["question"],

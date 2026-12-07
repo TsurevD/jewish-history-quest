@@ -1,0 +1,3844 @@
+[
+  {
+    "asset_id": "JQV-PRT-0001",
+    "title": "Мария Профетисса — гравюра из трактата М. Майера (1617)",
+    "linked_quests": [
+      "QUEST-01"
+    ],
+    "linked_person_ids": [
+      "JCWC-0006"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Mary the jewess by Michael Maier.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Michael Maier",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Mary_the_jewess_by_Michael_Maier.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "ancient",
+      "alchemy",
+      "science"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "372089db92ba17eb8d1e893c7fa422785413ed167587381128496dcfb82b0d4c",
+    "original_path": "assets/originals/portraits/JQV-PRT-0001_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0001_tablet_768w.webp",
+    "dimensions": "635x929",
+    "format": "webp",
+    "file_size_bytes": 267674,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0001_thumb_256w.webp",
+        "dimensions": "256x375",
+        "format": "webp",
+        "file_size_bytes": 40606
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0001_mobile_480w.webp",
+        "dimensions": "480x702",
+        "format": "webp",
+        "file_size_bytes": 149884
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0001_tablet_768w.webp",
+        "dimensions": "635x929",
+        "format": "webp",
+        "file_size_bytes": 267674
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0001_cutout_rgba.webp",
+        "dimensions": "635x929",
+        "format": "webp",
+        "file_size_bytes": 219648
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0002",
+    "title": "Шмуэль ха-Нагид — художественная историческая реконструкция (XI век, Гранада)",
+    "linked_quests": [
+      "QUEST-02"
+    ],
+    "linked_person_ids": [
+      "JCWC-0012"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Google Colab — stabilityai/sd-turbo",
+    "generation_prompt": "Museum-quality historical illustration of Samuel ibn Naghrillah (Shmuel HaNagid), 11th-century Sephardic Jewish vizier and poet of Granada, wearing Andalusian court robes, holding Hebrew calligraphy scroll and astrolabe in an arched Alhambra-style courtyard, painterly classical style, NOT a photograph",
+    "license": "AI-generated — project-owned (artistic historical reconstruction)",
+    "author": "Jewish Quest Visual Studio (Colab AI Pipeline)",
+    "source_url": null,
+    "is_ai_reconstruction": true,
+    "verification_status": "verified_ai_reconstruction",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0002_tablet_768w.webp",
+    "original_path": "assets/originals/portraits/JQV-PRT-0002_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0002_thumb_256w.webp",
+        "dimensions": "256x320",
+        "format": "webp",
+        "file_size_bytes": 29258
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0002_mobile_480w.webp",
+        "dimensions": "480x600",
+        "format": "webp",
+        "file_size_bytes": 79934
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0002_tablet_768w.webp",
+        "dimensions": "512x640",
+        "format": "webp",
+        "file_size_bytes": 92268
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0002_cutout_rgba.webp",
+        "dimensions": "512x640",
+        "format": "webp",
+        "file_size_bytes": 48376
+      }
+    ],
+    "dimensions": "512x640",
+    "format": "webp",
+    "file_size_bytes": 92268,
+    "sha256": "33588f602b20909483d52d421b8d2a757825e6df73dd205034467f5844cdee77",
+    "reuse_tags": [
+      "portrait",
+      "medieval",
+      "al-andalus",
+      "politics"
+    ],
+    "readiness_status": "ready",
+    "notes": "Художественная AI-реконструкция, сгенерирована в Google Colab (stabilityai/sd-turbo); прижизненный портрет отсутствует. Обязательно показывать с бейджем JQV-GAM-0002."
+  },
+  {
+    "asset_id": "JQV-PRT-0003",
+    "title": "Соломон ибн Габироль — исторический памятник в Малаге",
+    "linked_quests": [
+      "QUEST-03"
+    ],
+    "linked_person_ids": [
+      "JCWC-0013"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Malaga-Al Malaqui-20110921 (cropped).jpg)",
+    "generation_prompt": null,
+    "license": "CC BY-SA 3.0",
+    "author": "Hamilton Reed Armstrong",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Malaga-Al_Malaqui-20110921_(cropped).jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "medieval",
+      "al-andalus",
+      "philosophy"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "1d2a20783083e0870df8f2280f38b26db5270aee8ed8c456bcef4cd7c0a82dda",
+    "original_path": "assets/originals/portraits/JQV-PRT-0003_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0003_tablet_768w.webp",
+    "dimensions": "588x783",
+    "format": "webp",
+    "file_size_bytes": 35704,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0003_thumb_256w.webp",
+        "dimensions": "256x341",
+        "format": "webp",
+        "file_size_bytes": 10012
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0003_mobile_480w.webp",
+        "dimensions": "480x639",
+        "format": "webp",
+        "file_size_bytes": 24338
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0003_tablet_768w.webp",
+        "dimensions": "588x783",
+        "format": "webp",
+        "file_size_bytes": 35704
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0003_cutout_rgba.webp",
+        "dimensions": "588x783",
+        "format": "webp",
+        "file_size_bytes": 48798
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0004",
+    "title": "Авраам Закуто — исторический портрет/гравюра астронома",
+    "linked_quests": [
+      "QUEST-04"
+    ],
+    "linked_person_ids": [
+      "JCWC-0022"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Abraham Zacut (MUNCYT, Eulogia Merle).jpg)",
+    "generation_prompt": null,
+    "license": "CC BY-SA 4.0",
+    "author": "Eulogia Merle",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Abraham_Zacut_(MUNCYT,_Eulogia_Merle).jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "medieval",
+      "astronomy",
+      "navigation"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "ba5632fc93ab36bcb1a9851b46ee0eeee28169d2584ddd975750b8df2f393bcc",
+    "original_path": "assets/originals/portraits/JQV-PRT-0004_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0004_tablet_768w.webp",
+    "dimensions": "768x893",
+    "format": "webp",
+    "file_size_bytes": 133294,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0004_thumb_256w.webp",
+        "dimensions": "256x298",
+        "format": "webp",
+        "file_size_bytes": 14218
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0004_mobile_480w.webp",
+        "dimensions": "480x558",
+        "format": "webp",
+        "file_size_bytes": 50030
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0004_tablet_768w.webp",
+        "dimensions": "768x893",
+        "format": "webp",
+        "file_size_bytes": 133294
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0004_cutout_rgba.webp",
+        "dimensions": "768x893",
+        "format": "webp",
+        "file_size_bytes": 163470
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0005",
+    "title": "Грация Мендес Наси — портретная медаль Пасторино де Пасторини (1558)",
+    "linked_quests": [
+      "QUEST-05"
+    ],
+    "linked_person_ids": [
+      "JCWC-0024"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Gracianasimedal.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Pastorino di Giovan Michele de' Pastorini",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Gracianasimedal.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "early_modern",
+      "sephardic",
+      "diplomacy"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "58a7e497d90f899c00870b1c96793e2e14801fad97f363f74928db43a302353a",
+    "original_path": "assets/originals/portraits/JQV-PRT-0005_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0005_tablet_768w.webp",
+    "dimensions": "768x768",
+    "format": "webp",
+    "file_size_bytes": 110374,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0005_thumb_256w.webp",
+        "dimensions": "256x256",
+        "format": "webp",
+        "file_size_bytes": 11950
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0005_mobile_480w.webp",
+        "dimensions": "480x480",
+        "format": "webp",
+        "file_size_bytes": 43328
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0005_tablet_768w.webp",
+        "dimensions": "768x768",
+        "format": "webp",
+        "file_size_bytes": 110374
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0005_cutout_rgba.webp",
+        "dimensions": "768x768",
+        "format": "webp",
+        "file_size_bytes": 121858
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0006",
+    "title": "Самуэль Паллаче — художественная историческая реконструкция (XVII век)",
+    "linked_quests": [
+      "QUEST-06"
+    ],
+    "linked_person_ids": [
+      "JCWC-0026"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Google Colab — stabilityai/sd-turbo",
+    "generation_prompt": "Dutch Golden Age oil-painting style historical reconstruction of Samuel Pallache (1550-1616), Sephardic Moroccan envoy and merchant-privateer in Amsterdam, dignified 17th-century diplomatic coat and ruff collar with harbor tall ships behind, painterly museum illustration, NOT a photograph",
+    "license": "AI-generated — project-owned (artistic historical reconstruction)",
+    "author": "Jewish Quest Visual Studio (Colab AI Pipeline)",
+    "source_url": null,
+    "is_ai_reconstruction": true,
+    "verification_status": "verified_ai_reconstruction",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0006_tablet_768w.webp",
+    "original_path": "assets/originals/portraits/JQV-PRT-0006_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0006_thumb_256w.webp",
+        "dimensions": "256x320",
+        "format": "webp",
+        "file_size_bytes": 34968
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0006_mobile_480w.webp",
+        "dimensions": "480x600",
+        "format": "webp",
+        "file_size_bytes": 83966
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0006_tablet_768w.webp",
+        "dimensions": "512x640",
+        "format": "webp",
+        "file_size_bytes": 95932
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0006_cutout_rgba.webp",
+        "dimensions": "512x640",
+        "format": "webp",
+        "file_size_bytes": 46054
+      }
+    ],
+    "dimensions": "512x640",
+    "format": "webp",
+    "file_size_bytes": 95932,
+    "sha256": "4b564ca916d0834481d176b89576fcdc69e45ec9438c602216750d5e5d48f404",
+    "reuse_tags": [
+      "portrait",
+      "early_modern",
+      "morocco",
+      "netherlands"
+    ],
+    "readiness_status": "ready",
+    "notes": "Художественная AI-реконструкция, сгенерирована в Google Colab (stabilityai/sd-turbo); прижизненный портрет отсутствует. Обязательно показывать с бейджем JQV-GAM-0002."
+  },
+  {
+    "asset_id": "JQV-PRT-0007",
+    "title": "Саломоне Росси — художественная реконструкция композитора эпохи Ренессанса",
+    "linked_quests": [
+      "QUEST-07"
+    ],
+    "linked_person_ids": [
+      "JCWC-0027"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Google Colab — stabilityai/sd-turbo",
+    "generation_prompt": "Single museum oil painting bust portrait of Renaissance Italian composer Salamone Rossi (1600s), one dignified bearded man wearing dark velvet doublet and white lace collar holding a baroque violin, warm Mantua court chiaroscuro lighting, centered head and shoulders, classical painting style",
+    "license": "AI-generated — project-owned (artistic historical reconstruction)",
+    "author": "Jewish Quest Visual Studio (Colab AI Pipeline)",
+    "source_url": null,
+    "is_ai_reconstruction": true,
+    "verification_status": "verified_ai_reconstruction",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0007_tablet_768w.webp",
+    "original_path": "assets/originals/portraits/JQV-PRT-0007_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0007_thumb_256w.webp",
+        "dimensions": "256x256",
+        "format": "webp",
+        "file_size_bytes": 20456
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0007_mobile_480w.webp",
+        "dimensions": "480x480",
+        "format": "webp",
+        "file_size_bytes": 50842
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0007_tablet_768w.webp",
+        "dimensions": "512x512",
+        "format": "webp",
+        "file_size_bytes": 58234
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0007_cutout_rgba.webp",
+        "dimensions": "512x512",
+        "format": "webp",
+        "file_size_bytes": 39028
+      }
+    ],
+    "dimensions": "512x512",
+    "format": "webp",
+    "file_size_bytes": 58234,
+    "sha256": "93d52cc3ab999b7536336530b2050bd0000a28f025d14c179a05263187f30420",
+    "reuse_tags": [
+      "portrait",
+      "early_modern",
+      "mantua",
+      "music"
+    ],
+    "readiness_status": "ready",
+    "notes": "Художественная AI-реконструкция, сгенерирована в Google Colab (stabilityai/sd-turbo); прижизненный портрет отсутствует. Обязательно показывать с бейджем JQV-GAM-0002."
+  },
+  {
+    "asset_id": "JQV-PRT-0008",
+    "title": "Вальдемар (Владимир Аронович) Хавкин — архивный портрет",
+    "linked_quests": [
+      "QUEST-08"
+    ],
+    "linked_person_ids": [
+      "JCWC-0058"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Waldemar Haffkine 2.jpg)",
+    "generation_prompt": null,
+    "license": "CC BY 4.0",
+    "author": "https://wellcomeimages.org/indexplus/obf_images/e0/72/582443055b8f613bee694e76a597.jpg Gallery: https://wellcomeimages.org/indexplus/image/V0026503.html Wellcome Collection gallery",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Waldemar_Haffkine_2.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "19c",
+      "medicine",
+      "india",
+      "odessa"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "6a62f1b6efedbbea9732b203e40c7a41dd79ed0973ff90443b213045844f3331",
+    "original_path": "assets/originals/portraits/JQV-PRT-0008_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0008_tablet_768w.webp",
+    "dimensions": "768x1024",
+    "format": "webp",
+    "file_size_bytes": 215962,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0008_thumb_256w.webp",
+        "dimensions": "256x341",
+        "format": "webp",
+        "file_size_bytes": 6964
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0008_mobile_480w.webp",
+        "dimensions": "480x640",
+        "format": "webp",
+        "file_size_bytes": 53302
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0008_tablet_768w.webp",
+        "dimensions": "768x1024",
+        "format": "webp",
+        "file_size_bytes": 215962
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0008_cutout_rgba.webp",
+        "dimensions": "768x1024",
+        "format": "webp",
+        "file_size_bytes": 149588
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0009",
+    "title": "Лина Соломоновна Штерн — архивный портрет",
+    "linked_quests": [
+      "QUEST-09"
+    ],
+    "linked_person_ids": [
+      "JCWC-0063"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Lina Stern.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Unknown author Unknown author",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Lina_Stern.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "20c",
+      "medicine",
+      "physiology"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "020c62ec85fde027e0d6c3101f5f60c7194e9f46f37d53c3281f9862d952c766",
+    "original_path": "assets/originals/portraits/JQV-PRT-0009_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0009_tablet_768w.webp",
+    "dimensions": "768x1096",
+    "format": "webp",
+    "file_size_bytes": 41694,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0009_thumb_256w.webp",
+        "dimensions": "256x365",
+        "format": "webp",
+        "file_size_bytes": 6070
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0009_mobile_480w.webp",
+        "dimensions": "480x685",
+        "format": "webp",
+        "file_size_bytes": 17622
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0009_tablet_768w.webp",
+        "dimensions": "768x1096",
+        "format": "webp",
+        "file_size_bytes": 41694
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0009_cutout_rgba.webp",
+        "dimensions": "768x1096",
+        "format": "webp",
+        "file_size_bytes": 41194
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0010",
+    "title": "Эмми Нётер — архивный портрет математика",
+    "linked_quests": [
+      "QUEST-10"
+    ],
+    "linked_person_ids": [
+      "JCWC-0066"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Emmy Noether (3x4 cropped).jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Unknown author Unknown author Publisher: Mathematical Association of America [3] , Brooklyn Museum [4] , Agnes Scott College [5] , [6]",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Emmy_Noether_(3x4_cropped).jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "20c",
+      "mathematics",
+      "physics"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "db0222dd2b2cafb0b35f6e1cc4c1a849664419a956695e9d79f82a34ba579833",
+    "original_path": "assets/originals/portraits/JQV-PRT-0010_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0010_tablet_768w.webp",
+    "dimensions": "768x1028",
+    "format": "webp",
+    "file_size_bytes": 100314,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0010_thumb_256w.webp",
+        "dimensions": "256x343",
+        "format": "webp",
+        "file_size_bytes": 12190
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0010_mobile_480w.webp",
+        "dimensions": "480x642",
+        "format": "webp",
+        "file_size_bytes": 42532
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0010_tablet_768w.webp",
+        "dimensions": "768x1028",
+        "format": "webp",
+        "file_size_bytes": 100314
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0010_cutout_rgba.webp",
+        "dimensions": "768x1028",
+        "format": "webp",
+        "file_size_bytes": 116872
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0011",
+    "title": "Моррис «Два Пистолета» Коэн — архивный портрет",
+    "linked_quests": [
+      "QUEST-11"
+    ],
+    "linked_person_ids": [
+      "JCWC-0069"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Two-Gun Cohen.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "https://asianjewishlife.org/pages/articles/AJL_Issue_12_June2013/AJL_Feature_2-Gun-Cohen.html",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Two-Gun_Cohen.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "20c",
+      "china",
+      "history"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "c59ab0b7342e51b1302c3d98ed95b528c8b6d05460b7982d5aee478ac764cc97",
+    "original_path": "assets/originals/portraits/JQV-PRT-0011_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0011_tablet_768w.webp",
+    "dimensions": "400x402",
+    "format": "webp",
+    "file_size_bytes": 14292,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0011_thumb_256w.webp",
+        "dimensions": "256x257",
+        "format": "webp",
+        "file_size_bytes": 4340
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0011_mobile_480w.webp",
+        "dimensions": "400x402",
+        "format": "webp",
+        "file_size_bytes": 12362
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0011_tablet_768w.webp",
+        "dimensions": "400x402",
+        "format": "webp",
+        "file_size_bytes": 14292
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0011_cutout_rgba.webp",
+        "dimensions": "400x402",
+        "format": "webp",
+        "file_size_bytes": 21866
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0012",
+    "title": "Дзига Вертов (Давид Кауфман) — архивный портрет",
+    "linked_quests": [
+      "QUEST-12"
+    ],
+    "linked_person_ids": [
+      "JCWC-0074"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:David Kaufman (Dziga Vertov) 1913.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Mikhail Kaufman",
+    "source_url": "https://commons.wikimedia.org/wiki/File:David_Kaufman_(Dziga_Vertov)_1913.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "20c",
+      "cinema",
+      "bialystok"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "4b0e9d707458e1eced2c97ff8c97e743cbb58f973c815ee2fb08dfa8169bb9a4",
+    "original_path": "assets/originals/portraits/JQV-PRT-0012_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0012_tablet_768w.webp",
+    "dimensions": "432x619",
+    "format": "webp",
+    "file_size_bytes": 14396,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0012_thumb_256w.webp",
+        "dimensions": "256x367",
+        "format": "webp",
+        "file_size_bytes": 6494
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0012_mobile_480w.webp",
+        "dimensions": "432x619",
+        "format": "webp",
+        "file_size_bytes": 13064
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0012_tablet_768w.webp",
+        "dimensions": "432x619",
+        "format": "webp",
+        "file_size_bytes": 14396
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0012_cutout_rgba.webp",
+        "dimensions": "432x619",
+        "format": "webp",
+        "file_size_bytes": 33868
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0013",
+    "title": "Людвик Лазарь Заменгоф — архивный портрет",
+    "linked_quests": [
+      "QUEST-12"
+    ],
+    "linked_person_ids": [
+      "JCWC-0057"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Zamenhof portreto.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Unknown author Unknown author",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Zamenhof_portreto.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "19c",
+      "linguistics",
+      "bialystok"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "25807030c1c2164bc788ae0793d354d6627f08f628fddc7f0c80db3573e9270b",
+    "original_path": "assets/originals/portraits/JQV-PRT-0013_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0013_tablet_768w.webp",
+    "dimensions": "768x1016",
+    "format": "webp",
+    "file_size_bytes": 94176,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0013_thumb_256w.webp",
+        "dimensions": "256x339",
+        "format": "webp",
+        "file_size_bytes": 5572
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0013_mobile_480w.webp",
+        "dimensions": "480x635",
+        "format": "webp",
+        "file_size_bytes": 21686
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0013_tablet_768w.webp",
+        "dimensions": "768x1016",
+        "format": "webp",
+        "file_size_bytes": 94176
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0013_cutout_rgba.webp",
+        "dimensions": "768x1016",
+        "format": "webp",
+        "file_size_bytes": 71998
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0014",
+    "title": "Альберт Брюс Сэйбин — архивный портрет",
+    "linked_quests": [
+      "QUEST-12"
+    ],
+    "linked_person_ids": [
+      "JCWC-0079"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Albert Sabin.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Original uploader was Bobak at the English Wikipedia",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Albert_Sabin.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "20c",
+      "medicine",
+      "bialystok"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "458de3b73e24924ed75b70c31b1129ab6fce801f0a52f769942ea03f27d55991",
+    "original_path": "assets/originals/portraits/JQV-PRT-0014_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0014_tablet_768w.webp",
+    "dimensions": "261x380",
+    "format": "webp",
+    "file_size_bytes": 10360,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0014_thumb_256w.webp",
+        "dimensions": "256x373",
+        "format": "webp",
+        "file_size_bytes": 7692
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0014_mobile_480w.webp",
+        "dimensions": "261x380",
+        "format": "webp",
+        "file_size_bytes": 9148
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0014_tablet_768w.webp",
+        "dimensions": "261x380",
+        "format": "webp",
+        "file_size_bytes": 10360
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0014_cutout_rgba.webp",
+        "dimensions": "261x380",
+        "format": "webp",
+        "file_size_bytes": 15168
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0015",
+    "title": "Ханна Арендт — архивный портрет философа",
+    "linked_quests": [
+      "QUEST-13"
+    ],
+    "linked_person_ids": [
+      "JCWC-0081"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Hannah Arendt auf dem 1. Kulturkritikerkongress, Barbara Niggl Radloff, FM-2019-1-5-9-16 (cropped).jpg)",
+    "generation_prompt": null,
+    "license": "CC BY-SA 4.0",
+    "author": "Barbara Niggl Radloff",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Hannah_Arendt_auf_dem_1._Kulturkritikerkongress,_Barbara_Niggl_Radloff,_FM-2019-1-5-9-16_(cropped).jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "20c",
+      "philosophy"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "615b625fab460503b3ef84701f4254605f5b4f0834705ed07001c1d25941e240",
+    "original_path": "assets/originals/portraits/JQV-PRT-0015_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0015_tablet_768w.webp",
+    "dimensions": "768x1010",
+    "format": "webp",
+    "file_size_bytes": 191612,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0015_thumb_256w.webp",
+        "dimensions": "256x337",
+        "format": "webp",
+        "file_size_bytes": 12134
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0015_mobile_480w.webp",
+        "dimensions": "480x631",
+        "format": "webp",
+        "file_size_bytes": 53854
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0015_tablet_768w.webp",
+        "dimensions": "768x1010",
+        "format": "webp",
+        "file_size_bytes": 191612
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0015_cutout_rgba.webp",
+        "dimensions": "768x1010",
+        "format": "webp",
+        "file_size_bytes": 180680
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0016",
+    "title": "Сулочана (Руби Майерс) — архивный портрет актрисы немого кино (1920-е)",
+    "linked_quests": [
+      "QUEST-14"
+    ],
+    "linked_person_ids": [
+      "JCWC-0082"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Sulochana in the 1920s.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Unknown author Unknown author",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sulochana_in_the_1920s.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "20c",
+      "cinema",
+      "india"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "19dcbb998e38684c07831d3e56a55dc6a2821faca1c5341639e80ee924491c27",
+    "original_path": "assets/originals/portraits/JQV-PRT-0016_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0016_tablet_768w.webp",
+    "dimensions": "490x749",
+    "format": "webp",
+    "file_size_bytes": 35836,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0016_thumb_256w.webp",
+        "dimensions": "256x391",
+        "format": "webp",
+        "file_size_bytes": 10254
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0016_mobile_480w.webp",
+        "dimensions": "480x734",
+        "format": "webp",
+        "file_size_bytes": 31032
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0016_tablet_768w.webp",
+        "dimensions": "490x749",
+        "format": "webp",
+        "file_size_bytes": 35836
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0016_cutout_rgba.webp",
+        "dimensions": "490x749",
+        "format": "webp",
+        "file_size_bytes": 38268
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0017",
+    "title": "Вера Аткинс — архивный портрет (разведка SOE)",
+    "linked_quests": [
+      "QUEST-15"
+    ],
+    "linked_person_ids": [
+      "JCWC-0101"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Vera Atkins.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "United Kingdom Government",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Vera_Atkins.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "20c",
+      "ww2",
+      "soe"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "48ab532e43b7d31a8e638a29349051c33ccf8ab7c0798e09edd04f8712ab7e10",
+    "original_path": "assets/originals/portraits/JQV-PRT-0017_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0017_tablet_768w.webp",
+    "dimensions": "165x252",
+    "format": "webp",
+    "file_size_bytes": 5224,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0017_thumb_256w.webp",
+        "dimensions": "165x252",
+        "format": "webp",
+        "file_size_bytes": 4384
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0017_mobile_480w.webp",
+        "dimensions": "165x252",
+        "format": "webp",
+        "file_size_bytes": 4812
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0017_tablet_768w.webp",
+        "dimensions": "165x252",
+        "format": "webp",
+        "file_size_bytes": 5224
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0017_cutout_rgba.webp",
+        "dimensions": "165x252",
+        "format": "webp",
+        "file_size_bytes": 14256
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0018",
+    "title": "Борис Евсеевич Черток — архивный портрет конструктора",
+    "linked_quests": [
+      "QUEST-16"
+    ],
+    "linked_person_ids": [
+      "JCWC-0102"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Puttkamer, Chertok & Dick in Moscow (cropped), only Chertok.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "NASA",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Puttkamer,_Chertok_%26_Dick_in_Moscow_(cropped),_only_Chertok.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "20c",
+      "space",
+      "engineering"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "35ed7f3b91229ee35095d759c438ff4d7fc6e760bc91af9985c0d2ff6d4e1589",
+    "original_path": "assets/originals/portraits/JQV-PRT-0018_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0018_tablet_768w.webp",
+    "dimensions": "102x136",
+    "format": "webp",
+    "file_size_bytes": 3374,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0018_thumb_256w.webp",
+        "dimensions": "102x136",
+        "format": "webp",
+        "file_size_bytes": 2886
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0018_mobile_480w.webp",
+        "dimensions": "102x136",
+        "format": "webp",
+        "file_size_bytes": 3160
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0018_tablet_768w.webp",
+        "dimensions": "102x136",
+        "format": "webp",
+        "file_size_bytes": 3374
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0018_cutout_rgba.webp",
+        "dimensions": "102x136",
+        "format": "webp",
+        "file_size_bytes": 4324
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0019",
+    "title": "Гертруда Белл Элайон — архивный портрет (Нобелевский лауреат)",
+    "linked_quests": [
+      "QUEST-17"
+    ],
+    "linked_person_ids": [
+      "JCWC-0089"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Gertrude Elion.jpg)",
+    "generation_prompt": null,
+    "license": "CC BY 4.0",
+    "author": "GlaxoSmithKline plc",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Gertrude_Elion.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "20c",
+      "medicine",
+      "chemistry"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "f9381a67131a136714edb1e02c427c180be5e15323ead5df8178f792f8e21fc9",
+    "original_path": "assets/originals/portraits/JQV-PRT-0019_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0019_tablet_768w.webp",
+    "dimensions": "768x925",
+    "format": "webp",
+    "file_size_bytes": 52126,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0019_thumb_256w.webp",
+        "dimensions": "256x308",
+        "format": "webp",
+        "file_size_bytes": 9630
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0019_mobile_480w.webp",
+        "dimensions": "480x578",
+        "format": "webp",
+        "file_size_bytes": 24594
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0019_tablet_768w.webp",
+        "dimensions": "768x925",
+        "format": "webp",
+        "file_size_bytes": 52126
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0019_cutout_rgba.webp",
+        "dimensions": "768x925",
+        "format": "webp",
+        "file_size_bytes": 66404
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0020",
+    "title": "Клариси Лиспектор — архивный портрет писательницы",
+    "linked_quests": [
+      "QUEST-18"
+    ],
+    "linked_person_ids": [
+      "JCWC-0091"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Clarice Lispector (cropped).jpg)",
+    "generation_prompt": null,
+    "license": "CC BY-SA 4.0",
+    "author": "Bisilliat, Maureen",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Clarice_Lispector_(cropped).jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "20c",
+      "literature",
+      "brazil"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "402cc99808780884203386933ff6ef6d184b149983cd1c44f63d29df1ae090e5",
+    "original_path": "assets/originals/portraits/JQV-PRT-0020_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0020_tablet_768w.webp",
+    "dimensions": "276x392",
+    "format": "webp",
+    "file_size_bytes": 14988,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0020_thumb_256w.webp",
+        "dimensions": "256x364",
+        "format": "webp",
+        "file_size_bytes": 11250
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0020_mobile_480w.webp",
+        "dimensions": "276x392",
+        "format": "webp",
+        "file_size_bytes": 13956
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0020_tablet_768w.webp",
+        "dimensions": "276x392",
+        "format": "webp",
+        "file_size_bytes": 14988
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0020_cutout_rgba.webp",
+        "dimensions": "276x392",
+        "format": "webp",
+        "file_size_bytes": 16322
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0021",
+    "title": "Агнеш Келети — архивный олимпийский портрет",
+    "linked_quests": [
+      "QUEST-19"
+    ],
+    "linked_person_ids": [
+      "JCWC-0092"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Keleti Ágnes 2021 RTG 2950 (crop).jpg)",
+    "generation_prompt": null,
+    "license": "CC BY-SA 4.0",
+    "author": "Róth Tamás",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Keleti_%C3%81gnes_2021_RTG_2950_(crop).jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "20c",
+      "sport",
+      "olympics"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "f2bbd78e983e2391189999ee3069f21d0cd413e43c56a8f75bc7f91895b1ea32",
+    "original_path": "assets/originals/portraits/JQV-PRT-0021_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0021_tablet_768w.webp",
+    "dimensions": "768x976",
+    "format": "webp",
+    "file_size_bytes": 210680,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0021_thumb_256w.webp",
+        "dimensions": "256x325",
+        "format": "webp",
+        "file_size_bytes": 25864
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0021_mobile_480w.webp",
+        "dimensions": "480x610",
+        "format": "webp",
+        "file_size_bytes": 85202
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0021_tablet_768w.webp",
+        "dimensions": "768x976",
+        "format": "webp",
+        "file_size_bytes": 210680
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0021_cutout_rgba.webp",
+        "dimensions": "768x976",
+        "format": "webp",
+        "file_size_bytes": 220084
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-PRT-0022",
+    "title": "Дов Моран — портрет изобретателя USB-флеш-накопителя",
+    "linked_quests": [
+      "QUEST-20"
+    ],
+    "linked_person_ids": [
+      "JCWC-0104"
+    ],
+    "visual_category": "Historical portraits",
+    "source_or_model": "Wikimedia Commons (File:Dov Moran.jpg)",
+    "generation_prompt": null,
+    "license": "CC BY-SA 4.0",
+    "author": "ComigoTV",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dov_Moran.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "portrait",
+      "21c",
+      "technology",
+      "israel"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "6169bfbf5b9798fd691a3851dfc15d7dccc50f9e2c61213bf735d3a686289862",
+    "original_path": "assets/originals/portraits/JQV-PRT-0022_orig.jpg",
+    "file_path": "assets/derived/webp/portraits/JQV-PRT-0022_tablet_768w.webp",
+    "dimensions": "768x511",
+    "format": "webp",
+    "file_size_bytes": 34404,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0022_thumb_256w.webp",
+        "dimensions": "256x170",
+        "format": "webp",
+        "file_size_bytes": 5402
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0022_mobile_480w.webp",
+        "dimensions": "480x320",
+        "format": "webp",
+        "file_size_bytes": 13476
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0022_tablet_768w.webp",
+        "dimensions": "768x511",
+        "format": "webp",
+        "file_size_bytes": 34404
+      },
+      {
+        "variant": "cutout_rgba",
+        "file_path": "assets/derived/webp/portraits/JQV-PRT-0022_cutout_rgba.webp",
+        "dimensions": "768x511",
+        "format": "webp",
+        "file_size_bytes": 36204
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-ENV-0001",
+    "title": "Античная Александрия — историческая гравюра города и гавани",
+    "linked_quests": [
+      "QUEST-01",
+      "SHARED-ERA-ANCIENT"
+    ],
+    "linked_person_ids": [
+      "JCWC-0006"
+    ],
+    "visual_category": "Historical environments",
+    "source_or_model": "Wikimedia Commons (File:Ancientlibraryalex.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "O. Von Corven",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ancientlibraryalex.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "environment",
+      "ancient",
+      "alexandria",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "a69a30523deb6de87e7d9882ed90ee0bbf3daaa1e758c5952878636a967bf7ee",
+    "original_path": "assets/originals/environments/JQV-ENV-0001_orig.jpg",
+    "file_path": "assets/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
+    "dimensions": "768x781",
+    "format": "webp",
+    "file_size_bytes": 304544,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0001_thumb_256w.webp",
+        "dimensions": "256x260",
+        "format": "webp",
+        "file_size_bytes": 23948
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0001_mobile_480w.webp",
+        "dimensions": "480x488",
+        "format": "webp",
+        "file_size_bytes": 106778
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
+        "dimensions": "768x781",
+        "format": "webp",
+        "file_size_bytes": 304544
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-ENV-0002",
+    "title": "Аль-Андалус: архитектура Гранады и Кордовы (Альгамбра)",
+    "linked_quests": [
+      "QUEST-02",
+      "QUEST-03",
+      "QUEST-04",
+      "SHARED-ERA-AL-ANDALUS"
+    ],
+    "linked_person_ids": [
+      "JCWC-0012",
+      "JCWC-0013",
+      "JCWC-0022"
+    ],
+    "visual_category": "Historical environments",
+    "source_or_model": "Wikimedia Commons (File:Dawn Charles V Palace Alhambra Granada Andalusia Spain.jpg)",
+    "generation_prompt": null,
+    "license": "CC0",
+    "author": "Jebulon",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dawn_Charles_V_Palace_Alhambra_Granada_Andalusia_Spain.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "environment",
+      "medieval",
+      "al-andalus",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "f42e6fa91d7a9df591573625cc2ae29257aa32589093a3699ef879c5a9817052",
+    "original_path": "assets/originals/environments/JQV-ENV-0002_orig.jpg",
+    "file_path": "assets/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
+    "dimensions": "768x511",
+    "format": "webp",
+    "file_size_bytes": 96588,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0002_thumb_256w.webp",
+        "dimensions": "256x170",
+        "format": "webp",
+        "file_size_bytes": 9426
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0002_mobile_480w.webp",
+        "dimensions": "480x320",
+        "format": "webp",
+        "file_size_bytes": 33918
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
+        "dimensions": "768x511",
+        "format": "webp",
+        "file_size_bytes": 96588
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-ENV-0003",
+    "title": "Ренессансная Италия: исторический вид Мантуи / Венеции",
+    "linked_quests": [
+      "QUEST-05",
+      "QUEST-07",
+      "SHARED-ERA-RENAISSANCE-ITALY"
+    ],
+    "linked_person_ids": [
+      "JCWC-0024",
+      "JCWC-0027"
+    ],
+    "visual_category": "Historical environments",
+    "source_or_model": "Wikimedia Commons (File:Mantova-Magna Domus.JPG)",
+    "generation_prompt": null,
+    "license": "CC BY-SA 3.0",
+    "author": "Massimo Telò",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Mantova-Magna_Domus.JPG",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "environment",
+      "early_modern",
+      "italy",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "e0174f3b7786cb3e72c4dea98d8e9a373ae7b9da199fdc9958c8c0e8d08ded31",
+    "original_path": "assets/originals/environments/JQV-ENV-0003_orig.jpg",
+    "file_path": "assets/derived/webp/environments/JQV-ENV-0003_tablet_768w.webp",
+    "dimensions": "768x637",
+    "format": "webp",
+    "file_size_bytes": 105736,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0003_thumb_256w.webp",
+        "dimensions": "256x212",
+        "format": "webp",
+        "file_size_bytes": 10486
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0003_mobile_480w.webp",
+        "dimensions": "480x398",
+        "format": "webp",
+        "file_size_bytes": 38952
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0003_tablet_768w.webp",
+        "dimensions": "768x637",
+        "format": "webp",
+        "file_size_bytes": 105736
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-ENV-0004",
+    "title": "Морской флот и гавань Нидерландов XVII века (историческая живопись)",
+    "linked_quests": [
+      "QUEST-05",
+      "QUEST-06",
+      "SHARED-ERA-DUTCH-GOLDEN-AGE"
+    ],
+    "linked_person_ids": [
+      "JCWC-0024",
+      "JCWC-0026"
+    ],
+    "visual_category": "Historical environments",
+    "source_or_model": "Wikimedia Commons (File:Ludolf Bakhuizen 004.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Ludolf Bakhuizen",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ludolf_Bakhuizen_004.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "environment",
+      "early_modern",
+      "amsterdam",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "48714c937a52c892f9afce03fce4ee6e36fe6c9843db31d5638e52aad71cea8e",
+    "original_path": "assets/originals/environments/JQV-ENV-0004_orig.jpg",
+    "file_path": "assets/derived/webp/environments/JQV-ENV-0004_tablet_768w.webp",
+    "dimensions": "768x588",
+    "format": "webp",
+    "file_size_bytes": 84236,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0004_thumb_256w.webp",
+        "dimensions": "256x196",
+        "format": "webp",
+        "file_size_bytes": 6496
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0004_mobile_480w.webp",
+        "dimensions": "480x368",
+        "format": "webp",
+        "file_size_bytes": 22642
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0004_tablet_768w.webp",
+        "dimensions": "768x588",
+        "format": "webp",
+        "file_size_bytes": 84236
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-ENV-0005",
+    "title": "Исторический центр Белостока (Рынок Костюшки и Ратуша)",
+    "linked_quests": [
+      "QUEST-08",
+      "QUEST-09",
+      "QUEST-10",
+      "QUEST-12",
+      "SHARED-ERA-19C-EUROPE"
+    ],
+    "linked_person_ids": [
+      "JCWC-0057",
+      "JCWC-0058",
+      "JCWC-0074",
+      "JCWC-0079"
+    ],
+    "visual_category": "Historical environments",
+    "source_or_model": "Wikimedia Commons (File:Rynek Kościuszki and Town Hall in Białystok.jpg)",
+    "generation_prompt": null,
+    "license": "CC BY-SA 4.0",
+    "author": "Ymblanter",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Rynek_Ko%C5%9Bciuszki_and_Town_Hall_in_Bia%C5%82ystok.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "environment",
+      "19c",
+      "eastern_europe",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "1f526b6fb17f446de71f8c335401f4ef0b316e418a3d284ad2d1c68e313e4068",
+    "original_path": "assets/originals/environments/JQV-ENV-0005_orig.jpg",
+    "file_path": "assets/derived/webp/environments/JQV-ENV-0005_tablet_768w.webp",
+    "dimensions": "768x567",
+    "format": "webp",
+    "file_size_bytes": 73298,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0005_thumb_256w.webp",
+        "dimensions": "256x189",
+        "format": "webp",
+        "file_size_bytes": 7476
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0005_mobile_480w.webp",
+        "dimensions": "480x354",
+        "format": "webp",
+        "file_size_bytes": 26386
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0005_tablet_768w.webp",
+        "dimensions": "768x567",
+        "format": "webp",
+        "file_size_bytes": 73298
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-ENV-0006",
+    "title": "Научная лаборатория середины XX века (архивное фото)",
+    "linked_quests": [
+      "QUEST-09",
+      "QUEST-16",
+      "QUEST-17",
+      "QUEST-20",
+      "SHARED-ERA-20C-SCIENCE"
+    ],
+    "linked_person_ids": [
+      "JCWC-0063",
+      "JCWC-0089"
+    ],
+    "visual_category": "Historical environments",
+    "source_or_model": "Wikimedia Commons (File:Queensland State Archives 1857 Agricultural Chemical Laboratory Department of Agriculture and Stock Brisbane c1955.png)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Agriculture And Stock Department, Information Branch, Photography Section",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Queensland_State_Archives_1857_Agricultural_Chemical_Laboratory_Department_of_Agriculture_and_Stock_Brisbane_c1955.png",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "environment",
+      "20c",
+      "laboratory",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "d28affb749ab327975190365fd64626d3a5791fa7408bcbc98081d868264f2f1",
+    "original_path": "assets/originals/environments/JQV-ENV-0006_orig.png",
+    "file_path": "assets/derived/webp/environments/JQV-ENV-0006_tablet_768w.webp",
+    "dimensions": "720x549",
+    "format": "webp",
+    "file_size_bytes": 47140,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0006_thumb_256w.webp",
+        "dimensions": "256x195",
+        "format": "webp",
+        "file_size_bytes": 9256
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0006_mobile_480w.webp",
+        "dimensions": "480x366",
+        "format": "webp",
+        "file_size_bytes": 24926
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/environments/JQV-ENV-0006_tablet_768w.webp",
+        "dimensions": "720x549",
+        "format": "webp",
+        "file_size_bytes": 47140
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-ILL-0001",
+    "title": "Астрономические таблицы Almanach Perpetuum Авраама Закуто (1496)",
+    "linked_quests": [
+      "QUEST-04"
+    ],
+    "linked_person_ids": [
+      "JCWC-0022"
+    ],
+    "visual_category": "Historical illustrations",
+    "source_or_model": "Wikimedia Commons (File:Der Almanach perpetuum des Abraham Zacuto- Ein Beitrag zur Geschichte der Astronomie im Mittelalter von Berthold Cohn.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Berthold Cohn",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Der_Almanach_perpetuum_des_Abraham_Zacuto-_Ein_Beitrag_zur_Geschichte_der_Astronomie_im_Mittelalter_von_Berthold_Cohn.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "manuscript",
+      "astronomy",
+      "clue"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "4b7df45dfc5205ecbaab177cb35800525f8a47ccbbfc115677e41e9814c5690d",
+    "original_path": "assets/originals/illustrations/JQV-ILL-0001_orig.jpg",
+    "file_path": "assets/derived/webp/illustrations/JQV-ILL-0001_tablet_768w.webp",
+    "dimensions": "441x689",
+    "format": "webp",
+    "file_size_bytes": 30004,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/illustrations/JQV-ILL-0001_thumb_256w.webp",
+        "dimensions": "256x400",
+        "format": "webp",
+        "file_size_bytes": 7692
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/illustrations/JQV-ILL-0001_mobile_480w.webp",
+        "dimensions": "441x689",
+        "format": "webp",
+        "file_size_bytes": 26234
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/illustrations/JQV-ILL-0001_tablet_768w.webp",
+        "dimensions": "441x689",
+        "format": "webp",
+        "file_size_bytes": 30004
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-ILL-0002",
+    "title": "Титульный лист сборника Саломоне Росси «Песни Соломона» (Венеция, 1622)",
+    "linked_quests": [
+      "QUEST-07"
+    ],
+    "linked_person_ids": [
+      "JCWC-0027"
+    ],
+    "visual_category": "Historical illustrations",
+    "source_or_model": "Wikimedia Commons (File:Salamone Rossi madrigaletti.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Unknown author Unknown author",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Salamone_Rossi_madrigaletti.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "manuscript",
+      "music",
+      "clue"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "b7c0c88ff276da7f4dc423ea4725184292bdd5b0f5df0a70d68972dc208c01aa",
+    "original_path": "assets/originals/illustrations/JQV-ILL-0002_orig.jpg",
+    "file_path": "assets/derived/webp/illustrations/JQV-ILL-0002_tablet_768w.webp",
+    "dimensions": "768x547",
+    "format": "webp",
+    "file_size_bytes": 108868,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/illustrations/JQV-ILL-0002_thumb_256w.webp",
+        "dimensions": "256x182",
+        "format": "webp",
+        "file_size_bytes": 13692
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/illustrations/JQV-ILL-0002_mobile_480w.webp",
+        "dimensions": "480x342",
+        "format": "webp",
+        "file_size_bytes": 44772
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/illustrations/JQV-ILL-0002_tablet_768w.webp",
+        "dimensions": "768x547",
+        "format": "webp",
+        "file_size_bytes": 108868
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-ILL-0003",
+    "title": "Спутник-1 — историческая модель / архивная иллюстрация (1957)",
+    "linked_quests": [
+      "QUEST-16"
+    ],
+    "linked_person_ids": [
+      "JCWC-0102"
+    ],
+    "visual_category": "Historical illustrations",
+    "source_or_model": "Wikimedia Commons (File:Первый в мире искусственный спутник Земли.jpg)",
+    "generation_prompt": null,
+    "license": "CC BY-SA 3.0",
+    "author": "Andrey Butko",
+    "source_url": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B5%D1%80%D0%B2%D1%8B%D0%B9_%D0%B2_%D0%BC%D0%B8%D1%80%D0%B5_%D0%B8%D1%81%D0%BA%D1%83%D1%81%D1%81%D1%82%D0%B2%D0%B5%D0%BD%D0%BD%D1%8B%D0%B9_%D1%81%D0%BF%D1%83%D1%82%D0%BD%D0%B8%D0%BA_%D0%97%D0%B5%D0%BC%D0%BB%D0%B8.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "space",
+      "engineering",
+      "clue"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "c3ec99f58773592ed14247502b9a9f21a90b3b2e1b89a33afb3f392e5c1f55cc",
+    "original_path": "assets/originals/illustrations/JQV-ILL-0003_orig.jpg",
+    "file_path": "assets/derived/webp/illustrations/JQV-ILL-0003_tablet_768w.webp",
+    "dimensions": "768x576",
+    "format": "webp",
+    "file_size_bytes": 41822,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/illustrations/JQV-ILL-0003_thumb_256w.webp",
+        "dimensions": "256x192",
+        "format": "webp",
+        "file_size_bytes": 3608
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/illustrations/JQV-ILL-0003_mobile_480w.webp",
+        "dimensions": "480x360",
+        "format": "webp",
+        "file_size_bytes": 10282
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/illustrations/JQV-ILL-0003_tablet_768w.webp",
+        "dimensions": "768x576",
+        "format": "webp",
+        "file_size_bytes": 41822
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-QIZ-0001",
+    "title": "Улика квиза: Лабораторная водяная баня / перегонный аппарат (алембик)",
+    "linked_quests": [
+      "QUEST-01"
+    ],
+    "linked_person_ids": [
+      "JCWC-0006"
+    ],
+    "visual_category": "Quiz illustrations",
+    "source_or_model": "Wikimedia Commons (File:Alambik1.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "The original uploader was Makemake at German Wikipedia .",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Alambik1.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "quiz_clue",
+      "alchemy",
+      "spoiler_free"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "31bf037e04a30c33c0504ba0ecb80e53f8c0608b29a9586bc190d2262f7e6fbf",
+    "original_path": "assets/originals/quiz_illustrations/JQV-QIZ-0001_orig.jpg",
+    "file_path": "assets/derived/webp/quiz_illustrations/JQV-QIZ-0001_tablet_768w.webp",
+    "dimensions": "768x685",
+    "format": "webp",
+    "file_size_bytes": 208438,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/quiz_illustrations/JQV-QIZ-0001_thumb_256w.webp",
+        "dimensions": "256x228",
+        "format": "webp",
+        "file_size_bytes": 10684
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/quiz_illustrations/JQV-QIZ-0001_mobile_480w.webp",
+        "dimensions": "480x428",
+        "format": "webp",
+        "file_size_bytes": 57586
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/quiz_illustrations/JQV-QIZ-0001_tablet_768w.webp",
+        "dimensions": "768x685",
+        "format": "webp",
+        "file_size_bytes": 208438
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-QIZ-0002",
+    "title": "Улика квиза: USB-флеш-накопитель (изобретение M-Systems / DiskOnKey)",
+    "linked_quests": [
+      "QUEST-20"
+    ],
+    "linked_person_ids": [
+      "JCWC-0104"
+    ],
+    "visual_category": "Quiz illustrations",
+    "source_or_model": "Wikimedia Commons (File:SanDisk-Cruzer-USB-4GB-ThumbDrive.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Evan-Amos",
+    "source_url": "https://commons.wikimedia.org/wiki/File:SanDisk-Cruzer-USB-4GB-ThumbDrive.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "quiz_clue",
+      "technology",
+      "spoiler_free"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "b01558f9f3763d47e047edb5b57dfe01b6c0fd62cc1d4cc2571a147edec3bc05",
+    "original_path": "assets/originals/quiz_illustrations/JQV-QIZ-0002_orig.jpg",
+    "file_path": "assets/derived/webp/quiz_illustrations/JQV-QIZ-0002_tablet_768w.webp",
+    "dimensions": "768x446",
+    "format": "webp",
+    "file_size_bytes": 16832,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/quiz_illustrations/JQV-QIZ-0002_thumb_256w.webp",
+        "dimensions": "256x149",
+        "format": "webp",
+        "file_size_bytes": 2764
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/quiz_illustrations/JQV-QIZ-0002_mobile_480w.webp",
+        "dimensions": "480x279",
+        "format": "webp",
+        "file_size_bytes": 7520
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/quiz_illustrations/JQV-QIZ-0002_tablet_768w.webp",
+        "dimensions": "768x446",
+        "format": "webp",
+        "file_size_bytes": 16832
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-MAP-0001",
+    "title": "Историческая карта Средиземноморья и Пиренейского полуострова",
+    "linked_quests": [
+      "QUEST-01",
+      "QUEST-02",
+      "QUEST-03",
+      "QUEST-04",
+      "QUEST-05",
+      "QUEST-06",
+      "QUEST-07",
+      "SHARED-MAP-MEDITERRANEAN"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Interactive maps",
+    "source_or_model": "Wikimedia Commons (File:Chart of the Mediterranean Sea LOC 2006635243.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "Thomson, John; Neele, Samuel John",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Chart_of_the_Mediterranean_Sea_LOC_2006635243.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "map",
+      "mediterranean",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "4e581408e2486f26b66c2f87b9ac1408c87c3b14133480f0d6d744e8e3278df8",
+    "original_path": "assets/originals/maps/JQV-MAP-0001_orig.jpg",
+    "file_path": "assets/derived/webp/maps/JQV-MAP-0001_tablet_768w.webp",
+    "dimensions": "768x585",
+    "format": "webp",
+    "file_size_bytes": 131426,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/maps/JQV-MAP-0001_thumb_256w.webp",
+        "dimensions": "256x195",
+        "format": "webp",
+        "file_size_bytes": 11888
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/maps/JQV-MAP-0001_mobile_480w.webp",
+        "dimensions": "480x366",
+        "format": "webp",
+        "file_size_bytes": 46308
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/maps/JQV-MAP-0001_tablet_768w.webp",
+        "dimensions": "768x585",
+        "format": "webp",
+        "file_size_bytes": 131426
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-MAP-0002",
+    "title": "Карта Европы и Восточной Европы (маршруты XIX–XX вв.)",
+    "linked_quests": [
+      "QUEST-09",
+      "QUEST-10",
+      "QUEST-12",
+      "QUEST-13",
+      "QUEST-15",
+      "QUEST-16",
+      "QUEST-19",
+      "SHARED-MAP-EUROPE"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Interactive maps",
+    "source_or_model": "Wikimedia Commons (File:Physical Map of Europe, Western Asia and Northern Africa.jpg)",
+    "generation_prompt": null,
+    "license": "Public domain",
+    "author": "William Shepherd",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Physical_Map_of_Europe,_Western_Asia_and_Northern_Africa.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "map",
+      "europe",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "7ea7f347bb52ef7cd23cc5237fcbe260dded5571b9364e7fe65b991b0578f906",
+    "original_path": "assets/originals/maps/JQV-MAP-0002_orig.jpg",
+    "file_path": "assets/derived/webp/maps/JQV-MAP-0002_tablet_768w.webp",
+    "dimensions": "768x621",
+    "format": "webp",
+    "file_size_bytes": 152252,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/maps/JQV-MAP-0002_thumb_256w.webp",
+        "dimensions": "256x207",
+        "format": "webp",
+        "file_size_bytes": 12732
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/maps/JQV-MAP-0002_mobile_480w.webp",
+        "dimensions": "480x388",
+        "format": "webp",
+        "file_size_bytes": 50446
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/maps/JQV-MAP-0002_tablet_768w.webp",
+        "dimensions": "768x621",
+        "format": "webp",
+        "file_size_bytes": 152252
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-MAP-0003",
+    "title": "Мировая карта трансконтинентальных маршрутов (Евразия — Америка — Азия)",
+    "linked_quests": [
+      "QUEST-08",
+      "QUEST-11",
+      "QUEST-14",
+      "QUEST-17",
+      "QUEST-18",
+      "QUEST-20",
+      "SHARED-MAP-WORLD"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Interactive maps",
+    "source_or_model": "Wikimedia Commons (File:Equirectangular projection SW.jpg)",
+    "generation_prompt": null,
+    "license": "CC BY-SA 3.0",
+    "author": "Strebe",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Equirectangular_projection_SW.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "map",
+      "world",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Подлинный открытый архивный материал с Wikimedia Commons; оптимизирован в WebP под мобильные устройства.",
+    "sha256": "672d35bb33c9f28b2ccfeff662c706af098e55db36985c4ac19eaa432f991f3b",
+    "original_path": "assets/originals/maps/JQV-MAP-0003_orig.jpg",
+    "file_path": "assets/derived/webp/maps/JQV-MAP-0003_tablet_768w.webp",
+    "dimensions": "768x386",
+    "format": "webp",
+    "file_size_bytes": 44054,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/maps/JQV-MAP-0003_thumb_256w.webp",
+        "dimensions": "256x129",
+        "format": "webp",
+        "file_size_bytes": 5162
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/maps/JQV-MAP-0003_mobile_480w.webp",
+        "dimensions": "480x242",
+        "format": "webp",
+        "file_size_bytes": 16380
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/maps/JQV-MAP-0003_tablet_768w.webp",
+        "dimensions": "768x386",
+        "format": "webp",
+        "file_size_bytes": 44054
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-MYS-0001",
+    "title": "Фон загадок: Античность и Средневековье (пергамент и индиго)",
+    "linked_quests": [
+      "QUEST-01",
+      "QUEST-02",
+      "QUEST-03",
+      "QUEST-04",
+      "SHARED-ERA-ANCIENT-MEDIEVAL"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Mystery backgrounds",
+    "source_or_model": "Procedural Pillow Renderer (Jewish Quest Visual Studio)",
+    "generation_prompt": null,
+    "license": "Project-owned (CC0 / MIT procedural asset)",
+    "author": "Jewish Quest Visual Studio",
+    "source_url": null,
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "mystery_bg",
+      "reusable",
+      "mobile_ready"
+    ],
+    "readiness_status": "ready",
+    "notes": "Процедурный модульный фон без спойлеров для экранов загадок; переиспользуется внутри эпохи.",
+    "sha256": "8944e0165c580f4e7fd2d46fed26c08838d7e53cfddabd200eb7832f2bccf601",
+    "original_path": "assets/originals/mystery_backgrounds/JQV-MYS-0001_orig.png",
+    "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp",
+    "dimensions": "768x1024",
+    "format": "webp",
+    "file_size_bytes": 16834,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0001_thumb_256w.webp",
+        "dimensions": "256x341",
+        "format": "webp",
+        "file_size_bytes": 3466
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0001_mobile_480w.webp",
+        "dimensions": "480x640",
+        "format": "webp",
+        "file_size_bytes": 8992
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp",
+        "dimensions": "768x1024",
+        "format": "webp",
+        "file_size_bytes": 16834
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-MYS-0002",
+    "title": "Фон загадок: Раннее Новое время (морская карта и охра)",
+    "linked_quests": [
+      "QUEST-05",
+      "QUEST-06",
+      "QUEST-07",
+      "SHARED-ERA-EARLY-MODERN"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Mystery backgrounds",
+    "source_or_model": "Procedural Pillow Renderer (Jewish Quest Visual Studio)",
+    "generation_prompt": null,
+    "license": "Project-owned (CC0 / MIT procedural asset)",
+    "author": "Jewish Quest Visual Studio",
+    "source_url": null,
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "mystery_bg",
+      "reusable",
+      "mobile_ready"
+    ],
+    "readiness_status": "ready",
+    "notes": "Процедурный модульный фон без спойлеров для экранов загадок; переиспользуется внутри эпохи.",
+    "sha256": "6986a38feb4b1cc8f4206baf253d242d2973f25ba3d32ca290182de2f2d4c446",
+    "original_path": "assets/originals/mystery_backgrounds/JQV-MYS-0002_orig.png",
+    "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0002_tablet_768w.webp",
+    "dimensions": "768x1024",
+    "format": "webp",
+    "file_size_bytes": 15742,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0002_thumb_256w.webp",
+        "dimensions": "256x341",
+        "format": "webp",
+        "file_size_bytes": 3064
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0002_mobile_480w.webp",
+        "dimensions": "480x640",
+        "format": "webp",
+        "file_size_bytes": 8040
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0002_tablet_768w.webp",
+        "dimensions": "768x1024",
+        "format": "webp",
+        "file_size_bytes": 15742
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-MYS-0003",
+    "title": "Фон загадок: XIX — начало XX века (архивная сепия и досье)",
+    "linked_quests": [
+      "QUEST-08",
+      "QUEST-09",
+      "QUEST-10",
+      "QUEST-12",
+      "SHARED-ERA-19C-EARLY20C"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Mystery backgrounds",
+    "source_or_model": "Procedural Pillow Renderer (Jewish Quest Visual Studio)",
+    "generation_prompt": null,
+    "license": "Project-owned (CC0 / MIT procedural asset)",
+    "author": "Jewish Quest Visual Studio",
+    "source_url": null,
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "mystery_bg",
+      "reusable",
+      "mobile_ready"
+    ],
+    "readiness_status": "ready",
+    "notes": "Процедурный модульный фон без спойлеров для экранов загадок; переиспользуется внутри эпохи.",
+    "sha256": "dd416535049ea8286228a501d1ffeaf5f5073454409b2a58b38ccc87bd411d87",
+    "original_path": "assets/originals/mystery_backgrounds/JQV-MYS-0003_orig.png",
+    "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0003_tablet_768w.webp",
+    "dimensions": "768x1024",
+    "format": "webp",
+    "file_size_bytes": 13438,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0003_thumb_256w.webp",
+        "dimensions": "256x341",
+        "format": "webp",
+        "file_size_bytes": 3030
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0003_mobile_480w.webp",
+        "dimensions": "480x640",
+        "format": "webp",
+        "file_size_bytes": 7226
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0003_tablet_768w.webp",
+        "dimensions": "768x1024",
+        "format": "webp",
+        "file_size_bytes": 13438
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-MYS-0004",
+    "title": "Фон загадок: XX — XXI век (нуар-архив и чертёжная сетка)",
+    "linked_quests": [
+      "QUEST-11",
+      "QUEST-13",
+      "QUEST-14",
+      "QUEST-15",
+      "QUEST-16",
+      "QUEST-17",
+      "QUEST-18",
+      "QUEST-19",
+      "QUEST-20",
+      "SHARED-ERA-20C-21C"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Mystery backgrounds",
+    "source_or_model": "Procedural Pillow Renderer (Jewish Quest Visual Studio)",
+    "generation_prompt": null,
+    "license": "Project-owned (CC0 / MIT procedural asset)",
+    "author": "Jewish Quest Visual Studio",
+    "source_url": null,
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "reuse_tags": [
+      "mystery_bg",
+      "reusable",
+      "mobile_ready"
+    ],
+    "readiness_status": "ready",
+    "notes": "Процедурный модульный фон без спойлеров для экранов загадок; переиспользуется внутри эпохи.",
+    "sha256": "acaa6cbb15ea1b4279fb8a2cea77412eb1f14cb17203be6d06202597a7a0fe53",
+    "original_path": "assets/originals/mystery_backgrounds/JQV-MYS-0004_orig.png",
+    "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0004_tablet_768w.webp",
+    "dimensions": "768x1024",
+    "format": "webp",
+    "file_size_bytes": 14584,
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0004_thumb_256w.webp",
+        "dimensions": "256x341",
+        "format": "webp",
+        "file_size_bytes": 2992
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0004_mobile_480w.webp",
+        "dimensions": "480x640",
+        "format": "webp",
+        "file_size_bytes": 7664
+      },
+      {
+        "variant": "tablet_768w",
+        "file_path": "assets/derived/webp/mystery_backgrounds/JQV-MYS-0004_tablet_768w.webp",
+        "dimensions": "768x1024",
+        "format": "webp",
+        "file_size_bytes": 14584
+      }
+    ]
+  },
+  {
+    "asset_id": "JQV-CRD-0001",
+    "title": "Рамка карточки персонажа: Классическая",
+    "linked_quests": [
+      "SHARED-CHARACTER-CARDS"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Character cards",
+    "source_or_model": "Vector SVG Design System (Jewish Quest Visual Studio)",
+    "generation_prompt": null,
+    "license": "Project-owned (MIT)",
+    "author": "Jewish Quest Visual Studio",
+    "source_url": null,
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/originals/character_cards/JQV-CRD-0001.svg",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0001.svg",
+    "derived_versions": [],
+    "dimensions": "600x840",
+    "format": "svg",
+    "file_size_bytes": 974,
+    "sha256": "1a46a34200dc55062d9b2e76bb6e4582a9d73a41ea6987d7b86aab8ca4d82c0c",
+    "reuse_tags": [
+      "character_card_frame",
+      "svg",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Универсальная SVG-рамка коллекционной карточки; комбинируется с любым портретом JQV-PRT-xxxx."
+  },
+  {
+    "asset_id": "JQV-CRD-0002",
+    "title": "Рамка карточки персонажа: Редкая",
+    "linked_quests": [
+      "SHARED-CHARACTER-CARDS"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Character cards",
+    "source_or_model": "Vector SVG Design System (Jewish Quest Visual Studio)",
+    "generation_prompt": null,
+    "license": "Project-owned (MIT)",
+    "author": "Jewish Quest Visual Studio",
+    "source_url": null,
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/originals/character_cards/JQV-CRD-0002.svg",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0002.svg",
+    "derived_versions": [],
+    "dimensions": "600x840",
+    "format": "svg",
+    "file_size_bytes": 962,
+    "sha256": "78dd90f298ff8f47e38606f20385c0b4c53a4853fad1e4a2732aa4c0be79b84b",
+    "reuse_tags": [
+      "character_card_frame",
+      "svg",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Универсальная SVG-рамка коллекционной карточки; комбинируется с любым портретом JQV-PRT-xxxx."
+  },
+  {
+    "asset_id": "JQV-CRD-0003",
+    "title": "Рамка карточки персонажа: Эпическая",
+    "linked_quests": [
+      "SHARED-CHARACTER-CARDS"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Character cards",
+    "source_or_model": "Vector SVG Design System (Jewish Quest Visual Studio)",
+    "generation_prompt": null,
+    "license": "Project-owned (MIT)",
+    "author": "Jewish Quest Visual Studio",
+    "source_url": null,
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/originals/character_cards/JQV-CRD-0003.svg",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0003.svg",
+    "derived_versions": [],
+    "dimensions": "600x840",
+    "format": "svg",
+    "file_size_bytes": 968,
+    "sha256": "85b18973ed34f6141bf6d061e2d4afca7da0eb9c6479042e990e61cd69ed06d3",
+    "reuse_tags": [
+      "character_card_frame",
+      "svg",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Универсальная SVG-рамка коллекционной карточки; комбинируется с любым портретом JQV-PRT-xxxx."
+  },
+  {
+    "asset_id": "JQV-CRD-0004",
+    "title": "Рамка карточки персонажа: Архивная редкость",
+    "linked_quests": [
+      "SHARED-CHARACTER-CARDS"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Character cards",
+    "source_or_model": "Vector SVG Design System (Jewish Quest Visual Studio)",
+    "generation_prompt": null,
+    "license": "Project-owned (MIT)",
+    "author": "Jewish Quest Visual Studio",
+    "source_url": null,
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/originals/character_cards/JQV-CRD-0004.svg",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0004.svg",
+    "derived_versions": [],
+    "dimensions": "600x840",
+    "format": "svg",
+    "file_size_bytes": 983,
+    "sha256": "528df0d9084410198e0df07e4c492fa56b883cc2ccc50d43932bf9740a875f83",
+    "reuse_tags": [
+      "character_card_frame",
+      "svg",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Универсальная SVG-рамка коллекционной карточки; комбинируется с любым портретом JQV-PRT-xxxx."
+  },
+  {
+    "asset_id": "JQV-GAM-0001",
+    "title": "Бейдж: Подлинный архивный материал",
+    "linked_quests": [
+      "SHARED-UI-ICONS"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Game assets",
+    "source_or_model": "Vector SVG Design System (Jewish Quest Visual Studio)",
+    "generation_prompt": null,
+    "license": "Project-owned (MIT)",
+    "author": "Jewish Quest Visual Studio",
+    "source_url": null,
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/originals/game_assets/JQV-GAM-0001.svg",
+    "original_path": "assets/originals/game_assets/JQV-GAM-0001.svg",
+    "derived_versions": [],
+    "dimensions": "220x48",
+    "format": "svg",
+    "file_size_bytes": 510,
+    "sha256": "b62c3989f3526277875c864fc4c366173b4bf65f53c6fd6e043e4b77cdc06af3",
+    "reuse_tags": [
+      "ui_icon",
+      "svg",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Переиспользуемый UI-элемент платформы Jewish History Quest."
+  },
+  {
+    "asset_id": "JQV-GAM-0002",
+    "title": "Бейдж: Художественная AI-реконструкция (маркировка прозрачности)",
+    "linked_quests": [
+      "SHARED-UI-ICONS"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Game assets",
+    "source_or_model": "Vector SVG Design System (Jewish Quest Visual Studio)",
+    "generation_prompt": null,
+    "license": "Project-owned (MIT)",
+    "author": "Jewish Quest Visual Studio",
+    "source_url": null,
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/originals/game_assets/JQV-GAM-0002.svg",
+    "original_path": "assets/originals/game_assets/JQV-GAM-0002.svg",
+    "derived_versions": [],
+    "dimensions": "240x48",
+    "format": "svg",
+    "file_size_bytes": 443,
+    "sha256": "588dd4c6681f0e1fb4c4da2325811dd3ee2ace20d4798363bdabb49f1cb54d7d",
+    "reuse_tags": [
+      "ui_icon",
+      "svg",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Переиспользуемый UI-элемент платформы Jewish History Quest."
+  },
+  {
+    "asset_id": "JQV-GAM-0003",
+    "title": "Иконка квеста: Исторический компас (географический квест)",
+    "linked_quests": [
+      "SHARED-UI-ICONS"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Game assets",
+    "source_or_model": "Vector SVG Design System (Jewish Quest Visual Studio)",
+    "generation_prompt": null,
+    "license": "Project-owned (MIT)",
+    "author": "Jewish Quest Visual Studio",
+    "source_url": null,
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/originals/game_assets/JQV-GAM-0003.svg",
+    "original_path": "assets/originals/game_assets/JQV-GAM-0003.svg",
+    "derived_versions": [],
+    "dimensions": "128x128",
+    "format": "svg",
+    "file_size_bytes": 457,
+    "sha256": "a112dd97da705f17efe11294edfedb71b2ac9f410d7862ed23ede94e98f8133e",
+    "reuse_tags": [
+      "ui_icon",
+      "svg",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Переиспользуемый UI-элемент платформы Jewish History Quest."
+  },
+  {
+    "asset_id": "JQV-GAM-0004",
+    "title": "Иконка квеста: Исторический свиток и лупа (детектив / загадка)",
+    "linked_quests": [
+      "SHARED-UI-ICONS"
+    ],
+    "linked_person_ids": [],
+    "visual_category": "Game assets",
+    "source_or_model": "Vector SVG Design System (Jewish Quest Visual Studio)",
+    "generation_prompt": null,
+    "license": "Project-owned (MIT)",
+    "author": "Jewish Quest Visual Studio",
+    "source_url": null,
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/originals/game_assets/JQV-GAM-0004.svg",
+    "original_path": "assets/originals/game_assets/JQV-GAM-0004.svg",
+    "derived_versions": [],
+    "dimensions": "128x128",
+    "format": "svg",
+    "file_size_bytes": 631,
+    "sha256": "603c7053e4aa843bbee28443b346f1632d96289281c874bf5742ab68a943d11a",
+    "reuse_tags": [
+      "ui_icon",
+      "svg",
+      "reusable"
+    ],
+    "readiness_status": "ready",
+    "notes": "Переиспользуемый UI-элемент платформы Jewish History Quest."
+  },
+  {
+    "asset_id": "JQV-CRD-0005",
+    "title": "Коллекционная карточка: Мария Профетисса (Архивная редкость)",
+    "linked_quests": [
+      "QUEST-01"
+    ],
+    "linked_person_ids": [
+      "JCWC-0006"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0001 (Wikimedia Commons (File:Mary the jewess by Michael Maier.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: Public domain; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Michael Maier",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Mary_the_jewess_by_Michael_Maier.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0005_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0005_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0005_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 20074
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0005_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 74128
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0005_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 114672
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 114672,
+    "sha256": "98b81c59dd596d2d33a2fd9bbed42b24562324613f7f7d9d9c39864a5c99b27e",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "архивная_редкость",
+      "JQV-PRT-0001"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0001 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0006",
+    "title": "Коллекционная карточка: Шмуэль ха-Нагид (Эпическая)",
+    "linked_quests": [
+      "QUEST-02"
+    ],
+    "linked_person_ids": [
+      "JCWC-0012"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0002 (Google Colab — stabilityai/sd-turbo)",
+    "generation_prompt": "Museum-quality historical illustration of Samuel ibn Naghrillah (Shmuel HaNagid), 11th-century Sephardic Jewish vizier and poet of Granada, wearing Andalusian court robes, holding Hebrew calligraphy scroll and astrolabe in an arched Alhambra-style courtyard, painterly classical style, NOT a photograph",
+    "license": "AI-generated — project-owned (composite card with labeled AI reconstruction)",
+    "author": "Jewish Quest Visual Studio; portrait: Jewish Quest Visual Studio (Colab AI Pipeline)",
+    "source_url": null,
+    "is_ai_reconstruction": true,
+    "verification_status": "verified_ai_reconstruction",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0006_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0006_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0006_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 17510
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0006_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 57302
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0006_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 79268
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 79268,
+    "sha256": "8b498ac429081fc9cd9d387889f927a1bd68b662a32a77731112a738ddb0bbfc",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "эпическая",
+      "JQV-PRT-0002"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0002 и эпохального фона без повторной генерации. Встроен бейдж AI-реконструкции."
+  },
+  {
+    "asset_id": "JQV-CRD-0007",
+    "title": "Коллекционная карточка: Соломон ибн Габироль (Эпическая)",
+    "linked_quests": [
+      "QUEST-03"
+    ],
+    "linked_person_ids": [
+      "JCWC-0013"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0003 (Wikimedia Commons (File:Malaga-Al Malaqui-20110921 (cropped).jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: CC BY-SA 3.0; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Hamilton Reed Armstrong",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Malaga-Al_Malaqui-20110921_(cropped).jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0007_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0007_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0007_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 10732
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0007_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 29694
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0007_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 41754
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 41754,
+    "sha256": "3e740cb9cf17e8410bcfe0c2fb3bcca6656820ad4f3f7bb5b3fc3e8037881620",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "эпическая",
+      "JQV-PRT-0003"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0003 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0008",
+    "title": "Коллекционная карточка: Авраам Закуто (Эпическая)",
+    "linked_quests": [
+      "QUEST-04"
+    ],
+    "linked_person_ids": [
+      "JCWC-0022"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0004 (Wikimedia Commons (File:Abraham Zacut (MUNCYT, Eulogia Merle).jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: CC BY-SA 4.0; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Eulogia Merle",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Abraham_Zacut_(MUNCYT,_Eulogia_Merle).jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0008_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0008_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0008_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 12516
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0008_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 42366
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0008_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 65436
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 65436,
+    "sha256": "5b6a4ae851245785a3a4dc99842ec357c89d62743e7ce79ad54cbd8974940bf4",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "эпическая",
+      "JQV-PRT-0004"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0004 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0009",
+    "title": "Коллекционная карточка: Грация Мендес Наси (Эпическая)",
+    "linked_quests": [
+      "QUEST-05"
+    ],
+    "linked_person_ids": [
+      "JCWC-0024"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0005 (Wikimedia Commons (File:Gracianasimedal.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: Public domain; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Pastorino di Giovan Michele de' Pastorini",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Gracianasimedal.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0009_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0009_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0009_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 13458
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0009_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 46852
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0009_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 75322
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 75322,
+    "sha256": "e9f923fcc0326a4c9578c3ee1adcf7290d46994ec20f1ab764fbb6871259e300",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "эпическая",
+      "JQV-PRT-0005"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0005 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0010",
+    "title": "Коллекционная карточка: Самуэль Паллаче (Архивная редкость)",
+    "linked_quests": [
+      "QUEST-06"
+    ],
+    "linked_person_ids": [
+      "JCWC-0026"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0006 (Google Colab — stabilityai/sd-turbo)",
+    "generation_prompt": "Dutch Golden Age oil-painting style historical reconstruction of Samuel Pallache (1550-1616), Sephardic Moroccan envoy and merchant-privateer in Amsterdam, dignified 17th-century diplomatic coat and ruff collar with harbor tall ships behind, painterly museum illustration, NOT a photograph",
+    "license": "AI-generated — project-owned (composite card with labeled AI reconstruction)",
+    "author": "Jewish Quest Visual Studio; portrait: Jewish Quest Visual Studio (Colab AI Pipeline)",
+    "source_url": null,
+    "is_ai_reconstruction": true,
+    "verification_status": "verified_ai_reconstruction",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0010_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0010_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0010_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 22618
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0010_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 66162
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0010_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 92142
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 92142,
+    "sha256": "3731bda767e502bffaf1edbe6d4fbc4a7d97876f86af60fefd2f081bd5e0e40b",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "архивная_редкость",
+      "JQV-PRT-0006"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0006 и эпохального фона без повторной генерации. Встроен бейдж AI-реконструкции."
+  },
+  {
+    "asset_id": "JQV-CRD-0011",
+    "title": "Коллекционная карточка: Саломоне Росси (Эпическая)",
+    "linked_quests": [
+      "QUEST-07"
+    ],
+    "linked_person_ids": [
+      "JCWC-0027"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0007 (Google Colab — stabilityai/sd-turbo)",
+    "generation_prompt": "Single museum oil painting bust portrait of Renaissance Italian composer Salamone Rossi (1600s), one dignified bearded man wearing dark velvet doublet and white lace collar holding a baroque violin, warm Mantua court chiaroscuro lighting, centered head and shoulders, classical painting style",
+    "license": "AI-generated — project-owned (composite card with labeled AI reconstruction)",
+    "author": "Jewish Quest Visual Studio; portrait: Jewish Quest Visual Studio (Colab AI Pipeline)",
+    "source_url": null,
+    "is_ai_reconstruction": true,
+    "verification_status": "verified_ai_reconstruction",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0011_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0011_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0011_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 17328
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0011_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 51720
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0011_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 71464
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 71464,
+    "sha256": "92f84df90d65dfca73ba4dfb1db2ba4aed5d2f08a3d098f7e0648ef2a1076e41",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "эпическая",
+      "JQV-PRT-0007"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0007 и эпохального фона без повторной генерации. Встроен бейдж AI-реконструкции."
+  },
+  {
+    "asset_id": "JQV-CRD-0012",
+    "title": "Коллекционная карточка: Вальдемар (Владимир Аронович) Хавкин (Редкая)",
+    "linked_quests": [
+      "QUEST-08"
+    ],
+    "linked_person_ids": [
+      "JCWC-0058"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0008 (Wikimedia Commons (File:Waldemar Haffkine 2.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: CC BY 4.0; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: https://wellcomeimages.org/indexplus/obf_images/e0/72/582443055b8f613bee694e76a597.jpg Gallery: http",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Waldemar_Haffkine_2.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0012_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0012_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0012_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 8742
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0012_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 25174
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0012_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 38052
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 38052,
+    "sha256": "c2800feacfcd081ec09e2f03873afe2406f8e6cc0d7ce3f78488e70ff9cd53b4",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "редкая",
+      "JQV-PRT-0008"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0008 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0013",
+    "title": "Коллекционная карточка: Лина Соломоновна Штерн (Редкая)",
+    "linked_quests": [
+      "QUEST-09"
+    ],
+    "linked_person_ids": [
+      "JCWC-0063"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0009 (Wikimedia Commons (File:Lina Stern.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: Public domain; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Unknown author Unknown author",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Lina_Stern.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0013_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0013_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0013_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 8006
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0013_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 22924
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0013_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 31972
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 31972,
+    "sha256": "27742f614321c8cc3b7c4d52084fe4cae5e5fe46defd3b730d0bc651058421bb",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "редкая",
+      "JQV-PRT-0009"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0009 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0014",
+    "title": "Коллекционная карточка: Эмми Нётер (Редкая)",
+    "linked_quests": [
+      "QUEST-10"
+    ],
+    "linked_person_ids": [
+      "JCWC-0066"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0010 (Wikimedia Commons (File:Emmy Noether (3x4 cropped).jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: Public domain; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Unknown author Unknown author Publisher: Mathematical Association of America [3] , Brooklyn Museum [",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Emmy_Noether_(3x4_cropped).jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0014_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0014_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0014_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 9380
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0014_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 28254
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0014_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 41744
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 41744,
+    "sha256": "34e6a16e6b04c773a94a866af7601bcbd7ad4bbb4abdcf80b894023711cb8a1d",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "редкая",
+      "JQV-PRT-0010"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0010 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0015",
+    "title": "Коллекционная карточка: Моррис «Два Пистолета» Коэн (Архивная редкость)",
+    "linked_quests": [
+      "QUEST-11"
+    ],
+    "linked_person_ids": [
+      "JCWC-0069"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0011 (Wikimedia Commons (File:Two-Gun Cohen.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: Public domain; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: https://asianjewishlife.org/pages/articles/AJL_Issue_12_June2013/AJL_Feature_2-Gun-Cohen.html",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Two-Gun_Cohen.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0015_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0015_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0015_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 8874
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0015_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 28688
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0015_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 44342
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 44342,
+    "sha256": "425e8010ead4189643c9b81e2ebe40aee2b597101aba5d439ea21e3ac89a32d8",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "архивная_редкость",
+      "JQV-PRT-0011"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0011 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0016",
+    "title": "Коллекционная карточка: Дзига Вертов (Редкая)",
+    "linked_quests": [
+      "QUEST-12"
+    ],
+    "linked_person_ids": [
+      "JCWC-0074"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0012 (Wikimedia Commons (File:David Kaufman (Dziga Vertov) 1913.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: Public domain; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Mikhail Kaufman",
+    "source_url": "https://commons.wikimedia.org/wiki/File:David_Kaufman_(Dziga_Vertov)_1913.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0016_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0016_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0016_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 7740
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0016_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 21432
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0016_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 29964
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 29964,
+    "sha256": "dc989cd3bc755cb35f98c77bcf70af462750b96c05d3aaba212183e7bca3bb1f",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "редкая",
+      "JQV-PRT-0012"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0012 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0017",
+    "title": "Коллекционная карточка: Людвик Лазарь Заменгоф (Классическая)",
+    "linked_quests": [
+      "QUEST-12"
+    ],
+    "linked_person_ids": [
+      "JCWC-0057"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0013 (Wikimedia Commons (File:Zamenhof portreto.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: Public domain; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Unknown author Unknown author",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Zamenhof_portreto.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0017_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0017_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0017_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 8570
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0017_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 24208
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0017_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 34810
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 34810,
+    "sha256": "5beff5ee524ba65adc02aa7b1664ee245545bf084fa72954f18972abfc1efa28",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "классическая",
+      "JQV-PRT-0013"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0013 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0018",
+    "title": "Коллекционная карточка: Альберт Брюс Сэйбин (Классическая)",
+    "linked_quests": [
+      "QUEST-12"
+    ],
+    "linked_person_ids": [
+      "JCWC-0079"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0014 (Wikimedia Commons (File:Albert Sabin.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: Public domain; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Original uploader was Bobak at the English Wikipedia",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Albert_Sabin.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0018_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0018_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0018_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 8160
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0018_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 22674
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0018_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 31988
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 31988,
+    "sha256": "04012ea9b3e6bffbc93e09a0020bf0c76057368d574fe62a570d2fc9d8118b6e",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "классическая",
+      "JQV-PRT-0014"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0014 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0019",
+    "title": "Коллекционная карточка: Ханна Арендт (Классическая)",
+    "linked_quests": [
+      "QUEST-13"
+    ],
+    "linked_person_ids": [
+      "JCWC-0081"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0015 (Wikimedia Commons (File:Hannah Arendt auf dem 1. Kulturkritikerkongress, Barbara Niggl Radloff, FM-2019-1-5-9-16 (cropped).jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: CC BY-SA 4.0; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Barbara Niggl Radloff",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Hannah_Arendt_auf_dem_1._Kulturkritikerkongress,_Barbara_Niggl_Radloff,_FM-2019-1-5-9-16_(cropped).jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0019_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0019_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0019_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 9036
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0019_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 28322
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0019_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 43054
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 43054,
+    "sha256": "ce4e496f5e2c0b6fef6db4146351056d8d2659d17402142b0802770155cc77cc",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "классическая",
+      "JQV-PRT-0015"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0015 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0020",
+    "title": "Коллекционная карточка: Сулочана (Руби Майерс) (Архивная редкость)",
+    "linked_quests": [
+      "QUEST-14"
+    ],
+    "linked_person_ids": [
+      "JCWC-0082"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0016 (Wikimedia Commons (File:Sulochana in the 1920s.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: Public domain; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Unknown author Unknown author",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sulochana_in_the_1920s.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0020_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0020_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0020_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 9868
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0020_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 28204
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0020_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 40452
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 40452,
+    "sha256": "33d33c0b7b3d1d618ecf66b496d8ba204d1b167ec0b7f5179c81c3a3ef4e249a",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "архивная_редкость",
+      "JQV-PRT-0016"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0016 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0021",
+    "title": "Коллекционная карточка: Вера Аткинс (Эпическая)",
+    "linked_quests": [
+      "QUEST-15"
+    ],
+    "linked_person_ids": [
+      "JCWC-0101"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0017 (Wikimedia Commons (File:Vera Atkins.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: Public domain; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: United Kingdom Government",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Vera_Atkins.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0021_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0021_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0021_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 7882
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0021_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 22438
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0021_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 31002
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 31002,
+    "sha256": "e5f5227360569f7dc2b836d5aad01d9a491123c4f24ab80194a8e1973e87390e",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "эпическая",
+      "JQV-PRT-0017"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0017 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0022",
+    "title": "Коллекционная карточка: Борис Евсеевич Черток (Эпическая)",
+    "linked_quests": [
+      "QUEST-16"
+    ],
+    "linked_person_ids": [
+      "JCWC-0102"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0018 (Wikimedia Commons (File:Puttkamer, Chertok & Dick in Moscow (cropped), only Chertok.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: Public domain; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: NASA",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Puttkamer,_Chertok_%26_Dick_in_Moscow_(cropped),_only_Chertok.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0022_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0022_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0022_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 9148
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0022_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 23598
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0022_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 32834
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 32834,
+    "sha256": "a47cbc5a8eb83a7edd9eed182fd8802100fa4e76ad5638a588779b133d082775",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "эпическая",
+      "JQV-PRT-0018"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0018 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0023",
+    "title": "Коллекционная карточка: Гертруда Белл Элайон (Редкая)",
+    "linked_quests": [
+      "QUEST-17"
+    ],
+    "linked_person_ids": [
+      "JCWC-0089"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0019 (Wikimedia Commons (File:Gertrude Elion.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: CC BY 4.0; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: GlaxoSmithKline plc",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Gertrude_Elion.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0023_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0023_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0023_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 9862
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0023_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 28128
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0023_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 39404
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 39404,
+    "sha256": "5ca644732ceba01c1a441ed33b9b7b92ec64dceee08e0fc683ad4401d1d69754",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "редкая",
+      "JQV-PRT-0019"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0019 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0024",
+    "title": "Коллекционная карточка: Клариси Лиспектор (Редкая)",
+    "linked_quests": [
+      "QUEST-18"
+    ],
+    "linked_person_ids": [
+      "JCWC-0091"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0020 (Wikimedia Commons (File:Clarice Lispector (cropped).jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: CC BY-SA 4.0; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Bisilliat, Maureen",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Clarice_Lispector_(cropped).jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0024_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0024_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0024_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 8200
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0024_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 23642
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0024_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 32598
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 32598,
+    "sha256": "f5e3752c4578aa4a3c827bb38bfa62966b99498e573a86d85bb3085575a5d541",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "редкая",
+      "JQV-PRT-0020"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0020 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0025",
+    "title": "Коллекционная карточка: Агнеш Келети (Редкая)",
+    "linked_quests": [
+      "QUEST-19"
+    ],
+    "linked_person_ids": [
+      "JCWC-0092"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0021 (Wikimedia Commons (File:Keleti Ágnes 2021 RTG 2950 (crop).jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: CC BY-SA 4.0; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: Róth Tamás",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Keleti_%C3%81gnes_2021_RTG_2950_(crop).jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0025_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0025_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0025_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 13484
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0025_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 45316
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0025_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 67664
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 67664,
+    "sha256": "bc2c725d59c8ea4eef76fa70c418545fcdec88725f45ad579adea4c6cbc1eb0b",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "редкая",
+      "JQV-PRT-0021"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0021 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  },
+  {
+    "asset_id": "JQV-CRD-0026",
+    "title": "Коллекционная карточка: Дов Моран (Классическая)",
+    "linked_quests": [
+      "QUEST-20"
+    ],
+    "linked_person_ids": [
+      "JCWC-0104"
+    ],
+    "visual_category": "Character cards",
+    "source_or_model": "Composite Pillow Renderer — JQV-PRT-0022 (Wikimedia Commons (File:Dov Moran.jpg))",
+    "generation_prompt": null,
+    "license": "CC / Public domain composite — portrait: CC BY-SA 4.0; frame: MIT",
+    "author": "Jewish Quest Visual Studio; portrait: ComigoTV",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dov_Moran.jpg",
+    "is_ai_reconstruction": false,
+    "verification_status": "verified_archival",
+    "file_path": "assets/derived/webp/character_cards/JQV-CRD-0026_card_600x840.webp",
+    "original_path": "assets/originals/character_cards/JQV-CRD-0026_orig.png",
+    "derived_versions": [
+      {
+        "variant": "thumb_256w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0026_thumb_256w.webp",
+        "dimensions": "256x358",
+        "format": "webp",
+        "file_size_bytes": 9060
+      },
+      {
+        "variant": "mobile_480w",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0026_mobile_480w.webp",
+        "dimensions": "480x672",
+        "format": "webp",
+        "file_size_bytes": 26786
+      },
+      {
+        "variant": "card_600x840",
+        "file_path": "assets/derived/webp/character_cards/JQV-CRD-0026_card_600x840.webp",
+        "dimensions": "600x840",
+        "format": "webp",
+        "file_size_bytes": 41590
+      }
+    ],
+    "dimensions": "600x840",
+    "format": "webp",
+    "file_size_bytes": 41590,
+    "sha256": "191d6613bff6ac17ca52014e354685c86810dd5eba8f16a4af67fae7bd899c5e",
+    "reuse_tags": [
+      "character_card",
+      "composite",
+      "классическая",
+      "JQV-PRT-0022"
+    ],
+    "readiness_status": "ready",
+    "notes": "Композитная карточка собрана из JQV-PRT-0022 и эпохального фона без повторной генерации. Встроен бейдж архивного материала."
+  }
+]

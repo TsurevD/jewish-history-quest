@@ -364,3 +364,164 @@ export const contentAuditLogs = sqliteTable(
   },
   (table) => [index("idx_audit_created_at").on(table.createdAt)]
 );
+
+// ============================================================================
+// OPEN AI MODEL ECOSYSTEM (Shared Registry, Routing, Benchmarks & Safety)
+// ============================================================================
+export const aiModels = sqliteTable(
+  "ai_models",
+  {
+    modelId: text("model_id").primaryKey(),
+    modelName: text("model_name").notNull(),
+    sourcePlatform: text("source_platform").notNull(), // huggingface | kaggle | local | other
+    repositoryUrl: text("repository_url").notNull(),
+    category: text("category").notNull(), // language | research | visual | analytics
+    modelTask: text("model_task").notNull(),
+    tasksJson: text("tasks_json").notNull().default("[]"),
+    architecture: text("architecture"),
+    framework: text("framework"),
+    license: text("license").notNull().default("unknown"),
+    commercialUseAllowed: integer("commercial_use_allowed"), // 1 | 0 | null (review)
+    licenseNotes: text("license_notes"),
+    parameterCountB: real("parameter_count_b"),
+    contextLength: integer("context_length"),
+    quantization: text("quantization").default("none"),
+    requiredRamGb: real("required_ram_gb"),
+    requiredVramGb: real("required_vram_gb"),
+    diskSizeGb: real("disk_size_gb"),
+    supportedLanguagesJson: text("supported_languages_json").notNull().default("[]"),
+    apiAvailable: integer("api_available").notNull().default(0),
+    providersJson: text("providers_json").notNull().default("[]"),
+    localExecAvailable: integer("local_exec_available").notNull().default(0),
+    kaggleCompatible: integer("kaggle_compatible").notNull().default(0),
+    colabCompatible: integer("colab_compatible").notNull().default(0),
+    pricingModel: text("pricing_model").notNull().default("unknown"),
+    estimatedCostJson: text("estimated_cost_json").notNull().default("{}"),
+    downloadsCount: integer("downloads_count").notNull().default(0),
+    likesCount: integer("likes_count").notNull().default(0),
+    upstreamUpdatedAt: text("upstream_updated_at"),
+    benchmarkResultsJson: text("benchmark_results_json").notNull().default("{}"),
+    evaluationStatus: text("evaluation_status").notNull().default("discovered"),
+    requiresHumanReview: integer("requires_human_review").notNull().default(1),
+    isEnabled: integer("is_enabled").notNull().default(1),
+    lastCheckedAt: text("last_checked_at").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [
+    index("idx_ai_models_platform").on(table.sourcePlatform),
+    index("idx_ai_models_category").on(table.category),
+    index("idx_ai_models_task").on(table.modelTask),
+    index("idx_ai_models_status").on(table.evaluationStatus),
+    index("idx_ai_models_license").on(table.license),
+  ]
+);
+
+export const aiAgentRoutes = sqliteTable(
+  "ai_agent_routes",
+  {
+    id: text("id").primaryKey(),
+    agentName: text("agent_name").notNull(), // research | quest | website | visual | analytics
+    task: text("task").notNull(),
+    primaryModelId: text("primary_model_id").references(() => aiModels.modelId, { onDelete: "set null" }),
+    fallbackModelId: text("fallback_model_id").references(() => aiModels.modelId, { onDelete: "set null" }),
+    preferredRuntime: text("preferred_runtime").notNull().default("local_cpu"),
+    maxCostPerTaskUsd: real("max_cost_per_task_usd").notNull().default(0),
+    requireCommercialLicense: integer("require_commercial_license").notNull().default(1),
+    notes: text("notes"),
+    isActive: integer("is_active").notNull().default(1),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_ai_agent_routes_pair").on(table.agentName, table.task),
+    index("idx_ai_routes_agent").on(table.agentName),
+  ]
+);
+
+export const aiBenchmarkRuns = sqliteTable(
+  "ai_benchmark_runs",
+  {
+    runId: text("run_id").primaryKey(),
+    modelId: text("model_id")
+      .notNull()
+      .references(() => aiModels.modelId, { onDelete: "cascade" }),
+    suiteName: text("suite_name").notNull(),
+    runtime: text("runtime").notNull(),
+    tasksCount: integer("tasks_count").notNull().default(0),
+    qualityScore: real("quality_score"),
+    factualAccuracy: real("factual_accuracy"),
+    dateAccuracy: real("date_accuracy"),
+    sourceAttributionAccuracy: real("source_attribution_accuracy"),
+    originEvidenceSeparation: real("origin_evidence_separation"),
+    hallucinationRate: real("hallucination_rate"),
+    latencyMs: real("latency_ms"),
+    throughputTps: real("throughput_tps"),
+    peakRamMb: real("peak_ram_mb"),
+    peakVramMb: real("peak_vram_mb"),
+    estimatedCostUsd: real("estimated_cost_usd").notNull().default(0),
+    licenseSuitable: integer("license_suitable"),
+    rawResultsJson: text("raw_results_json").notNull().default("{}"),
+    notes: text("notes"),
+    executedAt: text("executed_at").notNull(),
+  },
+  (table) => [
+    index("idx_ai_bench_model").on(table.modelId),
+    index("idx_ai_bench_exec").on(table.executedAt),
+  ]
+);
+
+export const aiProviderConfigs = sqliteTable("ai_provider_configs", {
+  providerId: text("provider_id").primaryKey(),
+  displayName: text("display_name").notNull(),
+  platform: text("platform").notNull(),
+  authEnvVar: text("auth_env_var"),
+  isEnabled: integer("is_enabled").notNull().default(1),
+  isPaidTier: integer("is_paid_tier").notNull().default(0),
+  paidInferenceApproved: integer("paid_inference_approved").notNull().default(0),
+  monthlyBudgetCapUsd: real("monthly_budget_cap_usd").notNull().default(0),
+  freeQuotaNote: text("free_quota_note"),
+  pricingNote: text("pricing_note"),
+  lastHealthCheckAt: text("last_health_check_at"),
+  updatedAt: text("updated_at").notNull(),
+});
+
+export const aiJobs = sqliteTable(
+  "ai_jobs",
+  {
+    jobId: text("job_id").primaryKey(),
+    platform: text("platform").notNull(), // kaggle | colab | local
+    kernelSlug: text("kernel_slug").notNull(),
+    agentName: text("agent_name"),
+    modelId: text("model_id").references(() => aiModels.modelId, { onDelete: "set null" }),
+    workloadType: text("workload_type").notNull(),
+    status: text("status").notNull().default("queued"),
+    outputDir: text("output_dir"),
+    errorMessage: text("error_message"),
+    metadataJson: text("metadata_json").notNull().default("{}"),
+    submittedAt: text("submitted_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [index("idx_ai_jobs_status").on(table.status)]
+);
+
+export const aiUsageLogs = sqliteTable(
+  "ai_usage_logs",
+  {
+    id: text("id").primaryKey(),
+    agentName: text("agent_name").notNull(),
+    modelId: text("model_id").references(() => aiModels.modelId, { onDelete: "set null" }),
+    providerId: text("provider_id").references(() => aiProviderConfigs.providerId, { onDelete: "set null" }),
+    task: text("task").notNull(),
+    inputTokens: integer("input_tokens").notNull().default(0),
+    outputTokens: integer("output_tokens").notNull().default(0),
+    units: integer("units").notNull().default(1),
+    latencyMs: real("latency_ms"),
+    estimatedCostUsd: real("estimated_cost_usd").notNull().default(0),
+    status: text("status").notNull().default("ok"),
+    notes: text("notes"),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [
+    index("idx_ai_usage_created").on(table.createdAt),
+    index("idx_ai_usage_agent").on(table.agentName),
+  ]
+);

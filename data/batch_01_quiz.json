@@ -15,7 +15,7 @@
         "options": [
           "Аристобул Александрийский",
           "Соломон ибн Габироль",
-          "Филон Александрийский",
+          "Деметрий Хронограф",
           "Иосиф Флавий"
         ],
         "correct_option_index": 0,
@@ -37,7 +37,7 @@
           "Самуил из Нехардеи",
           "Аристобул Александрийский",
           "Соломон ибн Габироль",
-          "Филон Александрийский"
+          "Деметрий Хронограф"
         ],
         "correct_option_index": 1,
         "correct_answer": "Аристобул Александрийский",
@@ -84,6 +84,7 @@
       ],
       "era_sort_year": -160,
       "geo_macro_region": "Северная Африка и Египет (Античность)",
+      "geo_region_norm": "Африка",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Первый иудео-эллинистический философ",
       "detective_clues": [
@@ -179,6 +180,7 @@
       ],
       "era_sort_year": -20,
       "geo_macro_region": "Северная Африка и Египет (Античность)",
+      "geo_region_norm": "Африка",
       "card_rarity": "Классическая",
       "card_tagline": "Архитектор учения о Логосе",
       "detective_clues": [
@@ -274,6 +276,7 @@
       ],
       "era_sort_year": 15,
       "geo_macro_region": "Северная Африка и Египет (Античность)",
+      "geo_region_norm": "Африка",
       "card_rarity": "Эпическая",
       "card_tagline": "Римский префект Египта",
       "detective_clues": [
@@ -369,6 +372,7 @@
       ],
       "era_sort_year": 37,
       "geo_macro_region": "Ближний Восток (Иудея / Рим)",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Классическая",
       "card_tagline": "Летописец Иудейской войны",
       "detective_clues": [
@@ -464,6 +468,7 @@
       ],
       "era_sort_year": 28,
       "geo_macro_region": "Ближний Восток (Иудея / Рим)",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Редкая",
       "card_tagline": "Царица, вдохновившая Расина",
       "detective_clues": [
@@ -559,6 +564,7 @@
       ],
       "era_sort_year": 150,
       "geo_macro_region": "Северная Африка и Египет (Античность)",
+      "geo_region_norm": "Африка",
       "card_rarity": "Редкая",
       "card_tagline": "Изобретательница водяной бани",
       "detective_clues": [
@@ -654,6 +660,7 @@
       ],
       "era_sort_year": 135,
       "geo_macro_region": "Ближний Восток (Галилея)",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Классическая",
       "card_tagline": "Кодификатор Мишны",
       "detective_clues": [
@@ -749,6 +756,7 @@
       ],
       "era_sort_year": 165,
       "geo_macro_region": "Ближний Восток (Вавилония / Ирак)",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Астроном и правовед Нехардеи",
       "detective_clues": [
@@ -844,6 +852,7 @@
       ],
       "era_sort_year": 740,
       "geo_macro_region": "Ближний Восток (Ирак)",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Эпическая",
       "card_tagline": "Астроном основания Багдада",
       "detective_clues": [
@@ -939,6 +948,7 @@
       ],
       "era_sort_year": 855,
       "geo_macro_region": "Северная Африка и Египет (Тунис)",
+      "geo_region_norm": "Африка",
       "card_rarity": "Эпическая",
       "card_tagline": "Врач халифов Кайруана",
       "detective_clues": [
@@ -1034,6 +1044,7 @@
       ],
       "era_sort_year": 915,
       "geo_macro_region": "Пиренейский полуостров (Аль-Андалус)",
+      "geo_region_norm": "Пиренейский полуостров и Средиземноморье",
       "card_rarity": "Редкая",
       "card_tagline": "Дипломат Кордовского халифата",
       "detective_clues": [
@@ -1129,6 +1140,7 @@
       ],
       "era_sort_year": 993,
       "geo_macro_region": "Пиренейский полуостров (Аль-Андалус)",
+      "geo_region_norm": "Пиренейский полуостров и Средиземноморье",
       "card_rarity": "Эпическая",
       "card_tagline": "Визирь, полководец и поэт Гранады",
       "detective_clues": [
@@ -1224,6 +1236,7 @@
       ],
       "era_sort_year": 1021,
       "geo_macro_region": "Пиренейский полуостров (Аль-Андалус)",
+      "geo_region_norm": "Пиренейский полуостров и Средиземноморье",
       "card_rarity": "Эпическая",
       "card_tagline": "Загадочный «Авицеброн» схоластов",
       "detective_clues": [
@@ -1319,6 +1332,7 @@
       ],
       "era_sort_year": 1040,
       "geo_macro_region": "Западная Европа (Франция)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Редкая",
       "card_tagline": "Комментатор и хранитель старофранцузского",
       "detective_clues": [
@@ -1414,6 +1428,7 @@
       ],
       "era_sort_year": 1070,
       "geo_macro_region": "Пиренейский полуостров (Каталония)",
+      "geo_region_norm": "Пиренейский полуостров и Средиземноморье",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Первооткрыватель алгебры в Европе",
       "detective_clues": [
@@ -1509,6 +1524,7 @@
       ],
       "era_sort_year": 1130,
       "geo_macro_region": "Пиренейский полуостров (Наварра)",
+      "geo_region_norm": "Пиренейский полуостров и Средиземноморье",
       "card_rarity": "Редкая",
       "card_tagline": "Путешественник за век до Марко Поло",
       "detective_clues": [
@@ -1604,6 +1620,7 @@
       ],
       "era_sort_year": 1138,
       "geo_macro_region": "Пиренейский полуостров / Египет",
+      "geo_region_norm": "Пиренейский полуостров и Средиземноморье",
       "card_rarity": "Классическая",
       "card_tagline": "Врач Саладина и автор «Путеводителя»",
       "detective_clues": [
@@ -1699,6 +1716,7 @@
       ],
       "era_sort_year": 1165,
       "geo_macro_region": "Западная Европа (Германия)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Предпринимательница из Вормса XII века",
       "detective_clues": [
@@ -1794,6 +1812,7 @@
       ],
       "era_sort_year": 1215,
       "geo_macro_region": "Ближний Восток (Ирак)",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Пионер сравнительного религиоведения",
       "detective_clues": [
@@ -1889,6 +1908,7 @@
       ],
       "era_sort_year": 1288,
       "geo_macro_region": "Западная Европа (Франция)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Эпическая",
       "card_tagline": "Изобретатель «посоха Якова»",
       "detective_clues": [
@@ -1984,6 +2004,7 @@
       ],
       "era_sort_year": 1325,
       "geo_macro_region": "Пиренейский полуостров (Майорка)",
+      "geo_region_norm": "Пиренейский полуостров и Средиземноморье",
       "card_rarity": "Эпическая",
       "card_tagline": "Создатель Каталонского атласа",
       "detective_clues": [
@@ -2079,6 +2100,7 @@
       ],
       "era_sort_year": 1452,
       "geo_macro_region": "Пиренейский полуостров (Испания / Португалия)",
+      "geo_region_norm": "Пиренейский полуостров и Средиземноморье",
       "card_rarity": "Редкая",
       "card_tagline": "Астроном великих мореплавателей",
       "detective_clues": [
@@ -2174,6 +2196,7 @@
       ],
       "era_sort_year": 1501,
       "geo_macro_region": "Южная Азия (Индия) / Португалия",
+      "geo_region_norm": "Азия, Океания и Латинская Америка",
       "card_rarity": "Эпическая",
       "card_tagline": "Пионер тропической медицины в Гоа",
       "detective_clues": [
@@ -2269,6 +2292,7 @@
       ],
       "era_sort_year": 1510,
       "geo_macro_region": "Пиренейский полуостров / Османская империя",
+      "geo_region_norm": "Пиренейский полуостров и Средиземноморье",
       "card_rarity": "Редкая",
       "card_tagline": "Банкирша, спасавшая беженцев XVI века",
       "detective_clues": [
@@ -2364,6 +2388,7 @@
       ],
       "era_sort_year": 1492,
       "geo_macro_region": "Османская империя / Средиземноморье",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Корсар и соратник Барбароссы",
       "detective_clues": [
@@ -2459,6 +2484,7 @@
       ],
       "era_sort_year": 1550,
       "geo_macro_region": "Северная Африка (Марокко) / Нидерланды",
+      "geo_region_norm": "Африка",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Дипломат, купец и капер трёх миров",
       "detective_clues": [
@@ -2554,6 +2580,7 @@
       ],
       "era_sort_year": 1570,
       "geo_macro_region": "Западная Европа (Италия)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Эпическая",
       "card_tagline": "Мастер барочной трио-сонаты",
       "detective_clues": [
@@ -2649,6 +2676,7 @@
       ],
       "era_sort_year": 1592,
       "geo_macro_region": "Западная Европа (Италия)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Поэтесса Венецианского гетто",
       "detective_clues": [
@@ -2744,6 +2772,7 @@
       ],
       "era_sort_year": 1595,
       "geo_macro_region": "Западная Европа (Нидерланды) / Карибы и Бразилия",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Участник захвата Серебряного флота",
       "detective_clues": [
@@ -2839,6 +2868,7 @@
       ],
       "era_sort_year": 1632,
       "geo_macro_region": "Западная Европа (Нидерланды)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Философ «Deus sive Natura»",
       "detective_clues": [
@@ -2934,6 +2964,7 @@
       ],
       "era_sort_year": 1646,
       "geo_macro_region": "Западная Европа (Германия / Франция)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Эпическая",
       "card_tagline": "Первая мемуаристка на идише",
       "detective_clues": [
@@ -3029,6 +3060,7 @@
       ],
       "era_sort_year": 1654,
       "geo_macro_region": "Западная Европа (Италия / Великобритания)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Хахам Лондона и защитник Ньютона",
       "detective_clues": [
@@ -3124,6 +3156,7 @@
       ],
       "era_sort_year": 1729,
       "geo_macro_region": "Западная Европа (Германия)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "«Немецкий Сократ» Просвещения",
       "detective_clues": [
@@ -3219,6 +3252,7 @@
       ],
       "era_sort_year": 1740,
       "geo_macro_region": "Восточная Европа (Польша) / США",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Редкая",
       "card_tagline": "Брокер Американской революции",
       "detective_clues": [
@@ -3314,6 +3348,7 @@
       ],
       "era_sort_year": 1757,
       "geo_macro_region": "Западная Европа (Италия) / Марокко",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Летописец Марокко XVIII века",
       "detective_clues": [
@@ -3409,6 +3444,7 @@
       ],
       "era_sort_year": 1764,
       "geo_macro_region": "Западная Европа (Великобритания)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Редкая",
       "card_tagline": "Создатель «научного бокса»",
       "detective_clues": [
@@ -3504,6 +3540,7 @@
       ],
       "era_sort_year": 1772,
       "geo_macro_region": "Западная Европа (Великобритания)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Классик теории сравнительных преимуществ",
       "detective_clues": [
@@ -3599,6 +3636,7 @@
       ],
       "era_sort_year": 1792,
       "geo_macro_region": "Ближний Восток (Ирак) / Индия",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Редкая",
       "card_tagline": "Патриарх багдадской династии в Бомбее",
       "detective_clues": [
@@ -3694,6 +3732,7 @@
       ],
       "era_sort_year": 1804,
       "geo_macro_region": "Западная Европа (Германия / Пруссия)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Редкая",
       "card_tagline": "Создатель эллиптических функций и якобиана",
       "detective_clues": [
@@ -3789,6 +3828,7 @@
       ],
       "era_sort_year": 1804,
       "geo_macro_region": "Западная Европа (Великобритания)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Премьер-министр и граф Биконсфилд",
       "detective_clues": [
@@ -3884,6 +3924,7 @@
       ],
       "era_sort_year": 1810,
       "geo_macro_region": "Восточная Европа (Польша) / США",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Эпическая",
       "card_tagline": "«Королева трибуны» за права женщин",
       "detective_clues": [
@@ -3979,6 +4020,7 @@
       ],
       "era_sort_year": 1814,
       "geo_macro_region": "Западная Европа (Великобритания) / США",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Эпическая",
       "card_tagline": "Автор слова «матрица» в математике",
       "detective_clues": [
@@ -4074,6 +4116,7 @@
       ],
       "era_sort_year": 1816,
       "geo_macro_region": "Западная Европа (Германия / Великобритания)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Пионер глобальных телеграфных новостей",
       "detective_clues": [
@@ -4169,6 +4212,7 @@
       ],
       "era_sort_year": 1828,
       "geo_macro_region": "Западная Европа (Пруссия / Силезия)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Эпическая",
       "card_tagline": "Основатель классификации бактерий",
       "detective_clues": [
@@ -4264,6 +4308,7 @@
       ],
       "era_sort_year": 1829,
       "geo_macro_region": "Западная Европа (Бавария) / США",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Сооснователь мировой индустрии джинсов",
       "detective_clues": [
@@ -4359,6 +4404,7 @@
       ],
       "era_sort_year": 1829,
       "geo_macro_region": "Российская империя (Подолия / Санкт-Петербург)",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Классическая",
       "card_tagline": "Основатель первой консерватории России",
       "detective_clues": [
@@ -4454,6 +4500,7 @@
       ],
       "era_sort_year": 1831,
       "geo_macro_region": "Российская империя (Латвия) / США",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Эпическая",
       "card_tagline": "Изобретатель заклёпок на джинсах",
       "detective_clues": [
@@ -4549,6 +4596,7 @@
       ],
       "era_sort_year": 1834,
       "geo_macro_region": "Западная Европа (Пруссия / Германия)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Отец калийной промышленности",
       "detective_clues": [
@@ -4644,6 +4692,7 @@
       ],
       "era_sort_year": 1836,
       "geo_macro_region": "Центральная Европа (Австрийская империя / Чехия)",
+      "geo_region_norm": "Центральная и Юго-Восточная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Первый чемпион мира по шахматам",
       "detective_clues": [
@@ -4739,6 +4788,7 @@
       ],
       "era_sort_year": 1839,
       "geo_macro_region": "Северная Африка и Египет",
+      "geo_region_norm": "Африка",
       "card_rarity": "Архивная редкость",
       "card_tagline": "«Египетский Мольер» и сатирик",
       "detective_clues": [
@@ -4834,6 +4884,7 @@
       ],
       "era_sort_year": 1840,
       "geo_macro_region": "Западная Европа (Пруссия) / Африка (Судан)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Эпическая",
       "card_tagline": "Исследователь Африки и губернатор Экватории",
       "detective_clues": [
@@ -4929,6 +4980,7 @@
       ],
       "era_sort_year": 1849,
       "geo_macro_region": "Северная Америка (США)",
+      "geo_region_norm": "Северная Америка и Карибы",
       "card_rarity": "Классическая",
       "card_tagline": "Поэтесса Статуи Свободы",
       "detective_clues": [
@@ -5024,6 +5076,7 @@
       ],
       "era_sort_year": 1851,
       "geo_macro_region": "Западная Европа (Германия) / США",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Редкая",
       "card_tagline": "Изобретатель граммофона и пластинки",
       "detective_clues": [
@@ -5119,6 +5172,7 @@
       ],
       "era_sort_year": 1854,
       "geo_macro_region": "Западная Европа (Пруссия / Германия)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Основатель химиотерапии",
       "detective_clues": [
@@ -5164,7 +5218,7 @@
         "angle": "малоизвестный факт",
         "question": "Какой физик в ходе опытов 1887 года случайно обнаружил фотоэлектрический эффект — явление, которое позже объяснил Альберт Эйнштейн?",
         "options": [
-          "Альберт Эйнштейн",
+          "Альберт Абрахам Майкельсон",
           "Лев Давидович Ландау",
           "Фриц Габер",
           "Генрих Рудольф Герц"
@@ -5214,6 +5268,7 @@
       ],
       "era_sort_year": 1857,
       "geo_macro_region": "Западная Европа (Германия)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Первооткрыватель электромагнитных волн",
       "detective_clues": [
@@ -5309,6 +5364,7 @@
       ],
       "era_sort_year": 1858,
       "geo_macro_region": "Южная Азия (Индия) / Великобритания",
+      "geo_region_norm": "Азия, Океания и Латинская Америка",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Первая леди Флит-стрит",
       "detective_clues": [
@@ -5404,6 +5460,7 @@
       ],
       "era_sort_year": 1859,
       "geo_macro_region": "Российская империя (Польша)",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Классическая",
       "card_tagline": "Создатель языка эсперанто",
       "detective_clues": [
@@ -5499,6 +5556,7 @@
       ],
       "era_sort_year": 1860,
       "geo_macro_region": "Российская империя (Украина) / Индия",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Редкая",
       "card_tagline": "«Махатма» вакцин против холеры и чумы",
       "detective_clues": [
@@ -5594,6 +5652,7 @@
       ],
       "era_sort_year": 1860,
       "geo_macro_region": "Российская империя (Литва / Россия)",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Классическая",
       "card_tagline": "Мастер «пейзажа настроения»",
       "detective_clues": [
@@ -5689,6 +5748,7 @@
       ],
       "era_sort_year": 1865,
       "geo_macro_region": "Австралия и Океания",
+      "geo_region_norm": "Азия, Океания и Латинская Америка",
       "card_rarity": "Редкая",
       "card_tagline": "Генерал с австралийской стодолларовой купюры",
       "detective_clues": [
@@ -5784,6 +5844,7 @@
       ],
       "era_sort_year": 1868,
       "geo_macro_region": "Центральная Европа (Австро-Венгрия) / США",
+      "geo_region_norm": "Центральная и Юго-Восточная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Первооткрыватель групп крови AB0",
       "detective_clues": [
@@ -5879,6 +5940,7 @@
       ],
       "era_sort_year": 1868,
       "geo_macro_region": "Западная Европа (Пруссия / Германия)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "«Хлеб из воздуха» и трагедия Ипра",
       "detective_clues": [
@@ -5974,6 +6036,7 @@
       ],
       "era_sort_year": 1878,
       "geo_macro_region": "Российская империя (Латвия) / Швейцария / СССР",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Редкая",
       "card_tagline": "Первая женщина — академик АН СССР",
       "detective_clues": [
@@ -6069,6 +6132,7 @@
       ],
       "era_sort_year": 1878,
       "geo_macro_region": "Центральная Европа (Австрия) / Германия / Швеция",
+      "geo_region_norm": "Центральная и Юго-Восточная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Первооткрывательница ядерного деления",
       "detective_clues": [
@@ -6164,6 +6228,7 @@
       ],
       "era_sort_year": 1879,
       "geo_macro_region": "Западная Европа (Германия) / Швейцария / США",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Автор теории относительности",
       "detective_clues": [
@@ -6259,6 +6324,7 @@
       ],
       "era_sort_year": 1882,
       "geo_macro_region": "Западная Европа (Бавария) / США",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Редкая",
       "card_tagline": "Создательница абстрактной алгебры",
       "detective_clues": [
@@ -6354,6 +6420,7 @@
       ],
       "era_sort_year": 1884,
       "geo_macro_region": "Российская империя (Беларусь) / Канада / США",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Классическая",
       "card_tagline": "«Лев Голливуда» и инициатор «Оскара»",
       "detective_clues": [
@@ -6449,6 +6516,7 @@
       ],
       "era_sort_year": 1886,
       "geo_macro_region": "Российская империя (Беларусь) / США",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Эпическая",
       "card_tagline": "Соосновательница Maidenform",
       "detective_clues": [
@@ -6544,6 +6612,7 @@
       ],
       "era_sort_year": 1887,
       "geo_macro_region": "Российская империя (Польша) / Китай",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Генерал китайской армии и телохранитель Сунь Ятсена",
       "detective_clues": [
@@ -6639,6 +6708,7 @@
       ],
       "era_sort_year": 1887,
       "geo_macro_region": "Ближний Восток (Иран)",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Отец персидской двуязычной лексикографии",
       "detective_clues": [
@@ -6734,6 +6804,7 @@
       ],
       "era_sort_year": 1888,
       "geo_macro_region": "Российская империя (Украина) / США",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Классическая",
       "card_tagline": "Автор термина «антибиотик»",
       "detective_clues": [
@@ -6829,6 +6900,7 @@
       ],
       "era_sort_year": 1890,
       "geo_macro_region": "Ближний Восток (Османская Палестина)",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Эпическая",
       "card_tagline": "Руководительница сети «НИЛИ»",
       "detective_clues": [
@@ -6924,6 +6996,7 @@
       ],
       "era_sort_year": 1894,
       "geo_macro_region": "Северная Америка (США)",
+      "geo_region_norm": "Северная Америка и Карибы",
       "card_rarity": "Классическая",
       "card_tagline": "Основоположник кибернетики",
       "detective_clues": [
@@ -7019,6 +7092,7 @@
       ],
       "era_sort_year": 1896,
       "geo_macro_region": "Российская империя (Польша) / СССР",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Редкая",
       "card_tagline": "Пионер мирового документального кино",
       "detective_clues": [
@@ -7114,6 +7188,7 @@
       ],
       "era_sort_year": 1896,
       "geo_macro_region": "Восточная Европа (Румыния) / Швейцария / Франция",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Редкая",
       "card_tagline": "Идеолог дадаизма",
       "detective_clues": [
@@ -7209,6 +7284,7 @@
       ],
       "era_sort_year": 1899,
       "geo_macro_region": "Центральная Европа (Венгрия) / Аргентина",
+      "geo_region_norm": "Центральная и Юго-Восточная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Изобретатель шариковой ручки",
       "detective_clues": [
@@ -7304,6 +7380,7 @@
       ],
       "era_sort_year": 1902,
       "geo_macro_region": "Российская империя (Беларусь) / США",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Классическая",
       "card_tagline": "«Бухгалтер» преступного синдиката",
       "detective_clues": [
@@ -7399,6 +7476,7 @@
       ],
       "era_sort_year": 1903,
       "geo_macro_region": "Центральная Европа (Венгрия) / США",
+      "geo_region_norm": "Центральная и Юго-Восточная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Архитектор современных компьютеров",
       "detective_clues": [
@@ -7494,6 +7572,7 @@
       ],
       "era_sort_year": 1906,
       "geo_macro_region": "Российская империя (Польша) / США",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Классическая",
       "card_tagline": "Создатель оральной вакцины от полиомиелита",
       "detective_clues": [
@@ -7589,6 +7668,7 @@
       ],
       "era_sort_year": 1906,
       "geo_macro_region": "Российская империя (Литва) / Франция",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Редкая",
       "card_tagline": "Философ этики Другого",
       "detective_clues": [
@@ -7684,6 +7764,7 @@
       ],
       "era_sort_year": 1906,
       "geo_macro_region": "Западная Европа (Германия) / США",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Исследовательница тоталитаризма",
       "detective_clues": [
@@ -7779,6 +7860,7 @@
       ],
       "era_sort_year": 1907,
       "geo_macro_region": "Южная Азия (Индия)",
+      "geo_region_norm": "Азия, Океания и Латинская Америка",
       "card_rarity": "Архивная редкость",
       "card_tagline": "Суперзвезда немого кино Индии",
       "detective_clues": [
@@ -7874,6 +7956,7 @@
       ],
       "era_sort_year": 1908,
       "geo_macro_region": "Российская империя (Азербайджан) / СССР",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Классическая",
       "card_tagline": "Автор «теорминимума» и теории сверхтекучести",
       "detective_clues": [
@@ -7969,6 +8052,7 @@
       ],
       "era_sort_year": 1909,
       "geo_macro_region": "Центральная Европа (Буковина / Украина) / СССР",
+      "geo_region_norm": "Центральная и Юго-Восточная Европа",
       "card_rarity": "Эпическая",
       "card_tagline": "«Человек без тени» военной разведки",
       "detective_clues": [
@@ -8064,6 +8148,7 @@
       ],
       "era_sort_year": 1912,
       "geo_macro_region": "Российская империя / СССР (Санкт-Петербург)",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Редкая",
       "card_tagline": "Создатель линейного программирования",
       "detective_clues": [
@@ -8159,6 +8244,7 @@
       ],
       "era_sort_year": 1914,
       "geo_macro_region": "Северная Америка (США)",
+      "geo_region_norm": "Северная Америка и Карибы",
       "card_rarity": "Классическая",
       "card_tagline": "Победитель полиомиелита без патента",
       "detective_clues": [
@@ -8254,6 +8340,7 @@
       ],
       "era_sort_year": 1914,
       "geo_macro_region": "Центральная Европа (Австрия) / США",
+      "geo_region_norm": "Центральная и Юго-Восточная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Кинозвезда и соавтор прародителя Wi-Fi",
       "detective_clues": [
@@ -8349,6 +8436,7 @@
       ],
       "era_sort_year": 1916,
       "geo_macro_region": "Северная Америка (США)",
+      "geo_region_norm": "Северная Америка и Карибы",
       "card_rarity": "Классическая",
       "card_tagline": "Создательница Барби и протеза Nearly Me",
       "detective_clues": [
@@ -8444,6 +8532,7 @@
       ],
       "era_sort_year": 1918,
       "geo_macro_region": "Северная Америка (США)",
+      "geo_region_norm": "Северная Америка и Карибы",
       "card_rarity": "Редкая",
       "card_tagline": "Нобелевский лауреат без степени PhD",
       "detective_clues": [
@@ -8539,6 +8628,7 @@
       ],
       "era_sort_year": 1920,
       "geo_macro_region": "Западная Европа (Великобритания)",
+      "geo_region_norm": "Западная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Автор «Фотографии 51» двойной спирали ДНК",
       "detective_clues": [
@@ -8634,6 +8724,7 @@
       ],
       "era_sort_year": 1920,
       "geo_macro_region": "Восточная Европа (Украина) / Латинская Америка (Бразилия)",
+      "geo_region_norm": "Восточная Европа и Российская империя / СССР",
       "card_rarity": "Редкая",
       "card_tagline": "Икона бразильского модернизма",
       "detective_clues": [
@@ -8729,6 +8820,7 @@
       ],
       "era_sort_year": 1921,
       "geo_macro_region": "Центральная Европа (Венгрия) / Израиль",
+      "geo_region_norm": "Центральная и Юго-Восточная Европа",
       "card_rarity": "Редкая",
       "card_tagline": "Пятикратная олимпийская чемпионка",
       "detective_clues": [
@@ -8824,6 +8916,7 @@
       ],
       "era_sort_year": 1932,
       "geo_macro_region": "Ближний Восток (Ирак) / Индия",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Эпическая",
       "card_tagline": "Роковая звезда Золотого века Болливуда",
       "detective_clues": [
@@ -8919,6 +9012,7 @@
       ],
       "era_sort_year": 1939,
       "geo_macro_region": "Северная Америка (Канада / США)",
+      "geo_region_norm": "Северная Америка и Карибы",
       "card_rarity": "Эпическая",
       "card_tagline": "Первооткрыватель каталитической РНК",
       "detective_clues": [
@@ -9014,6 +9108,7 @@
       ],
       "era_sort_year": 1936,
       "geo_macro_region": "Ближний Восток (Израиль) / США",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Редкая",
       "card_tagline": "Архитектор байесовских сетей и причинности",
       "detective_clues": [
@@ -9109,6 +9204,7 @@
       ],
       "era_sort_year": 1939,
       "geo_macro_region": "Ближний Восток (Израиль)",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Редкая",
       "card_tagline": "Картограф атомной структуры рибосомы",
       "detective_clues": [
@@ -9204,6 +9300,7 @@
       ],
       "era_sort_year": 1946,
       "geo_macro_region": "Северная Америка (США)",
+      "geo_region_norm": "Северная Америка и Карибы",
       "card_rarity": "Редкая",
       "card_tagline": "Экономический детектив рынка труда",
       "detective_clues": [
@@ -9299,6 +9396,7 @@
       ],
       "era_sort_year": 1956,
       "geo_macro_region": "Ближний Восток (Израиль) / США",
+      "geo_region_norm": "Ближний Восток",
       "card_rarity": "Эпическая",
       "card_tagline": "Обладатель дубля «Абель + Тьюринг»",
       "detective_clues": [
@@ -9394,6 +9492,7 @@
       ],
       "era_sort_year": 1976,
       "geo_macro_region": "Центральная Европа (Венгрия)",
+      "geo_region_norm": "Центральная и Юго-Восточная Европа",
       "card_rarity": "Классическая",
       "card_tagline": "Сильнейшая шахматистка в истории",
       "detective_clues": [
@@ -9489,6 +9588,7 @@
       ],
       "era_sort_year": 1959,
       "geo_macro_region": "Северная Америка (США)",
+      "geo_region_norm": "Северная Америка и Карибы",
       "card_rarity": "Классическая",
       "card_tagline": "Пионер модифицированных мРНК-вакцин",
       "detective_clues": [

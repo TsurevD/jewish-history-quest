@@ -172,3 +172,25 @@ test("6. Geo coordinate resolver maps all imported personalities to valid coordi
     }
   }
 });
+
+test("7. Who-among-them & Detective use curated distractors without lifespan spoilers", () => {
+  const lifespanPattern = /\(\s*(?:ок\.|до н\.|ныне|вторая|первая|\d{3,4}|[IVX]+\s+в\.)/i;
+  for (const mode of ["who_among_them", "detective"] as const) {
+    const started = createGameSession({
+      config: { mode, count: 5 },
+      userId: null,
+      guestToken: `test-curated-${mode}-${Date.now()}`,
+    });
+    assert.ok(started.currentQuestion);
+    const opts = started.currentQuestion.options ?? [];
+    assert.equal(opts.length, 4, `${mode} must return 4 options`);
+    assert.equal(new Set(opts).size, 4, `${mode} options must be unique`);
+    for (const opt of opts) {
+      assert.equal(
+        lifespanPattern.test(opt),
+        false,
+        `${mode} option must not leak lifespan: ${opt}`
+      );
+    }
+  }
+});

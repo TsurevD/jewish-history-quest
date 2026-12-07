@@ -15,7 +15,7 @@
       <div class="brand-mark" aria-hidden="true">✦</div>
       <div>
         <h1>Код цивилизации</h1>
-        <p class="brand-sub">Jewish History Quiz &amp; Game Engine · <span id="dbCountBadge">40</span> проверенных личностей</p>
+        <p class="brand-sub">Jewish History Quiz &amp; Game Engine · <span id="dbCountBadge">104</span> личностей · <span id="visCountBadge">70</span> визуалов · <span id="riddleCountBadge">335</span> вопросов</p>
       </div>
     </div>
     <nav class="tabs" role="tablist">
@@ -69,12 +69,17 @@
             <div id="qnHintsArea" class="hints-area hidden"></div>
 
             <div id="qnAnswerBox" class="answer-box hidden">
-              <div class="answer-label">Правильный ответ</div>
-              <div class="answer-main" id="qnAnswerText"></div>
-              <p class="answer-exp" id="qnAnswerExp"></p>
-              <div class="answer-meta-row">
-                <div id="qnPersonLinks" class="person-chips"></div>
-                <div id="qnSources" class="sources-line"></div>
+              <div class="answer-flex">
+                <div id="qnAnswerVisual" class="answer-visual hidden"></div>
+                <div class="answer-copy">
+                  <div class="answer-label">Правильный ответ</div>
+                  <div class="answer-main" id="qnAnswerText"></div>
+                  <p class="answer-exp" id="qnAnswerExp"></p>
+                  <div class="answer-meta-row">
+                    <div id="qnPersonLinks" class="person-chips"></div>
+                    <div id="qnSources" class="sources-line"></div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -123,12 +128,18 @@
           <p class="muted">Отвечайте на проверенные вопросы из QUIZ NIGHT № 1. Без спойлеров — ответ раскрывается только после выбора.</p>
         </div>
         <div class="solo-controls">
+          <select id="soloDeckSelect">
+            <option value="quiz_night">QUIZ NIGHT № 1 (22 вопроса)</option>
+            <option value="marathon">Большой марафон (300 загадок · 100 героев)</option>
+          </select>
           <select id="soloDiffFilter">
             <option value="ALL">Все сложности</option>
-            <option value="Beginner">Beginner</option>
-            <option value="Intermediate">Intermediate</option>
-            <option value="Advanced">Advanced</option>
+            <option value="Beginner">Beginner / 1</option>
+            <option value="Intermediate">Intermediate / 2–3</option>
+            <option value="Advanced">Advanced / 4</option>
+            <option value="Expert">Expert / 5</option>
           </select>
+          <button class="btn btn-ghost btn-sm" id="soloShuffleBtn" title="Перемешать колоду">🔀</button>
           <button class="btn btn-gold btn-sm" id="soloRestartBtn">Начать заново</button>
         </div>
       </div>
@@ -159,6 +170,9 @@
         <select id="dbCatFilter">
           <option value="ALL">Все категории</option>
         </select>
+        <label class="sound-toggle" style="white-space:nowrap">
+          <input type="checkbox" id="dbOnlyPortraits" /> С портретом
+        </label>
         <span class="muted" id="dbShownCount"></span>
       </div>
       <div id="dbGrid" class="db-grid"></div>

@@ -73,6 +73,16 @@ VALID_GAME_MODES = {
 
 VALID_RARITIES = {"Классическая", "Редкая", "Эпическая", "Архивная редкость"}
 VALID_ANGLES = {"достижение", "малоизвестный факт", "география и биография"}
+VALID_GEO_REGIONS = {
+    "Западная Европа",
+    "Восточная Европа и Российская империя / СССР",
+    "Ближний Восток",
+    "Пиренейский полуостров и Средиземноморье",
+    "Центральная и Юго-Восточная Европа",
+    "Северная Америка и Карибы",
+    "Африка",
+    "Азия, Океания и Латинская Америка",
+}
 
 FORBIDDEN_RIDDLE_PREFIXES = (
     "этот еврей",
@@ -299,6 +309,8 @@ def validate_quiz_pack(core_records: list[dict], quiz_records: list[dict]) -> tu
             errors.append(f"[QUIZ:{pid}] supported_modes must cover all 7 game modes")
         if gm.get("card_rarity") not in VALID_RARITIES:
             errors.append(f"[QUIZ:{pid}] Invalid card_rarity: {gm.get('card_rarity')}")
+        if gm.get("geo_region_norm") not in VALID_GEO_REGIONS:
+            errors.append(f"[QUIZ:{pid}] Invalid geo_region_norm: {gm.get('geo_region_norm')}")
         if not isinstance(gm.get("era_sort_year"), int):
             errors.append(f"[QUIZ:{pid}] era_sort_year must be int")
         clues = gm.get("detective_clues")

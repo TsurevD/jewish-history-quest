@@ -1,0 +1,2357 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.8925,
+          31.1975
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0002",
+        "full_name": "Филон Александрийский",
+        "era": "Древний мир",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Александрия",
+        "birth_place_en": "Alexandria",
+        "wikidata_qid": "Q189597",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0024_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0027_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.8925,
+          31.1975
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0003",
+        "full_name": "Тиберий Юлий Александр",
+        "era": "Древний мир",
+        "primary_category": "История и политика",
+        "birth_place_ru": "Александрия",
+        "birth_place_en": "Alexandria",
+        "wikidata_qid": "Q361357",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0025_tablet_768w.webp",
+        "portrait_is_ai": true,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0097_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.23416,
+          31.77668
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0004",
+        "full_name": "Иосиф Флавий",
+        "era": "Древний мир",
+        "primary_category": "История и политика",
+        "birth_place_ru": "Иерусалим",
+        "birth_place_en": "Jerusalem",
+        "wikidata_qid": "Q134461",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0026_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0028_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.8925,
+          31.1975
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0006",
+        "full_name": "Мария Профетисса",
+        "era": "Древний мир",
+        "primary_category": "Наука",
+        "birth_place_ru": "Александрия",
+        "birth_place_en": "Alexandria",
+        "wikidata_qid": "Q7499",
+        "linked_quests": [
+          "QUEST-01"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0001_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0005_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.30639,
+          31.69889
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0007",
+        "full_name": "Иехуда ха-Наси",
+        "era": "Древний мир",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Иудея",
+        "birth_place_en": "Judea",
+        "wikidata_qid": "Q380427",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0028_tablet_768w.webp",
+        "portrait_is_ai": true,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0099_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          43.71583,
+          33.37861
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0008",
+        "full_name": "Самуил из Нехардеи",
+        "era": "Древний мир",
+        "primary_category": "Наука",
+        "birth_place_ru": "Негардея",
+        "birth_place_en": "Nehardea",
+        "wikidata_qid": "Q723557",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0029_tablet_768w.webp",
+        "portrait_is_ai": true,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0100_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          47.81,
+          30.515
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0009",
+        "full_name": "Машаллах ибн Асари",
+        "era": "Средние века",
+        "primary_category": "Наука",
+        "birth_place_ru": "Басра",
+        "birth_place_en": "Basra",
+        "wikidata_qid": "Q945425",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0030_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0029_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.0,
+          27.0
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0010",
+        "full_name": "Исаак Исраэли Старший",
+        "era": "Средние века",
+        "primary_category": "Медицина",
+        "birth_place_ru": "Египет",
+        "birth_place_en": "Egypt",
+        "wikidata_qid": "Q536837",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0031_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0030_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -3.78889,
+          37.76972
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0011",
+        "full_name": "Хасдай ибн Шапрут",
+        "era": "Средние века",
+        "primary_category": "История и политика",
+        "birth_place_ru": "Хаэн",
+        "birth_place_en": "Jaén",
+        "wikidata_qid": "Q182498",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0032_tablet_768w.webp",
+        "portrait_is_ai": true,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0101_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.78,
+          37.89
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0012",
+        "full_name": "Шмуэль ха-Нагид",
+        "era": "Средние века",
+        "primary_category": "История и политика",
+        "birth_place_ru": "Кордова",
+        "birth_place_en": "Córdoba",
+        "wikidata_qid": "Q467161",
+        "linked_quests": [
+          "QUEST-02",
+          "QUEST-03",
+          "QUEST-04"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0002_tablet_768w.webp",
+        "portrait_is_ai": true,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0006_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.41667,
+          36.71667
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0013",
+        "full_name": "Соломон ибн Габироль",
+        "era": "Средние века",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Малага",
+        "birth_place_en": "Málaga",
+        "wikidata_qid": "Q239355",
+        "linked_quests": [
+          "QUEST-02",
+          "QUEST-03",
+          "QUEST-04"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0003_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0007_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.07806,
+          48.29889
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0014",
+        "full_name": "Раши (Шломо Ицхаки)",
+        "era": "Средние века",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Труа",
+        "birth_place_en": "Troyes",
+        "wikidata_qid": "Q26456",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0033_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0031_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.17694,
+          41.3825
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0015",
+        "full_name": "Авраам бар Хия",
+        "era": "Средние века",
+        "primary_category": "Наука",
+        "birth_place_ru": "Барселона",
+        "birth_place_en": "Barcelona",
+        "wikidata_qid": "Q31439",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0034_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0032_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.60667,
+          42.06528
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0016",
+        "full_name": "Вениамин Тудельский",
+        "era": "Средние века",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Тудела",
+        "birth_place_en": "Tudela",
+        "wikidata_qid": "Q318820",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0035_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0033_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.78,
+          37.89
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0017",
+        "full_name": "Маймонид (Моше бен Маймон)",
+        "era": "Средние века",
+        "primary_category": "Медицина",
+        "birth_place_ru": "Кордова",
+        "birth_place_en": "Córdoba",
+        "wikidata_qid": "Q127398",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0036_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0034_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          44.36611,
+          33.31528
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0019",
+        "full_name": "Ибн Каммуна",
+        "era": "Средние века",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Багдад",
+        "birth_place_en": "Baghdad",
+        "wikidata_qid": "Q639821",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0038_tablet_768w.webp",
+        "portrait_is_ai": true,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0103_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.62,
+          44.1625
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0020",
+        "full_name": "Леви бен Гершом (Герсонид)",
+        "era": "Средние века",
+        "primary_category": "Наука",
+        "birth_place_ru": "Баньоль-сюр-Сез",
+        "birth_place_en": "Bagnols-sur-Cèze",
+        "wikidata_qid": "Q353633",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0039_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0035_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.64972,
+          39.56667
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0021",
+        "full_name": "Авраам Крескес",
+        "era": "Средние века",
+        "primary_category": "Наука",
+        "birth_place_ru": "Пальма",
+        "birth_place_en": "Palma",
+        "wikidata_qid": "Q329893",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0040_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0036_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.66417,
+          40.965
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0022",
+        "full_name": "Авраам Закуто",
+        "era": "Средние века",
+        "primary_category": "Наука",
+        "birth_place_ru": "Саламанка",
+        "birth_place_en": "Salamanca",
+        "wikidata_qid": "Q330740",
+        "linked_quests": [
+          "QUEST-02",
+          "QUEST-03",
+          "QUEST-04"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0004_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0008_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.45,
+          39.41667
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0023",
+        "full_name": "Гарсия де Орта",
+        "era": "Раннее Новое время",
+        "primary_category": "Медицина",
+        "birth_place_ru": "Каштелу-ди-Види",
+        "birth_place_en": "Castelo de Vide",
+        "wikidata_qid": "Q1493994",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0041_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0037_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.13902,
+          38.70804
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0024",
+        "full_name": "Грация Мендес Наси",
+        "era": "Раннее Новое время",
+        "primary_category": "Экономика и бизнес",
+        "birth_place_ru": "Лиссабон",
+        "birth_place_en": "Lisbon",
+        "wikidata_qid": "Q298184",
+        "linked_quests": [
+          "QUEST-05",
+          "QUEST-06",
+          "QUEST-07"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0005_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0009_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.13838,
+          38.41273
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0025",
+        "full_name": "Синан-реис",
+        "era": "Раннее Новое время",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Измир",
+        "birth_place_en": "İzmir",
+        "wikidata_qid": "Q7521762",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0042_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0038_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.00333,
+          34.04333
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0026",
+        "full_name": "Самуэль Паллаче",
+        "era": "Раннее Новое время",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Фес",
+        "birth_place_en": "Fez",
+        "wikidata_qid": "Q2218738",
+        "linked_quests": [
+          "QUEST-05",
+          "QUEST-06"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0006_tablet_768w.webp",
+        "portrait_is_ai": true,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0010_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.79111,
+          45.15639
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0027",
+        "full_name": "Саломоне Росси",
+        "era": "Раннее Новое время",
+        "primary_category": "Культура и искусство",
+        "birth_place_ru": "Мантуя",
+        "birth_place_en": "Mantua",
+        "wikidata_qid": "Q713436",
+        "linked_quests": [
+          "QUEST-05",
+          "QUEST-07"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0007_tablet_768w.webp",
+        "portrait_is_ai": true,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0011_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.33194,
+          45.43972
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0028",
+        "full_name": "Сара Копио Суллам",
+        "era": "Раннее Новое время",
+        "primary_category": "Культура и искусство",
+        "birth_place_ru": "Венеция",
+        "birth_place_en": "Venice",
+        "wikidata_qid": "Q282063",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0043_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0039_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          4.88333,
+          52.36667
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0030",
+        "full_name": "Барух Спиноза",
+        "era": "Раннее Новое время",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Амстердам",
+        "birth_place_en": "Amsterdam",
+        "wikidata_qid": "Q35802",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0045_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0040_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.0,
+          53.55
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0031",
+        "full_name": "Глюкель из Хамельна",
+        "era": "Раннее Новое время",
+        "primary_category": "Культура и искусство",
+        "birth_place_ru": "Гамбург",
+        "birth_place_en": "Hamburg",
+        "wikidata_qid": "Q76993",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0046_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0041_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.33194,
+          45.43972
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0032",
+        "full_name": "Давид Ньето",
+        "era": "Раннее Новое время",
+        "primary_category": "Наука",
+        "birth_place_ru": "Венеция",
+        "birth_place_en": "Venice",
+        "wikidata_qid": "Q467535",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0047_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0042_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.24611,
+          51.83417
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0033",
+        "full_name": "Мозес Мендельсон",
+        "era": "Раннее Новое время",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Дессау",
+        "birth_place_en": "Dessau",
+        "wikidata_qid": "Q76997",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0048_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0043_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.57494,
+          51.84034
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0034",
+        "full_name": "Хаим Соломон",
+        "era": "Раннее Новое время",
+        "primary_category": "Экономика и бизнес",
+        "birth_place_ru": "Лешно",
+        "birth_place_en": "Leszno",
+        "wikidata_qid": "Q607007",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0049_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0044_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.79111,
+          45.15639
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0035",
+        "full_name": "Самуэль Романелли",
+        "era": "Раннее Новое время",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Мантуя",
+        "birth_place_en": "Mantua",
+        "wikidata_qid": "Q7035912",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0050_tablet_768w.webp",
+        "portrait_is_ai": true,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0105_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.1275,
+          51.50722
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0036",
+        "full_name": "Даниэль Мендоса",
+        "era": "Раннее Новое время",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Лондон",
+        "birth_place_en": "London",
+        "wikidata_qid": "Q1161746",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0051_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0045_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.1275,
+          51.50722
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0037",
+        "full_name": "Давид Рикардо",
+        "era": "XIX век",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Лондон",
+        "birth_place_en": "London",
+        "wikidata_qid": "Q160270",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0052_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0046_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          44.36611,
+          33.31528
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0038",
+        "full_name": "Дэвид Сассун",
+        "era": "XIX век",
+        "primary_category": "Экономика и бизнес",
+        "birth_place_ru": "Багдад",
+        "birth_place_en": "Baghdad",
+        "wikidata_qid": "Q1176501",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0053_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0047_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          13.05914,
+          52.40093
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0039",
+        "full_name": "Карл Густав Якоб Якоби",
+        "era": "XIX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Потсдам",
+        "birth_place_en": "Potsdam",
+        "wikidata_qid": "Q76564",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0054_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0048_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.1275,
+          51.50722
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0040",
+        "full_name": "Бенджамин Дизраэли",
+        "era": "XIX век",
+        "primary_category": "История и политика",
+        "birth_place_ru": "Лондон",
+        "birth_place_en": "London",
+        "wikidata_qid": "Q82006",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0055_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0049_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.68333,
+          51.4
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0041",
+        "full_name": "Эрнестин Роуз",
+        "era": "XIX век",
+        "primary_category": "История и политика",
+        "birth_place_ru": "Пётркув-Трыбунальский",
+        "birth_place_en": "Piotrków Trybunalski",
+        "wikidata_qid": "Q455845",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0056_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0050_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.1275,
+          51.50722
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0042",
+        "full_name": "Джеймс Джозеф Сильвестр",
+        "era": "XIX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Лондон",
+        "birth_place_en": "London",
+        "wikidata_qid": "Q310781",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0057_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0051_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.49792,
+          51.31578
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0043",
+        "full_name": "Пол Юлиус Рейтер",
+        "era": "XIX век",
+        "primary_category": "Экономика и бизнес",
+        "birth_place_ru": "Кассель",
+        "birth_place_en": "Kassel",
+        "wikidata_qid": "Q71014",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0058_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0052_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          17.0325,
+          51.11
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0044",
+        "full_name": "Фердинанд Юлиус Кон",
+        "era": "XIX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Вроцлав",
+        "birth_place_en": "Wrocław",
+        "wikidata_qid": "Q76774",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0059_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0053_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.03167,
+          49.80361
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0045",
+        "full_name": "Ливай Страусс",
+        "era": "XIX век",
+        "primary_category": "Экономика и бизнес",
+        "birth_place_ru": "Буттенхайм",
+        "birth_place_en": null,
+        "wikidata_qid": "Q156343",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0060_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0054_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.0,
+          47.66667
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0046",
+        "full_name": "Антон Григорьевич Рубинштейн",
+        "era": "XIX век",
+        "primary_category": "Культура и искусство",
+        "birth_place_ru": "Офатинци / Выхватинцы",
+        "birth_place_en": "Ofatinți",
+        "wikidata_qid": "Q87567",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0061_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0055_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.10694,
+          56.9475
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0047",
+        "full_name": "Джейкоб Дэвис",
+        "era": "XIX век",
+        "primary_category": "Экономика и бизнес",
+        "birth_place_ru": "Рига",
+        "birth_place_en": "Riga",
+        "wikidata_qid": "Q1488960",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0062_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0056_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.16417,
+          52.62722
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0048",
+        "full_name": "Адольф Франк",
+        "era": "XIX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Клётце",
+        "birth_place_en": "Klötze",
+        "wikidata_qid": "Q62243",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0063_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0057_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          14.42139,
+          50.0875
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0049",
+        "full_name": "Вильгельм Стейниц",
+        "era": "XIX век",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Прага",
+        "birth_place_en": "Prague",
+        "wikidata_qid": "Q102648",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0064_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0058_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          31.25478,
+          30.05561
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0050",
+        "full_name": "Яков Сануа",
+        "era": "XIX век",
+        "primary_category": "Культура и искусство",
+        "birth_place_ru": "Bab Elsheeriyya",
+        "birth_place_en": "Bab Elsheeriyya",
+        "wikidata_qid": "Q2918978",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0065_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0059_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          17.92417,
+          50.66667
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0051",
+        "full_name": "Эмин-паша (Эдуард Шницер)",
+        "era": "XIX век",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Ополе",
+        "birth_place_en": "Opole",
+        "wikidata_qid": "Q60271",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0066_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0060_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.00611,
+          40.71278
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0052",
+        "full_name": "Эмма Лазарус",
+        "era": "XIX век",
+        "primary_category": "Культура и искусство",
+        "birth_place_ru": "Нью-Йорк",
+        "birth_place_en": "New York City",
+        "wikidata_qid": "Q240959",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0067_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0061_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.73861,
+          52.37444
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0053",
+        "full_name": "Эмиль Берлинер",
+        "era": "XIX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Ганновер",
+        "birth_place_en": "Hanover",
+        "wikidata_qid": "Q71004",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0068_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0062_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          17.06667,
+          50.78333
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0054",
+        "full_name": "Пауль Эрлих",
+        "era": "XIX век",
+        "primary_category": "Медицина",
+        "birth_place_ru": "Стшелин",
+        "birth_place_en": "Strzelin",
+        "wikidata_qid": "Q57089",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0069_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0063_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.0,
+          53.55
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0055",
+        "full_name": "Генрих Рудольф Герц",
+        "era": "XIX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Гамбург",
+        "birth_place_en": "Hamburg",
+        "wikidata_qid": "Q41257",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0070_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0064_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.8775,
+          19.07583
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0056",
+        "full_name": "Рейчел Сассун Бир",
+        "era": "XIX век",
+        "primary_category": "Культура и искусство",
+        "birth_place_ru": "Мумбаи",
+        "birth_place_en": "Mumbai",
+        "wikidata_qid": "Q6768071",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0071_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0065_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.16867,
+          53.13236
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0057",
+        "full_name": "Людвик Лазарь Заменгоф",
+        "era": "XIX век",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Белосток",
+        "birth_place_en": "Białystok",
+        "wikidata_qid": "Q11758",
+        "linked_quests": [
+          "QUEST-08",
+          "QUEST-09",
+          "QUEST-10",
+          "QUEST-12"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0013_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0017_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          36.78889,
+          46.75556
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0058",
+        "full_name": "Вальдемар (Владимир Аронович) Хавкин",
+        "era": "XIX век",
+        "primary_category": "Медицина",
+        "birth_place_ru": "Бердянск",
+        "birth_place_en": "Berdiansk",
+        "wikidata_qid": "Q2142351",
+        "linked_quests": [
+          "QUEST-08",
+          "QUEST-09",
+          "QUEST-10",
+          "QUEST-12",
+          "QUEST-17"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0008_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0012_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          22.75556,
+          54.63889
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0059",
+        "full_name": "Исаак Ильич Левитан",
+        "era": "XIX век",
+        "primary_category": "Культура и искусство",
+        "birth_place_ru": "Кибартай",
+        "birth_place_en": "Kybartai",
+        "wikidata_qid": "Q211356",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0072_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0066_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          144.96306,
+          -37.81417
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0060",
+        "full_name": "Сэр Джон Монаш",
+        "era": "XIX век",
+        "primary_category": "История и политика",
+        "birth_place_ru": "Мельбурн",
+        "birth_place_en": "Melbourne",
+        "wikidata_qid": "Q2731333",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0073_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0067_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.23444,
+          48.0075
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0061",
+        "full_name": "Карл Ландштейнер",
+        "era": "XX век",
+        "primary_category": "Медицина",
+        "birth_place_ru": "Баден",
+        "birth_place_en": "Baden",
+        "wikidata_qid": "Q84405",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0074_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0068_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          17.0325,
+          51.11
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0062",
+        "full_name": "Фриц Габер",
+        "era": "XX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Вроцлав",
+        "birth_place_en": "Wrocław",
+        "wikidata_qid": "Q57075",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0075_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0069_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.93333,
+          54.9
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0063",
+        "full_name": "Лина Соломоновна Штерн",
+        "era": "XX век",
+        "primary_category": "Медицина",
+        "birth_place_ru": "Каунас",
+        "birth_place_en": "Kaunas",
+        "wikidata_qid": "Q465706",
+        "linked_quests": [
+          "QUEST-08",
+          "QUEST-09",
+          "QUEST-16",
+          "QUEST-17",
+          "QUEST-20"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0009_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0013_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.3725,
+          48.20833
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0064",
+        "full_name": "Лиза Мейтнер",
+        "era": "XX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Вена",
+        "birth_place_en": "Vienna",
+        "wikidata_qid": "Q56189",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0076_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0070_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.99111,
+          48.39861
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0065",
+        "full_name": "Альберт Эйнштейн",
+        "era": "XX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Ульм",
+        "birth_place_en": "Ulm",
+        "wikidata_qid": "Q937",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0077_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0071_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.005,
+          49.5925
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0066",
+        "full_name": "Эмми Нётер",
+        "era": "XX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Эрланген",
+        "birth_place_en": "Erlangen",
+        "wikidata_qid": "Q7099",
+        "linked_quests": [
+          "QUEST-10"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0010_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0014_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          30.30806,
+          50.78361
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0067",
+        "full_name": "Луис Барт Майер",
+        "era": "XX век",
+        "primary_category": "Киноиндустрия",
+        "birth_place_ru": "Дымер",
+        "birth_place_en": "Dymer",
+        "wikidata_qid": "Q319682",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0078_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0072_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.05667,
+          53.96722
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0068",
+        "full_name": "Ида Розенталь",
+        "era": "XX век",
+        "primary_category": "Экономика и бизнес",
+        "birth_place_ru": "Раков",
+        "birth_place_en": "Rakaŭ",
+        "wikidata_qid": "Q3147769",
+        "linked_quests": [],
+        "portrait_webp": null,
+        "portrait_is_ai": false,
+        "card_webp": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.1,
+          52.93333
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0069",
+        "full_name": "Моррис «Два Пистолета» Коэн",
+        "era": "XX век",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Радзанув",
+        "birth_place_en": "Radzanów",
+        "wikidata_qid": "Q2033897",
+        "linked_quests": [
+          "QUEST-11"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0011_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0015_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          51.38972,
+          35.68889
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0070",
+        "full_name": "Сулейман Хаим",
+        "era": "XX век",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Тегеран",
+        "birth_place_en": "Tehran",
+        "wikidata_qid": "Q7557127",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0080_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0073_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.70111,
+          49.37694
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0071",
+        "full_name": "Зельман Абрахам Ваксман",
+        "era": "XX век",
+        "primary_category": "Медицина",
+        "birth_place_ru": "Новая Прилука",
+        "birth_place_en": "Nova Pryluka",
+        "wikidata_qid": "Q232308",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0081_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0074_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.95167,
+          32.57083
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0072",
+        "full_name": "Сара Ааронсон",
+        "era": "XX век",
+        "primary_category": "История и политика",
+        "birth_place_ru": "Зихрон-Яаков",
+        "birth_place_en": "Zichron Yaakov",
+        "wikidata_qid": "Q258656",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0082_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0075_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -92.33407,
+          38.95171
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0073",
+        "full_name": "Норберт Винер",
+        "era": "XX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Колумбия",
+        "birth_place_en": "Columbia",
+        "wikidata_qid": "Q178577",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0083_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0076_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.16867,
+          53.13236
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0074",
+        "full_name": "Дзига Вертов",
+        "era": "XX век",
+        "primary_category": "Киноиндустрия",
+        "birth_place_ru": "Белосток",
+        "birth_place_en": "Białystok",
+        "wikidata_qid": "Q55193",
+        "linked_quests": [
+          "QUEST-08",
+          "QUEST-09",
+          "QUEST-10",
+          "QUEST-12"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0012_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0016_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          26.49639,
+          46.48472
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0075",
+        "full_name": "Тристан Тцара",
+        "era": "XX век",
+        "primary_category": "Культура и искусство",
+        "birth_place_ru": "Мойнешти",
+        "birth_place_en": "Moinești",
+        "wikidata_qid": "Q16409",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0084_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0077_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.04083,
+          47.49833
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0076",
+        "full_name": "Ласло Йожеф Биро",
+        "era": "XX век",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Будапешт",
+        "birth_place_en": "Budapest",
+        "wikidata_qid": "Q312680",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0085_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0078_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.81667,
+          53.66667
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0077",
+        "full_name": "Мейер Лански",
+        "era": "XX век",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Гродно",
+        "birth_place_en": "Hrodna",
+        "wikidata_qid": "Q312167",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0086_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0079_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.04083,
+          47.49833
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0078",
+        "full_name": "Джон фон Нейман",
+        "era": "XX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Будапешт",
+        "birth_place_en": "Budapest",
+        "wikidata_qid": "Q17455",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0087_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0080_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.16867,
+          53.13236
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0079",
+        "full_name": "Альберт Брюс Сэйбин",
+        "era": "XX век",
+        "primary_category": "Медицина",
+        "birth_place_ru": "Белосток",
+        "birth_place_en": "Białystok",
+        "wikidata_qid": "Q164790",
+        "linked_quests": [
+          "QUEST-08",
+          "QUEST-09",
+          "QUEST-10",
+          "QUEST-12"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0014_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0018_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.93333,
+          54.9
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0080",
+        "full_name": "Эммануэль Левинас",
+        "era": "XX век",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Каунас",
+        "birth_place_en": "Kaunas",
+        "wikidata_qid": "Q153034",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0088_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0081_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          9.71494,
+          52.36678
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0081",
+        "full_name": "Ханна Арендт",
+        "era": "XX век",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Lindener Marktplatz 2, Hannover",
+        "birth_place_en": "Lindener Marktplatz 2, Hannover",
+        "wikidata_qid": "Q60025",
+        "linked_quests": [
+          "QUEST-13"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0015_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0019_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.85528,
+          18.52111
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0082",
+        "full_name": "Сулочана (Руби Майерс)",
+        "era": "XX век",
+        "primary_category": "Киноиндустрия",
+        "birth_place_ru": "Пуна",
+        "birth_place_en": "Pune",
+        "wikidata_qid": "Q430992",
+        "linked_quests": [
+          "QUEST-14"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0016_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0020_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          49.83518,
+          40.36666
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0083",
+        "full_name": "Лев Давидович Ландау",
+        "era": "XX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Баку",
+        "birth_place_en": "Baku",
+        "wikidata_qid": "Q133267",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0089_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0082_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          25.93444,
+          48.29083
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0084",
+        "full_name": "Ян Петрович Черняк",
+        "era": "XX век",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Черновцы",
+        "birth_place_en": "Chernivtsi",
+        "wikidata_qid": "Q4514478",
+        "linked_quests": [],
+        "portrait_webp": null,
+        "portrait_is_ai": false,
+        "card_webp": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          30.31667,
+          59.95
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0085",
+        "full_name": "Леонид Витальевич Канторович",
+        "era": "XX век",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Санкт-Петербург",
+        "birth_place_en": "Saint Petersburg",
+        "wikidata_qid": "Q107441",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0091_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0083_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.00611,
+          40.71278
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0086",
+        "full_name": "Джонас Эдвард Солк",
+        "era": "XX век",
+        "primary_category": "Медицина",
+        "birth_place_ru": "Нью-Йорк",
+        "birth_place_en": "New York City",
+        "wikidata_qid": "Q200101",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0092_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0084_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          16.3725,
+          48.20833
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0087",
+        "full_name": "Хеди Ламарр",
+        "era": "XX век",
+        "primary_category": "Киноиндустрия",
+        "birth_place_ru": "Вена",
+        "birth_place_en": "Vienna",
+        "wikidata_qid": "Q49034",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0093_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0085_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -105.5,
+          39.0
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0088",
+        "full_name": "Рут Хэндлер",
+        "era": "XX век",
+        "primary_category": "Экономика и бизнес",
+        "birth_place_ru": "Колорадо",
+        "birth_place_en": "Colorado",
+        "wikidata_qid": "Q242034",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0094_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0086_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.00611,
+          40.71278
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0089",
+        "full_name": "Гертруда Белл Элайон",
+        "era": "XX век",
+        "primary_category": "Медицина",
+        "birth_place_ru": "Нью-Йорк",
+        "birth_place_en": "New York City",
+        "wikidata_qid": "Q35703",
+        "linked_quests": [
+          "QUEST-08",
+          "QUEST-09",
+          "QUEST-16",
+          "QUEST-17",
+          "QUEST-20"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0019_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0023_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.2043,
+          51.5096
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0090",
+        "full_name": "Розалинд Элси Франклин",
+        "era": "XX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Ноттинг-Хилл",
+        "birth_place_en": "Notting Hill",
+        "wikidata_qid": "Q7474",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0095_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0087_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          29.36222,
+          48.21222
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0091",
+        "full_name": "Клариси Лиспектор",
+        "era": "XX век",
+        "primary_category": "Культура и искусство",
+        "birth_place_ru": "Чечельник",
+        "birth_place_en": "Chechelnyk",
+        "wikidata_qid": "Q235955",
+        "linked_quests": [
+          "QUEST-18"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0020_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0024_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.04083,
+          47.49833
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0092",
+        "full_name": "Агнеш Келети",
+        "era": "XX век",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Будапешт",
+        "birth_place_en": "Budapest",
+        "wikidata_qid": "Q233572",
+        "linked_quests": [
+          "QUEST-19"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0021_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0025_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          44.36611,
+          33.31528
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0093",
+        "full_name": "Надира (Флоренс Иезекииль)",
+        "era": "XX век",
+        "primary_category": "Киноиндустрия",
+        "birth_place_ru": "Багдад",
+        "birth_place_en": "Baghdad",
+        "wikidata_qid": "Q464950",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0096_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0088_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.58684,
+          45.50334
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0094",
+        "full_name": "Сидни Альтман",
+        "era": "XX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Монреаль",
+        "birth_place_en": "Montreal",
+        "wikidata_qid": "Q102266",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0097_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0089_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.78,
+          32.08
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0095",
+        "full_name": "Джуда Перл",
+        "era": "XXI век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Тель-Авив",
+        "birth_place_en": "Tel Aviv",
+        "wikidata_qid": "Q92824",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0098_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0090_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          35.23416,
+          31.77668
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0096",
+        "full_name": "Ада Йонат",
+        "era": "XXI век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Иерусалим",
+        "birth_place_en": "Jerusalem",
+        "wikidata_qid": "Q7426",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0099_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0091_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.00611,
+          40.71278
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0097",
+        "full_name": "Клаудия Дейл Голдин",
+        "era": "XXI век",
+        "primary_category": "Философия и гуманитарные науки",
+        "birth_place_ru": "Нью-Йорк",
+        "birth_place_en": "New York City",
+        "wikidata_qid": "Q1097475",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0100_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0092_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.99917,
+          32.81917
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0098",
+        "full_name": "Ави Вигдерсон",
+        "era": "XXI век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Хайфа",
+        "birth_place_en": "Haifa",
+        "wikidata_qid": "Q92957",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0101_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0093_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.04083,
+          47.49833
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0099",
+        "full_name": "Юдит Полгар",
+        "era": "XXI век",
+        "primary_category": "Необычные и неожиданные категории",
+        "birth_place_ru": "Будапешт",
+        "birth_place_en": "Budapest",
+        "wikidata_qid": "Q183250",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0102_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0094_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -71.2275,
+          42.4475
+        ]
+      },
+      "properties": {
+        "person_id": "JCWC-0100",
+        "full_name": "Дрю Вайсман",
+        "era": "XXI век",
+        "primary_category": "Медицина",
+        "birth_place_ru": "Лексингтон",
+        "birth_place_en": "Lexington",
+        "wikidata_qid": "Q88608402",
+        "linked_quests": [],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0103_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0095_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.05528,
+          45.43361
+        ]
+      },
+      "properties": {
+        "person_id": "PENDING-B2-01",
+        "full_name": "Вера Аткинс",
+        "era": "XX век",
+        "primary_category": "История и политика",
+        "birth_place_ru": "Галац",
+        "birth_place_en": "Galați",
+        "wikidata_qid": "Q433595",
+        "linked_quests": [
+          "QUEST-15"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0017_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0021_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.46667,
+          51.75
+        ]
+      },
+      "properties": {
+        "person_id": "PENDING-B2-02",
+        "full_name": "Борис Евсеевич Черток",
+        "era": "XX век",
+        "primary_category": "Наука",
+        "birth_place_ru": "Лодзь",
+        "birth_place_en": "Łódź",
+        "wikidata_qid": "Q470193",
+        "linked_quests": [
+          "QUEST-16"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0018_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0022_card_600x840.webp"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          34.82354,
+          32.07001
+        ]
+      },
+      "properties": {
+        "person_id": "PENDING-B2-03",
+        "full_name": "Дов Моран",
+        "era": "XXI век",
+        "primary_category": "Экономика и бизнес",
+        "birth_place_ru": "Рамат-Ган",
+        "birth_place_en": "Ramat Gan",
+        "wikidata_qid": "Q1252841",
+        "linked_quests": [
+          "QUEST-20"
+        ],
+        "portrait_webp": "assets/derived/webp/portraits/JQV-PRT-0022_tablet_768w.webp",
+        "portrait_is_ai": false,
+        "card_webp": "assets/derived/webp/character_cards/JQV-CRD-0026_card_600x840.webp"
+      }
+    }
+  ]
+}

@@ -131,6 +131,7 @@
                 "prompt": { "type": "string", "minLength": 15 },
                 "media_note": { "type": "string" },
                 "media_url": { "type": "string" },
+                "clue_asset_id": { "type": "string" },
                 "options": {
                   "type": "array",
                   "items": { "type": "string" }
