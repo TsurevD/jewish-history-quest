@@ -1,0 +1,302 @@
+import { asc, desc, eq } from "drizzle-orm";
+import { db, persons, personGameMetadata, riddles } from "@/db";
+import { getReadyVisualsMap, ResolvedVisual } from "@/lib/media";
+
+export interface PersonListItem {
+  id: string;
+  fullName: string;
+  alternativeNames: string[];
+  birthYear: string;
+  deathYear: string;
+  lifespan: string;
+  birthPlace: string;
+  countryRegion: string;
+  countrySummary: string;
+  geoMacroRegion: string;
+  era: string;
+  eraSortYear: number;
+  profession: string;
+  primaryCategory: string;
+  mainAchievement: string;
+  littleKnownFact: string;
+  quizDifficulty: number;
+  verificationStatus: string;
+  confidenceLevel: string;
+  cardRarity: string;
+  cardTagline: string;
+  visual: ResolvedVisual | null;
+}
+
+export interface PersonDetail extends PersonListItem {
+  detailedBiography: string;
+  jewishOriginConfirmation: string;
+  confirmationType: string;
+  originSource: string;
+  achievementSource: string;
+  additionalSources: string[];
+  supportedModes: string[];
+  riddleCount: number;
+}
+
+export const ERA_ORDER = [
+  "Древний мир",
+  "Средние века",
+  "Раннее Новое время",
+  "XIX век",
+  "XX век",
+  "XXI век",
+] as const;
+
+export const CATEGORY_LIST = [
+  "Наука",
+  "Медицина",
+  "Философия и гуманитарные науки",
+  "Экономика и бизнес",
+  "Культура и искусство",
+  "Киноиндустрия",
+  "История и политика",
+  "Необычные и неожиданные категории",
+] as const;
+
+export const RARITY_ORDER = [
+  "Архивная редкость",
+  "Эпическая",
+  "Редкая",
+  "Классическая",
+] as const;
+
+export interface PersonFilterParams {
+  q?: string;
+  era?: string;
+  category?: string;
+  rarity?: string;
+  difficulty?: number;
+  hasPortrait?: boolean;
+  sort?: "era_asc" | "era_desc" | "name_asc" | "difficulty_desc" | "rarity";
+}
+
+export function getAllPublishedPersons(): PersonListItem[] {
+  const { byPersonId } = getReadyVisualsMap();
+
+  const rows = db
+    .select({
+      person: persons,
+      meta: personGameMetadata,
+    })
+    .from(persons)
+    .leftJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
+    .where(eq(persons.publicationStatus, "published"))
+    .orderBy(asc(personGameMetadata.eraSortYear), asc(persons.fullName))
+    .all();
+
+  return rows.map(({ person, meta }) => ({
+    id: person.id,
+    fullName: person.fullName,
+    alternativeNames: JSON.parse(person.alternativeNamesJson || "[]"),
+    birthYear: person.birthYear,
+    deathYear: person.deathYear,
+    lifespan: meta?.lifespan ?? `${person.birthYear}–${person.deathYear}`,
+    birthPlace: person.birthPlace,
+    countryRegion: person.countryRegion,
+    countrySummary: meta?.countrySummary ?? person.countryRegion,
+    geoMacroRegion: meta?.geoMacroRegion ?? person.countryRegion,
+    era: person.era,
+    eraSortYear: meta?.eraSortYear ?? 0,
+    profession: person.profession,
+    primaryCategory: person.primaryCategory,
+    mainAchievement: person.mainAchievement,
+    littleKnownFact: person.littleKnownFact,
+    quizDifficulty: person.quizDifficulty,
+    verificationStatus: person.verificationStatus,
+    confidenceLevel: person.confidenceLevel,
+    cardRarity: meta?.cardRarity ?? "Классическая",
+    cardTagline: meta?.cardTagline ?? person.mainAchievement.slice(0, 120),
+    visual: byPersonId.get(person.id) ?? null,
+  }));
+}
+
+export function listPublishedPersons(filters: PersonFilterParams = {}): PersonListItem[] {
+  let list = getAllPublishedPersons();
+
+  if (filters.q && filters.q.trim()) {
+    const needle = filters.q.trim().toLowerCase();
+    list = list.filter(
+      (p) =>
+        p.fullName.toLowerCase().includes(needle) ||
+        p.alternativeNames.some((n) => n.toLowerCase().includes(needle)) ||
+        p.profession.toLowerCase().includes(needle) ||
+        p.mainAchievement.toLowerCase().includes(needle) ||
+        p.birthPlace.toLowerCase().includes(needle) ||
+        p.countryRegion.toLowerCase().includes(needle) ||
+        p.id.toLowerCase().includes(needle)
+    );
+  }
+
+  if (filters.era && filters.era !== "all") {
+    list = list.filter((p) => p.era === filters.era);
+  }
+
+  if (filters.category && filters.category !== "all") {
+    list = list.filter((p) => p.primaryCategory === filters.category);
+  }
+
+  if (filters.rarity && filters.rarity !== "all") {
+    list = list.filter((p) => p.cardRarity === filters.rarity);
+  }
+
+  if (filters.difficulty && filters.difficulty >= 1 && filters.difficulty <= 5) {
+    list = list.filter((p) => p.quizDifficulty === filters.difficulty);
+  }
+
+  if (filters.hasPortrait) {
+    list = list.filter((p) => p.visual !== null);
+  }
+
+  const rarityRank = (r: string) => {
+    const idx = RARITY_ORDER.indexOf(r as (typeof RARITY_ORDER)[number]);
+    return idx === -1 ? 99 : idx;
+  };
+
+  switch (filters.sort) {
+    case "era_desc":
+      list.sort((a, b) => b.eraSortYear - a.eraSortYear);
+      break;
+    case "name_asc":
+      list.sort((a, b) => a.fullName.localeCompare(b.fullName, "ru"));
+      break;
+    case "difficulty_desc":
+      list.sort((a, b) => b.quizDifficulty - a.quizDifficulty || a.eraSortYear - b.eraSortYear);
+      break;
+    case "rarity":
+      list.sort((a, b) => rarityRank(a.cardRarity) - rarityRank(b.cardRarity) || a.eraSortYear - b.eraSortYear);
+      break;
+    case "era_asc":
+    default:
+      list.sort((a, b) => a.eraSortYear - b.eraSortYear || a.fullName.localeCompare(b.fullName, "ru"));
+      break;
+  }
+
+  return list;
+}
+
+export function getPublishedPersonById(id: string): {
+  person: PersonDetail;
+  related: PersonListItem[];
+} | null {
+  const { byPersonId } = getReadyVisualsMap();
+
+  const row = db
+    .select({
+      person: persons,
+      meta: personGameMetadata,
+    })
+    .from(persons)
+    .leftJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
+    .where(eq(persons.id, id))
+    .get();
+
+  if (!row || row.person.publicationStatus !== "published") {
+    return null;
+  }
+
+  const riddleRows = db
+    .select({ id: riddles.riddleId })
+    .from(riddles)
+    .where(eq(riddles.personId, id))
+    .all();
+
+  const p = row.person;
+  const meta = row.meta;
+
+  const detail: PersonDetail = {
+    id: p.id,
+    fullName: p.fullName,
+    alternativeNames: JSON.parse(p.alternativeNamesJson || "[]"),
+    birthYear: p.birthYear,
+    deathYear: p.deathYear,
+    lifespan: meta?.lifespan ?? `${p.birthYear}–${p.deathYear}`,
+    birthPlace: p.birthPlace,
+    countryRegion: p.countryRegion,
+    countrySummary: meta?.countrySummary ?? p.countryRegion,
+    geoMacroRegion: meta?.geoMacroRegion ?? p.countryRegion,
+    era: p.era,
+    eraSortYear: meta?.eraSortYear ?? 0,
+    profession: p.profession,
+    primaryCategory: p.primaryCategory,
+    mainAchievement: p.mainAchievement,
+    detailedBiography: p.detailedBiography,
+    jewishOriginConfirmation: p.jewishOriginConfirmation,
+    confirmationType: p.confirmationType,
+    originSource: p.originSource,
+    achievementSource: p.achievementSource,
+    additionalSources: JSON.parse(p.additionalSourcesJson || "[]"),
+    littleKnownFact: p.littleKnownFact,
+    quizDifficulty: p.quizDifficulty,
+    verificationStatus: p.verificationStatus,
+    confidenceLevel: p.confidenceLevel,
+    cardRarity: meta?.cardRarity ?? "Классическая",
+    cardTagline: meta?.cardTagline ?? p.mainAchievement.slice(0, 120),
+    supportedModes: JSON.parse(meta?.supportedModesJson || "[]"),
+    riddleCount: riddleRows.length,
+    visual: byPersonId.get(p.id) ?? null,
+  };
+
+  const all = getAllPublishedPersons().filter((item) => item.id !== id);
+  const related = all
+    .sort((a, b) => {
+      const scoreA =
+        (a.primaryCategory === detail.primaryCategory ? 2 : 0) +
+        (a.era === detail.era ? 2 : 0) +
+        (a.visual ? 1 : 0);
+      const scoreB =
+        (b.primaryCategory === detail.primaryCategory ? 2 : 0) +
+        (b.era === detail.era ? 2 : 0) +
+        (b.visual ? 1 : 0);
+      return scoreB - scoreA;
+    })
+    .slice(0, 4);
+
+  return { person: detail, related };
+}
+
+export function getFeaturedPersonOfDay(all?: PersonListItem[]): PersonListItem | null {
+  const list = all ?? getAllPublishedPersons();
+  if (list.length === 0) return null;
+  const withPortrait = list.filter((p) => p.visual !== null);
+  const pool = withPortrait.length > 0 ? withPortrait : list;
+  const daySeed = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
+  return pool[daySeed % pool.length];
+}
+
+export function getCatalogFacets(all?: PersonListItem[]) {
+  const list = all ?? getAllPublishedPersons();
+  const byEra = Object.fromEntries(ERA_ORDER.map((e) => [e, 0]));
+  const byCategory = Object.fromEntries(CATEGORY_LIST.map((c) => [c, 0]));
+  const byRarity = Object.fromEntries(RARITY_ORDER.map((r) => [r, 0]));
+  let withPortrait = 0;
+
+  for (const p of list) {
+    if (p.era in byEra) byEra[p.era] += 1;
+    if (p.primaryCategory in byCategory) byCategory[p.primaryCategory] += 1;
+    if (p.cardRarity in byRarity) byRarity[p.cardRarity] += 1;
+    if (p.visual) withPortrait += 1;
+  }
+
+  return {
+    total: list.length,
+    withPortrait,
+    byEra,
+    byCategory,
+    byRarity,
+  };
+}
+
+export function getPublishedRiddleCount(): number {
+  const rows = db
+    .select({ id: riddles.riddleId })
+    .from(riddles)
+    .where(eq(riddles.publicationStatus, "published"))
+    .orderBy(desc(riddles.riddleId))
+    .all();
+  return rows.length;
+}
