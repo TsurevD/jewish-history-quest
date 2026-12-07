@@ -1,21 +1,27 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Clock,
   Compass,
   Gamepad2,
   Map as MapIcon,
+  Search,
   ShieldCheck,
   Sparkles,
   Trophy,
   Users,
 } from "lucide-react";
 import {
+  ERA_ORDER,
   getAllPublishedPersons,
   getCatalogFacets,
   getFeaturedPersonOfDay,
   getPublishedRiddleCount,
 } from "@/lib/persons-repo";
 import { PersonVisual } from "@/components/PersonVisual";
+import { QuickQuizTeaser } from "@/components/QuickQuizTeaser";
 
 export const dynamic = "force-dynamic";
 
@@ -28,89 +34,96 @@ export default function HomePage() {
   const portraitHighlights = all.filter((p) => p.visual !== null).slice(0, 4);
 
   return (
-    <div>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-[var(--color-border-warm)] bg-gradient-to-b from-[#132238] via-[#182B47] to-[#1F3554] text-white">
+    <div className="space-y-12 pb-8 sm:space-y-16">
+      {/* Modern Editorial Hero */}
+      <section className="relative overflow-hidden border-b border-[var(--color-border-warm)] bg-gradient-to-br from-[#0E1A2B] via-[#13243B] to-[#1D3352] text-white">
         <div
-          className="pointer-events-none absolute inset-0 opacity-15"
+          className="pointer-events-none absolute inset-0 opacity-20"
           style={{
             backgroundImage:
-              "radial-gradient(circle at 20% 25%, #d4a64a 0, transparent 45%), radial-gradient(circle at 80% 70%, #b8862d 0, transparent 40%)",
+              "radial-gradient(circle at 15% 20%, #e0ab43 0, transparent 42%), radial-gradient(circle at 85% 75%, #c08a2b 0, transparent 38%)",
           }}
         />
-        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:items-center lg:py-16">
+        <div className="relative mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-10 lg:py-16">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1 text-xs font-medium text-amber-200">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Верифицировано по академическим критериям K1–K5
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/10 px-3.5 py-1 text-xs font-medium text-amber-200 backdrop-blur-xs">
+              <ShieldCheck className="h-3.5 w-3.5 text-amber-300" />
+              <span>Академическая база JCWC · Критерии достоверности K1–K5</span>
             </div>
 
-            <h1 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-              Исторические квесты о вкладе, изменившем мир
+            <h1 className="mt-4 font-display text-3xl font-bold leading-[1.15] tracking-tight sm:text-5xl">
+              Живая история открытий в формате умных квестов
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-              От древней Александрии до XXI века: исследуйте документально
-              подтверждённые биографии, решайте загадки в 6 игровых режимах,
-              собирайте коллекцию карточек и проводите живые командные Quiz Night.
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-slate-200/95 sm:text-lg">
+              Исследуйте подтверждённые биографии от античной Александрии до XXI века,
+              играйте в 6 интерактивных режимах, открывайте редкие карточки и проводите
+              командные вечера Quiz Night.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
+            {/* Primary & Secondary Action Hierarchy */}
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/play"
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-brass)] px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[var(--color-brass-dark)]"
+                className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-brass)] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-amber-950/30 hover:bg-[var(--color-brass-dark)]"
               >
                 <Gamepad2 className="h-4 w-4" />
                 Начать игру
+                <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/personalities"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
+                className="btn-tactile inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xs hover:bg-white/20"
               >
                 <Users className="h-4 w-4" />
-                Каталог личностей ({facets.total})
+                Каталог ({facets.total})
               </Link>
               <Link
                 href="/quiz-night"
-                className="inline-flex items-center gap-2 rounded-xl border border-amber-300/40 bg-amber-500/15 px-5 py-3 text-sm font-semibold text-amber-100 transition hover:bg-amber-500/25"
+                className="btn-tactile inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-400/10 px-5 py-3 text-sm font-semibold text-amber-100 hover:bg-amber-400/20"
               >
-                <Trophy className="h-4 w-4" />
+                <Trophy className="h-4 w-4 text-amber-300" />
                 Quiz Night
               </Link>
             </div>
 
-            {/* Live Metrics Bar */}
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div className="rounded-xl border border-white/15 bg-white/5 p-3">
-                <div className="font-display text-2xl font-bold text-amber-200">
-                  {facets.total}
+            {/* Crisp Tabular Metrics Strip */}
+            <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {[
+                { val: facets.total, label: "проверенных досье" },
+                { val: riddleCount, label: "авторских загадок" },
+                { val: "20", label: "сюжетных квестов" },
+                { val: "7", label: "раундов Quiz Night" },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-2xl border border-white/12 bg-white/[0.06] px-3.5 py-3 backdrop-blur-xs"
+                >
+                  <div className="tabular-nums font-display text-2xl font-bold text-amber-200">
+                    {stat.val}
+                  </div>
+                  <div className="mt-0.5 text-xs text-slate-300">{stat.label}</div>
                 </div>
-                <div className="text-xs text-slate-300">подтверждённых личностей</div>
-              </div>
-              <div className="rounded-xl border border-white/15 bg-white/5 p-3">
-                <div className="font-display text-2xl font-bold text-amber-200">
-                  {riddleCount}
-                </div>
-                <div className="text-xs text-slate-300">авторских загадок</div>
-              </div>
-              <div className="rounded-xl border border-white/15 bg-white/5 p-3">
-                <div className="font-display text-2xl font-bold text-amber-200">6</div>
-                <div className="text-xs text-slate-300">исторических эпох</div>
-              </div>
-              <div className="rounded-xl border border-white/15 bg-white/5 p-3">
-                <div className="font-display text-2xl font-bold text-amber-200">7</div>
-                <div className="text-xs text-slate-300">раундов Quiz Night</div>
-              </div>
+              ))}
             </div>
           </div>
 
-          {/* Person of the Day Spotlight */}
+          {/* Person of the Day Floating Card */}
           {featured && (
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-white/15 bg-white p-4 text-[var(--color-ink)] shadow-xl">
-                <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
-                  <span>Личность дня</span>
-                  <span className="font-mono text-[var(--color-ink-muted)]">{featured.id}</span>
+              <Link
+                href={`/personalities/${featured.id}`}
+                className="group block rounded-3xl border border-white/15 bg-white p-4 text-[var(--color-ink)] shadow-2xl transition-transform duration-200 hover:-translate-y-0.5 sm:p-5"
+              >
+                <div className="mb-2.5 flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--color-brass-dark)]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Личность дня
+                  </span>
+                  <span className="rounded-full bg-[var(--color-parchment)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--color-ink-muted)]">
+                    {featured.id}
+                  </span>
                 </div>
+
                 <PersonVisual
                   fullName={featured.fullName}
                   era={featured.era}
@@ -119,112 +132,209 @@ export default function HomePage() {
                   visual={featured.visual}
                   size="card"
                 />
-                <div className="mt-3">
-                  <div className="text-xs text-[var(--color-ink-muted)]">
-                    {featured.era} · {featured.lifespan}
+
+                <div className="mt-3.5">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--color-ink-muted)]">
+                    <span className="font-medium text-[var(--color-brass-dark)]">
+                      {featured.era}
+                    </span>
+                    <span>·</span>
+                    <span>{featured.lifespan}</span>
                   </div>
-                  <h2 className="mt-0.5 font-display text-xl font-bold text-[var(--color-ink)]">
+                  <h2 className="mt-1 font-display text-xl font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
                     {featured.fullName}
                   </h2>
-                  <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:text-sm">
                     {featured.mainAchievement}
                   </p>
-                  <Link
-                    href={`/personalities/${featured.id}`}
-                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brass-dark)] hover:underline"
-                  >
-                    Открыть полное досье <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-brass-dark)]">
+                    Читать полное досье и источники <ArrowUpRight className="h-4 w-4" />
+                  </div>
                 </div>
-              </div>
+              </Link>
             </div>
           )}
         </div>
       </section>
 
-      {/* Platform Pillars */}
-      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <h2 className="font-display text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
-          Экосистема платформы
-        </h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            {
-              href: "/play",
-              icon: Gamepad2,
-              title: "Игровые режимы и квесты",
-              desc: "Классическая викторина, Исторический детектив с 3 подсказками, Хронология, «Кто из них?» и 20 сюжетных квестов.",
-            },
-            {
-              href: "/explore",
-              icon: Compass,
-              title: "Исследовать по эпохам",
-              desc: "Навигация по 6 эпохам и 8 дисциплинам — от античной алхимии и средневековых карт до современной науки.",
-            },
-            {
-              href: "/map",
-              icon: MapIcon,
-              title: "Историческая карта мира",
-              desc: "География открытий на карте мира: прослеживайте маршруты диаспоры и центры знаний разных столетий.",
-            },
-            {
-              href: "/collection",
-              icon: Sparkles,
-              title: "Коллекционные карточки",
-              desc: "Открывайте карточки 4 уровней редкости — от Классической до Архивной редкости — решая квесты.",
-            },
-            {
-              href: "/quiz-night",
-              icon: Trophy,
-              title: "Quiz Night для компаний",
-              desc: "Готовый 90-минутный командный квиз: пульт ведущего, экран проектора, вход команд с телефона и финальные ставки.",
-            },
-            {
-              href: "/personalities",
-              icon: ShieldCheck,
-              title: "Академический реестр JCWC",
-              desc: "Строго проверенные источники по происхождению и достижениям. Никаких непроверенных фактов в публикации.",
-            },
-          ].map((card) => {
-            const Icon = card.icon;
-            return (
-              <Link
-                key={card.href}
-                href={card.href}
-                className="group rounded-2xl border border-[var(--color-border-warm)] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--color-brass)] hover:shadow-md"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-4 font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
-                  {card.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-                  {card.desc}
-                </p>
-              </Link>
-            );
-          })}
+      {/* Zero-Friction Interactive Mini-Quiz + Quick Era Strip */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6">
+        <QuickQuizTeaser />
+
+        {/* 1-Tap Era Quick Pills */}
+        <div className="mt-6 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
+            Эпохи:
+          </span>
+          {ERA_ORDER.map((era) => (
+            <Link
+              key={era}
+              href={`/personalities?era=${encodeURIComponent(era)}`}
+              className="btn-tactile shrink-0 rounded-full border border-[var(--color-border-warm)] bg-white px-3.5 py-1.5 text-xs font-medium text-[var(--color-ink)] shadow-2xs hover:border-[var(--color-brass)] hover:bg-[var(--color-brass-soft)]"
+            >
+              {era}{" "}
+              <span className="tabular-nums text-[var(--color-ink-muted)]">
+                ({facets.byEra[era] ?? 0})
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* Archival Portraits Showcase */}
-      {portraitHighlights.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
-          <div className="flex items-center justify-between">
+      {/* Modern Bento Grid for Platform Modes & Sections */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
+              Навигация по платформе
+            </div>
+            <h2 className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
+              Выберите свой формат знакомства с историей
+            </h2>
+          </div>
+          <Link
+            href="/explore"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-brass-dark)] hover:underline"
+          >
+            Обзор всех эпох и тем <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-6 grid gap-4 md:grid-cols-12">
+          {/* Featured Large Bento Card: Play Modes */}
+          <Link
+            href="/play"
+            className="card-surface card-interactive group flex flex-col justify-between rounded-3xl p-6 md:col-span-7"
+          >
             <div>
-              <h2 className="font-display text-2xl font-bold text-[var(--color-ink)]">
-                Архивная галерея
-              </h2>
-              <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-                Подлинные архивные портреты с указанием лицензии и музейного источника
+              <div className="flex items-center justify-between">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-ink)] text-amber-200">
+                  <Gamepad2 className="h-5 w-5" />
+                </span>
+                <span className="rounded-full bg-[var(--color-brass-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-brass-dark)]">
+                  6 игровых режимов
+                </span>
+              </div>
+              <h3 className="mt-4 font-display text-2xl font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                Игровая арена и 20 сюжетных квестов
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                Классическая викторина, Исторический детектив с 3 уликами, хронологическая
+                «Машина времени», «Кто из них?», География открытий и документальные квесты.
               </p>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {[
+                { icon: Search, text: "Детектив (100/70/40 б.)" },
+                { icon: Clock, text: "Хронология" },
+                { icon: BookOpen, text: "20 сюжетных историй" },
+              ].map((chip) => {
+                const ChipIcon = chip.icon;
+                return (
+                  <span
+                    key={chip.text}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-parchment)] px-3 py-1 text-xs font-medium text-[var(--color-ink)]"
+                  >
+                    <ChipIcon className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />
+                    {chip.text}
+                  </span>
+                );
+              })}
+            </div>
+          </Link>
+
+          {/* Featured Bento Card: Live Quiz Night */}
+          <Link
+            href="/quiz-night"
+            className="group flex flex-col justify-between rounded-3xl border border-[#243B5E] bg-gradient-to-br from-[#132238] to-[#1D3557] p-6 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5 md:col-span-5"
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-200">
+                  <Trophy className="h-5 w-5" />
+                </span>
+                <span className="rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">
+                  Для компаний и клубов
+                </span>
+              </div>
+              <h3 className="mt-4 font-display text-2xl font-bold text-white">
+                Командный Quiz Night
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-200/90">
+                Готовый 90-минутный сценарий из 7 раундов: пульт ведущего, экран проектора,
+                подключение команд со смартфонов по коду и финальные ставки.
+              </p>
+            </div>
+            <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200">
+              Создать комнату или войти по коду <ArrowRight className="h-4 w-4" />
+            </div>
+          </Link>
+
+          {/* Bottom Row: 3 Equal Bento Cards */}
+          <Link
+            href="/map"
+            className="card-surface card-interactive group rounded-3xl p-5 md:col-span-4"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
+              <MapIcon className="h-5 w-5" />
+            </div>
+            <h3 className="mt-3.5 font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+              Историческая карта мира
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:text-sm">
+              Интерактивные точки рождения и 3 кураторских маршрута от античности до современности.
+            </p>
+          </Link>
+
+          <Link
+            href="/collection"
+            className="card-surface card-interactive group rounded-3xl p-5 md:col-span-4"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <h3 className="mt-3.5 font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+              Альбом коллекционных карт
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:text-sm">
+              4 уровня редкости вплоть до «Архивной редкости» — открываются за точные ответы в играх.
+            </p>
+          </Link>
+
+          <Link
+            href="/explore"
+            className="card-surface card-interactive group rounded-3xl p-5 md:col-span-4"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
+              <Compass className="h-5 w-5" />
+            </div>
+            <h3 className="mt-3.5 font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+              Навигатор по 8 дисциплинам
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:text-sm">
+              Наука, медицина, философия, культура, кино и неожиданные исторические открытия.
+            </p>
+          </Link>
+        </div>
+      </section>
+
+      {/* Archival Portraits Gallery */}
+      {portraitHighlights.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
+                Подлинные музейные материалы
+              </div>
+              <h2 className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)]">
+                Архивная галерея портретов
+              </h2>
             </div>
             <Link
               href="/personalities"
-              className="text-sm font-semibold text-[var(--color-brass-dark)] hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-brass-dark)] hover:underline"
             >
-              Весь каталог →
+              Смотреть все {facets.total} досье <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
@@ -233,7 +343,7 @@ export default function HomePage() {
               <Link
                 key={p.id}
                 href={`/personalities/${p.id}`}
-                className="group rounded-2xl border border-[var(--color-border-warm)] bg-white p-3.5 shadow-sm transition hover:border-[var(--color-brass)]"
+                className="card-surface card-interactive group flex flex-col rounded-2xl p-3.5"
               >
                 <PersonVisual
                   fullName={p.fullName}
@@ -243,7 +353,7 @@ export default function HomePage() {
                   visual={p.visual}
                   size="card"
                 />
-                <div className="mt-2.5 text-xs text-[var(--color-ink-muted)]">
+                <div className="mt-3 text-xs text-[var(--color-ink-muted)]">
                   {p.era} · {p.lifespan}
                 </div>
                 <div className="mt-0.5 font-display text-base font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">

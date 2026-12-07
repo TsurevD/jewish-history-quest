@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Gamepad2, Lock, Sparkles, Unlock } from "lucide-react";
+import { Gamepad2, Lock, Search, Sparkles, Unlock, X } from "lucide-react";
 import { RARITY_STYLES, type PersonCardData } from "@/lib/ui-tokens";
 import { PersonVisual } from "@/components/PersonVisual";
 
@@ -21,6 +21,7 @@ interface CollectionAlbumProps {
 export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
   const [rarity, setRarity] = useState("all");
   const [status, setStatus] = useState<"all" | "unlocked" | "locked">("all");
+  const [q, setQ] = useState("");
 
   const unlockedCount = entries.filter((e) => e.unlocked).length;
   const pct = Math.round((unlockedCount / Math.max(1, entries.length)) * 100);
@@ -34,28 +35,35 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
   }, [entries, rarities]);
 
   const filtered = useMemo(() => {
+    const needle = q.trim().toLowerCase();
     return entries.filter((e) => {
       if (rarity !== "all" && e.person.cardRarity !== rarity) return false;
       if (status === "unlocked" && !e.unlocked) return false;
       if (status === "locked" && e.unlocked) return false;
+      if (needle) {
+        const hay = `${e.person.id} ${e.person.era} ${e.person.primaryCategory} ${
+          e.unlocked ? e.person.fullName : ""
+        }`.toLowerCase();
+        if (!hay.includes(needle)) return false;
+      }
       return true;
     });
-  }, [entries, rarity, status]);
+  }, [entries, rarity, status, q]);
 
   return (
     <div className="space-y-6">
       {/* Progress Overview */}
-      <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-6 shadow-sm">
+      <div className="card-surface rounded-3xl p-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
-              Прогресс коллекции
+              Прогресс вашего альбома
             </div>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="font-display text-3xl font-bold text-[var(--color-ink)]">
+              <span className="tabular-nums font-display text-3xl font-bold text-[var(--color-ink)]">
                 {unlockedCount} / {entries.length}
               </span>
-              <span className="text-sm font-medium text-[var(--color-ink-muted)]">
+              <span className="tabular-nums text-sm font-medium text-[var(--color-ink-muted)]">
                 ({pct}% открыто)
               </span>
             </div>
@@ -63,7 +71,7 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
 
           <Link
             href="/play"
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-ink)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-brass-dark)]"
+            className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-ink)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
           >
             <Gamepad2 className="h-4 w-4" />
             Открывать карточки в игре
@@ -72,7 +80,7 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
 
         <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-[var(--color-parchment-deep)]">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[var(--color-brass)] to-amber-500 transition-all"
+            className="h-full rounded-full bg-gradient-to-r from-[var(--color-brass)] to-amber-500 transition-all duration-300"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -85,14 +93,14 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
                 key={rs.rarity}
                 type="button"
                 onClick={() => setRarity(rarity === rs.rarity ? "all" : rs.rarity)}
-                className={`rounded-xl border p-3 text-left transition ${
+                className={`btn-tactile rounded-2xl border p-3 text-left ${
                   rarity === rs.rarity
                     ? "ring-2 ring-[var(--color-brass)] " + st.badge
-                    : "border-[var(--color-border-warm)] bg-[var(--color-parchment)]/40 hover:bg-white"
+                    : "border-[var(--color-border-warm)] bg-[var(--color-parchment)]/45 hover:bg-white"
                 }`}
               >
                 <div className="text-xs font-semibold">{rs.rarity}</div>
-                <div className="mt-1 font-display text-lg font-bold text-[var(--color-ink)]">
+                <div className="tabular-nums mt-1 font-display text-lg font-bold text-[var(--color-ink)]">
                   {rs.owned} / {rs.total}
                 </div>
               </button>
@@ -100,27 +108,50 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
           })}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--color-border-warm)]/60 pt-4">
-          {(
-            [
-              ["all", `Все (${entries.length})`],
-              ["unlocked", `Открытые (${unlockedCount})`],
-              ["locked", `Закрытые (${entries.length - unlockedCount})`],
-            ] as const
-          ).map(([val, label]) => (
-            <button
-              key={val}
-              type="button"
-              onClick={() => setStatus(val)}
-              className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                status === val
-                  ? "bg-[var(--color-ink)] text-white"
-                  : "bg-[var(--color-parchment)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="mt-4 flex flex-col justify-between gap-3 border-t border-[var(--color-border-warm)]/60 pt-4 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-2">
+            {(
+              [
+                ["all", `Все (${entries.length})`],
+                ["unlocked", `Открытые (${unlockedCount})`],
+                ["locked", `Закрытые (${entries.length - unlockedCount})`],
+              ] as const
+            ).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setStatus(val)}
+                className={`btn-tactile rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                  status === val
+                    ? "bg-[var(--color-ink)] text-white"
+                    : "bg-[var(--color-parchment)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative sm:w-64">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--color-ink-muted)]" />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Фильтр по эпохе, теме или ID..."
+              className="w-full rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/55 py-1.5 pl-8 pr-7 text-xs focus:border-[var(--color-brass)] focus:bg-white focus:outline-none"
+            />
+            {q && (
+              <button
+                type="button"
+                onClick={() => setQ("")}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-ink-muted)]"
+                aria-label="Очистить"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -133,7 +164,7 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
             return (
               <div
                 key={person.id}
-                className="flex flex-col justify-between rounded-2xl border border-dashed border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 p-4 text-center"
+                className="flex flex-col justify-between rounded-2xl border border-dashed border-[var(--color-border-warm)] bg-white/70 p-4 text-center"
               >
                 <div>
                   <div className="flex items-center justify-between text-[11px]">
@@ -142,9 +173,9 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
                     </span>
                     <span className="font-mono text-[var(--color-ink-muted)]">{person.id}</span>
                   </div>
-                  <div className="my-8 flex flex-col items-center">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[var(--color-border-warm)] bg-white text-[var(--color-ink-muted)]">
-                      <Lock className="h-6 w-6" />
+                  <div className="my-7 flex flex-col items-center">
+                    <div className="flex h-13 w-13 items-center justify-center rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] text-[var(--color-ink-muted)]">
+                      <Lock className="h-5 w-5" />
                     </div>
                     <div className="mt-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
                       {person.era}
@@ -156,9 +187,9 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
                 </div>
                 <Link
                   href={`/play?mode=classic&category=${encodeURIComponent(person.primaryCategory)}`}
-                  className="rounded-xl border border-[var(--color-border-warm)] bg-white py-2 text-xs font-semibold text-[var(--color-ink)] transition hover:border-[var(--color-brass)]"
+                  className="btn-tactile rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/70 py-2 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)] hover:bg-white"
                 >
-                  Открыть через игру →
+                  Открыть в теме «{person.primaryCategory.split(" ")[0]}» →
                 </Link>
               </div>
             );
@@ -168,7 +199,7 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
             <Link
               key={person.id}
               href={`/personalities/${person.id}`}
-              className={`group flex flex-col overflow-hidden rounded-2xl border-2 bg-white p-3.5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${st.border}`}
+              className={`card-surface card-interactive group flex flex-col overflow-hidden rounded-2xl border-2 p-3.5 ${st.border}`}
             >
               <PersonVisual
                 fullName={person.fullName}
@@ -188,7 +219,7 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
                     <Unlock className="h-3 w-3" />
-                    Открыта
+                    В коллекции
                   </span>
                 </div>
                 <h3 className="mt-2 font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
@@ -199,7 +230,7 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
                 </p>
                 {unlockedVia && (
                   <div className="mt-2.5 border-t border-[var(--color-border-warm)]/60 pt-2 text-[11px] text-[var(--color-ink-muted)]">
-                    Режим открытия: {unlockedVia}
+                    Открыта в режиме: {unlockedVia}
                   </div>
                 )}
               </div>

@@ -2,25 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  BookOpen,
   Compass,
   Gamepad2,
   Home,
   Map as MapIcon,
   Menu,
+  Search,
   ShieldCheck,
   Sparkles,
   Trophy,
   User,
   Users,
   X,
-  BookOpen,
 } from "lucide-react";
+import { CommandPalette } from "@/components/CommandPalette";
 
 const PRIMARY_NAV = [
   { href: "/", label: "Главная", icon: Home },
-  { href: "/play", label: "Играть", icon: Gamepad2 },
   { href: "/explore", label: "Исследовать", icon: Compass },
   { href: "/personalities", label: "Личности", icon: Users },
   { href: "/map", label: "Карта", icon: MapIcon },
@@ -30,7 +31,7 @@ const PRIMARY_NAV = [
 
 const MOBILE_BOTTOM_NAV = [
   { href: "/", label: "Главная", icon: Home },
-  { href: "/play", label: "Играть", icon: Gamepad2 },
+  { href: "/play", label: "Играть", icon: Gamepad2, highlight: true },
   { href: "/personalities", label: "Личности", icon: Users },
   { href: "/map", label: "Карта", icon: MapIcon },
   { href: "/quiz-night", label: "Quiz Night", icon: Trophy },
@@ -39,40 +40,69 @@ const MOBILE_BOTTOM_NAV = [
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+  // Global Cmd+K / Ctrl+K shortcut
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--color-border-warm)] bg-[var(--color-parchment)]/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-ink)] text-[var(--color-brass-soft)] shadow-sm transition group-hover:bg-[var(--color-brass-dark)]">
-              <BookOpen className="h-5 w-5" />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[var(--color-ink)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Перейти к основному содержанию
+      </a>
+
+      <header className="sticky top-0 z-40 border-b border-[var(--color-border-warm)]/80 bg-[var(--color-parchment)]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          {/* Brand Logo */}
+          <Link href="/" className="flex shrink-0 items-center gap-2.5 group">
+            <span className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-ink)] text-[var(--color-brass-soft)] shadow-sm group-hover:bg-[var(--color-brass-dark)]">
+              <BookOpen className="h-4.5 w-4.5" />
             </span>
             <div className="leading-tight">
               <div className="font-display text-base font-bold tracking-tight text-[var(--color-ink)]">
                 Jewish History Quest
               </div>
-              <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--color-ink-muted)]">
-                Верифицированный архив · Игры
+              <div className="hidden text-[10px] font-semibold uppercase tracking-widest text-[var(--color-ink-muted)] sm:block">
+                Архив JCWC · Интерактивные квесты
               </div>
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Основная навигация">
+          {/* Desktop Navigation Pill Strip */}
+          <nav
+            className="hidden items-center gap-0.5 rounded-full border border-[var(--color-border-warm)] bg-white/90 p-1 shadow-2xs xl:flex"
+            aria-label="Основная навигация"
+          >
             {PRIMARY_NAV.map((item) => {
               const active = isActive(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  className={`btn-tactile rounded-full px-3.5 py-1.5 text-sm font-medium ${
                     active
-                      ? "bg-[var(--color-ink)] text-white"
-                      : "text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment-deep)] hover:text-[var(--color-ink)]"
+                      ? "bg-[var(--color-ink)] text-white shadow-2xs"
+                      : "text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment)] hover:text-[var(--color-ink)]"
                   }`}
                 >
                   {item.label}
@@ -81,99 +111,177 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Utility Actions */}
-          <div className="hidden items-center gap-2 lg:flex">
+          {/* Right Actions: Instant Search + Prominent Play CTA + Profile + Admin */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="btn-tactile inline-flex h-9 items-center gap-2 rounded-full border border-[var(--color-border-warm)] bg-white px-3 text-xs font-medium text-[var(--color-ink-muted)] shadow-2xs hover:border-[var(--color-brass)] hover:text-[var(--color-ink)]"
+              aria-label="Быстрый поиск (Ctrl+K)"
+            >
+              <Search className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />
+              <span className="hidden sm:inline">Поиск...</span>
+              <kbd className="hidden rounded border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-ink-muted)] md:inline">
+                ⌘K
+              </kbd>
+            </button>
+
+            <Link
+              href="/play"
+              className={`btn-tactile hidden items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold shadow-sm sm:inline-flex ${
+                isActive("/play")
+                  ? "bg-[var(--color-brass-dark)] text-white ring-2 ring-[var(--color-brass)]/30"
+                  : "bg-[var(--color-brass)] text-white hover:bg-[var(--color-brass-dark)]"
+              }`}
+            >
+              <Gamepad2 className="h-3.5 w-3.5" />
+              Играть
+            </Link>
+
             <Link
               href="/profile"
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition ${
+              className={`btn-tactile hidden h-9 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold lg:inline-flex ${
                 isActive("/profile")
                   ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
                   : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] hover:border-[var(--color-brass)]"
               }`}
             >
-              <User className="h-4 w-4" />
-              Профиль
+              <User className="h-3.5 w-3.5" />
+              <span>Профиль</span>
             </Link>
+
             <Link
               href="/admin"
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm font-medium transition ${
+              className={`btn-tactile hidden h-9 w-9 items-center justify-center rounded-full border lg:inline-flex ${
                 isActive("/admin")
                   ? "border-[var(--color-brass-dark)] bg-[var(--color-brass)] text-white"
-                  : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                  : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink-muted)] hover:border-[var(--color-brass)] hover:text-[var(--color-ink)]"
               }`}
-              title="Панель управления и модерации"
+              title="Админ-панель и модерация"
+              aria-label="Админ-панель"
             >
               <ShieldCheck className="h-4 w-4" />
-              <span className="sr-only xl:not-sr-only">Админ</span>
             </Link>
-          </div>
 
-          {/* Mobile Drawer Trigger */}
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] lg:hidden"
-            aria-label={open ? "Закрыть меню" : "Открыть меню"}
-            aria-expanded={open}
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+            {/* Mobile / Tablet Menu Drawer Trigger */}
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              className="btn-tactile inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] xl:hidden"
+              aria-label={open ? "Закрыть меню" : "Открыть меню"}
+              aria-expanded={open}
+            >
+              {open ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Mobile / Tablet Slide-Down Sheet with Backdrop */}
         {open && (
-          <div className="border-t border-[var(--color-border-warm)] bg-white px-4 py-3 shadow-lg lg:hidden">
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                ...PRIMARY_NAV,
-                { href: "/profile", label: "Профиль", icon: User },
-                { href: "/admin", label: "Админ-панель", icon: ShieldCheck },
-              ].map((item) => {
-                const Icon = item.icon;
-                const active = isActive(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium ${
-                      active
-                        ? "bg-[var(--color-ink)] text-white"
-                        : "bg-[var(--color-parchment)] text-[var(--color-ink)]"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    {item.label}
-                  </Link>
-                );
-              })}
+          <>
+            <div
+              className="fixed inset-x-0 top-16 bottom-0 z-30 bg-slate-950/25 backdrop-blur-[1px] xl:hidden"
+              onClick={() => setOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="animate-enter relative z-40 border-t border-[var(--color-border-warm)] bg-white px-4 py-4 shadow-xl xl:hidden">
+              <div className="mx-auto grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-3">
+                {[
+                  { href: "/", label: "Главная", icon: Home },
+                  { href: "/play", label: "Играть", icon: Gamepad2 },
+                  { href: "/explore", label: "Исследовать", icon: Compass },
+                  { href: "/personalities", label: "Личности", icon: Users },
+                  { href: "/map", label: "Карта мира", icon: MapIcon },
+                  { href: "/collection", label: "Коллекция", icon: Sparkles },
+                  { href: "/quiz-night", label: "Quiz Night", icon: Trophy },
+                  { href: "/profile", label: "Профиль и рейтинг", icon: User },
+                  { href: "/admin", label: "Админ-панель", icon: ShieldCheck },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  const active = isActive(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setOpen(false)}
+                      className={`btn-tactile flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                        active
+                          ? "bg-[var(--color-ink)] text-white shadow-xs"
+                          : "bg-[var(--color-parchment)]/80 text-[var(--color-ink)] hover:bg-[var(--color-parchment-deep)]"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          </>
         )}
       </header>
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Mobile Floating Bottom Tab Bar (Fitts's Law thumb-zone ergonomics) */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[var(--color-border-warm)] bg-white/95 backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-border-warm)]/90 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
         aria-label="Мобильная навигация"
       >
-        {MOBILE_BOTTOM_NAV.map((item) => {
-          const Icon = item.icon;
-          const active = isActive(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium ${
-                active ? "text-[var(--color-brass-dark)]" : "text-[var(--color-ink-muted)]"
-              }`}
-            >
-              <Icon className="h-5 w-5" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
+        <div className="mx-auto grid max-w-md grid-cols-5 items-center py-1.5">
+          {MOBILE_BOTTOM_NAV.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.href);
+            if (item.highlight) {
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="btn-tactile flex flex-col items-center justify-center"
+                >
+                  <span
+                    className={`flex h-9 w-12 items-center justify-center rounded-2xl shadow-sm ${
+                      active
+                        ? "bg-[var(--color-ink)] text-amber-200"
+                        : "bg-[var(--color-brass)] text-white"
+                    }`}
+                  >
+                    <Icon className="h-4.5 w-4.5" />
+                  </span>
+                  <span
+                    className={`mt-0.5 text-[10px] font-semibold ${
+                      active ? "text-[var(--color-ink)]" : "text-[var(--color-brass-dark)]"
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            }
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`btn-tactile flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-medium ${
+                  active
+                    ? "font-semibold text-[var(--color-ink)]"
+                    : "text-[var(--color-ink-muted)]"
+                }`}
+              >
+                <span
+                  className={`flex h-7 w-10 items-center justify-center rounded-full ${
+                    active ? "bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]" : ""
+                  }`}
+                >
+                  <Icon className="h-4.5 w-4.5" />
+                </span>
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
       </nav>
+
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 }

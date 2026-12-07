@@ -1,16 +1,25 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-parchment: #faf7f2;
-  --color-parchment-deep: #f2ebe0;
-  --color-ink: #132238;
-  --color-ink-muted: #4a5a70;
-  --color-brass: #b8862d;
-  --color-brass-dark: #94681c;
-  --color-brass-soft: #fbf4e4;
-  --color-border-warm: #e4dac7;
+  --color-parchment: #f9f7f2;
+  --color-parchment-deep: #efe9dd;
+  --color-surface: #ffffff;
+  --color-ink: #0f1d30;
+  --color-ink-muted: #526277;
+  --color-brass: #c08a2b;
+  --color-brass-dark: #966819;
+  --color-brass-soft: #fcf5e6;
+  --color-border-warm: #e5decb;
   --font-serif: var(--font-lora), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --shadow-card: 0 1px 2px rgba(15, 29, 48, 0.04), 0 8px 24px -10px rgba(15, 29, 48, 0.07);
+  --shadow-card-hover: 0 4px 10px rgba(15, 29, 48, 0.06), 0 18px 36px -12px rgba(15, 29, 48, 0.13);
 }
 
 html {
@@ -19,11 +28,95 @@ html {
 
 body {
   background-color: var(--color-parchment);
+  background-image: radial-gradient(circle at 50% 0%, rgba(192, 138, 43, 0.06), transparent 55%);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 .font-display {
   font-family: var(--font-serif);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile button & interactive press feedback (Emil design-eng rules: explicit properties, <200ms ease-out) */
+.btn-tactile {
+  transition:
+    transform 150ms var(--ease-out-strong),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease;
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Card elevation & touch-safe hover lift */
+.card-surface {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-warm);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 200ms var(--ease-out-strong),
+    border-color 180ms ease,
+    box-shadow 200ms var(--ease-out-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-brass);
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+/* Subtle entrance transition without scale(0) */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-enter {
+  animation: fadeSlideUp 220ms var(--ease-out-strong) both;
+}
+
+/* Accessible focus rings */
+:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 2px;
+}
+
+/* Hide scrollbars on horizontal filter chip rails while keeping touch scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .btn-tactile,
+  .card-surface,
+  .card-interactive,
+  .animate-enter {
+    animation: none !important;
+    transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease !important;
+    transform: none !important;
+  }
 }

@@ -182,6 +182,8 @@ export function listPublishedPersons(filters: PersonFilterParams = {}): PersonLi
 export function getPublishedPersonById(id: string): {
   person: PersonDetail;
   related: PersonListItem[];
+  prevPerson: { id: string; fullName: string; era: string } | null;
+  nextPerson: { id: string; fullName: string; era: string } | null;
 } | null {
   const { byPersonId } = getReadyVisualsMap();
 
@@ -241,7 +243,15 @@ export function getPublishedPersonById(id: string): {
     visual: byPersonId.get(p.id) ?? null,
   };
 
-  const all = getAllPublishedPersons().filter((item) => item.id !== id);
+  const orderedAll = getAllPublishedPersons();
+  const currentIdx = orderedAll.findIndex((item) => item.id === id);
+  const prevItem = currentIdx > 0 ? orderedAll[currentIdx - 1] : null;
+  const nextItem =
+    currentIdx >= 0 && currentIdx < orderedAll.length - 1
+      ? orderedAll[currentIdx + 1]
+      : null;
+
+  const all = orderedAll.filter((item) => item.id !== id);
   const related = all
     .sort((a, b) => {
       const scoreA =
@@ -256,7 +266,16 @@ export function getPublishedPersonById(id: string): {
     })
     .slice(0, 4);
 
-  return { person: detail, related };
+  return {
+    person: detail,
+    related,
+    prevPerson: prevItem
+      ? { id: prevItem.id, fullName: prevItem.fullName, era: prevItem.era }
+      : null,
+    nextPerson: nextItem
+      ? { id: nextItem.id, fullName: nextItem.fullName, era: nextItem.era }
+      : null,
+  };
 }
 
 export function getFeaturedPersonOfDay(all?: PersonListItem[]): PersonListItem | null {

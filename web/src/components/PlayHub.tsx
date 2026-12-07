@@ -1,24 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUp,
   Award,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Clock,
-  Compass,
+  Flame,
   Gamepad2,
   HelpCircle,
+  Keyboard,
   Lightbulb,
   MapPin,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Users,
   XCircle,
+  Zap,
 } from "lucide-react";
 
 type GameMode =
@@ -95,6 +100,7 @@ interface PlayHubProps {
 const MODES: Array<{
   id: GameMode;
   title: string;
+  tag: string;
   subtitle: string;
   rounds: string;
   icon: typeof Gamepad2;
@@ -102,43 +108,49 @@ const MODES: Array<{
   {
     id: "classic",
     title: "Классическая викторина",
-    subtitle: "300 авторских загадок с 4 вариантами ответа, фильтрами по эпохам и категориям.",
-    rounds: "10 вопросов",
+    tag: "Рекомендуем",
+    subtitle: "Динамичная партия из 10 загадок с 4 вариантами ответа и мгновенным разбором фактов.",
+    rounds: "10 вопросов · ~3 мин",
     icon: Gamepad2,
   },
   {
     id: "detective",
     title: "Исторический детектив",
-    subtitle: "3 ступенчатые улики от сложной к очевидной. Меньше подсказок — выше награда (100/70/40).",
-    rounds: "5 дел",
+    tag: "Улики 100/70/40",
+    subtitle: "3 ступенчатые улики от сложной к очевидной. Чем раньше угадаете — тем выше награда.",
+    rounds: "5 дел · ~4 мин",
     icon: Search,
   },
   {
     id: "pilot_quest",
     title: "20 сюжетных квестов",
-    subtitle: "Полноценные исторические мини-истории с контекстом, 3 подсказками и подтверждением K1–K5.",
+    tag: "Истории",
+    subtitle: "Погружение в историческую ситуацию с 3 подсказками и подтверждением источников K1–K5.",
     rounds: "1 или 5 квестов",
     icon: BookOpen,
   },
   {
     id: "timeline",
     title: "Машина времени",
-    subtitle: "Выстройте 4 исторических личностей в точном хронологическом порядке от древности к XXI веку.",
-    rounds: "5 раундов",
+    tag: "Хронология",
+    subtitle: "Выстройте 4 исторических личностей в точном порядке от древности к XXI веку.",
+    rounds: "5 раундов · ~3 мин",
     icon: Clock,
   },
   {
     id: "who_among_them",
     title: "Кто из них?",
-    subtitle: "Сопоставьте выдающийся исторический факт с правильной личностью среди 4 кандидатов.",
-    rounds: "8 раундов",
+    tag: "Сопоставление",
+    subtitle: "Определите, кому из 4 кандидатов принадлежит выдающееся открытие или биографический факт.",
+    rounds: "8 раундов · ~3 мин",
     icon: Users,
   },
   {
     id: "geo",
     title: "География открытий",
-    subtitle: "Определите исторический регион и страну происхождения выдающихся учёных и деятелей.",
-    rounds: "8 раундов",
+    tag: "Регионы",
+    subtitle: "Свяжите учёных, философов и первооткрывателей с историческим регионом их рождения.",
+    rounds: "8 раундов · ~3 мин",
     icon: MapPin,
   },
 ];
@@ -155,6 +167,9 @@ export function PlayHub({
   const [category, setCategory] = useState(initialCategory ?? "all");
   const [difficulty, setDifficulty] = useState("all");
   const [selectedQuestId, setSelectedQuestId] = useState<string>("random");
+  const [showFilters, setShowFilters] = useState(
+    Boolean(initialCategory && initialCategory !== "all")
+  );
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -163,6 +178,9 @@ export function PlayHub({
   const [feedback, setFeedback] = useState<AnswerFeedback | null>(null);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [revealedHints, setRevealedHints] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
+  const [historyDots, setHistoryDots] = useState<Array<"correct" | "wrong">>([]);
   const [timelineOrder, setTimelineOrder] = useState<
     Array<{ personId: string; fullName: string; profession: string }>
   >([]);
@@ -171,23 +189,32 @@ export function PlayHub({
   >([]);
   const [questionStartTs, setQuestionStartTs] = useState<number>(Date.now());
 
-  const startGame = async (overrideMode?: GameMode, overrideQuestId?: string) => {
+  const startGame = async (
+    overrideMode?: GameMode,
+    overrideQuestId?: string,
+    quickDefaults?: boolean
+  ) => {
     const modeToRun = overrideMode ?? selectedMode;
     setLoading(true);
     setError(null);
     setFeedback(null);
     setSelectedOption(null);
     setUnlockedCards([]);
+    setStreak(0);
+    setBestStreak(0);
+    setHistoryDots([]);
 
     try {
       const payload: Record<string, unknown> = { mode: modeToRun };
-      if (modeToRun !== "pilot_quest") {
-        if (era !== "all") payload.era = era;
-        if (category !== "all") payload.category = category;
-        if (difficulty !== "all") payload.difficulty = Number(difficulty);
-      } else {
-        const qid = overrideQuestId ?? selectedQuestId;
-        if (qid !== "random") payload.questId = qid;
+      if (!quickDefaults) {
+        if (modeToRun !== "pilot_quest") {
+          if (era !== "all") payload.era = era;
+          if (category !== "all") payload.category = category;
+          if (difficulty !== "all") payload.difficulty = Number(difficulty);
+        } else {
+          const qid = overrideQuestId ?? selectedQuestId;
+          if (qid !== "random") payload.questId = qid;
+        }
       }
 
       const res = await fetch("/api/game/sessions", {
@@ -221,39 +248,55 @@ export function PlayHub({
     }
   };
 
-  const submitChoice = async (optionIndex: number) => {
-    if (!session || !question || feedback || loading) return;
-    setSelectedOption(optionIndex);
-    setLoading(true);
-    setError(null);
-
-    try {
-      const res = await fetch(`/api/game/sessions/${session.sessionId}/answer`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          questionIndex: question.index,
-          selectedOptionIndex: optionIndex,
-          hintsUsed: revealedHints,
-          timeMs: Date.now() - questionStartTs,
-        }),
+  const applyAnswerResult = (data: AnswerFeedback & { session: SessionState }) => {
+    setSession(data.session);
+    setFeedback(data);
+    setHistoryDots((prev) => [...prev, data.isCorrect ? "correct" : "wrong"]);
+    if (data.isCorrect) {
+      setStreak((prev) => {
+        const next = prev + 1;
+        setBestStreak((b) => Math.max(b, next));
+        return next;
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Ошибка проверки ответа");
-
-      setSession(data.session);
-      setFeedback(data);
-      if (data.unlockedCard?.isNew) {
-        setUnlockedCards((prev) => [...prev, data.unlockedCard]);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Ошибка отправки ответа");
-    } finally {
-      setLoading(false);
+    } else {
+      setStreak(0);
+    }
+    if (data.unlockedCard?.isNew) {
+      setUnlockedCards((prev) => [...prev, data.unlockedCard!]);
     }
   };
 
-  const submitTimeline = async () => {
+  const submitChoice = useCallback(
+    async (optionIndex: number) => {
+      if (!session || !question || feedback || loading) return;
+      setSelectedOption(optionIndex);
+      setLoading(true);
+      setError(null);
+
+      try {
+        const res = await fetch(`/api/game/sessions/${session.sessionId}/answer`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            questionIndex: question.index,
+            selectedOptionIndex: optionIndex,
+            hintsUsed: revealedHints,
+            timeMs: Date.now() - questionStartTs,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Ошибка проверки ответа");
+        applyAnswerResult(data);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Ошибка отправки ответа");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [session, question, feedback, loading, revealedHints, questionStartTs]
+  );
+
+  const submitTimeline = useCallback(async () => {
     if (!session || !question || feedback || loading) return;
     setLoading(true);
     setError(null);
@@ -270,20 +313,15 @@ export function PlayHub({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Ошибка проверки хронологии");
-
-      setSession(data.session);
-      setFeedback(data);
-      if (data.unlockedCard?.isNew) {
-        setUnlockedCards((prev) => [...prev, data.unlockedCard]);
-      }
+      applyAnswerResult(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ошибка отправки");
     } finally {
       setLoading(false);
     }
-  };
+  }, [session, question, feedback, loading, timelineOrder, questionStartTs]);
 
-  const goNextQuestion = () => {
+  const goNextQuestion = useCallback(() => {
     if (!feedback) return;
     if (feedback.nextQuestion) {
       setQuestion(feedback.nextQuestion);
@@ -296,7 +334,57 @@ export function PlayHub({
       setQuestion(null);
       setFeedback(null);
     }
-  };
+  }, [feedback]);
+
+  // Desktop keyboard ergonomics: 1-4 / A-D to answer, H for hint, Enter/Space for next
+  useEffect(() => {
+    if (!session || !question) return;
+    const maxExtraHints =
+      question.kind === "detective"
+        ? Math.max(0, (question.clues?.length ?? 0) - 1)
+        : question.clues?.length ?? 0;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (feedback) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          goNextQuestion();
+        }
+        return;
+      }
+
+      if (question.kind !== "timeline" && question.options) {
+        const keyMap: Record<string, number> = {
+          "1": 0,
+          "2": 1,
+          "3": 2,
+          "4": 3,
+          a: 0,
+          b: 1,
+          c: 2,
+          d: 3,
+        };
+        const idx = keyMap[e.key.toLowerCase()];
+        if (idx !== undefined && idx < question.options.length) {
+          e.preventDefault();
+          submitChoice(idx);
+          return;
+        }
+      }
+
+      if (e.key.toLowerCase() === "h" && revealedHints < maxExtraHints) {
+        e.preventDefault();
+        setRevealedHints((h) => h + 1);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [session, question, feedback, revealedHints, submitChoice, goNextQuestion]);
 
   const moveTimelineItem = (idx: number, dir: -1 | 1) => {
     const target = idx + dir;
@@ -322,38 +410,44 @@ export function PlayHub({
       (session.correctCount / Math.max(1, session.totalQuestions)) * 100
     );
     return (
-      <div className="mx-auto max-w-3xl rounded-3xl border border-[var(--color-border-warm)] bg-white p-6 shadow-md sm:p-10">
+      <div className="animate-enter card-surface mx-auto max-w-3xl rounded-3xl p-6 sm:p-10">
         <div className="flex flex-col items-center text-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
             <Award className="h-9 w-9" />
           </div>
           <h2 className="mt-4 font-display text-3xl font-bold text-[var(--color-ink)]">
-            Игровая сессия завершена!
+            Партия завершена!
           </h2>
           <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-            Все результаты проверены сервером и сохранены в вашем профиле прогресса.
+            Результаты проверены сервером и сохранены в вашем игровом прогрессе.
           </p>
 
-          <div className="mt-6 grid w-full grid-cols-3 gap-3">
+          <div className="mt-6 grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
-              <div className="font-display text-3xl font-bold text-[var(--color-brass-dark)]">
+              <div className="tabular-nums font-display text-3xl font-bold text-[var(--color-brass-dark)]">
                 {session.score}
               </div>
               <div className="text-xs text-[var(--color-ink-muted)]">
-                из {session.maxScore} баллов
+                из {session.maxScore} б.
               </div>
             </div>
             <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
-              <div className="font-display text-3xl font-bold text-[var(--color-ink)]">
+              <div className="tabular-nums font-display text-3xl font-bold text-[var(--color-ink)]">
                 {session.correctCount}/{session.totalQuestions}
               </div>
-              <div className="text-xs text-[var(--color-ink-muted)]">точных ответов</div>
+              <div className="text-xs text-[var(--color-ink-muted)]">верных ответов</div>
             </div>
             <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
-              <div className="font-display text-3xl font-bold text-emerald-700">
+              <div className="tabular-nums font-display text-3xl font-bold text-emerald-700">
                 {accuracy}%
               </div>
               <div className="text-xs text-[var(--color-ink-muted)]">точность</div>
+            </div>
+            <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
+              <div className="tabular-nums font-display text-3xl font-bold text-amber-700">
+                {bestStreak}
+              </div>
+              <div className="text-xs text-[var(--color-ink-muted)]">лучшая серия</div>
             </div>
           </div>
 
@@ -361,14 +455,14 @@ export function PlayHub({
             <div className="mt-6 w-full rounded-2xl border border-amber-300 bg-amber-50/70 p-4 text-left">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-900">
                 <Sparkles className="h-4 w-4" />
-                Новые карточки открыты в коллекции ({unlockedCards.length})
+                Новые карточки в вашей коллекции ({unlockedCards.length})
               </div>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {unlockedCards.map((c) => (
                   <Link
                     key={c.personId}
                     href={`/personalities/${c.personId}`}
-                    className="rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-amber-500"
+                    className="btn-tactile rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-amber-500"
                   >
                     {c.personName} · <span className="text-amber-800">{c.rarity}</span>
                   </Link>
@@ -381,7 +475,7 @@ export function PlayHub({
             <button
               type="button"
               onClick={() => startGame(session.mode)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-ink)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
+              className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-ink)] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
             >
               <RotateCcw className="h-4 w-4" />
               Сыграть ещё раз
@@ -389,16 +483,16 @@ export function PlayHub({
             <button
               type="button"
               onClick={exitToLobby}
-              className="rounded-xl border border-[var(--color-border-warm)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+              className="btn-tactile rounded-full border border-[var(--color-border-warm)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
             >
-              Выбрать другой режим
+              Другой режим
             </button>
             <Link
               href="/collection"
-              className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-100"
+              className="btn-tactile inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-100"
             >
               <Sparkles className="h-4 w-4" />
-              Перейти в коллекцию
+              Открыть коллекцию
             </Link>
           </div>
         </div>
@@ -425,49 +519,83 @@ export function PlayHub({
         : question.clues?.length ?? 0;
 
     return (
-      <div className="mx-auto max-w-3xl space-y-5">
-        {/* Session Header Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-warm)] bg-white px-4 py-3 shadow-sm">
+      <div className="mx-auto max-w-3xl space-y-4">
+        {/* Session HUD Header */}
+        <div className="card-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={exitToLobby}
-              className="text-xs font-semibold text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+              className="btn-tactile rounded-lg px-2 py-1 text-xs font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment)] hover:text-[var(--color-ink)]"
             >
-              ← К режимам
+              ← Режимы
             </button>
-            <span className="text-xs text-[var(--color-border-warm)]">|</span>
-            <span className="text-sm font-semibold text-[var(--color-ink)]">
-              Вопрос {question.index + 1} из {session.totalQuestions}
+            <span className="tabular-nums text-sm font-semibold text-[var(--color-ink)]">
+              Раунд {question.index + 1} / {session.totalQuestions}
             </span>
           </div>
-          <div className="flex items-center gap-4 text-sm">
-            <span className="font-semibold text-[var(--color-brass-dark)]">
-              Счёт: {session.score}
-            </span>
-            <span className="rounded-full bg-[var(--color-parchment)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-ink-muted)]">
+
+          <div className="flex items-center gap-2.5 text-sm">
+            {streak >= 2 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
+                <Flame className="h-3.5 w-3.5 text-amber-600" />
+                Серия {streak}
+              </span>
+            )}
+            <span className="tabular-nums rounded-full bg-[var(--color-parchment)] px-3 py-1 text-xs font-semibold text-[var(--color-ink-muted)]">
               На кону: {potentialPoints} б.
             </span>
+            <span className="tabular-nums rounded-full bg-[var(--color-ink)] px-3 py-1 text-xs font-bold text-amber-200">
+              Счёт: {session.score}
+            </span>
           </div>
         </div>
 
-        {/* Progress Bar */}
-        <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-parchment-deep)]">
-          <div
-            className="h-full rounded-full bg-[var(--color-brass)] transition-all duration-300"
-            style={{
-              width: `${((question.index + (feedback ? 1 : 0)) / session.totalQuestions) * 100}%`,
-            }}
-          />
+        {/* Segmented Step Dots */}
+        <div
+          className="grid gap-1.5"
+          style={{
+            gridTemplateColumns: `repeat(${session.totalQuestions}, minmax(0, 1fr))`,
+          }}
+          aria-hidden="true"
+        >
+          {Array.from({ length: session.totalQuestions }).map((_, i) => {
+            const state = historyDots[i];
+            const isCurrent = i === question.index && !feedback;
+            return (
+              <div
+                key={i}
+                className={`h-2 rounded-full transition-colors ${
+                  state === "correct"
+                    ? "bg-emerald-500"
+                    : state === "wrong"
+                      ? "bg-rose-400"
+                      : isCurrent
+                        ? "bg-[var(--color-brass)]"
+                        : "bg-[var(--color-parchment-deep)]"
+                }`}
+              />
+            );
+          })}
         </div>
 
-        {/* Question Card */}
-        <div className="rounded-3xl border border-[var(--color-border-warm)] bg-white p-6 shadow-sm sm:p-8">
-          {question.metaLabel && (
-            <div className="mb-3 inline-flex rounded-full bg-[var(--color-parchment)] px-3 py-1 text-xs font-semibold text-[var(--color-ink-muted)]">
-              {question.metaLabel}
-            </div>
-          )}
+        {/* Question Surface */}
+        <div key={question.questionId} className="animate-enter card-surface rounded-3xl p-6 sm:p-8">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            {question.metaLabel ? (
+              <span className="inline-flex rounded-full bg-[var(--color-parchment)] px-3 py-1 text-xs font-semibold text-[var(--color-ink-muted)]">
+                {question.metaLabel}
+              </span>
+            ) : (
+              <span />
+            )}
+            {question.kind !== "timeline" && (
+              <span className="hidden items-center gap-1 text-[11px] text-[var(--color-ink-muted)] sm:inline-flex">
+                <Keyboard className="h-3.5 w-3.5" />
+                Клавиши 1–4 для ответа
+              </span>
+            )}
+          </div>
 
           {question.intro && (
             <p className="mb-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">
@@ -476,9 +604,9 @@ export function PlayHub({
           )}
 
           {question.situation && (
-            <div className="mb-4 rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 p-4 text-sm leading-relaxed text-[var(--color-ink)]">
+            <div className="mb-4 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 p-4 text-sm leading-relaxed text-[var(--color-ink)]">
               <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
-                Исторический контекст
+                Историческая ситуация
               </div>
               {question.situation}
             </div>
@@ -488,13 +616,13 @@ export function PlayHub({
             {question.prompt}
           </h2>
 
-          {/* Clues / Hints Area for Detective & Pilot Quests */}
+          {/* Clues / Hints */}
           {question.clues && question.clues.length > 0 && (
             <div className="mt-5 space-y-2.5">
               {question.clues.slice(0, visibleCluesCount).map((clue, i) => (
                 <div
                   key={i}
-                  className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-sm leading-relaxed text-amber-950"
+                  className="animate-enter rounded-xl border border-amber-200 bg-amber-50/75 p-3.5 text-sm leading-relaxed text-amber-950"
                 >
                   <span className="font-semibold text-amber-900">
                     {question.kind === "detective" ? `Улика ${i + 1}: ` : `Подсказка ${i + 1}: `}
@@ -507,10 +635,13 @@ export function PlayHub({
                 <button
                   type="button"
                   onClick={() => setRevealedHints((h) => h + 1)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-50"
+                  className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-white px-4 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-50"
                 >
                   <HelpCircle className="h-4 w-4" />
-                  Открыть следующую подсказку ({revealedHints + 1}/{maxExtraHints})
+                  Открыть подсказку ({revealedHints + 1}/{maxExtraHints})
+                  <kbd className="ml-1 hidden rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] sm:inline">
+                    H
+                  </kbd>
                 </button>
               )}
             </div>
@@ -518,11 +649,11 @@ export function PlayHub({
 
           {/* Multiple Choice Options */}
           {question.kind !== "timeline" && question.options && (
-            <div className="mt-6 grid gap-3">
+            <div className="mt-6 grid gap-2.5">
               {question.options.map((opt, idx) => {
                 const letter = ["A", "B", "C", "D"][idx];
                 let btnStyle =
-                  "border-[var(--color-border-warm)] bg-white hover:border-[var(--color-brass)] hover:bg-[var(--color-brass-soft)]/40 text-[var(--color-ink)]";
+                  "border-[var(--color-border-warm)] bg-white hover:border-[var(--color-brass)] hover:bg-[var(--color-brass-soft)]/45 text-[var(--color-ink)]";
 
                 if (feedback) {
                   if (idx === feedback.correctOptionIndex) {
@@ -530,7 +661,7 @@ export function PlayHub({
                   } else if (idx === selectedOption && !feedback.isCorrect) {
                     btnStyle = "border-rose-400 bg-rose-50 text-rose-950";
                   } else {
-                    btnStyle = "border-[var(--color-border-warm)] bg-slate-50 text-slate-400";
+                    btnStyle = "border-[var(--color-border-warm)]/60 bg-slate-50/70 text-slate-400";
                   }
                 }
 
@@ -540,12 +671,19 @@ export function PlayHub({
                     type="button"
                     disabled={Boolean(feedback) || loading}
                     onClick={() => submitChoice(idx)}
-                    className={`flex items-start gap-3 rounded-2xl border p-4 text-left text-sm transition sm:text-base ${btnStyle}`}
+                    className={`btn-tactile flex items-center justify-between gap-3 rounded-2xl border p-4 text-left text-sm sm:text-base ${btnStyle}`}
                   >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-parchment)] font-mono text-xs font-bold text-[var(--color-ink)]">
-                      {letter}
-                    </span>
-                    <span className="pt-0.5 leading-snug">{opt}</span>
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-parchment)] font-mono text-xs font-bold text-[var(--color-ink)]">
+                        {letter}
+                      </span>
+                      <span className="pt-0.5 leading-snug">{opt}</span>
+                    </div>
+                    {!feedback && (
+                      <kbd className="hidden shrink-0 rounded border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 px-1.5 py-0.5 font-mono text-[11px] text-[var(--color-ink-muted)] sm:inline">
+                        {idx + 1}
+                      </kbd>
+                    )}
                   </button>
                 );
               })}
@@ -554,17 +692,17 @@ export function PlayHub({
 
           {/* Timeline Reordering UI */}
           {question.kind === "timeline" && (
-            <div className="mt-6 space-y-3">
+            <div className="mt-6 space-y-2.5">
               <div className="text-xs font-medium text-[var(--color-ink-muted)]">
-                От самой ранней эпохи (сверху) → к самой поздней (снизу):
+                От самой ранней эпохи (1) → к самой поздней (4):
               </div>
               {timelineOrder.map((item, idx) => (
                 <div
                   key={item.personId}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/40 px-4 py-3"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/45 px-4 py-3"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-ink)] text-xs font-bold text-white">
+                    <span className="tabular-nums flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-ink)] text-xs font-bold text-white">
                       {idx + 1}
                     </span>
                     <div>
@@ -577,12 +715,12 @@ export function PlayHub({
                     </div>
                   </div>
                   {!feedback && (
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         disabled={idx === 0}
                         onClick={() => moveTimelineItem(idx, -1)}
-                        className="rounded-lg border border-[var(--color-border-warm)] bg-white p-1.5 text-[var(--color-ink)] disabled:opacity-30"
+                        className="btn-tactile rounded-xl border border-[var(--color-border-warm)] bg-white p-2 text-[var(--color-ink)] hover:border-[var(--color-brass)] disabled:opacity-30"
                         aria-label="Переместить выше"
                       >
                         <ArrowUp className="h-4 w-4" />
@@ -591,7 +729,7 @@ export function PlayHub({
                         type="button"
                         disabled={idx === timelineOrder.length - 1}
                         onClick={() => moveTimelineItem(idx, 1)}
-                        className="rounded-lg border border-[var(--color-border-warm)] bg-white p-1.5 text-[var(--color-ink)] disabled:opacity-30"
+                        className="btn-tactile rounded-xl border border-[var(--color-border-warm)] bg-white p-2 text-[var(--color-ink)] hover:border-[var(--color-brass)] disabled:opacity-30"
                         aria-label="Переместить ниже"
                       >
                         <ArrowDown className="h-4 w-4" />
@@ -606,9 +744,9 @@ export function PlayHub({
                   type="button"
                   disabled={loading}
                   onClick={submitTimeline}
-                  className="mt-2 w-full rounded-xl bg-[var(--color-ink)] py-3 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
+                  className="btn-tactile mt-2 w-full rounded-2xl bg-[var(--color-ink)] py-3.5 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
                 >
-                  Проверить хронологию
+                  Проверить хронологический порядок
                 </button>
               )}
             </div>
@@ -623,10 +761,10 @@ export function PlayHub({
           {/* Post-Answer Verified Debrief */}
           {feedback && (
             <div
-              className={`mt-6 rounded-2xl border p-5 ${
+              className={`animate-enter mt-6 rounded-2xl border p-5 ${
                 feedback.isCorrect
-                  ? "border-emerald-300 bg-emerald-50/70"
-                  : "border-rose-300 bg-rose-50/60"
+                  ? "border-emerald-300 bg-emerald-50/75"
+                  : "border-rose-300 bg-rose-50/65"
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -655,7 +793,7 @@ export function PlayHub({
                     target="_blank"
                     className="text-xs font-semibold text-[var(--color-brass-dark)] hover:underline"
                   >
-                    Открыть досье ({feedback.personId}) →
+                    Полное досье ({feedback.personId}) ↗
                   </Link>
                 )}
               </div>
@@ -668,24 +806,24 @@ export function PlayHub({
               </p>
 
               {feedback.littleKnownFact && (
-                <div className="mt-3 rounded-xl bg-white/80 p-3 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                <div className="mt-3 rounded-xl bg-white/85 p-3 text-xs leading-relaxed text-[var(--color-ink-muted)]">
                   <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-ink)]">
-                    <Lightbulb className="h-3.5 w-3.5 text-amber-600" /> Факт:
+                    <Lightbulb className="h-3.5 w-3.5 text-amber-600" /> Малоизвестный факт:
                   </span>{" "}
                   {feedback.littleKnownFact}
                 </div>
               )}
 
               {feedback.originConfirmation && (
-                <div className="mt-2 rounded-xl bg-white/80 p-3 text-xs leading-relaxed text-emerald-950">
-                  <strong>Подтверждение происхождения:</strong> {feedback.originConfirmation}
+                <div className="mt-2 rounded-xl bg-white/85 p-3 text-xs leading-relaxed text-emerald-950">
+                  <strong>Подтверждение K1–K5:</strong> {feedback.originConfirmation}
                 </div>
               )}
 
               {feedback.unlockedCard?.isNew && (
                 <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-950">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Открыта новая карточка: {feedback.unlockedCard.personName} (
+                  Новая карточка в коллекции: {feedback.unlockedCard.personName} (
                   {feedback.unlockedCard.rarity})!
                 </div>
               )}
@@ -694,9 +832,15 @@ export function PlayHub({
                 <button
                   type="button"
                   onClick={goNextQuestion}
-                  className="w-full rounded-xl bg-[var(--color-ink)] py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-brass-dark)]"
+                  className="btn-tactile flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--color-ink)] py-3.5 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
                 >
-                  {feedback.nextQuestion ? "Следующий вопрос →" : "Посмотреть итоги сессии"}
+                  <span>
+                    {feedback.nextQuestion ? "Следующий вопрос" : "Посмотреть итоги сессии"}
+                  </span>
+                  <ArrowRight className="h-4 w-4" />
+                  <kbd className="ml-1 hidden rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] text-white/90 sm:inline">
+                    Enter ↵
+                  </kbd>
                 </button>
               </div>
             </div>
@@ -707,11 +851,41 @@ export function PlayHub({
   }
 
   // ============================================================================
-  // MODE SELECTOR LOBBY
+  // MODE SELECTOR LOBBY (with 1-Click Quick Start)
   // ============================================================================
+  const currentModeMeta = MODES.find((m) => m.id === selectedMode) ?? MODES[0];
+
   return (
-    <div className="space-y-8">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="space-y-6">
+      {/* 1-Click Frictionless Quick Start Banner */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-[#101F33] via-[#162A46] to-[#1E3658] p-5 text-white shadow-md sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-300">
+            <Zap className="h-5 w-5" />
+          </span>
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+              Быстрый старт без настроек
+            </div>
+            <h2 className="mt-0.5 font-display text-xl font-bold">
+              Случайная партия из 10 лучших загадок по всем эпохам
+            </h2>
+          </div>
+        </div>
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => startGame("classic", undefined, true)}
+          className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-brass)] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
+        >
+          <Gamepad2 className="h-4 w-4" />
+          Играть сразу
+          <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* 6 Mode Cards */}
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {MODES.map((m) => {
           const Icon = m.icon;
           const active = selectedMode === m.id;
@@ -720,14 +894,14 @@ export function PlayHub({
               key={m.id}
               type="button"
               onClick={() => setSelectedMode(m.id)}
-              className={`flex flex-col justify-between rounded-2xl border p-5 text-left transition ${
+              className={`btn-tactile flex flex-col justify-between rounded-2xl border p-5 text-left ${
                 active
-                  ? "border-[var(--color-brass)] bg-[var(--color-brass-soft)]/60 ring-2 ring-[var(--color-brass)]/30"
-                  : "border-[var(--color-border-warm)] bg-white hover:border-[var(--color-brass)]"
+                  ? "border-[var(--color-brass)] bg-[var(--color-brass-soft)]/70 shadow-sm ring-2 ring-[var(--color-brass)]/25"
+                  : "card-surface hover:border-[var(--color-brass)]"
               }`}
             >
               <div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span
                     className={`flex h-10 w-10 items-center justify-center rounded-xl ${
                       active
@@ -737,54 +911,91 @@ export function PlayHub({
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-[var(--color-ink-muted)]">
-                    {m.rounds}
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-brass-dark)] shadow-2xs">
+                    {m.tag}
                   </span>
                 </div>
-                <h2 className="mt-3 font-display text-lg font-bold text-[var(--color-ink)]">
+                <h3 className="mt-3 font-display text-lg font-bold text-[var(--color-ink)]">
                   {m.title}
-                </h2>
+                </h3>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--color-ink-muted)]">
                   {m.subtitle}
                 </p>
+              </div>
+              <div className="mt-4 text-[11px] font-medium text-[var(--color-ink-muted)]">
+                {m.rounds}
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* Mode Settings & Start CTA */}
-      <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-6 shadow-sm">
-        <div className="flex items-center gap-2">
-          <Compass className="h-5 w-5 text-[var(--color-brass-dark)]" />
-          <h3 className="font-display text-xl font-bold text-[var(--color-ink)]">
-            Настройки партии: {MODES.find((m) => m.id === selectedMode)?.title}
-          </h3>
+      {/* Selected Mode Launch Bar + Collapsible Filters */}
+      <div className="card-surface rounded-3xl p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
+              Выбранный режим
+            </div>
+            <h3 className="mt-0.5 font-display text-xl font-bold text-[var(--color-ink)]">
+              {currentModeMeta.title}
+            </h3>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {selectedMode !== "pilot_quest" && (
+              <button
+                type="button"
+                onClick={() => setShowFilters((v) => !v)}
+                className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 px-4 py-2.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                Фильтры партии
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${
+                    showFilters ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => startGame()}
+              className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-ink)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
+            >
+              <Gamepad2 className="h-4 w-4" />
+              {loading ? "Готовим партию..." : `Начать: ${currentModeMeta.title}`}
+            </button>
+          </div>
         </div>
 
-        {selectedMode === "pilot_quest" ? (
-          <div className="mt-4">
+        {selectedMode === "pilot_quest" && (
+          <div className="mt-4 border-t border-[var(--color-border-warm)]/60 pt-4">
             <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-              Выберите сюжетный квест или случайный марафон из 5 квестов
+              Выберите конкретный сюжет или случайный марафон из 5 квестов
             </label>
             <select
               value={selectedQuestId}
               onChange={(e) => setSelectedQuestId(e.target.value)}
-              className="mt-2 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3.5 py-2.5 text-sm text-[var(--color-ink)]"
+              className="mt-2 w-full rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3.5 py-2.5 text-sm text-[var(--color-ink)]"
             >
               <option value="random">Случайный марафон (5 из {pilotQuests.length} квестов)</option>
               {pilotQuests.map((q) => (
                 <option key={q.questId} value={q.questId}>
-                  Квест {q.questNumber}. {q.title} (сложность {q.difficulty}/5)
+                  Квест {q.questNumber}. {q.title} (уровень {q.difficulty}/5)
                 </option>
               ))}
             </select>
           </div>
-        ) : (
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        )}
+
+        {selectedMode !== "pilot_quest" && showFilters && (
+          <div className="animate-enter mt-4 grid gap-3 border-t border-[var(--color-border-warm)]/60 pt-4 sm:grid-cols-3">
             <div>
               <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
-                Эпоха
+                Историческая эпоха
               </label>
               <select
                 value={era}
@@ -818,7 +1029,7 @@ export function PlayHub({
             </div>
             <div>
               <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
-                Сложность
+                Уровень сложности
               </label>
               <select
                 value={difficulty}
@@ -841,22 +1052,6 @@ export function PlayHub({
             {error}
           </div>
         )}
-
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-xs text-[var(--color-ink-muted)]">
-            За каждый верный ответ вы получаете очки и открываете коллекционную карточку
-            соответствующей исторической личности.
-          </p>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => startGame()}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-ink)] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
-          >
-            <Gamepad2 className="h-4 w-4" />
-            {loading ? "Готовим партию..." : "Запустить игру"}
-          </button>
-        </div>
       </div>
     </div>
   );
