@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
-  ChevronDown,
   LayoutGrid,
   List,
   Search,
@@ -30,7 +29,7 @@ interface PersonalitiesCatalogProps {
 type SortKey = "era_asc" | "era_desc" | "name_asc" | "difficulty_desc" | "rarity";
 
 const selectCls =
-  "h-10 appearance-none rounded-full py-0 leading-10 border border-[var(--color-border-warm)] bg-white pl-3.5 pr-8 text-xs font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-brass)] focus:border-[var(--color-brass)] focus:outline-none";
+  "h-10 rounded-full py-0 border border-[var(--color-border-warm)] bg-white pl-3.5 pr-3 text-xs font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-brass)] focus:border-[var(--color-brass)] focus:outline-none";
 
 function SelectPill({
   value,
@@ -51,16 +50,10 @@ function SelectPill({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}
-        style={{ appearance: "none", WebkitAppearance: "none", MozAppearance: "none" }}
         className={`${selectCls} ${active ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white hover:border-[var(--color-ink)]" : ""}`}
       >
         {children}
       </select>
-      <ChevronDown
-        className={`pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 ${
-          active ? "text-white/80" : "text-[var(--color-ink-muted)]"
-        }`}
-      />
     </div>
   );
 }
