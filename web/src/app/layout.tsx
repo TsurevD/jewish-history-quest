@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { Inter, Lora } from "next/font/google";
+import "./globals.css";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+
+const inter = Inter({
+  subsets: ["cyrillic", "latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const lora = Lora({
+  subsets: ["cyrillic", "latin"],
+  variable: "--font-lora",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "Jewish History Quest — Верифицированная история и интерактивные квесты",
+  description:
+    "Образовательная игровая платформа о подтверждённом вкладе еврейских исторических личностей в мировую цивилизацию: 100+ биографий, 300+ загадок, карта и Quiz Night.",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="ru" className={`${inter.variable} ${lora.variable}`}>
+      <body className="flex min-h-screen flex-col">
+        <Navbar />
+        <main className="flex-1">{children}</main>
+        <Footer />
+      </body>
+    </html>
+  );
+}
