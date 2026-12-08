@@ -39,6 +39,7 @@ import {
   Users,
   XCircle,
   Zap,
+  Disc3,
 } from "lucide-react";
 
 type GameMode =
@@ -1249,6 +1250,27 @@ export function PlayHub({
             </div>
           </div>
         </div>
+
+        {/* «Поле чудес» — separate interactive wheel mode */}
+        <Link
+          href="/wheel"
+          onClick={() => playClickSound()}
+          className="btn-tactile group relative flex items-center gap-4 overflow-hidden rounded-3xl border border-[#7a5512]/40 bg-[linear-gradient(120deg,#0f1d30,#1f3a5f_55%,#7a2e2e)] p-4 text-white shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] sm:p-5"
+        >
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-[#f5d27a] bg-[#0f1d30] text-[#f5d27a] shadow-lg transition-transform duration-700 group-hover:rotate-180">
+            <Disc3 className="h-7 w-7" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="inline-block rounded-full bg-[#f5d27a] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1c1408]">
+              Новый режим
+            </span>
+            <span className="mt-1 block font-display text-lg font-bold sm:text-xl">Поле чудес</span>
+            <span className="block text-[13px] leading-snug text-white/80">
+              Крутите барабан, называйте буквы и отгадывайте фамилии исторических личностей.
+            </span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-[#f5d27a] transition-transform group-hover:translate-x-1" />
+        </Link>
 
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-xl font-bold text-[var(--color-ink)]">

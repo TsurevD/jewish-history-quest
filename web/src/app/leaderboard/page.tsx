@@ -17,6 +17,7 @@ const MODE_TABS = [
   { id: "timeline", label: "Хронология" },
   { id: "who_among_them", label: "Кто из них?" },
   { id: "geo", label: "География" },
+  { id: "wheel", label: "Поле чудес" },
 ];
 
 export default async function LeaderboardPage({

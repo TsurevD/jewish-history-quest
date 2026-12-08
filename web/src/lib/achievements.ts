@@ -77,6 +77,7 @@ export const MODE_LABELS: Record<string, string> = {
   who_among_them: "Кто из них?",
   geo: "География открытий",
   pilot_quest: "Сюжетные квесты",
+  wheel: "Поле чудес",
 };
 
 const RANK_LADDER: Array<{ level: number; minXp: number; title: string; subtitle: string }> = [

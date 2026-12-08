@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Compass,
+  Disc3,
   Gamepad2,
   Map as MapIcon,
   Search,
@@ -46,6 +47,13 @@ const QUICK_ACTIONS = [
     sub: "Мини-истории с источниками K1–K5",
     href: "/play?mode=pilot_quest",
     icon: Sparkles,
+  },
+  {
+    id: "act-wheel",
+    label: "Поле чудес",
+    sub: "Крутите барабан и угадывайте фамилии по буквам",
+    href: "/wheel",
+    icon: Disc3,
   },
   {
     id: "act-map",

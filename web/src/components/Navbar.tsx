@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   BookOpen,
   Compass,
+  Disc3,
   Gamepad2,
   Home,
   Map as MapIcon,
@@ -27,6 +28,7 @@ const PRIMARY_NAV = [
   { href: "/personalities", label: "Личности", icon: Users },
   { href: "/map", label: "Карта", icon: MapIcon },
   { href: "/collection", label: "Коллекция", icon: Sparkles },
+  { href: "/wheel", label: "Поле чудес", icon: Disc3 },
   { href: "/quiz-night", label: "Quiz Night", icon: Trophy },
 ];
 
@@ -196,6 +198,7 @@ export function Navbar() {
                 {[
                   { href: "/", label: "Главная", icon: Home },
                   { href: "/play", label: "Играть", icon: Gamepad2 },
+                  { href: "/wheel", label: "Поле чудес", icon: Disc3 },
                   { href: "/explore", label: "Исследовать", icon: Compass },
                   { href: "/personalities", label: "Личности", icon: Users },
                   { href: "/map", label: "Карта мира", icon: MapIcon },

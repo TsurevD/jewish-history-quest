@@ -502,3 +502,159 @@ test("12. Achievements, Explorer Ranks, and QUIZ_NIGHT_02 pack verify cleanly", 
   assert.ok(snap2);
   assert.equal(snap2.currentQuestion?.answer, null);
 });
+
+test("13. «Поле чудес» hides the answer, draws spins on the server, and scores letters/sectors correctly", async () => {
+  const { createWheelGame, applyWheelAction, getWheelGame, maskAnswerInText } = await import(
+    "../src/lib/wheel-game"
+  );
+  const { WHEEL_SECTORS, WHEEL_LIVES_PER_ROUND, WHEEL_SOLVE_BONUS, WHEEL_DOUBLE_BASE } = await import(
+    "../src/lib/wheel-sectors"
+  );
+  const idx = (kind: string, value?: number) =>
+    WHEEL_SECTORS.findIndex((s) => s.kind === kind && (value === undefined || s.value === value));
+
+  const guestToken = `test-wheel-${Date.now()}`;
+  const started = createWheelGame({ userId: null, guestToken });
+  assert.equal(started.totalRounds, 3);
+  assert.equal(started.phase, "spin");
+
+  const stored = db.select().from(gameSessions).where(eq(gameSessions.id, started.sessionId)).get()!;
+  assert.equal(stored.mode, "wheel");
+  const truth = JSON.parse(stored.questionPayloadJson) as {
+    rounds: Array<{ answer: string; fullName: string; personId: string }>;
+  };
+
+  // Governance: only verified + published persons are used.
+  for (const r of truth.rounds) {
+    const p = db.select().from(persons).where(eq(persons.id, r.personId)).get()!;
+    assert.equal(p.verificationStatus, "Подтверждено");
+    assert.equal(p.publicationStatus, "published");
+    assert.match(r.answer, /^[А-Я]{5,11}$/);
+  }
+
+  // Anti-cheat: nothing secret in the client payload.
+  const leakCheck = JSON.stringify(started);
+  assert.ok(!leakCheck.includes(truth.rounds[0].personId));
+  assert.ok(!leakCheck.includes(truth.rounds[0].fullName));
+  assert.ok(started.round.board.every((c) => c === null));
+  assert.equal(started.round.reveal, null);
+  assert.ok(
+    !started.round.hint.achievement
+      .split(/\s+/)
+      .some((tok) => normalizeForTest(tok) === truth.rounds[0].answer)
+  );
+
+  // Ownership
+  assert.throws(
+    () => getWheelGame({ sessionId: started.sessionId, userId: null, guestToken: "intruder" }),
+    /SESSION_FORBIDDEN/
+  );
+  // Phase enforcement: cannot guess a letter before spinning
+  assert.throws(
+    () => applyWheelAction({ sessionId: started.sessionId, userId: null, guestToken, action: { type: "letter", letter: "А" } }),
+    /PHASE_MISMATCH/
+  );
+
+  const act = (action: Parameters<typeof applyWheelAction>[0]["action"], forceSectorIndex?: number) =>
+    applyWheelAction({ sessionId: started.sessionId, userId: null, guestToken, action, forceSectorIndex });
+
+  const answer0 = truth.rounds[0].answer;
+  const letters = [...new Set(answer0.split(""))];
+  const missing = "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ".split("").filter((l) => !answer0.includes(l));
+
+  // Points sector: 10 × occurrences
+  let res = act({ type: "spin" }, idx("points", 10));
+  assert.equal(res.state.phase, "letter");
+  const l1 = letters[0];
+  const count1 = answer0.split("").filter((c) => c === l1).length;
+  res = act({ type: "letter", letter: l1.toLowerCase() });
+  assert.equal(res.state.round.roundScore, 10 * count1);
+  assert.equal(res.state.round.board.filter((c) => c === l1).length, count1);
+  assert.equal(res.state.phase, "spin");
+
+  // Same letter twice is rejected
+  act({ type: "spin" }, idx("points", 25));
+  assert.throws(() => act({ type: "letter", letter: l1 }), /LETTER_ALREADY_USED/);
+  // Wrong letter costs a life
+  res = act({ type: "letter", letter: missing[0] });
+  assert.equal(res.state.round.lives, WHEEL_LIVES_PER_ROUND - 1);
+  assert.ok(res.state.round.wrongLetters.includes(missing[0]));
+
+  // Bankrupt wipes round score
+  res = act({ type: "spin" }, idx("bankrupt"));
+  assert.equal(res.state.round.roundScore, 0);
+  assert.equal(res.state.phase, "spin");
+
+  // Plus: open a chosen hidden position
+  res = act({ type: "spin" }, idx("plus"));
+  assert.equal(res.state.phase, "plus");
+  const hiddenPos = res.state.round.board.findIndex((c) => c === null);
+  res = act({ type: "open", position: hiddenPos });
+  assert.equal(res.state.round.board[hiddenPos], answer0[hiddenPos]);
+
+  // Zero costs a life; second wrong letter then ends the round (3 lives total)
+  if (res.state.phase === "spin") {
+    res = act({ type: "spin" }, idx("zero"));
+    assert.equal(res.state.round.lives, WHEEL_LIVES_PER_ROUND - 2);
+    act({ type: "spin" }, idx("points", 40));
+    res = act({ type: "letter", letter: missing[1] });
+    assert.equal(res.state.round.status, "lost");
+    assert.equal(res.state.phase, "round_over");
+    assert.equal(res.state.round.reveal?.answer, answer0);
+    assert.equal(res.state.totalScore, 0);
+    assert.equal(res.state.round.roundScore, 0);
+  }
+
+  // Next round
+  res = act({ type: "next" });
+  assert.equal(res.state.roundIndex, 1);
+  assert.equal(res.state.phase, "spin");
+  assert.equal(res.state.round.reveal, null);
+
+  // Double sector: (score + 20·n) × 2
+  const answer1 = truth.rounds[1].answer;
+  const l2 = answer1[0];
+  const n2 = answer1.split("").filter((c) => c === l2).length;
+  act({ type: "spin" }, idx("double"));
+  res = act({ type: "letter", letter: l2 });
+  const expectedAfterDouble = WHEEL_DOUBLE_BASE * n2 * 2;
+  if (res.state.round.status === "playing") {
+    assert.equal(res.state.round.roundScore, expectedAfterDouble);
+    // Whole word: bonus per hidden letter + solve bonus, card unlocked
+    const hidden = res.state.round.board.filter((c) => c === null).length;
+    res = act({ type: "word", word: ` ${answer1.toLowerCase()} ` });
+    assert.equal(res.state.round.status, "won");
+    assert.equal(res.state.round.solvedBy, "word");
+    assert.equal(res.state.round.roundScore, expectedAfterDouble + hidden * 20 + WHEEL_SOLVE_BONUS);
+    assert.equal(res.state.totalScore, res.state.round.roundScore);
+    const won = res.events.find((e) => e.type === "round_won");
+    assert.ok(won);
+  }
+  assert.equal(res.state.roundsWon, 1);
+
+  // Round 3: wrong word loses the round and completes the session
+  res = act({ type: "next" });
+  const scoreBefore = res.state.totalScore;
+  res = act({ type: "word", word: "НЕВЕРНОСЛОВО" });
+  assert.equal(res.state.round.status, "lost");
+  assert.equal(res.state.phase, "finished");
+  assert.equal(res.state.status, "completed");
+  assert.equal(res.state.totalScore, scoreBefore);
+  assert.throws(() => act({ type: "spin" }), /SESSION_NOT_ACTIVE/);
+
+  const final = db.select().from(gameSessions).where(eq(gameSessions.id, started.sessionId)).get()!;
+  assert.equal(final.status, "completed");
+  assert.equal(final.correctCount, 1);
+
+  const summary = getPlayerCabinetSummary({ guestToken });
+  const wheelStats = summary.modeStats.find((m) => m.mode === "wheel");
+  assert.equal(wheelStats?.gamesCompleted, 1);
+  assert.ok(summary.cardsCollected >= 1);
+
+  // Masking helper hides inflected surname forms
+  assert.equal(maskAnswerInText("Теория Эйнштейна и Эйнштейну", "ЭЙНШТЕЙН").includes("Эйнштейн"), false);
+});
+
+function normalizeForTest(s: string) {
+  return s.toUpperCase().replace(/Ё/g, "Е").replace(/[^А-Я]/g, "");
+}
