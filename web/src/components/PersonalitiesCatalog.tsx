@@ -26,7 +26,7 @@ interface PersonalitiesCatalogProps {
   };
 }
 
-type SortKey = "era_asc" | "era_desc" | "name_asc" | "difficulty_desc" | "rarity";
+type SortKey = "featured" | "era_asc" | "era_desc" | "name_asc" | "difficulty_desc" | "rarity";
 
 const selectCls =
   "h-11 w-full rounded-xl border border-[var(--color-border-warm)] bg-white px-3 text-sm font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-brass)] focus:border-[var(--color-brass)] focus:outline-none lg:h-10 lg:w-auto lg:text-xs";
@@ -74,7 +74,7 @@ export function PersonalitiesCatalog({
   const [difficulty, setDifficulty] = useState<string>("all");
   const [onlyPortraits, setOnlyPortraits] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [sort, setSort] = useState<SortKey>("era_asc");
+  const [sort, setSort] = useState<SortKey>("featured");
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -110,6 +110,12 @@ export function PersonalitiesCatalog({
 
     return [...list].sort((a, b) => {
       switch (sort) {
+        case "featured": {
+          const aHas = a.visual ? 0 : 1;
+          const bHas = b.visual ? 0 : 1;
+          if (aHas !== bHas) return aHas - bHas;
+          return a.eraSortYear - b.eraSortYear || a.fullName.localeCompare(b.fullName, "ru");
+        }
         case "era_desc":
           return b.eraSortYear - a.eraSortYear;
         case "name_asc":
@@ -192,6 +198,7 @@ export function PersonalitiesCatalog({
               ))}
             </SelectPill>
             <SelectPill value={sort} onChange={(v) => setSort(v as SortKey)} label="Сортировка">
+              <option value="featured">Сначала с портретом</option>
               <option value="era_asc">От древности</option>
               <option value="era_desc">От современности</option>
               <option value="name_asc">А → Я</option>
@@ -267,6 +274,7 @@ export function PersonalitiesCatalog({
               ))}
             </SelectPill>
             <SelectPill value={sort} onChange={(v) => setSort(v as SortKey)} label="Сортировка">
+              <option value="featured">Сначала с портретом</option>
               <option value="era_asc">От древности</option>
               <option value="era_desc">От современности</option>
               <option value="name_asc">А → Я</option>

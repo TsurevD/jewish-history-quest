@@ -8,9 +8,10 @@ interface PageHeaderProps {
   icon?: LucideIcon;
   actions?: ReactNode;
   stats?: Array<{ value: string | number; label: string }>;
+  backdropSrc?: string;
 }
 
-/** Consistent editorial header used across all inner pages. */
+/** Consistent editorial header used across all inner pages, with atmospheric archival artwork. */
 export function PageHeader({
   eyebrow,
   title,
@@ -18,11 +19,26 @@ export function PageHeader({
   icon: Icon,
   actions,
   stats,
+  backdropSrc = "/api/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
 }: PageHeaderProps) {
   return (
     <header className="relative overflow-hidden border-b border-[var(--color-border-warm)] bg-[var(--color-parchment)]">
+      {/* Subtle blended archival engraving / panorama on right edge */}
+      {backdropSrc && (
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[55%] opacity-[0.17] mix-blend-multiply sm:block [mask-image:radial-gradient(85%_110%_at_80%_45%,#000_20%,transparent_80%)]"
+          aria-hidden="true"
+        >
+          <img
+            src={backdropSrc}
+            alt=""
+            className="h-full w-full object-cover object-center"
+          />
+        </div>
+      )}
       <div className="bg-dot-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,#000,transparent)]" />
-      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[var(--color-brass)]/10 blur-3xl" />
+      <div className="aurora-glow pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-[var(--color-brass)]/18 blur-3xl" />
+      <div className="pointer-events-none absolute -left-24 bottom-0 h-56 w-56 rounded-full bg-amber-300/12 blur-3xl" />
 
       <div className="relative mx-auto flex max-w-7xl flex-col gap-4 px-4 pb-5 pt-5 sm:gap-6 sm:px-6 sm:pb-10 sm:pt-12 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-3xl">

@@ -98,13 +98,37 @@ interface PlayHubProps {
   initialCategory?: string;
 }
 
-const MODE_ACCENT: Record<GameMode, { color: string; tint: string }> = {
-  classic: { color: "#c08a2b", tint: "rgba(192,138,43,0.10)" },
-  detective: { color: "#4f6fd1", tint: "rgba(79,111,209,0.10)" },
-  pilot_quest: { color: "#9a5cc7", tint: "rgba(154,92,199,0.10)" },
-  timeline: { color: "#2f8f83", tint: "rgba(47,143,131,0.10)" },
-  who_among_them: { color: "#c9485f", tint: "rgba(201,72,95,0.10)" },
-  geo: { color: "#3d8bd6", tint: "rgba(61,139,214,0.10)" },
+const MODE_ACCENT: Record<GameMode, { color: string; tint: string; img: string }> = {
+  classic: {
+    color: "#c08a2b",
+    tint: "rgba(192,138,43,0.12)",
+    img: "/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp",
+  },
+  detective: {
+    color: "#4f6fd1",
+    tint: "rgba(79,111,209,0.12)",
+    img: "/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0003_tablet_768w.webp",
+  },
+  pilot_quest: {
+    color: "#9a5cc7",
+    tint: "rgba(154,92,199,0.12)",
+    img: "/api/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
+  },
+  timeline: {
+    color: "#2f8f83",
+    tint: "rgba(47,143,131,0.12)",
+    img: "/api/media/derived/webp/illustrations/JQV-ILL-0001_tablet_768w.webp",
+  },
+  who_among_them: {
+    color: "#c9485f",
+    tint: "rgba(201,72,95,0.12)",
+    img: "/api/media/derived/webp/environments/JQV-ENV-0003_tablet_768w.webp",
+  },
+  geo: {
+    color: "#3d8bd6",
+    tint: "rgba(61,139,214,0.12)",
+    img: "/api/media/derived/webp/maps/JQV-MAP-0001_tablet_768w.webp",
+  },
 };
 
 const MODES: Array<{
@@ -876,9 +900,15 @@ export function PlayHub({
         description="6 режимов — от быстрой викторины до исторических расследований. Ответы проверяются на сервере, каждая победа открывает карточку в коллекции."
       />
       <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8">
-      {/* Compact 1-click quick start */}
-      <div className="relative overflow-hidden rounded-3xl bg-[#0c1726] p-5 text-white sm:p-6">
-        <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(60%_120%_at_0%_0%,rgba(224,171,67,0.28),transparent_60%)]" />
+      {/* Compact 1-click quick start with atmospheric engraving */}
+      <div className="card-sheen relative overflow-hidden rounded-3xl bg-[#0c1726] p-5 text-white shadow-lg sm:p-6">
+        <img
+          src="/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity"
+        />
+        <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(60%_120%_at_0%_0%,rgba(224,171,67,0.32),rgba(12,23,38,0.85)_65%)]" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-300/25">
@@ -912,7 +942,7 @@ export function PlayHub({
         <span className="text-xs text-[var(--color-ink-muted)]">6 режимов</span>
       </div>
 
-      {/* 6 Mode Cards with distinct accents */}
+      {/* 6 Illustrated Mode Cards with distinct accents */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {MODES.map((m) => {
           const Icon = m.icon;
@@ -924,7 +954,7 @@ export function PlayHub({
               type="button"
               onClick={() => setSelectedMode(m.id)}
               aria-pressed={active}
-              className={`btn-tactile group relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-white p-5 text-left transition-shadow ${
+              className={`btn-tactile group relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-white text-left transition-shadow ${
                 active
                   ? "shadow-[var(--shadow-card-hover)]"
                   : "border-[var(--color-border-warm)] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]"
@@ -935,42 +965,48 @@ export function PlayHub({
                   : undefined
               }
             >
-              <div
-                className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full transition-opacity"
-                style={{ background: accent.tint, opacity: active ? 1 : 0.6 }}
-              />
-              <div className="relative">
-                <div className="flex items-center justify-between gap-2">
+              {/* Illustrated Mode Banner */}
+              <div className="card-sheen relative h-28 w-full overflow-hidden bg-[#101e33]">
+                <img
+                  src={accent.img}
+                  alt=""
+                  loading="lazy"
+                  className="img-zoom h-full w-full object-cover opacity-80"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0c1726]/85 via-[#0c1726]/30 to-transparent" />
+                <div className="absolute inset-x-4 top-3 flex items-center justify-between gap-2">
                   <span
-                    className="flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-sm"
+                    className="flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-md ring-1 ring-white/25 backdrop-blur-xs"
                     style={{ background: accent.color }}
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span
-                    className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-                    style={{ color: accent.color, background: accent.tint }}
-                  >
+                  <span className="rounded-full bg-white/92 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-ink)] shadow-xs backdrop-blur-md">
                     {m.tag}
                   </span>
                 </div>
-                <h3 className="mt-4 font-display text-lg font-bold text-[var(--color-ink)]">
-                  {m.title}
-                </h3>
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-ink-muted)]">
-                  {m.subtitle}
-                </p>
               </div>
-              <div className="relative mt-5 flex items-center justify-between">
-                <span className="text-[11px] font-medium text-[var(--color-ink-muted)]">{m.rounds}</span>
-                <span
-                  className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${
-                    active ? "text-white" : "border-[var(--color-border-warm)] text-transparent"
-                  }`}
-                  style={active ? { background: accent.color, borderColor: accent.color } : undefined}
-                >
-                  <CheckCircle2 className="h-4 w-4" />
-                </span>
+
+              <div className="flex flex-1 flex-col justify-between p-5 pt-4">
+                <div>
+                  <h3 className="font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                    {m.title}
+                  </h3>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-ink-muted)]">
+                    {m.subtitle}
+                  </p>
+                </div>
+                <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border-warm)]/50 pt-3">
+                  <span className="text-[11px] font-medium text-[var(--color-ink-muted)]">{m.rounds}</span>
+                  <span
+                    className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${
+                      active ? "text-white" : "border-[var(--color-border-warm)] text-transparent"
+                    }`}
+                    style={active ? { background: accent.color, borderColor: accent.color } : undefined}
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                  </span>
+                </div>
               </div>
             </button>
           );

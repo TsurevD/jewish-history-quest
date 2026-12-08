@@ -6,6 +6,7 @@ import {
   Clock,
   Compass,
   Gamepad2,
+  Landmark,
   Map as MapIcon,
   Search,
   ShieldCheck,
@@ -25,49 +26,95 @@ import { QuickQuizTeaser } from "@/components/QuickQuizTeaser";
 
 export const dynamic = "force-dynamic";
 
+const HISTORICAL_PANORAMAS = [
+  {
+    title: "Античная Александрия",
+    era: "Древний мир",
+    subtitle: "Философия, алхимия и великая библиотека Средиземноморья",
+    img: "/api/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
+    href: "/personalities?era=%D0%94%D1%80%D0%B5%D0%B2%D0%BD%D0%B8%D0%B9%20%D0%BC%D0%B8%D1%80",
+  },
+  {
+    title: "Золотой век Аль-Андалуса",
+    era: "Средние века",
+    subtitle: "Поэзия, астрономия и медицина Гранады, Кордовы и Толедо",
+    img: "/api/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
+    href: "/personalities?era=%D0%A1%D1%80%D0%B5%D0%B4%D0%BD%D0%B8%D0%B5%20%D0%B2%D0%B5%D0%BA%D0%B0",
+  },
+  {
+    title: "Амстердам и Венеция",
+    era: "Раннее Новое время",
+    subtitle: "Книгопечатание, морская навигация, оптика и музыка барокко",
+    img: "/api/media/derived/webp/environments/JQV-ENV-0009_tablet_768w.webp",
+    href: "/personalities?era=%D0%A0%D0%B0%D0%BD%D0%BD%D0%B5%D0%B5%20%D0%9D%D0%BE%D0%B2%D0%BE%D0%B5%20%D0%B2%D1%80%D0%B5%D0%BC%D1%8F",
+  },
+  {
+    title: "Лаборатории XX века",
+    era: "XX век",
+    subtitle: "Квантовая физика, биохимия, кинематограф и цифровая эра",
+    img: "/api/media/derived/webp/environments/JQV-ENV-0006_tablet_768w.webp",
+    href: "/personalities?era=XX%20%D0%B2%D0%B5%D0%BA",
+  },
+];
+
 export default function HomePage() {
   const all = getAllPublishedPersons();
   const facets = getCatalogFacets(all);
   const riddleCount = getPublishedRiddleCount();
   const featured = getFeaturedPersonOfDay(all);
 
-  const portraitHighlights = all.filter((p) => p.visual !== null).slice(0, 4);
+  const portraitHighlights = all.filter((p) => p.visual !== null).slice(0, 8);
+  const heroMiniPortraits = portraitHighlights
+    .filter((p) => p.id !== featured?.id)
+    .slice(0, 3);
 
   return (
     <div className="space-y-12 pb-8 sm:space-y-16">
-      {/* Modern Editorial Hero */}
-      <section className="relative overflow-hidden bg-[#0c1726] text-white">
+      {/* Cinematic Illustrated Hero */}
+      <section className="relative overflow-hidden bg-[#0a1524] text-white">
+        {/* Blended Historical Panorama Backdrop */}
         <div
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 opacity-[0.22] mix-blend-luminosity [mask-image:radial-gradient(95%_90%_at_70%_40%,#000_25%,transparent_85%)]"
+          aria-hidden="true"
+        >
+          <img
+            src="/api/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp"
+            alt=""
+            className="h-full w-full object-cover object-center"
+          />
+        </div>
+        <div
+          className="aurora-glow pointer-events-none absolute inset-0"
           style={{
             backgroundImage:
-              "radial-gradient(60% 70% at 12% 10%, rgba(224,171,67,0.22), transparent 60%), radial-gradient(50% 60% at 90% 90%, rgba(61,139,214,0.16), transparent 60%)",
+              "radial-gradient(55% 65% at 15% 15%, rgba(224,171,67,0.28), transparent 62%), radial-gradient(50% 60% at 88% 85%, rgba(61,139,214,0.22), transparent 60%)",
           }}
         />
-        <div className="pointer-events-none absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,#000_30%,transparent)]" />
-        <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pb-14 pt-10 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-14 lg:pb-20 lg:pt-16">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.32] [background-image:radial-gradient(rgba(255,255,255,0.09)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,#000_30%,transparent)]" />
+
+        <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pb-12 pt-8 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-14 lg:pb-20 lg:pt-16">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-400/10 px-3 py-1 text-[11px] font-medium text-amber-200 backdrop-blur-xs sm:text-xs">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-400/12 px-3.5 py-1 text-[11px] font-medium text-amber-200 shadow-[0_0_24px_-6px_rgba(224,171,67,0.5)] backdrop-blur-xs sm:text-xs">
               <ShieldCheck className="h-3.5 w-3.5 text-amber-300" />
-              <span>Верифицировано по критериям K1–K5</span>
+              <span>Верифицировано по критериям K1–K5 · Музейный архив</span>
             </div>
 
-            <h1 className="mt-5 font-display text-[2.1rem] font-bold leading-[1.08] sm:text-6xl">
+            <h1 className="mt-5 font-display text-[2.15rem] font-bold leading-[1.07] sm:text-6xl">
               Живая история открытий{" "}
               <span className="bg-gradient-to-r from-amber-200 via-amber-300 to-[#e0ab43] bg-clip-text text-transparent">
                 в формате квестов
               </span>
             </h1>
-            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-slate-300 sm:text-lg">
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-slate-200/90 sm:mt-5 sm:text-lg">
               Подтверждённые биографии от античной Александрии до XXI века — в 6 игровых
-              режимах, коллекции карточек и командных вечерах Quiz Night.
+              режимах, иллюстрированной коллекции карточек и командных вечерах Quiz Night.
             </p>
 
-            {/* Clear primary → secondary → tertiary hierarchy */}
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            {/* Primary → Secondary → Tertiary CTA hierarchy */}
+            <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-3 sm:mt-8">
               <Link
                 href="/play"
-                className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-brass)] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_30px_-8px_rgba(192,138,43,0.7)] hover:bg-[#d29a35]"
+                className="btn-tactile card-sheen inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#c08a2b] via-[#d49b35] to-[#b87e1b] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_32px_-6px_rgba(224,171,67,0.65)] ring-1 ring-amber-200/30 hover:brightness-105"
               >
                 <Gamepad2 className="h-4 w-4" />
                 Начать игру
@@ -75,14 +122,14 @@ export default function HomePage() {
               </Link>
               <Link
                 href="/personalities"
-                className="btn-tactile inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-3.5 text-sm font-semibold text-white ring-1 ring-white/20 backdrop-blur-xs hover:bg-white/15"
+                className="btn-tactile inline-flex items-center gap-2 rounded-full bg-white/12 px-5 py-3.5 text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur-md hover:bg-white/18"
               >
-                <Users className="h-4 w-4" />
+                <Users className="h-4 w-4 text-amber-200" />
                 Каталог личностей
               </Link>
               <Link
                 href="/quiz-night"
-                className="group inline-flex items-center gap-1.5 text-sm font-semibold text-amber-200/90 hover:text-amber-100"
+                className="group inline-flex min-h-[44px] items-center gap-1.5 px-1 text-sm font-semibold text-amber-200/95 hover:text-amber-100"
               >
                 <Trophy className="h-4 w-4" />
                 Quiz Night
@@ -90,35 +137,75 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {/* Airy inline metrics (no boxes) */}
-            <dl className="mt-10 grid max-w-xl grid-cols-4 divide-x divide-white/10 border-t border-white/10 pt-6">
-              {[
-                { val: facets.total, label: "досье" },
-                { val: riddleCount, label: "загадок" },
-                { val: "20", label: "квестов" },
-                { val: "6", label: "эпох" },
-              ].map((stat, i) => (
-                <div key={stat.label} className={i === 0 ? "pr-3" : "px-3 sm:px-4"}>
-                  <dt className="sr-only">{stat.label}</dt>
-                  <dd className="tabular-nums font-display text-2xl font-bold text-white sm:text-3xl">
-                    {stat.val}
-                  </dd>
-                  <div className="mt-0.5 text-[11px] uppercase tracking-wider text-slate-400 sm:text-xs">
-                    {stat.label}
+            {/* Avatar Strip + Metrics */}
+            <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-white/12 pt-6 sm:mt-10">
+              {heroMiniPortraits.length > 0 && (
+                <Link
+                  href="/personalities"
+                  className="group inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.06] py-1.5 pl-2 pr-4 backdrop-blur-md transition hover:border-amber-300/40 hover:bg-white/10"
+                >
+                  <div className="flex -space-x-2.5">
+                    {heroMiniPortraits.map((p) => (
+                      <img
+                        key={p.id}
+                        src={p.visual!.thumbSrc}
+                        alt={p.fullName}
+                        className="h-8 w-8 rounded-full border-2 border-[#0c1726] bg-[#ece4d3] object-cover"
+                      />
+                    ))}
                   </div>
-                </div>
-              ))}
-            </dl>
+                  <span className="text-xs font-medium text-amber-100 group-hover:text-white">
+                    +90 архивных портретов →
+                  </span>
+                </Link>
+              )}
+
+              <dl className="grid flex-1 grid-cols-4 divide-x divide-white/10 min-w-[260px]">
+                {[
+                  { val: facets.total, label: "досье" },
+                  { val: riddleCount, label: "загадок" },
+                  { val: "20", label: "квестов" },
+                  { val: "6", label: "эпох" },
+                ].map((stat, i) => (
+                  <div key={stat.label} className={i === 0 ? "pr-3" : "px-3"}>
+                    <dt className="sr-only">{stat.label}</dt>
+                    <dd className="tabular-nums font-display text-xl font-bold text-white sm:text-2xl">
+                      {stat.val}
+                    </dd>
+                    <div className="text-[10px] uppercase tracking-wider text-slate-300/80 sm:text-[11px]">
+                      {stat.label}
+                    </div>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
 
-          {/* Person of the Day — stacked card */}
+          {/* Person of the Day — Glowing Stacked Showcase Card */}
           {featured && (
             <div className="relative lg:col-span-5">
+              <div className="aurora-glow pointer-events-none absolute -inset-4 rounded-[36px] bg-gradient-to-tr from-amber-500/25 via-amber-300/10 to-sky-400/20 blur-2xl" />
               <div className="pointer-events-none absolute inset-0 hidden translate-x-4 translate-y-3 rotate-[4deg] rounded-[28px] bg-white/10 ring-1 ring-white/15 sm:block" />
-              <div className="pointer-events-none absolute inset-0 hidden -translate-x-2 translate-y-1.5 -rotate-[2deg] rounded-[28px] bg-[var(--color-brass)]/20 ring-1 ring-amber-300/20 sm:block" />
+              <div className="pointer-events-none absolute inset-0 hidden -translate-x-2 translate-y-1.5 -rotate-[2deg] rounded-[28px] bg-[var(--color-brass)]/25 ring-1 ring-amber-300/30 sm:block" />
+
+              {/* Floating Collectible Artifact Badge */}
+              <div className="float-gentle pointer-events-none absolute -right-2 -top-4 z-20 hidden items-center gap-2 rounded-2xl border border-amber-200/40 bg-[#102036]/90 px-3 py-2 text-xs text-amber-100 shadow-xl backdrop-blur-md sm:flex">
+                <img
+                  src="/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp"
+                  alt=""
+                  className="h-8 w-8 rounded-lg object-cover ring-1 ring-amber-300/40"
+                />
+                <div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                    Артефакт дня
+                  </div>
+                  <div className="font-semibold text-white">Коллекция открыта</div>
+                </div>
+              </div>
+
               <Link
                 href={`/personalities/${featured.id}`}
-                className="group relative block rounded-[28px] bg-white p-3 text-[var(--color-ink)] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.6)] transition-transform duration-300 [transition-timing-function:var(--ease-out-strong)] hover:-translate-y-1 sm:p-3.5"
+                className="foil-rare-ring group relative block rounded-[28px] bg-white p-3 text-[var(--color-ink)] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.7)] transition-transform duration-300 [transition-timing-function:var(--ease-out-strong)] hover:-translate-y-1.5 sm:p-3.5"
               >
                 <div className="relative">
                   <PersonVisual
@@ -129,7 +216,7 @@ export default function HomePage() {
                     visual={featured.visual}
                     size="card"
                   />
-                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-brass-dark)] shadow-sm backdrop-blur-md">
+                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--color-brass-dark)] shadow-sm backdrop-blur-md">
                     <Sparkles className="h-3 w-3" />
                     Личность дня
                   </span>
@@ -141,10 +228,10 @@ export default function HomePage() {
                     <span className="h-1 w-1 rounded-full bg-[var(--color-border-warm)]" />
                     <span className="tabular-nums">{featured.lifespan}</span>
                   </div>
-                  <h2 className="mt-1 font-display text-2xl font-bold leading-tight text-[var(--color-ink)]">
+                  <h2 className="mt-1 font-display text-2xl font-bold leading-tight text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
                     {featured.fullName}
                   </h2>
-                  <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
                     {featured.mainAchievement}
                   </p>
                   <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border-warm)]/70 pt-3">
@@ -168,8 +255,14 @@ export default function HomePage() {
           <QuickQuizTeaser />
         </div>
 
-        <aside className="card-surface rounded-3xl p-5 sm:p-6 lg:col-span-4">
-          <div className="flex items-center justify-between">
+        <aside className="card-surface relative overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-4">
+          <img
+            src="/api/media/derived/webp/maps/JQV-MAP-0001_tablet_768w.webp"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full object-cover opacity-[0.12] mix-blend-multiply [mask-image:linear-gradient(to_top,#000,transparent)]"
+          />
+          <div className="relative flex items-center justify-between">
             <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brass-dark)]">
               Путешествие по эпохам
             </div>
@@ -196,7 +289,7 @@ export default function HomePage() {
           </ol>
           <Link
             href="/map"
-            className="btn-tactile mt-4 flex items-center justify-center gap-2 rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 py-2.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+            className="btn-tactile relative mt-4 flex min-h-[42px] items-center justify-center gap-2 rounded-full border border-[var(--color-border-warm)] bg-white/90 py-2.5 text-xs font-semibold text-[var(--color-ink)] shadow-2xs hover:border-[var(--color-brass)]"
           >
             <MapIcon className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />
             Открыть на карте мира
@@ -204,7 +297,7 @@ export default function HomePage() {
         </aside>
       </section>
 
-      {/* Modern Bento Grid for Platform Modes & Sections */}
+      {/* Illustrated Bento Grid for Platform Modes & Sections */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -224,120 +317,250 @@ export default function HomePage() {
         </div>
 
         <div className="mt-6 grid gap-4 md:grid-cols-12">
-          {/* Featured Large Bento Card: Play Modes */}
+          {/* Featured Large Bento Card: Play Modes with Illustrated Artifact Header */}
           <Link
             href="/play"
-            className="card-surface card-interactive group flex flex-col justify-between rounded-3xl p-6 md:col-span-7"
+            className="card-surface card-interactive group flex flex-col justify-between overflow-hidden rounded-3xl md:col-span-7"
           >
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-ink)] text-amber-200">
+            <div className="card-sheen relative h-44 w-full overflow-hidden bg-[#101e33] sm:h-48">
+              <img
+                src="/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0002_tablet_768w.webp"
+                alt=""
+                loading="lazy"
+                className="img-zoom h-full w-full object-cover opacity-80"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0c1726]/85 via-[#0c1726]/40 to-transparent" />
+              {/* Floating Quiz Artifacts Trio */}
+              <div className="pointer-events-none absolute bottom-3 right-4 flex items-end gap-2.5">
+                <img
+                  src="/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0001_tablet_768w.webp"
+                  alt=""
+                  className="hidden h-20 w-20 -rotate-3 rounded-2xl border-2 border-white/30 object-cover shadow-lg sm:block"
+                />
+                <img
+                  src="/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp"
+                  alt=""
+                  className="h-24 w-24 rotate-3 rounded-2xl border-2 border-amber-300/60 object-cover shadow-xl"
+                />
+              </div>
+              <div className="absolute left-5 top-4 flex items-center gap-2.5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-200 ring-1 ring-amber-300/40 backdrop-blur-md">
                   <Gamepad2 className="h-5 w-5" />
                 </span>
-                <span className="rounded-full bg-[var(--color-brass-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-brass-dark)]">
+                <span className="rounded-full border border-amber-200/30 bg-black/45 px-3 py-1 text-xs font-semibold text-amber-200 backdrop-blur-md">
                   6 игровых режимов
                 </span>
               </div>
-              <h3 className="mt-4 font-display text-2xl font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
-                Игровая арена и 20 сюжетных квестов
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-                Классическая викторина, Исторический детектив с 3 уликами, хронологическая
-                «Машина времени», «Кто из них?», География открытий и документальные квесты.
-              </p>
             </div>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {[
-                { icon: Search, text: "Детектив (100/70/40 б.)" },
-                { icon: Clock, text: "Хронология" },
-                { icon: BookOpen, text: "20 сюжетных историй" },
-              ].map((chip) => {
-                const ChipIcon = chip.icon;
-                return (
-                  <span
-                    key={chip.text}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-parchment)] px-3 py-1 text-xs font-medium text-[var(--color-ink)]"
-                  >
-                    <ChipIcon className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />
-                    {chip.text}
-                  </span>
-                );
-              })}
+
+            <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+              <div>
+                <h3 className="font-display text-2xl font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                  Игровая арена и 20 сюжетных квестов
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                  Классическая викторина, Исторический детектив с 3 уликами, хронологическая
+                  «Машина времени», «Кто из них?», География открытий и документальные квесты.
+                </p>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {[
+                  { icon: Search, text: "Детектив (100/70/40 б.)" },
+                  { icon: Clock, text: "Хронология" },
+                  { icon: BookOpen, text: "20 сюжетных историй" },
+                ].map((chip) => {
+                  const ChipIcon = chip.icon;
+                  return (
+                    <span
+                      key={chip.text}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-parchment)] px-3 py-1 text-xs font-medium text-[var(--color-ink)]"
+                    >
+                      <ChipIcon className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />
+                      {chip.text}
+                    </span>
+                  );
+                })}
+              </div>
             </div>
           </Link>
 
-          {/* Featured Bento Card: Live Quiz Night */}
+          {/* Featured Bento Card: Live Quiz Night with Atmospheric Stage Art */}
           <Link
             href="/quiz-night"
-            className="group flex flex-col justify-between rounded-3xl border border-[#243B5E] bg-gradient-to-br from-[#132238] to-[#1D3557] p-6 text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5 md:col-span-5"
+            className="card-sheen group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#243B5E] bg-gradient-to-br from-[#101e33] to-[#1D3557] p-6 text-white shadow-md transition-transform duration-200 hover:-translate-y-1 md:col-span-5"
           >
-            <div>
+            <img
+              src="/api/media/derived/webp/environments/JQV-ENV-0007_tablet_768w.webp"
+              alt=""
+              loading="lazy"
+              className="img-zoom pointer-events-none absolute inset-0 h-full w-full object-cover opacity-28 mix-blend-luminosity"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0c1726] via-[#132238]/80 to-[#132238]/55" />
+
+            <div className="relative">
               <div className="flex items-center justify-between">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-200">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-200 ring-1 ring-amber-300/35 backdrop-blur-xs">
                   <Trophy className="h-5 w-5" />
                 </span>
-                <span className="rounded-full border border-amber-300/30 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">
+                <span className="rounded-full border border-amber-300/35 bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-200 backdrop-blur-xs">
                   Для компаний и клубов
                 </span>
               </div>
-              <h3 className="mt-4 font-display text-2xl font-bold text-white">
+              <h3 className="mt-5 font-display text-2xl font-bold text-white">
                 Командный Quiz Night
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-200/90">
+              <p className="mt-2.5 text-sm leading-relaxed text-slate-200/95">
                 Готовый 90-минутный сценарий из 7 раундов: пульт ведущего, экран проектора,
                 подключение команд со смартфонов по коду и финальные ставки.
               </p>
             </div>
-            <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-200">
-              Создать комнату или войти по коду <ArrowRight className="h-4 w-4" />
+            <div className="relative mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 group-hover:text-amber-200">
+              Создать комнату или войти по коду <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </div>
           </Link>
 
-          {/* Bottom Row: 3 Equal Bento Cards */}
+          {/* Bottom Row: 3 Illustrated Bento Cards */}
           <Link
             href="/map"
-            className="card-surface card-interactive group rounded-3xl p-5 md:col-span-4"
+            className="card-surface card-interactive group overflow-hidden rounded-3xl md:col-span-4"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
-              <MapIcon className="h-5 w-5" />
+            <div className="card-sheen relative h-36 w-full overflow-hidden bg-[#dfd4be]">
+              <img
+                src="/api/media/derived/webp/maps/JQV-MAP-0001_tablet_768w.webp"
+                alt=""
+                loading="lazy"
+                className="img-zoom h-full w-full object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
+              <span className="absolute bottom-2.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[var(--color-ink)] shadow-xs backdrop-blur-md">
+                <MapIcon className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />
+                126 городов · 3 маршрута
+              </span>
             </div>
-            <h3 className="mt-3.5 font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
-              Историческая карта мира
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:text-sm">
-              Интерактивные точки рождения и 3 кураторских маршрута от античности до современности.
-            </p>
+            <div className="p-5">
+              <h3 className="font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                Историческая карта мира
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:text-sm">
+                Интерактивный атлас с границами стран, зумом до отдельных городов и золотыми маршрутами.
+              </p>
+            </div>
           </Link>
 
           <Link
             href="/collection"
-            className="card-surface card-interactive group rounded-3xl p-5 md:col-span-4"
+            className="card-surface card-interactive group overflow-hidden rounded-3xl md:col-span-4"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
-              <Sparkles className="h-5 w-5" />
+            <div className="card-sheen relative flex h-36 w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#162740] via-[#1f3454] to-[#0f1d30]">
+              <div className="aurora-glow pointer-events-none absolute h-32 w-32 rounded-full bg-amber-400/25 blur-2xl" />
+              {/* Fanned 3 Collectible Character Cards */}
+              <div className="relative flex items-center justify-center pt-3">
+                <img
+                  src="/api/media/derived/webp/character_cards/JQV-CRD-0006_card_600x840.webp"
+                  alt=""
+                  loading="lazy"
+                  className="h-28 w-20 -translate-x-3 translate-y-1 -rotate-12 rounded-lg object-cover shadow-lg ring-1 ring-white/25 transition-transform duration-300 group-hover:-translate-x-5 group-hover:-rotate-15"
+                />
+                <img
+                  src="/api/media/derived/webp/character_cards/JQV-CRD-0005_card_600x840.webp"
+                  alt=""
+                  loading="lazy"
+                  className="z-10 h-30 w-22 -translate-y-1 rounded-lg object-cover shadow-2xl ring-2 ring-amber-300/70 transition-transform duration-300 group-hover:-translate-y-2.5"
+                />
+                <img
+                  src="/api/media/derived/webp/character_cards/JQV-CRD-0008_card_600x840.webp"
+                  alt=""
+                  loading="lazy"
+                  className="h-28 w-20 translate-x-3 translate-y-1 rotate-12 rounded-lg object-cover shadow-lg ring-1 ring-white/25 transition-transform duration-300 group-hover:translate-x-5 group-hover:rotate-15"
+                />
+              </div>
             </div>
-            <h3 className="mt-3.5 font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
-              Альбом коллекционных карт
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:text-sm">
-              4 уровня редкости вплоть до «Архивной редкости» — открываются за точные ответы в играх.
-            </p>
+            <div className="p-5">
+              <h3 className="font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                Альбом коллекционных карт
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:text-sm">
+                Иллюстрированные карты 4 уровней редкости вплоть до «Архивной редкости» за победы в квестах.
+              </p>
+            </div>
           </Link>
 
           <Link
             href="/explore"
-            className="card-surface card-interactive group rounded-3xl p-5 md:col-span-4"
+            className="card-surface card-interactive group overflow-hidden rounded-3xl md:col-span-4"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
-              <Compass className="h-5 w-5" />
+            <div className="card-sheen relative h-36 w-full overflow-hidden bg-[#221a13]">
+              <img
+                src="/api/media/derived/webp/illustrations/JQV-ILL-0004_tablet_768w.webp"
+                alt=""
+                loading="lazy"
+                className="img-zoom h-full w-full object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+              <span className="absolute bottom-2.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-[var(--color-ink)] shadow-xs backdrop-blur-md">
+                <Compass className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />
+                6 эпох · 8 сфер вклада
+              </span>
             </div>
-            <h3 className="mt-3.5 font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
-              Навигатор по 8 дисциплинам
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:text-sm">
-              Наука, медицина, философия, культура, кино и неожиданные исторические открытия.
-            </p>
+            <div className="p-5">
+              <h3 className="font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                Навигатор по 8 дисциплинам
+              </h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:text-sm">
+                Наука, медицина, философия, культура, кино и неожиданные исторические открытия.
+              </p>
+            </div>
           </Link>
+        </div>
+      </section>
+
+      {/* Historical Panoramas Strip (Atmospheric Environments) */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
+              <Landmark className="h-3.5 w-3.5" />
+              Атмосфера эпох
+            </div>
+            <h2 className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
+              Исторические панорамы и центры мысли
+            </h2>
+          </div>
+          <Link
+            href="/explore"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-brass-dark)] hover:underline"
+          >
+            Все 6 эпох <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {HISTORICAL_PANORAMAS.map((item) => (
+            <Link
+              key={item.title}
+              href={item.href}
+              className="card-sheen group relative flex h-60 flex-col justify-end overflow-hidden rounded-3xl bg-[#0e1b2e] p-5 text-white shadow-md transition-transform duration-300 [transition-timing-function:var(--ease-out-strong)] hover:-translate-y-1"
+            >
+              <img
+                src={item.img}
+                alt={item.title}
+                loading="lazy"
+                className="img-zoom pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#091220] via-[#0c1726]/55 to-transparent" />
+              <div className="relative">
+                <span className="inline-block rounded-full border border-amber-300/35 bg-black/45 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-200 backdrop-blur-xs">
+                  {item.era}
+                </span>
+                <h3 className="mt-2 font-display text-lg font-bold leading-snug text-white group-hover:text-amber-200">
+                  {item.title}
+                </h3>
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-200/90">
+                  {item.subtitle}
+                </p>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -349,7 +572,7 @@ export default function HomePage() {
               <div className="text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
                 Подлинные музейные материалы
               </div>
-              <h2 className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)]">
+              <h2 className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
                 Архивная галерея портретов
               </h2>
             </div>
@@ -366,6 +589,7 @@ export default function HomePage() {
               <Link
                 key={p.id}
                 href={`/personalities/${p.id}`}
+                prefetch={false}
                 className="card-surface card-interactive group flex flex-col rounded-2xl p-3.5"
               >
                 <PersonVisual
@@ -377,7 +601,7 @@ export default function HomePage() {
                   size="card"
                 />
                 <div className="mt-3 text-xs text-[var(--color-ink-muted)]">
-                  {p.era} · {p.lifespan}
+                  <span className="font-semibold text-[var(--color-brass-dark)]">{p.era}</span> · {p.lifespan}
                 </div>
                 <div className="mt-0.5 font-display text-base font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
                   {p.fullName}

@@ -123,10 +123,74 @@ p {
 
 @media (hover: hover) and (pointer: fine) {
   .card-interactive:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     border-color: var(--color-brass);
     box-shadow: var(--shadow-card-hover);
   }
+}
+
+/* GPU-accelerated diagonal sheen sweep across cards & portraits on hover */
+.card-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.card-sheen::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    115deg,
+    transparent 36%,
+    rgba(255, 255, 255, 0.32) 48%,
+    rgba(253, 230, 138, 0.24) 52%,
+    transparent 64%
+  );
+  transform: translateX(-120%) rotate(4deg);
+  transition: transform 650ms var(--ease-out-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .card-sheen::after,
+  .card-sheen:hover::after {
+    transform: translateX(120%) rotate(4deg);
+  }
+}
+
+/* Foil aura for Epic & Archival Rarity cards */
+.foil-rare-ring {
+  box-shadow:
+    0 0 0 1px rgba(224, 171, 67, 0.45),
+    0 12px 30px -12px rgba(192, 138, 43, 0.35);
+}
+
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.float-gentle {
+  animation: floatGentle 5.5s ease-in-out infinite;
+}
+
+@keyframes pulseAura {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+
+.aurora-glow {
+  animation: pulseAura 7s ease-in-out infinite;
 }
 
 /* Subtle entrance transition without scale(0) */
@@ -167,7 +231,10 @@ p {
   .btn-tactile,
   .card-surface,
   .card-interactive,
-  .animate-enter {
+  .animate-enter,
+  .float-gentle,
+  .aurora-glow,
+  .card-sheen::after {
     animation: none !important;
     transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease !important;
     transform: none !important;

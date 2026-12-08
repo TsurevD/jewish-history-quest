@@ -29,6 +29,15 @@ const ERA_ACCENT: Record<string, string> = {
   "XXI век": "#3d8bd6",
 };
 
+const ERA_ARTWORK: Record<string, string> = {
+  "Древний мир": "/api/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
+  "Средние века": "/api/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
+  "Раннее Новое время": "/api/media/derived/webp/environments/JQV-ENV-0009_tablet_768w.webp",
+  "XIX век": "/api/media/derived/webp/environments/JQV-ENV-0005_tablet_768w.webp",
+  "XX век": "/api/media/derived/webp/environments/JQV-ENV-0006_tablet_768w.webp",
+  "XXI век": "/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0004_tablet_768w.webp",
+};
+
 export default function ExplorePage() {
   const all = getAllPublishedPersons();
   const facets = getCatalogFacets(all);
@@ -68,34 +77,47 @@ export default function ExplorePage() {
           </h2>
         </div>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {ERA_ORDER.map((era, idx) => {
             const count = facets.byEra[era] ?? 0;
+            const accent = ERA_ACCENT[era] ?? "#c08a2b";
             return (
               <Link
                 key={era}
                 href={`/personalities?era=${encodeURIComponent(era)}`}
-                style={{ borderTop: `4px solid ${ERA_ACCENT[era] ?? "#c08a2b"}`, backgroundImage: `radial-gradient(90% 60% at 100% 0%, ${ERA_ACCENT[era] ?? "#c08a2b"}14, transparent 60%)` }}
-                className="group relative flex flex-col justify-between rounded-2xl border border-[var(--color-border-warm)] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--color-brass)] hover:shadow-md"
+                className="card-surface card-interactive group relative flex flex-col justify-between overflow-hidden rounded-3xl"
               >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-[var(--color-brass-dark)]">
+                <div className="card-sheen relative h-36 w-full overflow-hidden bg-[#101e33]">
+                  <img
+                    src={ERA_ARTWORK[era]}
+                    alt={era}
+                    loading="lazy"
+                    className="img-zoom h-full w-full object-cover opacity-85"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b1524]/85 via-[#0b1524]/25 to-transparent" />
+                  <div className="absolute inset-x-4 top-3.5 flex items-center justify-between">
+                    <span
+                      className="rounded-full px-2.5 py-0.5 font-mono text-xs font-bold text-white shadow-xs backdrop-blur-md"
+                      style={{ backgroundColor: `${accent}dd` }}
+                    >
                       0{idx + 1}
                     </span>
-                    <span className="rounded-full bg-[var(--color-parchment)] px-2.5 py-0.5 text-xs font-semibold text-[var(--color-ink)]">
+                    <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-[var(--color-ink)] shadow-xs backdrop-blur-md">
                       {count} личностей
                     </span>
                   </div>
-                  <h3 className="mt-2 font-display text-xl font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                  <h3 className="absolute bottom-3 left-4 right-4 font-display text-xl font-bold text-white drop-shadow-xs">
                     {era}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <p className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
                     {ERA_DESCRIPTIONS[era]}
                   </p>
-                </div>
-                <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-brass-dark)]">
-                  Смотреть эпоху <ArrowRight className="h-3.5 w-3.5" />
+                  <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-brass-dark)]">
+                    Смотреть эпоху <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </div>
                 </div>
               </Link>
             );
