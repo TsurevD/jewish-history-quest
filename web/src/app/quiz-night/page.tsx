@@ -27,6 +27,7 @@ export default function QuizNightPage() {
         eyebrow="Командный формат"
         title="Quiz Night"
         description="90-минутный исторический вечер для общины, университета или офиса: пульт ведущего, экран проектора и ответы команд со смартфонов."
+        backdropSrc="/api/media/derived/webp/environments/JQV-ENV-0007_tablet_768w.webp"
         stats={[
           { value: 7, label: "раундов" },
           { value: "90", label: "минут" },

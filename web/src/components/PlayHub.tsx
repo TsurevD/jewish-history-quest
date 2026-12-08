@@ -275,6 +275,9 @@ export function PlayHub({
       setRevealedHints(0);
       setTimelineOrder(data.currentQuestion?.timelineItems ?? []);
       setQuestionStartTs(Date.now());
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ошибка запуска");
     } finally {
@@ -367,6 +370,9 @@ export function PlayHub({
     } else {
       setQuestion(null);
       setFeedback(null);
+    }
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [feedback]);
 

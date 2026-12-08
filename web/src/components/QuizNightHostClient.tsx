@@ -80,6 +80,7 @@ export function QuizNightHostClient({ code }: { code: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [remainingSec, setRemainingSec] = useState<number>(0);
 
   const fetchSnapshot = useCallback(async () => {
@@ -145,6 +146,55 @@ export function QuizNightHostClient({ code }: { code: string }) {
     }
   };
 
+  const copyInviteLink = async () => {
+    try {
+      const url = `${window.location.origin}/quiz-night/play/${code}`;
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // ignore clipboard restrictions
+    }
+  };
+
+  // Host keyboard shortcuts (Space = timer, Arrows = prev/next question, R = reveal answer)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!data?.isHost || busy) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        sendAction({ action: "next_question" });
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        sendAction({ action: "prev_question" });
+      } else if (e.key.toLowerCase() === "r") {
+        e.preventDefault();
+        sendAction({ action: "toggle_reveal" });
+      } else if (e.key === " ") {
+        e.preventDefault();
+        if (data.timerEndsAt) {
+          sendAction({ action: "stop_timer" });
+        } else {
+          sendAction({
+            action: "start_timer",
+            seconds: data.currentRound?.timerSeconds ?? 45,
+          });
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  const statusLabel =
+    data?.status === "live"
+      ? "В эфире LIVE"
+      : data?.status === "finished"
+        ? "Завершена"
+        : "Ожидание команд";
+
   if (!data) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-12 text-center text-sm text-[var(--color-ink-muted)]">
@@ -194,22 +244,33 @@ export function QuizNightHostClient({ code }: { code: string }) {
           <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-amber-300">
             <span>Пульт ведущего Quiz Night</span>
             <span>·</span>
-            <span className="rounded-full bg-white/15 px-2 py-0.5 text-white">
-              Статус: {data.status}
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-white">
+              {statusLabel}
             </span>
           </div>
           <h1 className="mt-1 font-display text-2xl font-bold">{data.title}</h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={copyCode}
-            className="inline-flex items-center gap-2 rounded-xl border border-amber-300/40 bg-amber-400/15 px-4 py-2 font-mono text-base font-bold tracking-widest text-amber-200 hover:bg-amber-400/25"
+            className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-amber-300/40 bg-amber-400/15 px-3.5 py-2 font-mono text-base font-bold tracking-widest text-amber-200 hover:bg-amber-400/25"
+            title="Скопировать код комнаты"
           >
             <span>{data.code}</span>
             <Copy className="h-4 w-4" />
-            {copied && <span className="font-sans text-xs font-normal">Скопировано</span>}
+            {copied && <span className="font-sans text-xs font-normal">Код скопирован</span>}
+          </button>
+
+          <button
+            type="button"
+            onClick={copyInviteLink}
+            className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20"
+            title="Скопировать прямую ссылку для входа команд с телефона"
+          >
+            <Users className="h-4 w-4 text-amber-300" />
+            {copiedLink ? "Ссылка скопирована!" : "Ссылка командам"}
           </button>
 
           <Link
@@ -440,9 +501,27 @@ export function QuizNightHostClient({ code }: { code: string }) {
 
           {/* Incoming Team Submissions Queue */}
           <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-6 shadow-sm">
-            <h2 className="font-display text-lg font-bold text-[var(--color-ink)]">
-              Ответы команд на текущий вопрос ({data.submissions?.length ?? 0})
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-bold text-[var(--color-ink)]">
+                  Ответы команд ({data.submissions?.length ?? 0} из {data.teams.length})
+                </h2>
+                <p className="text-[11px] text-[var(--color-ink-muted)]">
+                  Горячие клавиши: Пробел — таймер · ← / → — вопрос · R — ответ на проекторе
+                </p>
+              </div>
+              {data.submissions && data.submissions.length > 0 && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => sendAction({ action: "auto_grade_current" })}
+                  className="btn-tactile inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-brass)] px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  Автопроверка всех
+                </button>
+              )}
+            </div>
             {!data.submissions || data.submissions.length === 0 ? (
               <p className="mt-2 text-xs text-[var(--color-ink-muted)]">
                 Команды ещё не отправили ответы на этот вопрос. Код для входа:{" "}

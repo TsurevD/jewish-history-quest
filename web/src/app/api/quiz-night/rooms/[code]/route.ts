@@ -77,11 +77,23 @@ const patchSchema = z.discriminatedUnion("action", [
     isCorrect: z.boolean(),
   }),
   z.object({
+    action: z.literal("auto_grade_current"),
+  }),
+  z.object({
     action: z.literal("adjust_team_score"),
     teamId: z.string().min(1),
     delta: z.number().int().min(-50).max(50),
   }),
 ]);
+
+function normalizeQuizAnswer(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[«»"„“'().,!?;:—–-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 export async function PATCH(
   request: Request,
@@ -300,6 +312,57 @@ export async function PATCH(
           .set({ score: Math.max(0, team.score + delta) })
           .where(eq(quizNightTeams.id, team.id))
           .run();
+      }
+    }
+  } else if (act.action === "auto_grade_current") {
+    const curRound = pack.rounds[room.currentRoundIndex];
+    const curQ = curRound?.questions[room.currentQuestionIndex];
+    if (curRound && curQ) {
+      const targetFull = normalizeQuizAnswer(curQ.answer);
+      const targetBase = normalizeQuizAnswer(curQ.answer.replace(/\([^)]*\)/g, ""));
+      const subs = db
+        .select()
+        .from(quizNightSubmissions)
+        .where(eq(quizNightSubmissions.roomCode, upper))
+        .all()
+        .filter((s) => s.questionId === curQ.id);
+
+      const basePts = curRound.points_per_question ?? 1;
+      for (const sub of subs) {
+        const ans = normalizeQuizAnswer(sub.answerText);
+        const isCorrect =
+          ans.length >= 2 &&
+          (ans === targetFull ||
+            ans === targetBase ||
+            (targetBase.length >= 4 && ans.includes(targetBase)) ||
+            (ans.length >= 4 && targetFull.includes(ans)));
+        const newPoints = isCorrect
+          ? curRound.supports_bet_x2 && sub.betPoints > 0
+            ? basePts + sub.betPoints
+            : basePts
+          : curRound.supports_bet_x2 && sub.betPoints > 0
+            ? -sub.betPoints
+            : 0;
+        const delta = newPoints - sub.pointsAwarded;
+
+        db.update(quizNightSubmissions)
+          .set({ isCorrect, pointsAwarded: newPoints })
+          .where(eq(quizNightSubmissions.id, sub.id))
+          .run();
+
+        if (delta !== 0) {
+          const team = db
+            .select()
+            .from(quizNightTeams)
+            .where(eq(quizNightTeams.id, sub.teamId))
+            .get();
+          if (team) {
+            db.update(quizNightTeams)
+              .set({ score: Math.max(0, team.score + delta) })
+              .where(eq(quizNightTeams.id, team.id))
+              .run();
+          }
+        }
       }
     }
   } else if (act.action === "adjust_team_score") {
