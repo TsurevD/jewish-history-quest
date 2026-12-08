@@ -85,13 +85,16 @@ export function Navbar() {
               <div className="whitespace-nowrap font-display text-base font-bold tracking-tight text-[var(--color-ink)]">
                 Jewish History Quest
               </div>
-              <div className="hidden whitespace-nowrap text-[10px] font-semibold uppercase tracking-widest text-[var(--color-ink-muted)] sm:block xl:hidden 2xl:block">
+              <div className="hidden whitespace-nowrap text-[10px] font-semibold uppercase tracking-widest text-[var(--color-ink-muted)] sm:block xl:hidden">
                 Архив JCWC · Интерактивные квесты
               </div>
             </div>
           </Link>
 
-          {/* Desktop Navigation Pill Strip */}
+          {/* Desktop Navigation Pill Strip.
+              The header row is capped at max-w-7xl (1232px content) at every
+              desktop width, so labels stay text-xs at 2xl too — with 7 items,
+              larger 2xl sizing pushed the right-hand actions off-screen. */}
           <nav
             className="hidden items-center gap-0.5 rounded-full border border-[var(--color-border-warm)] bg-white/90 p-1 shadow-2xs xl:flex"
             aria-label="Основная навигация"
@@ -102,7 +105,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`btn-tactile whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium 2xl:px-3.5 2xl:text-sm ${
+                  className={`btn-tactile whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium ${
                     active
                       ? "bg-[var(--color-ink)] text-white shadow-2xs"
                       : "text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment)] hover:text-[var(--color-ink)]"
@@ -147,7 +150,7 @@ export function Navbar() {
 
             <Link
               href="/profile"
-              className={`btn-tactile hidden h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold lg:inline-flex 2xl:px-3 ${
+              className={`btn-tactile hidden h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold lg:inline-flex ${
                 isActive("/profile")
                   ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
                   : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] hover:border-[var(--color-brass)]"
@@ -156,7 +159,6 @@ export function Navbar() {
               aria-label="Профиль игрока"
             >
               <User className="h-3.5 w-3.5" />
-              <span className="hidden 2xl:inline">Профиль</span>
             </Link>
 
             <Link

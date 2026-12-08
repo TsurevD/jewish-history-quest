@@ -398,6 +398,19 @@ export function WheelOfFortuneGame() {
     [applyRotation]
   );
 
+  // On the single-column (< lg) layout the drum and the board/keyboard do not
+  // fit on one phone screen, so bring the relevant part into view.
+  const scrollToOnMobile = useCallback((id: string, block: ScrollLogicalPosition) => {
+    if (typeof window === "undefined" || window.matchMedia("(min-width: 1024px)").matches) return;
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const inView = block === "start" ? r.top >= 56 && r.top <= window.innerHeight * 0.45 : r.top >= 56 && r.bottom <= window.innerHeight;
+      if (!inView) el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block });
+    });
+  }, []);
+
   const spin = useCallback(async () => {
     if (!state || state.phase !== "spin" || busy || spinning) return;
     setSpinning(true);
@@ -419,8 +432,11 @@ export function WheelOfFortuneGame() {
       setSpinning(false);
       setState(result.state);
       presentEvents(prev, result.state, result.events);
+      if (result.state.phase === "letter" || result.state.phase === "plus") {
+        scrollToOnMobile("wheel-board-column", "start");
+      }
     });
-  }, [state, busy, spinning, sendAction, animateTo, presentEvents]);
+  }, [state, busy, spinning, sendAction, animateTo, presentEvents, scrollToOnMobile]);
 
   const guessLetter = useCallback(
     async (letter: string) => {
@@ -685,7 +701,7 @@ export function WheelOfFortuneGame() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         {/* Wheel column */}
         <div className="flex flex-col items-center">
-          <div className="relative w-full max-w-[380px] select-none touch-none">
+          <div id="wheel-drum" className="relative w-full max-w-[380px] scroll-mt-20 select-none touch-none">
             <WheelSvg
               ref={wheelRef}
               rotation={rotation}
@@ -723,7 +739,7 @@ export function WheelOfFortuneGame() {
         </div>
 
         {/* Board column */}
-        <div className="min-w-0">
+        <div id="wheel-board-column" className="min-w-0 scroll-mt-20">
           {message && (
             <div
               role="status"
@@ -859,6 +875,24 @@ export function WheelOfFortuneGame() {
             </div>
           ) : (
             <>
+              {/* Phone shortcut: the drum is above the fold here, so offer a spin
+                  button that scrolls back up to it and starts the spin. */}
+              {state.phase === "spin" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    document
+                      .getElementById("wheel-drum")
+                      ?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+                    void spin();
+                  }}
+                  disabled={!canSpin}
+                  aria-label="Вернуться к барабану и раскрутить"
+                  className="btn-tactile mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--color-ink)] px-5 py-3 font-semibold text-white hover:bg-[var(--color-brass-dark)] disabled:opacity-60 lg:hidden"
+                >
+                  <RotateCcw className="h-4 w-4" /> Крутить ↑
+                </button>
+              )}
               {/* Letter keyboard */}
               <div className="mt-4">
                 <div className="mb-2 flex items-center justify-between text-xs text-[var(--color-ink-muted)]">
