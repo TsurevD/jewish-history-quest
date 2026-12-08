@@ -24,7 +24,7 @@ export function PageHeader({
       <div className="bg-dot-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,#000,transparent)]" />
       <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[var(--color-brass)]/10 blur-3xl" />
 
-      <div className="relative mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-8 pt-8 sm:px-6 sm:pb-10 sm:pt-12 lg:flex-row lg:items-end lg:justify-between">
+      <div className="relative mx-auto flex max-w-7xl flex-col gap-4 px-4 pb-5 pt-5 sm:gap-6 sm:px-6 sm:pb-10 sm:pt-12 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brass-dark)]">
             {Icon && (
@@ -34,24 +34,24 @@ export function PageHeader({
             )}
             {eyebrow}
           </div>
-          <h1 className="mt-3 font-display text-3xl font-bold leading-[1.1] text-[var(--color-ink)] sm:text-[2.75rem]">
+          <h1 className="mt-2 font-display text-[1.75rem] font-bold leading-[1.12] text-[var(--color-ink)] sm:mt-3 sm:text-[2.75rem]">
             {title}
           </h1>
           {description && (
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--color-ink-muted)] sm:text-base">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--color-ink-muted)] sm:mt-3 sm:text-base">
               {description}
             </p>
           )}
         </div>
 
         {(stats || actions) && (
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-wrap items-end gap-2 sm:gap-3">
             {stats?.map((s) => (
               <div
                 key={s.label}
-                className="min-w-[96px] rounded-2xl border border-[var(--color-border-warm)] bg-white/80 px-4 py-2.5 shadow-[var(--shadow-card)] backdrop-blur-sm"
+                className="min-w-[88px] flex-1 rounded-2xl border border-[var(--color-border-warm)] bg-white/85 px-3 py-2 shadow-[var(--shadow-card)] backdrop-blur-sm sm:min-w-[96px] sm:flex-initial sm:px-4 sm:py-2.5"
               >
-                <div className="tabular-nums font-display text-2xl font-bold text-[var(--color-ink)]">
+                <div className="tabular-nums font-display text-xl font-bold text-[var(--color-ink)] sm:text-2xl">
                   {s.value}
                 </div>
                 <div className="text-[11px] font-medium text-[var(--color-ink-muted)]">

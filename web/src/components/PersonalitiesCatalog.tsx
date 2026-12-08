@@ -29,7 +29,7 @@ interface PersonalitiesCatalogProps {
 type SortKey = "era_asc" | "era_desc" | "name_asc" | "difficulty_desc" | "rarity";
 
 const selectCls =
-  "h-10 rounded-full py-0 border border-[var(--color-border-warm)] bg-white pl-3.5 pr-3 text-xs font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-brass)] focus:border-[var(--color-brass)] focus:outline-none";
+  "h-11 w-full rounded-xl border border-[var(--color-border-warm)] bg-white px-3 text-sm font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-brass)] focus:border-[var(--color-brass)] focus:outline-none lg:h-10 lg:w-auto lg:text-xs";
 
 function SelectPill({
   value,
@@ -156,8 +156,8 @@ export function PersonalitiesCatalog({
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Поиск по имени, городу, открытию…"
-              className="h-10 w-full rounded-full border border-[var(--color-border-warm)] bg-white pl-10 pr-9 text-sm text-[var(--color-ink)] shadow-[var(--shadow-card)] placeholder:text-[var(--color-ink-muted)] focus:border-[var(--color-brass)] focus:outline-none"
+              placeholder="Поиск по имени, городу…"
+              className="h-11 w-full rounded-full border border-[var(--color-border-warm)] bg-white pl-10 pr-9 text-sm text-[var(--color-ink)] shadow-[var(--shadow-card)] placeholder:text-[var(--color-ink-muted)] focus:border-[var(--color-brass)] focus:outline-none sm:h-10"
             />
             {q && (
               <button
@@ -286,7 +286,7 @@ export function PersonalitiesCatalog({
                   key={value}
                   type="button"
                   onClick={() => setEra(active && value !== "all" ? "all" : value)}
-                  className={`btn-tactile inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ${
+                  className={`btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium sm:min-h-0 ${
                     active
                       ? "bg-[var(--color-ink)] text-white shadow-sm"
                       : "text-[var(--color-ink-muted)] hover:bg-white hover:text-[var(--color-ink)]"

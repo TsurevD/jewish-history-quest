@@ -1,9 +1,7 @@
 import { asc, eq } from "drizzle-orm";
-import { Gamepad2 } from "lucide-react";
 import { db, quests } from "@/db";
 import { CATEGORY_LIST, ERA_ORDER } from "@/lib/persons-repo";
 import { PlayHub } from "@/components/PlayHub";
-import { PageHeader } from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -46,22 +44,12 @@ export default async function PlayPage({
       : "classic";
 
   return (
-    <>
-      <PageHeader
-        icon={Gamepad2}
-        eyebrow="Игровая арена"
-        title="Выберите, как играть"
-        description="6 режимов — от быстрой викторины до исторических расследований. Ответы проверяются на сервере, каждая победа открывает карточку в коллекции."
-      />
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <PlayHub
-          eras={ERA_ORDER}
-          categories={CATEGORY_LIST}
-          pilotQuests={pilotQuests}
-          initialMode={initialMode}
-          initialCategory={params.category}
-        />
-      </div>
-    </>
+    <PlayHub
+      eras={ERA_ORDER}
+      categories={CATEGORY_LIST}
+      pilotQuests={pilotQuests}
+      initialMode={initialMode}
+      initialCategory={params.category}
+    />
   );
 }

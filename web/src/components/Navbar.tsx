@@ -31,8 +31,8 @@ const PRIMARY_NAV = [
 
 const MOBILE_BOTTOM_NAV = [
   { href: "/", label: "Главная", icon: Home },
-  { href: "/play", label: "Играть", icon: Gamepad2, highlight: true },
   { href: "/personalities", label: "Личности", icon: Users },
+  { href: "/play", label: "Играть", icon: Gamepad2, highlight: true },
   { href: "/map", label: "Карта", icon: MapIcon },
   { href: "/quiz-night", label: "Quiz Night", icon: Trophy },
 ];
@@ -116,10 +116,10 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="btn-tactile inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-border-warm)] bg-white px-3 text-xs font-medium text-[var(--color-ink-muted)] shadow-2xs hover:border-[var(--color-brass)] hover:text-[var(--color-ink)]"
+              className="btn-tactile inline-flex h-11 w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-border-warm)] bg-white text-xs font-medium text-[var(--color-ink-muted)] shadow-2xs hover:border-[var(--color-brass)] hover:text-[var(--color-ink)] sm:h-9 sm:w-auto sm:px-3"
               aria-label="Быстрый поиск (Ctrl+K)"
             >
-              <Search className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />
+              <Search className="h-4 w-4 text-[var(--color-brass-dark)] sm:h-3.5 sm:w-3.5" />
               <span className="hidden sm:inline">Поиск</span>
               <kbd className="hidden rounded border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-ink-muted)] md:inline">
                 ⌘K
@@ -169,11 +169,11 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="btn-tactile inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] xl:hidden"
+              className="btn-tactile inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] sm:h-9 sm:w-9 xl:hidden"
               aria-label={open ? "Закрыть меню" : "Открыть меню"}
               aria-expanded={open}
             >
-              {open ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
+              {open ? <X className="h-5 w-5 sm:h-4.5 sm:w-4.5" /> : <Menu className="h-5 w-5 sm:h-4.5 sm:w-4.5" />}
             </button>
           </div>
         </div>
@@ -206,7 +206,7 @@ export function Navbar() {
                       key={item.href}
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      className={`btn-tactile flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                      className={`btn-tactile flex min-h-[44px] items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
                         active
                           ? "bg-[var(--color-ink)] text-white shadow-xs"
                           : "bg-[var(--color-parchment)]/80 text-[var(--color-ink)] hover:bg-[var(--color-parchment-deep)]"

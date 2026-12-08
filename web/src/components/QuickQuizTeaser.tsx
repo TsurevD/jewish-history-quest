@@ -91,15 +91,16 @@ export function QuickQuizTeaser() {
   };
 
   return (
-    <div className="card-surface overflow-hidden rounded-3xl p-6 sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-brass-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-brass-dark)]">
-          <Zap className="h-3.5 w-3.5" />
-          Блиц-загадка за 15 секунд · Попробуйте без регистрации
+    <div className="card-surface overflow-hidden rounded-3xl p-4 sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-brass-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-brass-dark)]">
+          <Zap className="h-3.5 w-3.5 shrink-0" />
+          <span className="sm:hidden">Блиц за 15 сек</span>
+          <span className="hidden sm:inline">Блиц-загадка за 15 секунд · Попробуйте без регистрации</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {question?.metaLabel && (
-            <span className="rounded-full bg-[var(--color-parchment)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink-muted)]">
+            <span className="hidden rounded-full bg-[var(--color-parchment)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink-muted)] sm:inline-block">
               {question.metaLabel}
             </span>
           )}
@@ -107,10 +108,10 @@ export function QuickQuizTeaser() {
             type="button"
             onClick={loadTeaser}
             disabled={loading || submitting}
-            className="btn-tactile inline-flex items-center gap-1 rounded-full border border-[var(--color-border-warm)] bg-white px-3 py-1 text-xs font-medium text-[var(--color-ink-muted)] hover:border-[var(--color-brass)] hover:text-[var(--color-ink)]"
+            className="btn-tactile inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-border-warm)] bg-white px-3 py-1 text-xs font-medium text-[var(--color-ink-muted)] hover:border-[var(--color-brass)] hover:text-[var(--color-ink)] sm:min-h-0"
             title="Другая загадка"
           >
-            <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Другой вопрос
           </button>
         </div>

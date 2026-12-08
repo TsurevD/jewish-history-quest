@@ -24,6 +24,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -31,8 +32,15 @@ body {
   background-image: radial-gradient(circle at 50% 0%, rgba(192, 138, 43, 0.06), transparent 55%);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Normalize native select vertical centering across mobile browsers and WebViews */
+select {
+  line-height: 1.25;
+  vertical-align: middle;
 }
 
 .font-display {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { PageHeader } from "@/components/PageHeader";
 import {
   ArrowDown,
   ArrowRight,
@@ -419,7 +420,8 @@ export function PlayHub({
       (session.correctCount / Math.max(1, session.totalQuestions)) * 100
     );
     return (
-      <div className="animate-enter card-surface mx-auto max-w-3xl rounded-3xl p-6 sm:p-10">
+      <div className="mx-auto max-w-3xl px-3.5 py-4 sm:px-6 sm:py-8">
+        <div className="animate-enter card-surface rounded-3xl p-5 sm:p-10">
         <div className="flex flex-col items-center text-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
             <Award className="h-9 w-9" />
@@ -506,6 +508,7 @@ export function PlayHub({
           </div>
         </div>
       </div>
+      </div>
     );
   }
 
@@ -528,33 +531,33 @@ export function PlayHub({
         : question.clues?.length ?? 0;
 
     return (
-      <div className="mx-auto max-w-3xl space-y-4">
+      <div className="mx-auto max-w-3xl space-y-3 px-3.5 py-3 sm:space-y-4 sm:px-6 sm:py-6">
         {/* Session HUD Header */}
-        <div className="card-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
-          <div className="flex items-center gap-3">
+        <div className="card-surface flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2 sm:px-4 sm:py-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={exitToLobby}
-              className="btn-tactile rounded-lg px-2 py-1 text-xs font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment)] hover:text-[var(--color-ink)]"
+              className="btn-tactile inline-flex min-h-[38px] items-center rounded-xl px-2.5 text-xs font-semibold text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment)] hover:text-[var(--color-ink)]"
             >
               ← Режимы
             </button>
-            <span className="tabular-nums text-sm font-semibold text-[var(--color-ink)]">
-              Раунд {question.index + 1} / {session.totalQuestions}
+            <span className="tabular-nums text-xs font-semibold text-[var(--color-ink)] sm:text-sm">
+              {question.index + 1} / {session.totalQuestions}
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5 text-sm">
+          <div className="flex items-center gap-1.5 text-xs sm:gap-2.5 sm:text-sm">
             {streak >= 2 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900">
-                <Flame className="h-3.5 w-3.5 text-amber-600" />
-                Серия {streak}
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900 sm:px-2.5 sm:text-xs">
+                <Flame className="h-3 w-3 text-amber-600 sm:h-3.5 sm:w-3.5" />
+                {streak}
               </span>
             )}
-            <span className="tabular-nums rounded-full bg-[var(--color-parchment)] px-3 py-1 text-xs font-semibold text-[var(--color-ink-muted)]">
+            <span className="tabular-nums hidden rounded-full bg-[var(--color-parchment)] px-2.5 py-1 text-xs font-semibold text-[var(--color-ink-muted)] sm:inline-block">
               На кону: {potentialPoints} б.
             </span>
-            <span className="tabular-nums rounded-full bg-[var(--color-ink)] px-3 py-1 text-xs font-bold text-amber-200">
+            <span className="tabular-nums rounded-full bg-[var(--color-ink)] px-2.5 py-1 text-xs font-bold text-amber-200 sm:px-3">
               Счёт: {session.score}
             </span>
           </div>
@@ -562,7 +565,7 @@ export function PlayHub({
 
         {/* Segmented Step Dots */}
         <div
-          className="grid gap-1.5"
+          className="grid gap-1"
           style={{
             gridTemplateColumns: `repeat(${session.totalQuestions}, minmax(0, 1fr))`,
           }}
@@ -574,7 +577,7 @@ export function PlayHub({
             return (
               <div
                 key={i}
-                className={`h-2 rounded-full transition-colors ${
+                className={`h-1.5 rounded-full transition-colors sm:h-2 ${
                   state === "correct"
                     ? "bg-emerald-500"
                     : state === "wrong"
@@ -589,10 +592,10 @@ export function PlayHub({
         </div>
 
         {/* Question Surface */}
-        <div key={question.questionId} className="animate-enter card-surface rounded-3xl p-6 sm:p-8">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div key={question.questionId} className="animate-enter card-surface rounded-3xl p-4 sm:p-8">
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
             {question.metaLabel ? (
-              <span className="inline-flex rounded-full bg-[var(--color-parchment)] px-3 py-1 text-xs font-semibold text-[var(--color-ink-muted)]">
+              <span className="inline-flex rounded-full bg-[var(--color-parchment)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-ink-muted)] sm:px-3 sm:text-xs">
                 {question.metaLabel}
               </span>
             ) : (
@@ -607,21 +610,21 @@ export function PlayHub({
           </div>
 
           {question.intro && (
-            <p className="mb-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+            <p className="mb-2.5 text-xs leading-relaxed text-[var(--color-ink-muted)] sm:mb-3 sm:text-sm">
               {question.intro}
             </p>
           )}
 
           {question.situation && (
-            <div className="mb-4 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 p-4 text-sm leading-relaxed text-[var(--color-ink)]">
-              <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
+            <div className="mb-3 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 p-3 text-xs leading-relaxed text-[var(--color-ink)] sm:mb-4 sm:p-4 sm:text-sm">
+              <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
                 Историческая ситуация
               </div>
               {question.situation}
             </div>
           )}
 
-          <h2 className="font-display text-xl font-bold leading-snug text-[var(--color-ink)] sm:text-2xl">
+          <h2 className="font-display text-[1.125rem] font-bold leading-snug text-[var(--color-ink)] sm:text-2xl">
             {question.prompt}
           </h2>
 
@@ -658,7 +661,7 @@ export function PlayHub({
 
           {/* Multiple Choice Options */}
           {question.kind !== "timeline" && question.options && (
-            <div className="mt-6 grid gap-2.5">
+            <div className="mt-4 grid gap-2 sm:mt-6 sm:gap-2.5">
               {question.options.map((opt, idx) => {
                 const letter = ["A", "B", "C", "D"][idx];
                 let btnStyle =
@@ -680,7 +683,7 @@ export function PlayHub({
                     type="button"
                     disabled={Boolean(feedback) || loading}
                     onClick={() => submitChoice(idx)}
-                    className={`btn-tactile flex items-center justify-between gap-3 rounded-2xl border p-4 text-left text-sm sm:text-base ${btnStyle}`}
+                    className={`btn-tactile flex min-h-[50px] items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-left text-sm sm:p-4 sm:text-base ${btnStyle}`}
                   >
                     <div className="flex items-start gap-3">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-parchment)] font-mono text-xs font-bold text-[var(--color-ink)]">
@@ -865,7 +868,14 @@ export function PlayHub({
   const currentModeMeta = MODES.find((m) => m.id === selectedMode) ?? MODES[0];
 
   return (
-    <div className="space-y-6 pb-4">
+    <>
+      <PageHeader
+        icon={Gamepad2}
+        eyebrow="Игровая арена"
+        title="Выберите, как играть"
+        description="6 режимов — от быстрой викторины до исторических расследований. Ответы проверяются на сервере, каждая победа открывает карточку в коллекции."
+      />
+      <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8">
       {/* Compact 1-click quick start */}
       <div className="relative overflow-hidden rounded-3xl bg-[#0c1726] p-5 text-white sm:p-6">
         <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(60%_120%_at_0%_0%,rgba(224,171,67,0.28),transparent_60%)]" />
@@ -968,7 +978,7 @@ export function PlayHub({
       </div>
 
       {/* Sticky launch bar — primary CTA always in reach */}
-      <div className="card-surface z-20 rounded-3xl p-4 sm:p-5 lg:sticky lg:bottom-4 lg:shadow-[0_-8px_40px_-12px_rgba(15,29,48,0.25)]">
+      <div className="card-surface sticky bottom-[68px] z-20 rounded-3xl p-3.5 shadow-[0_-8px_32px_-12px_rgba(15,29,48,0.22)] sm:p-5 lg:bottom-4 lg:shadow-[0_-8px_40px_-12px_rgba(15,29,48,0.25)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span
@@ -1099,5 +1109,6 @@ export function PlayHub({
         )}
       </div>
     </div>
+    </>
   );
 }
