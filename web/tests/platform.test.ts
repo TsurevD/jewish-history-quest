@@ -658,3 +658,61 @@ test("13. «Поле чудес» hides the answer, draws spins on the server, a
 function normalizeForTest(s: string) {
   return s.toUpperCase().replace(/Ё/g, "Е").replace(/[^А-Я]/g, "");
 }
+
+test("14. «Поле чудес»: accuracy ≤ 100 %, bounded ×2 chains, guessable words only", async () => {
+  const { createWheelGame, applyWheelAction, listWheelCandidates } = await import("../src/lib/wheel-game");
+  const { WHEEL_SECTORS, WHEEL_DOUBLE_BASE, WHEEL_DOUBLE_MAX_GAIN, WHEEL_SOLVE_BONUS } = await import(
+    "../src/lib/wheel-sectors"
+  );
+  const doubleIdx = WHEEL_SECTORS.findIndex((s) => s.kind === "double");
+
+  // Content: no genitive place names («из Вормса») and no bare epithets («Старший»).
+  const candidates = listWheelCandidates();
+  assert.ok(candidates.length >= 3);
+  for (const c of candidates) {
+    const tokens = c.fullName.replace(/\(.*?\)/g, " ").trim().split(/\s+/);
+    assert.notEqual(tokens.at(-2)?.toLowerCase(), "из", `${c.fullName} → ${c.answer}`);
+    assert.ok(!["СТАРШИЙ", "МЛАДШИЙ", "ПЕРВЫЙ", "ПЕРВАЯ", "ПРАВЕДНЫЙ"].includes(c.answer), `${c.fullName} → ${c.answer}`);
+  }
+  const gillel = candidates.find((c) => c.fullName === "Гиллель Старший");
+  if (gillel) assert.equal(gillel.answer, "ГИЛЛЕЛЬ");
+
+  // Win every round by repeatedly hitting «×2» and check the score stays bounded.
+  const guestToken = `test-wheel-acc-${Date.now()}`;
+  const started = createWheelGame({ userId: null, guestToken });
+  const truth = JSON.parse(
+    db.select().from(gameSessions).where(eq(gameSessions.id, started.sessionId)).get()!.questionPayloadJson
+  ) as { rounds: Array<{ answer: string }> };
+
+  const act = (action: Parameters<typeof applyWheelAction>[0]["action"], forceSectorIndex?: number) =>
+    applyWheelAction({ sessionId: started.sessionId, userId: null, guestToken, action, forceSectorIndex });
+
+  let res: ReturnType<typeof act> | null = null;
+  for (let r = 0; r < truth.rounds.length; r++) {
+    if (r > 0) act({ type: "next" });
+    const answer = truth.rounds[r].answer;
+    let expected = 0;
+    for (const letter of [...new Set(answer.split(""))]) {
+      act({ type: "spin" }, doubleIdx);
+      const n = answer.split("").filter((c) => c === letter).length;
+      const base = expected + WHEEL_DOUBLE_BASE * n;
+      expected += WHEEL_DOUBLE_BASE * n + Math.min(base, WHEEL_DOUBLE_MAX_GAIN);
+      res = act({ type: "letter", letter });
+    }
+    assert.equal(res!.state.round.status, "won");
+    assert.equal(res!.state.round.roundScore, expected + WHEEL_SOLVE_BONUS);
+    // Linear bound: no exponential growth even with ×2 on every letter.
+    assert.ok(res!.state.round.roundScore <= answer.length * (WHEEL_DOUBLE_BASE + WHEEL_DOUBLE_MAX_GAIN) + WHEEL_SOLVE_BONUS);
+  }
+  assert.equal(res!.state.status, "completed");
+  assert.equal(res!.state.roundsWon, truth.rounds.length);
+  // Client view is still on the last round after completion.
+  assert.equal(res!.state.roundIndex, truth.rounds.length - 1);
+
+  const final = db.select().from(gameSessions).where(eq(gameSessions.id, started.sessionId)).get()!;
+  assert.equal(final.currentIndex, final.totalQuestions);
+  const summary = getPlayerCabinetSummary({ guestToken });
+  assert.equal(summary.accuracyPct, 100);
+  const wheelStats = summary.modeStats.find((m) => m.mode === "wheel");
+  assert.equal(wheelStats?.accuracyPct, 100);
+});

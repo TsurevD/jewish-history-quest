@@ -58,6 +58,8 @@ export const WHEEL_WORD_BONUS_PER_HIDDEN = 20;
 export const WHEEL_SOLVE_BONUS = 50;
 /** Points per opened letter on the ×2 sector before doubling. */
 export const WHEEL_DOUBLE_BASE = 20;
+/** Max extra points the doubling itself may add (prevents exponential ×2 chains). */
+export const WHEEL_DOUBLE_MAX_GAIN = 200;
 /** Nominal maximum per round, used for session maxScore. */
 export const WHEEL_NOMINAL_MAX_PER_ROUND = 300;
 

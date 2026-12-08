@@ -11,6 +11,7 @@ import {
 import { trackEvent } from "@/lib/analytics";
 import {
   WHEEL_DOUBLE_BASE,
+  WHEEL_DOUBLE_MAX_GAIN,
   WHEEL_LIVES_PER_ROUND,
   WHEEL_NOMINAL_MAX_PER_ROUND,
   WHEEL_ROUNDS_PER_GAME,
@@ -128,13 +129,38 @@ export interface WheelActionEvent {
 // Candidate selection (verified + published only)
 // ---------------------------------------------------------------------------
 
+/** Trailing epithets/ordinals that are not part of a guessable name («Гиллель Старший»). */
+const TRAILING_EPITHETS = new Set([
+  "СТАРШИЙ",
+  "СТАРШАЯ",
+  "МЛАДШИЙ",
+  "МЛАДШАЯ",
+  "ПЕРВЫЙ",
+  "ПЕРВАЯ",
+  "ВТОРОЙ",
+  "ВТОРАЯ",
+  "ТРЕТИЙ",
+  "ТРЕТЬЯ",
+  "ВЕЛИКИЙ",
+  "ВЕЛИКАЯ",
+  "ПРАВЕДНЫЙ",
+  "СВЯТОЙ",
+]);
+
 function extractWord(fullName: string, era: string): string | null {
   const cleaned = fullName.replace(/\(.*?\)/g, " ").trim();
   const parts = cleaned.split(/\s+/).filter(Boolean);
+  // «Исаак Исраэли Старший» → «Исраэли»: the epithet is not a guessable name.
+  while (parts.length > 1 && TRAILING_EPITHETS.has(normalizeRussianLetters(parts[parts.length - 1]))) {
+    parts.pop();
+  }
   if (parts.length === 0) return null;
+  // «Дольче из Вормса»: the last word is a city in the genitive case, not a name.
+  if (parts.length > 1 && parts[parts.length - 2].toLowerCase() === "из") return null;
   const raw = parts[parts.length - 1];
   if (!/^[А-ЯЁа-яё]+$/.test(raw)) return null; // no hyphens, latin, digits
   const word = normalizeRussianLetters(raw);
+  if (TRAILING_EPITHETS.has(word)) return null;
   if (word.length < MIN_WORD_LEN || word.length > MAX_WORD_LEN) return null;
   // Toponymic epithets ("Александрийский") of ancient/medieval figures are not surnames.
   if ((era === "Древний мир" || era === "Средние века") && /(СКИЙ|СКАЯ|ЦКИЙ)$/.test(word)) {
@@ -429,6 +455,9 @@ export function applyWheelAction(params: {
     if (isLast) {
       status = "completed";
       completedAt = now;
+      // Mark every round as answered so leaderboard/profile accuracy
+      // (correctCount / min(currentIndex, totalQuestions)) never exceeds 100 %.
+      currentIndex = state.rounds.length;
     }
 
     db.insert(gameAnswers)
@@ -579,9 +608,11 @@ export function applyWheelAction(params: {
       if (count > 0) {
         let points: number;
         if (sector.kind === "double") {
-          const before = round.roundScore;
-          round.roundScore = (round.roundScore + WHEEL_DOUBLE_BASE * count) * 2;
-          points = round.roundScore - before;
+          // (score + 20·n) × 2, but the doubling itself is capped so repeated
+          // «×2» hits cannot grow the score exponentially (XP / leaderboard).
+          const base = round.roundScore + WHEEL_DOUBLE_BASE * count;
+          points = WHEEL_DOUBLE_BASE * count + Math.min(base, WHEEL_DOUBLE_MAX_GAIN);
+          round.roundScore += points;
         } else {
           points = sector.value * count;
           round.roundScore += points;

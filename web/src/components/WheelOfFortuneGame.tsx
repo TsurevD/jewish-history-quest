@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import {
   RUSSIAN_ALPHABET,
+  WHEEL_DOUBLE_MAX_GAIN,
   WHEEL_LIVES_PER_ROUND,
   WHEEL_SECTORS,
   WHEEL_SECTOR_ANGLE,
@@ -613,7 +614,7 @@ export function WheelOfFortuneGame() {
           <ol className="mt-4 space-y-3 text-sm leading-relaxed text-[var(--color-ink-muted)] sm:text-base">
             <li><b className="text-[var(--color-ink)]">1.</b> Загадана фамилия (или прозвище) реальной исторической личности. Подсказка — профессия, эпоха и главное достижение.</li>
             <li><b className="text-[var(--color-ink)]">2.</b> Крутите барабан кнопкой или резким движением пальца. Выпавший сектор решает, сколько стоит каждая угаданная буква.</li>
-            <li><b className="text-[var(--color-ink)]">3.</b> «×2» удваивает очки раунда, «+» открывает любую клетку, «Банкрот» сжигает очки раунда, «0» отнимает жизнь.</li>
+            <li><b className="text-[var(--color-ink)]">3.</b> «×2» удваивает очки раунда (прибавка — не больше {WHEEL_DOUBLE_MAX_GAIN}), «+» открывает любую клетку, «Банкрот» сжигает очки раунда, «0» отнимает жизнь.</li>
             <li><b className="text-[var(--color-ink)]">4.</b> {WHEEL_LIVES_PER_ROUND} ошибки — раунд проигран. Можно назвать слово целиком: бонус за каждую закрытую букву, но ошибка стоит раунда.</li>
             <li><b className="text-[var(--color-ink)]">5.</b> Угаданная личность попадает в вашу коллекцию, очки — в таблицу лидеров.</li>
           </ol>
