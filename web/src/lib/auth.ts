@@ -103,9 +103,21 @@ export function findUserByLogin(emailOrUsername: string) {
 
 export function ensureDefaultAdminUser() {
   const email = (process.env.JHQ_ADMIN_EMAIL || "admin@jhq.local").toLowerCase();
-  const password = process.env.JHQ_ADMIN_PASSWORD || "AdminQuest2026!";
+  const explicitEnvPassword = process.env.JHQ_ADMIN_PASSWORD?.trim();
+  const password = explicitEnvPassword || "AdminQuest2026!";
   const existing = db.select().from(users).where(eq(users.email, email)).get();
-  if (existing) return existing;
+  if (existing) {
+    if (explicitEnvPassword && !verifyPassword(explicitEnvPassword, existing.passwordHash)) {
+      db.update(users)
+        .set({
+          passwordHash: hashPassword(explicitEnvPassword),
+          updatedAt: new Date().toISOString(),
+        })
+        .where(eq(users.id, existing.id))
+        .run();
+    }
+    return existing;
+  }
 
   const now = new Date().toISOString();
   const id = crypto.randomUUID();

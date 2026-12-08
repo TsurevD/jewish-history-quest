@@ -19,7 +19,9 @@ export type GameMode =
   | "timeline"
   | "who_among_them"
   | "geo"
-  | "pilot_quest";
+  | "pilot_quest"
+  | "blitz"
+  | "daily";
 
 export interface StartGameConfig {
   mode: GameMode;
@@ -28,6 +30,7 @@ export interface StartGameConfig {
   difficulty?: number;
   count?: number;
   questId?: string;
+  dailyDate?: string; // optional YYYY-MM-DD override for deterministic testing
 }
 
 interface ServerQuestionBase {
@@ -57,6 +60,7 @@ interface ServerQuestionBase {
   originConfirmation?: string;
   maxPoints: number;
   visualUrl?: string | null;
+  timeLimitSec?: number;
 }
 
 export interface ClientQuestion {
@@ -76,6 +80,7 @@ export interface ClientQuestion {
   maxPoints: number;
   visualUrl?: string | null;
   metaLabel?: string;
+  timeLimitSec?: number;
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -84,6 +89,38 @@ function shuffle<T>(arr: T[]): T[] {
     const j = crypto.randomInt(0, i + 1);
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
+  return copy;
+}
+
+function createSeededRng(seedStr: string): () => number {
+  let counter = 0;
+  return () => {
+    const hash = crypto
+      .createHash("sha256")
+      .update(`${seedStr}:${counter++}`)
+      .digest();
+    return hash.readUInt32BE(0) / 0x100000000;
+  };
+}
+
+function seededShuffle<T>(arr: T[], rng: () => number): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function ensureNotSorted<T extends { meta: { eraSortYear: number } }>(
+  shuffled: T[],
+  sorted: T[]
+): T[] {
+  if (shuffled.length < 2) return shuffled;
+  const isSame = shuffled.every((item, idx) => item.meta.eraSortYear === sorted[idx].meta.eraSortYear);
+  if (!isSame) return shuffled;
+  const copy = [...shuffled];
+  [copy[0], copy[copy.length - 1]] = [copy[copy.length - 1], copy[0]];
   return copy;
 }
 
@@ -147,6 +184,122 @@ const COMMON_NAME_TOKENS = new Set([
   "генри",
 ]);
 
+const GENERIC_GEO_WORDS = new Set([
+  "европа",
+  "западная",
+  "восточная",
+  "центральная",
+  "северная",
+  "южная",
+  "юго",
+  "америка",
+  "латинская",
+  "ближний",
+  "восток",
+  "средний",
+  "средиземноморье",
+  "пиренейский",
+  "полуостров",
+  "прибалтика",
+  "азия",
+  "африка",
+  "океания",
+  "античность",
+  "империя",
+  "королевство",
+  "государство",
+  "республика",
+  "область",
+  "губерния",
+  "современная",
+  "современный",
+  "ныне",
+]);
+
+const GEO_SYNONYM_GROUPS: Array<[string, RegExp]> = [
+  ["syn:germany", /герман|прусс|бавар|саксон|веймар|\bфрг\b/i],
+  ["syn:mesopotamia", /вавилон|месопотам|ирак|багдад/i],
+  ["syn:levant", /израил|палестин|иуде[яи]|галиле|самари|эрец/i],
+  ["syn:russia", /росси[яий]|ссср|советск/i],
+  ["syn:uk", /великобритан|британ|англи[яий]|шотланд/i],
+  ["syn:persia", /иран|перси[яий]|хорасан/i],
+  ["syn:netherlands", /нидерланд|голланд/i],
+  ["syn:iberia", /испани|кастили|арагон|андалус/i],
+  ["syn:ottoman", /турци|османск/i],
+  ["syn:bohemia", /чехи[яи]|богеми|морави|чехословак/i],
+];
+
+function extractGeoStems(text: string): string[] {
+  const lowered = text.toLowerCase();
+  const tokens = lowered.match(/[а-яёa-z]{3,}/gi) ?? [];
+  const stems: string[] = [];
+  for (const [groupTag, pattern] of GEO_SYNONYM_GROUPS) {
+    if (pattern.test(lowered)) {
+      stems.push(groupTag);
+    }
+  }
+  for (const tok of tokens) {
+    if (GENERIC_GEO_WORDS.has(tok)) continue;
+    if (tok === "сша" || tok === "юар" || tok === "ссср" || tok === "фрг") {
+      stems.push(tok);
+      continue;
+    }
+    if (tok.length >= 4) {
+      stems.push(tok.slice(0, Math.min(5, tok.length)));
+    }
+  }
+  return stems;
+}
+
+function buildDistinctGeoOptions(
+  targetMacroRegion: string,
+  targetBirthPlace: string,
+  targetCountryRegion: string,
+  allRegions: string[],
+  shuffler: <T>(arr: T[]) => T[]
+): { options: string[]; correctOptionIndex: number } {
+  const forbiddenStems = new Set<string>([
+    ...extractGeoStems(targetMacroRegion),
+    ...extractGeoStems(targetBirthPlace),
+    ...extractGeoStems(targetCountryRegion),
+  ]);
+
+  // Prefer clean macro-region labels without city-level colons or multi-slash migration chains
+  const cleanPool = allRegions.filter(
+    (r) => r !== targetMacroRegion && !r.includes(":") && (r.match(/\//g)?.length ?? 0) <= 1
+  );
+  const fallbackPool = allRegions.filter((r) => r !== targetMacroRegion);
+
+  const picked: string[] = [];
+  for (const pool of [shuffler(cleanPool), shuffler(fallbackPool)]) {
+    for (const candidate of pool) {
+      if (picked.includes(candidate)) continue;
+      const candStems = extractGeoStems(candidate);
+      if (candStems.length === 0) continue;
+      const overlaps = candStems.some((s) => forbiddenStems.has(s));
+      if (overlaps) continue;
+      picked.push(candidate);
+      candStems.forEach((s) => forbiddenStems.add(s));
+      if (picked.length === 3) break;
+    }
+    if (picked.length === 3) break;
+  }
+
+  // Emergency fallback if dataset is tiny
+  if (picked.length < 3) {
+    for (const candidate of shuffler(fallbackPool)) {
+      if (!picked.includes(candidate)) picked.push(candidate);
+      if (picked.length === 3) break;
+    }
+  }
+
+  const options = shuffler([targetMacroRegion, ...picked.slice(0, 3)]);
+  return {
+    options,
+    correctOptionIndex: options.indexOf(targetMacroRegion),
+  };
+}
+
 function isMentionedInTexts(candidateName: string, loweredText: string): boolean {
   if (!loweredText) return false;
   const tokens = candidateName.toLowerCase().match(/[а-яёa-z]{5,}/gi) ?? [];
@@ -204,14 +357,15 @@ function buildCuratedPersonOptions<
   target: T,
   allPersonsRows: T[],
   distractorsByPersonId: Map<string, string[]>,
-  promptTexts: string[]
+  promptTexts: string[],
+  shuffler: <U>(arr: U[]) => U[] = shuffle
 ): { options: string[]; correctOptionIndex: number } {
   const targetName = target.person.fullName.trim();
   const seenLower = new Set<string>([targetName.toLowerCase()]);
   const loweredPrompts = promptTexts.join(" ").toLowerCase();
   const picked: string[] = [];
 
-  const curated = shuffle(distractorsByPersonId.get(target.person.id) ?? []);
+  const curated = shuffler(distractorsByPersonId.get(target.person.id) ?? []);
   for (const cand of curated) {
     const key = cand.toLowerCase();
     if (seenLower.has(key)) continue;
@@ -256,9 +410,13 @@ function buildCuratedPersonOptions<
     }
   }
 
-  const options = shuffle([targetName, ...picked]);
+  const options = shuffler([targetName, ...picked]);
   const correctOptionIndex = options.indexOf(targetName);
   return { options, correctOptionIndex };
+}
+
+export function getTodayUtcDateKey(): string {
+  return new Date().toISOString().slice(0, 10);
 }
 
 export function sanitizeQuestionForClient(
@@ -282,8 +440,12 @@ export function sanitizeQuestionForClient(
     maxPoints: q.maxPoints,
     visualUrl: q.visualUrl ?? null,
     metaLabel: [q.era, q.category].filter(Boolean).join(" · ") || undefined,
+    timeLimitSec: q.timeLimitSec,
   };
 }
+
+export const BLITZ_MAX_LIVES = 3;
+export const BLITZ_TIME_LIMIT_SEC = 20;
 
 export function createGameSession(params: {
   config: StartGameConfig;
@@ -301,6 +463,7 @@ export function createGameSession(params: {
     .from(persons)
     .innerJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
     .where(eq(persons.publicationStatus, "published"))
+    .orderBy(asc(persons.id))
     .all();
 
   const personById = new Map(allPersonsRows.map((r) => [r.person.id, r]));
@@ -314,8 +477,10 @@ export function createGameSession(params: {
   };
 
   let questions: ServerQuestionBase[] = [];
+  let dailyDateKey: string | undefined;
 
-  if (config.mode === "classic") {
+  if (config.mode === "classic" || config.mode === "blitz") {
+    const isBlitz = config.mode === "blitz";
     const allRiddles = db
       .select()
       .from(riddles)
@@ -333,11 +498,27 @@ export function createGameSession(params: {
     });
 
     if (pool.length === 0) pool = allRiddles;
-    const selected = shuffle(pool).slice(0, Math.min(config.count ?? 10, 20));
+    const defaultCount = isBlitz ? 15 : 10;
+    const maxCap = isBlitz ? 25 : 20;
+    const targetCount = Math.min(config.count ?? defaultCount, maxCap);
+    // Prefer at most 1 riddle per historical personality so the same person doesn't repeat in one session
+    const shuffledPool = shuffle(pool);
+    const seenPersons = new Set<string>();
+    const uniqueByPerson: typeof pool = [];
+    const extraRiddles: typeof pool = [];
+    for (const r of shuffledPool) {
+      if (!seenPersons.has(r.personId)) {
+        seenPersons.add(r.personId);
+        uniqueByPerson.push(r);
+      } else {
+        extraRiddles.push(r);
+      }
+    }
+    const selected = [...uniqueByPerson, ...extraRiddles].slice(0, targetCount);
     questions = selected.map((r) => {
       const pRow = personById.get(r.personId);
       return {
-        questionId: r.riddleId,
+        questionId: isBlitz ? `BLZ-${r.riddleId}` : r.riddleId,
         kind: "choice",
         personId: r.personId,
         personName: pRow?.person.fullName,
@@ -350,9 +531,197 @@ export function createGameSession(params: {
         correctAnswer: r.correctAnswer,
         explanation: r.explanation,
         littleKnownFact: pRow?.person.littleKnownFact,
-        maxPoints: 100,
+        maxPoints: isBlitz ? 150 : 100,
+        timeLimitSec: isBlitz ? BLITZ_TIME_LIMIT_SEC : undefined,
       };
     });
+  } else if (config.mode === "daily") {
+    dailyDateKey =
+      config.dailyDate && /^\d{4}-\d{2}-\d{2}$/.test(config.dailyDate)
+        ? config.dailyDate
+        : getTodayUtcDateKey();
+    const rng = createSeededRng(`jhq-daily-v1:${dailyDateKey}`);
+    const sShuffle = <T>(arr: T[]) => seededShuffle(arr, rng);
+
+    const allRiddles = db
+      .select()
+      .from(riddles)
+      .where(eq(riddles.publicationStatus, "published"))
+      .orderBy(asc(riddles.riddleId))
+      .all();
+
+    const distractorsByPersonId = loadPublishedDistractorsByPerson();
+    const allRegions = [...new Set(allPersonsRows.map((r) => r.meta.geoMacroRegion))].sort();
+    const usedPersonIds = new Set<string>();
+
+    // 1-3: 3 Classic riddles from distinct eras
+    const shuffledRiddles = sShuffle(allRiddles);
+    const usedEras = new Set<string>();
+    for (const r of shuffledRiddles) {
+      const pRow = personById.get(r.personId);
+      if (!pRow || usedPersonIds.has(r.personId)) continue;
+      if (usedEras.size < 3 && usedEras.has(pRow.person.era)) continue;
+      usedEras.add(pRow.person.era);
+      usedPersonIds.add(r.personId);
+      questions.push({
+        questionId: `DLY-${dailyDateKey}-${r.riddleId}`,
+        kind: "choice",
+        personId: r.personId,
+        personName: pRow.person.fullName,
+        era: pRow.person.era,
+        category: pRow.person.primaryCategory,
+        cardRarity: pRow.meta.cardRarity,
+        prompt: r.question,
+        options: JSON.parse(r.optionsJson),
+        correctOptionIndex: r.correctOptionIndex,
+        correctAnswer: r.correctAnswer,
+        explanation: r.explanation,
+        littleKnownFact: pRow.person.littleKnownFact,
+        maxPoints: 100,
+      });
+      if (questions.length === 3) break;
+    }
+
+    const remainingPersons = sShuffle(
+      allPersonsRows.filter((p) => !usedPersonIds.has(p.person.id))
+    );
+
+    // 4: Who Among Them
+    const watTarget = remainingPersons[0];
+    if (watTarget) {
+      usedPersonIds.add(watTarget.person.id);
+      const { options, correctOptionIndex } = buildCuratedPersonOptions(
+        watTarget,
+        allPersonsRows,
+        distractorsByPersonId,
+        [watTarget.meta.whoAmongThemPrompt],
+        sShuffle
+      );
+      questions.push({
+        questionId: `DLY-${dailyDateKey}-WAT-${watTarget.person.id}`,
+        kind: "choice",
+        personId: watTarget.person.id,
+        personName: watTarget.person.fullName,
+        era: watTarget.person.era,
+        category: watTarget.person.primaryCategory,
+        cardRarity: watTarget.meta.cardRarity,
+        prompt: watTarget.meta.whoAmongThemPrompt,
+        options,
+        correctOptionIndex,
+        correctAnswer: watTarget.person.fullName,
+        explanation: `${watTarget.person.fullName} (${watTarget.meta.lifespan}) — ${watTarget.person.mainAchievement}`,
+        littleKnownFact: watTarget.person.littleKnownFact,
+        maxPoints: 100,
+      });
+    }
+
+    // 5: Geography of Discoveries
+    const geoTarget = remainingPersons[1];
+    if (geoTarget) {
+      usedPersonIds.add(geoTarget.person.id);
+      const { options, correctOptionIndex } = buildDistinctGeoOptions(
+        geoTarget.meta.geoMacroRegion,
+        geoTarget.person.birthPlace,
+        geoTarget.person.countryRegion,
+        allRegions,
+        sShuffle
+      );
+      questions.push({
+        questionId: `DLY-${dailyDateKey}-GEO-${geoTarget.person.id}`,
+        kind: "choice",
+        personId: geoTarget.person.id,
+        personName: geoTarget.person.fullName,
+        era: geoTarget.person.era,
+        category: geoTarget.person.primaryCategory,
+        cardRarity: geoTarget.meta.cardRarity,
+        prompt: `С каким историческим регионом связана биография: ${geoTarget.person.fullName} (${geoTarget.person.profession})?`,
+        options,
+        correctOptionIndex,
+        correctAnswer: geoTarget.meta.geoMacroRegion,
+        explanation: `Место рождения: ${geoTarget.person.birthPlace} (${geoTarget.person.countryRegion}). ${geoTarget.person.mainAchievement}`,
+        littleKnownFact: geoTarget.person.littleKnownFact,
+        maxPoints: 100,
+        visualUrl: byPersonId.get(geoTarget.person.id)?.mobileSrc ?? null,
+      });
+    }
+
+    // 6: Historical Detective
+    const detTarget = remainingPersons[2];
+    if (detTarget) {
+      usedPersonIds.add(detTarget.person.id);
+      const clues: string[] = JSON.parse(detTarget.meta.detectiveCluesJson || "[]");
+      const { options, correctOptionIndex } = buildCuratedPersonOptions(
+        detTarget,
+        allPersonsRows,
+        distractorsByPersonId,
+        clues,
+        sShuffle
+      );
+      questions.push({
+        questionId: `DLY-${dailyDateKey}-DET-${detTarget.person.id}`,
+        kind: "detective",
+        personId: detTarget.person.id,
+        personName: detTarget.person.fullName,
+        era: detTarget.person.era,
+        category: detTarget.person.primaryCategory,
+        cardRarity: detTarget.meta.cardRarity,
+        prompt:
+          "Расследование дня: определите историческую личность по архивному досье (100 / 70 / 40 баллов).",
+        clues,
+        options,
+        correctOptionIndex,
+        correctAnswer: detTarget.person.fullName,
+        explanation: `${detTarget.person.fullName} (${detTarget.meta.lifespan}) — ${detTarget.person.mainAchievement}`,
+        littleKnownFact: detTarget.person.littleKnownFact,
+        maxPoints: 100,
+      });
+    }
+
+    // 7: Timeline Finale
+    const timePicked: (typeof allPersonsRows)[number][] = [];
+    const seenYears = new Set<number>();
+    for (const cand of remainingPersons.slice(3)) {
+      if (!seenYears.has(cand.meta.eraSortYear)) {
+        seenYears.add(cand.meta.eraSortYear);
+        timePicked.push(cand);
+      }
+      if (timePicked.length === 4) break;
+    }
+    if (timePicked.length === 4) {
+      const sorted = [...timePicked].sort((a, b) => a.meta.eraSortYear - b.meta.eraSortYear);
+      const shuffledDisplay = ensureNotSorted(sShuffle(timePicked), sorted);
+      questions.push({
+        questionId: `DLY-${dailyDateKey}-TIME`,
+        kind: "timeline",
+        personId: sorted[0].person.id,
+        personName: sorted[0].person.fullName,
+        era: "Хронология эпох",
+        category: "Финал испытания дня",
+        cardRarity: sorted[0].meta.cardRarity,
+        prompt:
+          "Финал испытания дня: расположите исторических личностей в хронологическом порядке — от самой ранней эпохи к самой поздней.",
+        timelineItems: shuffledDisplay.map((p) => ({
+          personId: p.person.id,
+          fullName: p.person.fullName,
+          profession: p.person.profession,
+          eraSortYear: p.meta.eraSortYear,
+          lifespan: p.meta.lifespan,
+        })),
+        correctAnswer: sorted
+          .map((p) => `${p.person.fullName} (${p.meta.lifespan})`)
+          .join(" → "),
+        explanation:
+          "Правильная хронология: " +
+          sorted
+            .map((p, idx) => `${idx + 1}) ${p.person.fullName} [${p.meta.lifespan}]`)
+            .join(" · "),
+        maxPoints: 100,
+      });
+    }
+
+    if (config.count && config.count < questions.length) {
+      questions = questions.slice(0, config.count);
+    }
   } else if (config.mode === "detective") {
     let pool = allPersonsRows.filter(filterPerson);
     if (pool.length < 4) pool = allPersonsRows;
@@ -425,11 +794,13 @@ export function createGameSession(params: {
     const selected = shuffle(pool).slice(0, Math.min(config.count ?? 8, 12));
 
     questions = selected.map((target) => {
-      const wrongRegions = shuffle(
-        allRegions.filter((reg) => reg !== target.meta.geoMacroRegion)
-      ).slice(0, 3);
-      const opts = shuffle([target.meta.geoMacroRegion, ...wrongRegions]);
-      const correctIdx = opts.indexOf(target.meta.geoMacroRegion);
+      const { options: opts, correctOptionIndex: correctIdx } = buildDistinctGeoOptions(
+        target.meta.geoMacroRegion,
+        target.person.birthPlace,
+        target.person.countryRegion,
+        allRegions,
+        shuffle
+      );
 
       return {
         questionId: `GEO-${target.person.id}`,
@@ -468,14 +839,16 @@ export function createGameSession(params: {
       if (picked.length < 4) continue;
 
       const sorted = [...picked].sort((a, b) => a.meta.eraSortYear - b.meta.eraSortYear);
-      const shuffledDisplay = shuffle(picked);
+      const shuffledDisplay = ensureNotSorted(shuffle(picked), sorted);
 
       questions.push({
         questionId: `TIME-${i + 1}-${crypto.randomBytes(2).toString("hex")}`,
         kind: "timeline",
         personId: sorted[0].person.id,
+        personName: sorted[0].person.fullName,
         cardRarity: sorted[0].meta.cardRarity,
-        prompt: "Расположите исторических личностей в хронологическом порядке — от самой ранней эпохи к самой поздней.",
+        prompt:
+          "Расположите исторических личностей в хронологическом порядке — от самой ранней эпохи к самой поздней.",
         timelineItems: shuffledDisplay.map((p) => ({
           personId: p.person.id,
           fullName: p.person.fullName,
@@ -542,13 +915,49 @@ export function createGameSession(params: {
   const maxScore = questions.reduce((sum, q) => sum + q.maxPoints, 0);
   const now = new Date().toISOString();
 
+  let dailyAlreadyCompleted = false;
+  if (config.mode === "daily" && dailyDateKey && (userId || guestToken)) {
+    const priorDaily = userId
+      ? db
+          .select({ configJson: gameSessions.configJson })
+          .from(gameSessions)
+          .where(
+            and(
+              eq(gameSessions.userId, userId),
+              eq(gameSessions.mode, "daily"),
+              eq(gameSessions.status, "completed")
+            )
+          )
+          .all()
+      : db
+          .select({ configJson: gameSessions.configJson })
+          .from(gameSessions)
+          .where(
+            and(
+              eq(gameSessions.guestToken, guestToken!),
+              eq(gameSessions.mode, "daily"),
+              eq(gameSessions.status, "completed")
+            )
+          )
+          .all();
+
+    dailyAlreadyCompleted = priorDaily.some((row) => {
+      try {
+        const cfg = JSON.parse(row.configJson) as { dailyDate?: string };
+        return cfg.dailyDate === dailyDateKey;
+      } catch {
+        return false;
+      }
+    });
+  }
+
   db.insert(gameSessions)
     .values({
       id: sessionId,
       userId,
       guestToken,
       mode: config.mode,
-      configJson: JSON.stringify(config),
+      configJson: JSON.stringify({ ...config, ...(dailyDateKey ? { dailyDate: dailyDateKey } : {}) }),
       questionPayloadJson: JSON.stringify(questions),
       currentIndex: 0,
       score: 0,
@@ -566,18 +975,27 @@ export function createGameSession(params: {
     guestToken,
     sessionId,
     mode: config.mode,
-    metadata: { totalQuestions: questions.length, era: config.era, category: config.category },
+    metadata: {
+      totalQuestions: questions.length,
+      era: config.era,
+      category: config.category,
+      ...(dailyDateKey ? { dailyDate: dailyDateKey } : {}),
+    },
   });
 
   return {
     sessionId,
     mode: config.mode,
+    dailyDate: dailyDateKey ?? null,
+    dailyAlreadyCompleted,
+    livesRemaining: config.mode === "blitz" ? BLITZ_MAX_LIVES : null,
+    maxLives: config.mode === "blitz" ? BLITZ_MAX_LIVES : null,
     totalQuestions: questions.length,
     maxScore,
     currentIndex: 0,
     score: 0,
     correctCount: 0,
-    status: "active",
+    status: "active" as const,
     currentQuestion: sanitizeQuestionForClient(questions[0], 0),
   };
 }
@@ -589,6 +1007,7 @@ export function submitGameAnswer(params: {
   orderedPersonIds?: string[];
   hintsUsed?: number;
   timeMs?: number;
+  timedOut?: boolean;
   userId: string | null;
   guestToken: string | null;
 }) {
@@ -600,6 +1019,19 @@ export function submitGameAnswer(params: {
 
   if (!session) {
     throw new Error("SESSION_NOT_FOUND");
+  }
+
+  // Strict session ownership verification:
+  // - Once bound to a userId (at creation or after migrateGuestProgressToUser), only that userId may submit.
+  // - Otherwise, if bound to a guestToken, only that exact guestToken may submit.
+  if (session.userId) {
+    if (!params.userId || params.userId !== session.userId) {
+      throw new Error("SESSION_FORBIDDEN");
+    }
+  } else if (session.guestToken) {
+    if (!params.guestToken || params.guestToken !== session.guestToken) {
+      throw new Error("SESSION_FORBIDDEN");
+    }
   }
 
   if (session.status !== "active") {
@@ -617,14 +1049,31 @@ export function submitGameAnswer(params: {
   }
 
   const hintsUsed = Math.max(0, Math.min(3, params.hintsUsed ?? 0));
+  const timeMs = Math.max(0, params.timeMs ?? 0);
+  // Enforce timeLimitSec on server (+2s network/render grace) so background-tab throttling cannot bypass Blitz timer
+  const exceededTimeLimit =
+    typeof q.timeLimitSec === "number" && timeMs > (q.timeLimitSec + 2) * 1000;
+  const effectiveTimedOut = Boolean(params.timedOut) || exceededTimeLimit;
   let isCorrect = false;
   let pointsAwarded = 0;
+  let speedBonus = 0;
+  let comboBonus = 0;
+  let timelineSolution:
+    | Array<{ personId: string; fullName: string; lifespan: string; profession: string }>
+    | undefined;
 
   if (q.kind === "timeline") {
     const submittedOrder = params.orderedPersonIds ?? [];
-    const expectedOrder = [...(q.timelineItems ?? [])]
-      .sort((a, b) => a.eraSortYear - b.eraSortYear)
-      .map((item) => item.personId);
+    const sortedItems = [...(q.timelineItems ?? [])].sort(
+      (a, b) => a.eraSortYear - b.eraSortYear
+    );
+    timelineSolution = sortedItems.map((item) => ({
+      personId: item.personId,
+      fullName: item.fullName,
+      lifespan: item.lifespan,
+      profession: item.profession,
+    }));
+    const expectedOrder = sortedItems.map((item) => item.personId);
 
     const exactMatches = expectedOrder.filter(
       (id, idx) => submittedOrder[idx] === id
@@ -641,15 +1090,41 @@ export function submitGameAnswer(params: {
       pointsAwarded = 0;
     }
   } else {
-    isCorrect = params.selectedOptionIndex === q.correctOptionIndex;
+    isCorrect =
+      !effectiveTimedOut &&
+      typeof params.selectedOptionIndex === "number" &&
+      params.selectedOptionIndex === q.correctOptionIndex;
+
     if (isCorrect) {
       if (q.kind === "pilot_quest") {
         const table = [100, 70, 40, 20];
         pointsAwarded = table[Math.min(hintsUsed, 3)] ?? 20;
       } else if (q.kind === "detective") {
-        // Clue 1 is shown initially (hintsUsed = 0 -> 100 pts, 1 extra -> 70, 2 extra -> 40)
         const table = [100, 70, 40];
         pointsAwarded = table[Math.min(hintsUsed, 2)] ?? 40;
+      } else if (session.mode === "blitz") {
+        // Base 100 + up to +30 speed bonus + up to +20 streak combo bonus (capped at q.maxPoints = 150)
+        if (timeMs > 0 && timeMs < BLITZ_TIME_LIMIT_SEC * 1000) {
+          const remainingRatio = Math.max(
+            0,
+            (BLITZ_TIME_LIMIT_SEC * 1000 - timeMs) / (BLITZ_TIME_LIMIT_SEC * 1000)
+          );
+          speedBonus = Math.round(remainingRatio * 30);
+        }
+        // Compute current consecutive streak from previous answers in this blitz session
+        const prevAnswers = db
+          .select({ isCorrect: gameAnswers.isCorrect })
+          .from(gameAnswers)
+          .where(eq(gameAnswers.sessionId, session.id))
+          .orderBy(asc(gameAnswers.questionIndex))
+          .all();
+        let currentStreak = 0;
+        for (let i = prevAnswers.length - 1; i >= 0; i--) {
+          if (prevAnswers[i].isCorrect) currentStreak++;
+          else break;
+        }
+        comboBonus = Math.min(20, currentStreak * 5);
+        pointsAwarded = Math.min(q.maxPoints, 100 + speedBonus + comboBonus);
       } else {
         pointsAwarded = 100;
       }
@@ -658,9 +1133,13 @@ export function submitGameAnswer(params: {
 
   const now = new Date().toISOString();
   const nextIndex = session.currentIndex + 1;
-  const isCompleted = nextIndex >= session.totalQuestions;
   const newScore = session.score + pointsAwarded;
   const newCorrectCount = session.correctCount + (isCorrect ? 1 : 0);
+  const wrongCount = nextIndex - newCorrectCount;
+  const livesRemaining =
+    session.mode === "blitz" ? Math.max(0, BLITZ_MAX_LIVES - wrongCount) : null;
+  const outOfLives = session.mode === "blitz" && (livesRemaining ?? 1) <= 0;
+  const isCompleted = nextIndex >= session.totalQuestions || outOfLives;
 
   db.insert(gameAnswers)
     .values({
@@ -672,11 +1151,12 @@ export function submitGameAnswer(params: {
       submittedPayloadJson: JSON.stringify({
         selectedOptionIndex: params.selectedOptionIndex,
         orderedPersonIds: params.orderedPersonIds,
+        timedOut: effectiveTimedOut,
       }),
       isCorrect,
       hintsUsed,
       pointsAwarded,
-      timeMs: params.timeMs ?? 0,
+      timeMs,
       answeredAt: now,
     })
     .run();
@@ -763,7 +1243,7 @@ export function submitGameAnswer(params: {
     sessionId: session.id,
     mode: session.mode,
     personId: q.personId,
-    metadata: { isCorrect, pointsAwarded, hintsUsed },
+    metadata: { isCorrect, pointsAwarded, hintsUsed, timedOut: effectiveTimedOut },
   });
 
   if (isCompleted) {
@@ -778,6 +1258,7 @@ export function submitGameAnswer(params: {
         maxScore: session.maxScore,
         correctCount: newCorrectCount,
         totalQuestions: session.totalQuestions,
+        outOfLives,
       },
     });
   }
@@ -785,22 +1266,29 @@ export function submitGameAnswer(params: {
   return {
     isCorrect,
     pointsAwarded,
+    speedBonus,
+    comboBonus,
+    timedOut: effectiveTimedOut,
+    outOfLives,
     correctOptionIndex: q.correctOptionIndex,
     correctAnswer: q.correctAnswer,
     explanation: q.explanation,
     littleKnownFact: q.littleKnownFact ?? null,
     originConfirmation: q.originConfirmation ?? null,
+    timelineSolution: timelineSolution ?? null,
     personId: q.personId,
     unlockedCard,
     session: {
       sessionId: session.id,
       mode: session.mode,
+      livesRemaining,
+      maxLives: session.mode === "blitz" ? BLITZ_MAX_LIVES : null,
       currentIndex: nextIndex,
       score: newScore,
       maxScore: session.maxScore,
       correctCount: newCorrectCount,
       totalQuestions: session.totalQuestions,
-      status: isCompleted ? "completed" : "active",
+      status: isCompleted ? ("completed" as const) : ("active" as const),
     },
     nextQuestion: isCompleted
       ? null

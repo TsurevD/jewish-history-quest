@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { eq } from "drizzle-orm";
-import { db, persons, quests, riddles, visualAssets, quizNightPacks } from "../src/db";
+import { db, gameSessions, persons, quests, riddles, visualAssets, quizNightPacks } from "../src/db";
 import { importCoreDatasets } from "../src/lib/importer";
 import { createGameSession, submitGameAnswer } from "../src/lib/game-engine";
 import { hashPassword, verifyPassword } from "../src/lib/auth";
 import { resolveGeoPoint } from "../src/lib/geo-coords";
 import { createQuizNightRoom, getRoomSnapshot } from "../src/lib/quiz-night";
+import { computeExplorerRank, getPlayerCabinetSummary } from "../src/lib/achievements";
 
 test("1. Core datasets validate cleanly against JSON Schemas and keep new batches in draft", () => {
   const res = importCoreDatasets({ publishVerified: true, actor: "test:suite" });
@@ -179,4 +180,325 @@ test("7. Who-among-them & Detective use curated distractors without lifespan spo
       );
     }
   }
+});
+
+test("8. All 12 batches (1,200 personalities) resolve to non-fallback historical geo coordinates", () => {
+  const all = db.select().from(persons).all();
+  assert.ok(all.length >= 1200, `Expected >=1200 imported persons, got ${all.length}`);
+  for (const p of all) {
+    const pt = resolveGeoPoint(p.birthPlace, p.countryRegion);
+    assert.ok(
+      !(pt.lat === 48.8 && pt.lng === 14.0),
+      `Personality ${p.id} (${p.birthPlace} | ${p.countryRegion}) fell back to generic coordinate`
+    );
+    const bpOnly = resolveGeoPoint(p.birthPlace, "");
+    assert.ok(
+      !(bpOnly.lat === 48.8 && bpOnly.lng === 14.0),
+      `Personality ${p.id} (${p.birthPlace}) fell through birthPlace to countryRegion`
+    );
+  }
+
+  // Regression checks for immigrant birthplaces & historical false-prefix collisions
+  const berlinImmigrant = resolveGeoPoint(
+    "Берлин, Германская империя (ныне Германия)",
+    "Германия / США"
+  );
+  assert.ok(Math.abs(berlinImmigrant.lat - 52.52) < 0.2, "Berlin birthplace must not map to NYC");
+
+  const babyloniaSage = resolveGeoPoint("Вавилония", "Вавилония / Земля Израиля");
+  assert.ok(Math.abs(babyloniaSage.lng - 44.42) < 1.5, "Babylonia must map to Iraq, not Jerusalem");
+
+  const speyerHre = resolveGeoPoint(
+    "Шпайер, Священная Римская империя (ныне Германия)",
+    "Германия (Священная Римская империя)"
+  );
+  assert.ok(Math.abs(speyerHre.lat - 49.32) < 0.2, "Speyer in Holy Roman Empire must not map to Rome");
+
+  const wiesbaden = resolveGeoPoint("Висбаден, Германия", "Германия");
+  assert.ok(Math.abs(wiesbaden.lng - 8.24) < 0.2, "Wiesbaden must not match Baden in Austria");
+
+  const amsterdamNy = resolveGeoPoint("Амстердам, штат Нью-Йорк, США", "США");
+  assert.equal(amsterdamNy.regionGroup, "americas", "Amsterdam, NY must map to americas");
+
+  const oranAlgeria = resolveGeoPoint("Оран, Французский Алжир (ныне Алжир)", "Алжир / Франция");
+  assert.ok(Math.abs(oranAlgeria.lng - -0.63) < 0.2, "Oran must map to Oran, not Algiers");
+});
+
+test("9. Geo mode generates 4 distinct non-overlapping macro-region options", () => {
+  const started = createGameSession({
+    config: { mode: "geo", count: 12 },
+    userId: null,
+    guestToken: `test-geo-distinct-${Date.now()}`,
+  });
+
+  const stored = db
+    .select()
+    .from(gameSessions)
+    .where(eq(gameSessions.id, started.sessionId))
+    .get();
+  assert.ok(stored);
+  const questions = JSON.parse(stored.questionPayloadJson) as Array<{ options: string[] }>;
+  assert.equal(questions.length, 12);
+
+  for (const q of questions) {
+    assert.equal(q.options.length, 4);
+    assert.equal(new Set(q.options).size, 4);
+    const germanyVariants = q.options.filter((o) => /герман|прусс/i.test(o));
+    assert.ok(
+      germanyVariants.length <= 1,
+      `Geo options contained multiple Germany synonyms: ${JSON.stringify(q.options)}`
+    );
+    const iraqVariants = q.options.filter((o) => /вавилон|месопотам|ирак/i.test(o));
+    assert.ok(
+      iraqVariants.length <= 1,
+      `Geo options contained multiple Babylonia/Iraq synonyms: ${JSON.stringify(q.options)}`
+    );
+  }
+});
+
+test("10. Blitz Survival mode enforces 3 lives, speed/combo bonus, timeout loss, and session ownership", () => {
+  const guestToken = `test-blitz-${Date.now()}`;
+  const started = createGameSession({
+    config: { mode: "blitz", count: 10 },
+    userId: null,
+    guestToken,
+  });
+
+  assert.equal(started.livesRemaining, 3);
+  assert.equal(started.maxLives, 3);
+  assert.equal(started.currentQuestion.timeLimitSec, 20);
+
+  // Cross-guest AND logged-in-without-guest-cookie tampering must be rejected with SESSION_FORBIDDEN
+  assert.throws(
+    () =>
+      submitGameAnswer({
+        sessionId: started.sessionId,
+        questionIndex: 0,
+        selectedOptionIndex: 0,
+        userId: null,
+        guestToken: "attacker-guest-token",
+      }),
+    /SESSION_FORBIDDEN/
+  );
+  assert.throws(
+    () =>
+      submitGameAnswer({
+        sessionId: started.sessionId,
+        questionIndex: 0,
+        selectedOptionIndex: 0,
+        userId: "attacker-logged-in-user-id",
+        guestToken: null,
+      }),
+    /SESSION_FORBIDDEN/
+  );
+
+  const stored = db
+    .select()
+    .from(gameSessions)
+    .where(eq(gameSessions.id, started.sessionId))
+    .get();
+  assert.ok(stored);
+  const payload = JSON.parse(stored.questionPayloadJson) as Array<{
+    personId: string;
+    correctOptionIndex: number;
+  }>;
+  assert.equal(
+    new Set(payload.map((q) => q.personId)).size,
+    payload.length,
+    "Blitz must not repeat the same personality within one session"
+  );
+
+  // 1st answer: fast correct answer (2 seconds) -> should earn >100 pts (speed bonus)
+  const r0 = submitGameAnswer({
+    sessionId: started.sessionId,
+    questionIndex: 0,
+    selectedOptionIndex: payload[0].correctOptionIndex,
+    timeMs: 2000,
+    userId: null,
+    guestToken,
+  });
+  assert.equal(r0.isCorrect, true);
+  assert.ok(r0.pointsAwarded > 100, `Expected speed bonus >100, got ${r0.pointsAwarded}`);
+  assert.equal(r0.session.livesRemaining, 3);
+
+  // 2nd answer: consecutive fast correct answer -> should earn both speedBonus and comboBonus
+  const r1 = submitGameAnswer({
+    sessionId: started.sessionId,
+    questionIndex: 1,
+    selectedOptionIndex: payload[1].correctOptionIndex,
+    timeMs: 2500,
+    userId: null,
+    guestToken,
+  });
+  assert.equal(r1.isCorrect, true);
+  assert.ok(r1.comboBonus > 0, "Expected positive streak comboBonus on 2nd consecutive hit");
+
+  // 3 mistakes (1 server-enforced overtime >22s even with correct option + 2 wrong choices) -> terminates session early with 0 lives
+  const r2 = submitGameAnswer({
+    sessionId: started.sessionId,
+    questionIndex: 2,
+    selectedOptionIndex: payload[2].correctOptionIndex,
+    timeMs: 25000,
+    userId: null,
+    guestToken,
+  });
+  assert.equal(r2.isCorrect, false);
+  assert.equal(r2.timedOut, true);
+  assert.equal(r2.session.livesRemaining, 2);
+  assert.equal(r2.session.status, "active");
+
+  const wrong3 = (payload[3].correctOptionIndex + 1) % 4;
+  const r3 = submitGameAnswer({
+    sessionId: started.sessionId,
+    questionIndex: 3,
+    selectedOptionIndex: wrong3,
+    userId: null,
+    guestToken,
+  });
+  assert.equal(r3.session.livesRemaining, 1);
+  assert.equal(r3.session.status, "active");
+
+  const wrong4 = (payload[4].correctOptionIndex + 1) % 4;
+  const r4 = submitGameAnswer({
+    sessionId: started.sessionId,
+    questionIndex: 4,
+    selectedOptionIndex: wrong4,
+    userId: null,
+    guestToken,
+  });
+  assert.equal(r4.isCorrect, false);
+  assert.equal(r4.outOfLives, true);
+  assert.equal(r4.session.livesRemaining, 0);
+  assert.equal(r4.session.status, "completed");
+  assert.equal(r4.nextQuestion, null);
+});
+
+test("11. Daily Challenge mode is deterministic per UTC date and mixes mechanics including un-sorted Timeline", () => {
+  const s1 = createGameSession({
+    config: { mode: "daily", dailyDate: "2026-12-08" },
+    userId: null,
+    guestToken: `test-daily-a-${Date.now()}`,
+  });
+  const s2 = createGameSession({
+    config: { mode: "daily", dailyDate: "2026-12-08" },
+    userId: null,
+    guestToken: `test-daily-b-${Date.now()}`,
+  });
+  const sNextDay = createGameSession({
+    config: { mode: "daily", dailyDate: "2026-12-09" },
+    userId: null,
+    guestToken: `test-daily-c-${Date.now()}`,
+  });
+
+  assert.equal(s1.totalQuestions, 7);
+  assert.equal(s2.totalQuestions, 7);
+  assert.equal(s1.currentQuestion.questionId, s2.currentQuestion.questionId);
+  assert.deepEqual(s1.currentQuestion.options, s2.currentQuestion.options);
+  assert.notEqual(s1.currentQuestion.questionId, sNextDay.currentQuestion.questionId);
+
+  const row1 = db
+    .select()
+    .from(gameSessions)
+    .where(eq(gameSessions.id, s1.sessionId))
+    .get();
+  const row2 = db
+    .select()
+    .from(gameSessions)
+    .where(eq(gameSessions.id, s2.sessionId))
+    .get();
+  assert.ok(row1 && row2);
+  const q1 = JSON.parse(row1.questionPayloadJson) as Array<{
+    questionId: string;
+    kind: string;
+    timelineItems?: Array<{ eraSortYear: number }>;
+  }>;
+  const q2 = JSON.parse(row2.questionPayloadJson) as Array<{ questionId: string }>;
+  assert.deepEqual(
+    q1.map((q) => q.questionId),
+    q2.map((q) => q.questionId)
+  );
+
+  const timelineQ = q1.find((q) => q.kind === "timeline");
+  assert.ok(timelineQ && timelineQ.timelineItems && timelineQ.timelineItems.length === 4);
+  const years = timelineQ.timelineItems.map((i) => i.eraSortYear);
+  const sortedYears = [...years].sort((a, b) => a - b);
+  assert.notDeepEqual(years, sortedYears, "Timeline items must not start already sorted");
+});
+
+test("12. Achievements, Explorer Ranks, and QUIZ_NIGHT_02 pack verify cleanly", () => {
+  const rank1 = computeExplorerRank(0);
+  assert.equal(rank1.level, 1);
+  const rankMax = computeExplorerRank(20000);
+  assert.equal(rankMax.level, 6);
+  assert.equal(rankMax.nextTierXp, null);
+
+  const guestToken = `test-cabinet-${Date.now()}`;
+  const session = createGameSession({
+    config: { mode: "daily", dailyDate: "2026-12-10", count: 2 },
+    userId: null,
+    guestToken,
+  });
+  const stored = db
+    .select()
+    .from(gameSessions)
+    .where(eq(gameSessions.id, session.sessionId))
+    .get()!;
+  const qs = JSON.parse(stored.questionPayloadJson) as Array<{ correctOptionIndex: number }>;
+
+  submitGameAnswer({
+    sessionId: session.sessionId,
+    questionIndex: 0,
+    selectedOptionIndex: qs[0].correctOptionIndex,
+    userId: null,
+    guestToken,
+  });
+  submitGameAnswer({
+    sessionId: session.sessionId,
+    questionIndex: 1,
+    selectedOptionIndex: qs[1].correctOptionIndex,
+    userId: null,
+    guestToken,
+  });
+
+  const summary = getPlayerCabinetSummary({ guestToken });
+  assert.equal(summary.completedGames, 1);
+  assert.equal(summary.accuracyPct, 100);
+  assert.ok(summary.cardsCollected >= 1);
+  assert.ok(summary.achievements.find((a) => a.id === "first_game")?.unlocked);
+  assert.ok(summary.achievements.find((a) => a.id === "daily_chronicler")?.unlocked);
+
+  // Replaying the exact same UTC dailyDate must be flagged dailyAlreadyCompleted and must NOT farm XP/score
+  const replay = createGameSession({
+    config: { mode: "daily", dailyDate: "2026-12-10", count: 2 },
+    userId: null,
+    guestToken,
+  });
+  assert.equal(replay.dailyAlreadyCompleted, true);
+  submitGameAnswer({
+    sessionId: replay.sessionId,
+    questionIndex: 0,
+    selectedOptionIndex: qs[0].correctOptionIndex,
+    userId: null,
+    guestToken,
+  });
+  submitGameAnswer({
+    sessionId: replay.sessionId,
+    questionIndex: 1,
+    selectedOptionIndex: qs[1].correctOptionIndex,
+    userId: null,
+    guestToken,
+  });
+  const afterReplay = getPlayerCabinetSummary({ guestToken });
+  assert.equal(afterReplay.completedGames, 1, "Same-day Daily replay must not double-count completedGames");
+  assert.equal(afterReplay.totalScore, summary.totalScore, "Same-day Daily replay must not farm totalScore");
+  assert.equal(afterReplay.rank.xp, summary.rank.xp, "Same-day Daily replay must not farm XP");
+
+  const room2 = createQuizNightRoom({
+    packId: "QUIZ_NIGHT_02",
+    title: "QA Pack 2 Room",
+    hostUserId: null,
+  });
+  const snap2 = getRoomSnapshot({ code: room2.code, isHost: false, teamTokenCookie: null });
+  assert.ok(snap2);
+  assert.equal(snap2.currentQuestion?.answer, null);
 });

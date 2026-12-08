@@ -9,10 +9,12 @@ const WEB_ROOT = process.cwd().endsWith("web")
   : path.join(process.cwd(), "web");
 
 export const REPO_ROOT = path.resolve(WEB_ROOT, "..");
-export const DB_DIR = path.join(WEB_ROOT, "var");
+const isNodeTestRunner =
+  process.argv.includes("--test") || Boolean(process.env.NODE_TEST_CONTEXT);
 export const DB_PATH = process.env.JHQ_DB_PATH
   ? path.resolve(process.env.JHQ_DB_PATH)
-  : path.join(DB_DIR, "jhq.db");
+  : path.join(WEB_ROOT, "var", isNodeTestRunner ? "jhq.test.db" : "jhq.db");
+export const DB_DIR = path.dirname(DB_PATH);
 
 const SCHEMA_SQL = `
 PRAGMA journal_mode = WAL;

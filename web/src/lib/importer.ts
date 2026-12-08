@@ -170,6 +170,7 @@ export function importCoreDatasets(options?: {
   actor?: string;
 }): ImportSummary {
   const publishVerified = options?.publishVerified ?? false;
+  const explicitBatchApproval = new Set(options?.publishBatches ?? []);
   const approvedBatchSet = new Set(
     options?.publishBatches ?? (publishVerified ? ["batch_01"] : [])
   );
@@ -268,6 +269,13 @@ export function importCoreDatasets(options?: {
       if (batchApproved) publishedBatches.push(batch.batchId);
       else draftBatches.push(batch.batchId);
 
+      const explicitlyApproved = explicitBatchApproval.has(batch.batchId);
+      const verifiedPersonIdsInBatch = new Set(
+        batch.persons
+          .filter((p) => p.verification_status === "Подтверждено")
+          .map((p) => p.id)
+      );
+
       for (const p of batch.persons) {
         personsCount += 1;
         const canPublish =
@@ -307,7 +315,7 @@ export function importCoreDatasets(options?: {
           })
           .onConflictDoUpdate({
             target: persons.id,
-            // Note: preserves existing publicationStatus on re-import!
+            // Preserves existing publicationStatus unless batch is explicitly approved & verified
             set: {
               fullName: p.full_name,
               alternativeNamesJson: JSON.stringify(p.alternative_names),
@@ -332,6 +340,13 @@ export function importCoreDatasets(options?: {
               verificationStatus: p.verification_status,
               confidenceLevel: p.confidence_level,
               batchId: batch.batchId,
+              ...(explicitlyApproved && canPublish
+                ? {
+                    publicationStatus: "published",
+                    reviewedBy: actor,
+                    publishedAt: now,
+                  }
+                : {}),
               updatedAt: now,
             },
           })
@@ -370,7 +385,9 @@ export function importCoreDatasets(options?: {
           })
           .run();
 
-        const initialRiddleStatus = batchApproved ? "published" : "draft";
+        const canPublishRiddles =
+          batchApproved && verifiedPersonIdsInBatch.has(q.person_id);
+        const initialRiddleStatus = canPublishRiddles ? "published" : "draft";
         for (const r of q.riddles) {
           riddlesCount += 1;
           db.insert(riddles)
@@ -398,6 +415,9 @@ export function importCoreDatasets(options?: {
                 explanation: r.explanation,
                 difficulty: r.difficulty,
                 gameModesJson: JSON.stringify(r.game_modes),
+                ...(explicitlyApproved && canPublishRiddles
+                  ? { publicationStatus: "published" }
+                  : {}),
               },
             })
             .run();
@@ -463,6 +483,7 @@ export function importCoreDatasets(options?: {
             reuseTagsJson: JSON.stringify(v.reuse_tags ?? []),
             readinessStatus: v.readiness_status,
             notes: v.notes ?? null,
+            ...(canPublish ? { publicationStatus: "published" } : {}),
           },
         })
         .run();
@@ -510,7 +531,10 @@ export function importCoreDatasets(options?: {
         .run();
     }
 
+    const VERIFIED_QUIZ_NIGHT_IDS = new Set(["QUIZ_NIGHT_01", "QUIZ_NIGHT_02"]);
     for (const rawQuizNight of rawQuizNights) {
+      const canPublishPack =
+        publishVerified && VERIFIED_QUIZ_NIGHT_IDS.has(rawQuizNight.quiz_id);
       db.insert(quizNightPacks)
         .values({
           quizId: rawQuizNight.quiz_id,
@@ -521,10 +545,7 @@ export function importCoreDatasets(options?: {
           durationMinutes: rawQuizNight.duration_minutes,
           roundsCount: rawQuizNight.rounds_count,
           payloadJson: JSON.stringify(rawQuizNight),
-          publicationStatus:
-            publishVerified && rawQuizNight.quiz_id === "QUIZ_NIGHT_01"
-              ? "published"
-              : "draft",
+          publicationStatus: canPublishPack ? "published" : "draft",
           updatedAt: now,
         })
         .onConflictDoUpdate({
@@ -537,6 +558,7 @@ export function importCoreDatasets(options?: {
             durationMinutes: rawQuizNight.duration_minutes,
             roundsCount: rawQuizNight.rounds_count,
             payloadJson: JSON.stringify(rawQuizNight),
+            ...(canPublishPack ? { publicationStatus: "published" } : {}),
             updatedAt: now,
           },
         })

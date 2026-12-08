@@ -1,0 +1,71 @@
+name: jewish-history-quest
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: jewish-history-quest:latest
+    container_name: jhq-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      JHQ_DB_PATH: /data/jhq.db
+      JHQ_AUTO_SEED: "${JHQ_AUTO_SEED:-1}"
+      JHQ_ADMIN_EMAIL: "${JHQ_ADMIN_EMAIL:-admin@jhq.local}"
+      JHQ_ADMIN_PASSWORD: "${JHQ_ADMIN_PASSWORD:-}"
+      AI_ALLOW_PAID_INFERENCE: "${AI_ALLOW_PAID_INFERENCE:-0}"
+      AI_MAX_UNAPPROVED_DOWNLOAD_MB: "${AI_MAX_UNAPPROVED_DOWNLOAD_MB:-500}"
+      HF_TOKEN: "${HF_TOKEN:-}"
+      KAGGLE_USERNAME: "${KAGGLE_USERNAME:-}"
+      KAGGLE_KEY: "${KAGGLE_KEY:-}"
+    ports:
+      - "${JHQ_BIND_ADDR:-127.0.0.1}:${JHQ_PORT:-3000}:3000"
+    volumes:
+      - jhq_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+  # Вариант A: Публикация в интернет через Cloudflare Tunnel (без белого IP и без открытых портов)
+  # Запуск: CLOUDFLARE_TUNNEL_TOKEN=... docker compose --profile cloudflare up -d --build
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: jhq-cloudflared
+    profiles: ["cloudflare"]
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:-}
+
+  # Вариант B: VPS с собственным доменом и автоматическим HTTPS (Let's Encrypt / HTTP3)
+  # Запуск: JHQ_DOMAIN=quest.example.com docker compose --profile caddy up -d --build
+  caddy:
+    image: caddy:2-alpine
+    container_name: jhq-caddy
+    profiles: ["caddy"]
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      JHQ_DOMAIN: "${JHQ_DOMAIN:-localhost}"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  jhq_data:
+  caddy_data:
+  caddy_config:

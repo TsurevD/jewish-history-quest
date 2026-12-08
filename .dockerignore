@@ -1,0 +1,28 @@
+# Dependencies & build caches
+node_modules
+web/node_modules
+web/.next
+web/.next-prod
+web/tsconfig.tsbuildinfo
+_site
+
+# Local SQLite databases & backups (mounted via /data volume in production)
+web/var/*.db
+web/var/*.db-shm
+web/var/*.db-wal
+web/var/backups
+
+# Secrets & local env
+.env
+.env.local
+web/.env
+web/.env.local
+
+# VCS, notebooks & editor metadata
+.git
+.github
+colab
+__pycache__
+**/__pycache__
+*.pyc
+*.log

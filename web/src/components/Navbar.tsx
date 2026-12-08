@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { CommandPalette } from "@/components/CommandPalette";
+import { SoundToggleButton } from "@/components/SoundToggleButton";
 
 const PRIMARY_NAV = [
   { href: "/", label: "Главная", icon: Home },
@@ -138,6 +139,10 @@ export function Navbar() {
               Играть
             </Link>
 
+            <div className="hidden sm:block">
+              <SoundToggleButton compact />
+            </div>
+
             <Link
               href="/profile"
               className={`btn-tactile hidden h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-xs font-semibold lg:inline-flex 2xl:px-3 ${
@@ -217,6 +222,10 @@ export function Navbar() {
                     </Link>
                   );
                 })}
+              </div>
+              <div className="mx-auto mt-3 flex max-w-2xl items-center justify-between border-t border-[var(--color-border-warm)]/60 pt-3 sm:hidden">
+                <span className="text-xs font-medium text-[var(--color-ink-muted)]">Звуковые эффекты игры</span>
+                <SoundToggleButton />
               </div>
             </div>
           </>

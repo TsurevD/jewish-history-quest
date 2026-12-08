@@ -11,6 +11,11 @@ import {
   XCircle,
   Zap,
 } from "lucide-react";
+import {
+  playCardUnlockSound,
+  playCorrectSound,
+  playWrongSound,
+} from "@/lib/sound-effects";
 
 interface MiniQuestion {
   index: number;
@@ -83,7 +88,16 @@ export function QuickQuizTeaser() {
         }),
       });
       if (res.ok) {
-        setFeedback(await res.json());
+        const data: MiniFeedback = await res.json();
+        setFeedback(data);
+        if (data.isCorrect) {
+          playCorrectSound(1);
+          if (data.unlockedCard?.isNew) {
+            setTimeout(() => playCardUnlockSound(data.unlockedCard?.rarity), 180);
+          }
+        } else {
+          playWrongSound();
+        }
       }
     } finally {
       setSubmitting(false);
@@ -213,7 +227,7 @@ export function QuickQuizTeaser() {
                   className="btn-tactile inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-ink)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--color-brass-dark)]"
                 >
                   <Gamepad2 className="h-3.5 w-3.5" />
-                  Сыграть полную партию (6 режимов)
+                  Сыграть полную партию (8 режимов)
                 </Link>
                 <button
                   type="button"

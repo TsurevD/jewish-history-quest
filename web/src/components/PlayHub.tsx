@@ -1,19 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
+import { SoundToggleButton } from "@/components/SoundToggleButton";
+import {
+  playCardUnlockSound,
+  playClickSound,
+  playCorrectSound,
+  playHintSound,
+  playTickSound,
+  playVictorySound,
+  playWrongSound,
+} from "@/lib/sound-effects";
 import {
   ArrowDown,
   ArrowRight,
   ArrowUp,
   Award,
   BookOpen,
+  Calendar,
   CheckCircle2,
   ChevronDown,
   Clock,
   Flame,
   Gamepad2,
+  Heart,
   HelpCircle,
   Keyboard,
   Lightbulb,
@@ -22,6 +34,8 @@ import {
   Search,
   SlidersHorizontal,
   Sparkles,
+  Timer,
+  Trophy,
   Users,
   XCircle,
   Zap,
@@ -29,6 +43,8 @@ import {
 
 type GameMode =
   | "classic"
+  | "blitz"
+  | "daily"
   | "detective"
   | "timeline"
   | "who_among_them"
@@ -52,11 +68,16 @@ interface ClientQuestion {
   maxPoints: number;
   visualUrl?: string | null;
   metaLabel?: string;
+  timeLimitSec?: number;
 }
 
 interface SessionState {
   sessionId: string;
   mode: GameMode;
+  dailyDate?: string | null;
+  dailyAlreadyCompleted?: boolean;
+  livesRemaining?: number | null;
+  maxLives?: number | null;
   currentIndex: number;
   score: number;
   maxScore: number;
@@ -68,11 +89,21 @@ interface SessionState {
 interface AnswerFeedback {
   isCorrect: boolean;
   pointsAwarded: number;
+  speedBonus?: number;
+  comboBonus?: number;
+  timedOut?: boolean;
+  outOfLives?: boolean;
   correctOptionIndex?: number;
   correctAnswer: string;
   explanation: string;
   littleKnownFact: string | null;
   originConfirmation: string | null;
+  timelineSolution?: Array<{
+    personId: string;
+    fullName: string;
+    lifespan: string;
+    profession: string;
+  }> | null;
   personId: string | null;
   unlockedCard: {
     personId: string;
@@ -103,6 +134,16 @@ const MODE_ACCENT: Record<GameMode, { color: string; tint: string; img: string }
     color: "#c08a2b",
     tint: "rgba(192,138,43,0.12)",
     img: "/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp",
+  },
+  blitz: {
+    color: "#dc4c3e",
+    tint: "rgba(220,76,62,0.14)",
+    img: "/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0002_tablet_768w.webp",
+  },
+  daily: {
+    color: "#1f8a65",
+    tint: "rgba(31,138,101,0.14)",
+    img: "/api/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
   },
   detective: {
     color: "#4f6fd1",
@@ -146,6 +187,22 @@ const MODES: Array<{
     subtitle: "Динамичная партия из 10 загадок с 4 вариантами ответа и мгновенным разбором фактов.",
     rounds: "10 вопросов · ~3 мин",
     icon: Gamepad2,
+  },
+  {
+    id: "blitz",
+    title: "Блиц-выживание",
+    tag: "Новинка · 3 жизни",
+    subtitle: "15 вопросов с таймером 20 секунд, 3 жизнями и бонусами за скорость реакции и серию ответов.",
+    rounds: "До 15 вопросов · 20 сек/ход",
+    icon: Flame,
+  },
+  {
+    id: "daily",
+    title: "Испытание дня",
+    tag: "Единый вызов дня",
+    subtitle: "7 отборных раундов дня, одинаковых для всех игроков: загадки, география, детектив и хронология.",
+    rounds: "7 раундов · обновляется раз в сутки",
+    icon: Calendar,
   },
   {
     id: "detective",
@@ -222,6 +279,10 @@ export function PlayHub({
     Array<{ personId: string; personName: string; rarity: string }>
   >([]);
   const [questionStartTs, setQuestionStartTs] = useState<number>(Date.now());
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const [endedOutOfLives, setEndedOutOfLives] = useState(false);
+  const timeoutHandledForRef = useRef<string | null>(null);
+  const lastTickKeyRef = useRef<string | null>(null);
 
   const startGame = async (
     overrideMode?: GameMode,
@@ -229,6 +290,7 @@ export function PlayHub({
     quickDefaults?: boolean
   ) => {
     const modeToRun = overrideMode ?? selectedMode;
+    playClickSound();
     setLoading(true);
     setError(null);
     setFeedback(null);
@@ -237,15 +299,18 @@ export function PlayHub({
     setStreak(0);
     setBestStreak(0);
     setHistoryDots([]);
+    setEndedOutOfLives(false);
+    timeoutHandledForRef.current = null;
+    lastTickKeyRef.current = null;
 
     try {
       const payload: Record<string, unknown> = { mode: modeToRun };
       if (!quickDefaults) {
-        if (modeToRun !== "pilot_quest") {
+        if (modeToRun !== "pilot_quest" && modeToRun !== "daily") {
           if (era !== "all") payload.era = era;
           if (category !== "all") payload.category = category;
           if (difficulty !== "all") payload.difficulty = Number(difficulty);
-        } else {
+        } else if (modeToRun === "pilot_quest") {
           const qid = overrideQuestId ?? selectedQuestId;
           if (qid !== "random") payload.questId = qid;
         }
@@ -264,6 +329,10 @@ export function PlayHub({
       setSession({
         sessionId: data.sessionId,
         mode: data.mode,
+        dailyDate: data.dailyDate ?? null,
+        dailyAlreadyCompleted: Boolean(data.dailyAlreadyCompleted),
+        livesRemaining: data.livesRemaining ?? null,
+        maxLives: data.maxLives ?? null,
         currentIndex: data.currentIndex,
         score: data.score,
         maxScore: data.maxScore,
@@ -274,6 +343,7 @@ export function PlayHub({
       setQuestion(data.currentQuestion);
       setRevealedHints(0);
       setTimelineOrder(data.currentQuestion?.timelineItems ?? []);
+      setSecondsLeft(data.currentQuestion?.timeLimitSec ?? null);
       setQuestionStartTs(Date.now());
       if (typeof window !== "undefined") {
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -285,23 +355,37 @@ export function PlayHub({
     }
   };
 
-  const applyAnswerResult = (data: AnswerFeedback & { session: SessionState }) => {
-    setSession(data.session);
-    setFeedback(data);
-    setHistoryDots((prev) => [...prev, data.isCorrect ? "correct" : "wrong"]);
-    if (data.isCorrect) {
-      setStreak((prev) => {
-        const next = prev + 1;
-        setBestStreak((b) => Math.max(b, next));
-        return next;
-      });
-    } else {
-      setStreak(0);
-    }
-    if (data.unlockedCard?.isNew) {
-      setUnlockedCards((prev) => [...prev, data.unlockedCard!]);
-    }
-  };
+  const applyAnswerResult = useCallback(
+    (data: AnswerFeedback & { session: SessionState }) => {
+      setSession((prev) => ({
+        ...data.session,
+        dailyDate: prev?.dailyDate ?? null,
+        dailyAlreadyCompleted: prev?.dailyAlreadyCompleted ?? false,
+      }));
+      setFeedback(data);
+      setSecondsLeft(null);
+      if (data.outOfLives) {
+        setEndedOutOfLives(true);
+      }
+      setHistoryDots((prev) => [...prev, data.isCorrect ? "correct" : "wrong"]);
+      if (data.isCorrect) {
+        setStreak((prev) => {
+          const next = prev + 1;
+          setBestStreak((b) => Math.max(b, next));
+          playCorrectSound(next);
+          return next;
+        });
+      } else {
+        setStreak(0);
+        playWrongSound();
+      }
+      if (data.unlockedCard?.isNew) {
+        setUnlockedCards((prev) => [...prev, data.unlockedCard!]);
+        setTimeout(() => playCardUnlockSound(data.unlockedCard?.rarity), 180);
+      }
+    },
+    []
+  );
 
   const submitChoice = useCallback(
     async (optionIndex: number) => {
@@ -330,8 +414,73 @@ export function PlayHub({
         setLoading(false);
       }
     },
-    [session, question, feedback, loading, revealedHints, questionStartTs]
+    [session, question, feedback, loading, revealedHints, questionStartTs, applyAnswerResult]
   );
+
+  const submitTimeout = useCallback(async () => {
+    if (!session || !question || feedback || loading) return;
+    if (timeoutHandledForRef.current === question.questionId) return;
+    timeoutHandledForRef.current = question.questionId;
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch(`/api/game/sessions/${session.sessionId}/answer`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          questionIndex: question.index,
+          timedOut: true,
+          hintsUsed: revealedHints,
+          timeMs: (question.timeLimitSec ?? 20) * 1000,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Ошибка фиксации тайм-аута");
+      applyAnswerResult(data);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Ошибка тайм-аута");
+    } finally {
+      setLoading(false);
+    }
+  }, [session, question, feedback, loading, revealedHints, applyAnswerResult]);
+
+  // Blitz wall-clock countdown timer (immune to background-tab setTimeout throttling)
+  useEffect(() => {
+    if (!session || !question || !question.timeLimitSec || feedback) return;
+    const deadlineMs = questionStartTs + question.timeLimitSec * 1000;
+
+    const syncClock = () => {
+      const remainingSec = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+      setSecondsLeft((prev) => (prev === remainingSec ? prev : remainingSec));
+
+      if (remainingSec <= 0) {
+        submitTimeout();
+        return;
+      }
+      if (remainingSec <= 5) {
+        const tickKey = `${question.questionId}:${remainingSec}`;
+        if (lastTickKeyRef.current !== tickKey) {
+          lastTickKeyRef.current = tickKey;
+          playTickSound(remainingSec <= 2);
+        }
+      }
+    };
+
+    syncClock();
+    const interval = window.setInterval(syncClock, 250);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        syncClock();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [session, question, feedback, questionStartTs, submitTimeout]);
 
   const submitTimeline = useCallback(async () => {
     if (!session || !question || feedback || loading) return;
@@ -356,18 +505,21 @@ export function PlayHub({
     } finally {
       setLoading(false);
     }
-  }, [session, question, feedback, loading, timelineOrder, questionStartTs]);
+  }, [session, question, feedback, loading, timelineOrder, questionStartTs, applyAnswerResult]);
 
   const goNextQuestion = useCallback(() => {
     if (!feedback) return;
     if (feedback.nextQuestion) {
+      playClickSound();
       setQuestion(feedback.nextQuestion);
       setTimelineOrder(feedback.nextQuestion.timelineItems ?? []);
+      setSecondsLeft(feedback.nextQuestion.timeLimitSec ?? null);
       setFeedback(null);
       setSelectedOption(null);
       setRevealedHints(0);
       setQuestionStartTs(Date.now());
     } else {
+      playVictorySound();
       setQuestion(null);
       setFeedback(null);
     }
@@ -418,6 +570,7 @@ export function PlayHub({
 
       if (e.key.toLowerCase() === "h" && revealedHints < maxExtraHints) {
         e.preventDefault();
+        playHintSound();
         setRevealedHints((h) => h + 1);
       }
     };
@@ -429,6 +582,7 @@ export function PlayHub({
   const moveTimelineItem = (idx: number, dir: -1 | 1) => {
     const target = idx + dir;
     if (target < 0 || target >= timelineOrder.length) return;
+    playClickSound();
     const copy = [...timelineOrder];
     [copy[idx], copy[target]] = [copy[target], copy[idx]];
     setTimelineOrder(copy);
@@ -439,6 +593,7 @@ export function PlayHub({
     setQuestion(null);
     setFeedback(null);
     setSelectedOption(null);
+    setSecondsLeft(null);
     setError(null);
   };
 
@@ -446,98 +601,118 @@ export function PlayHub({
   // COMPLETED SUMMARY SCREEN
   // ============================================================================
   if (session && session.status === "completed" && !question) {
-    const accuracy = Math.round(
-      (session.correctCount / Math.max(1, session.totalQuestions)) * 100
-    );
+    const answeredTotal = Math.max(1, historyDots.length || session.totalQuestions);
+    const accuracy = Math.round((session.correctCount / answeredTotal) * 100);
     return (
       <div className="mx-auto max-w-3xl px-3.5 py-4 sm:px-6 sm:py-8">
         <div className="animate-enter card-surface rounded-3xl p-5 sm:p-10">
-        <div className="flex flex-col items-center text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
-            <Award className="h-9 w-9" />
-          </div>
-          <h2 className="mt-4 font-display text-3xl font-bold text-[var(--color-ink)]">
-            Партия завершена!
-          </h2>
-          <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-            Результаты проверены сервером и сохранены в вашем игровом прогрессе.
-          </p>
+          <div className="flex flex-col items-center text-center">
+            <div
+              className={`flex h-16 w-16 items-center justify-center rounded-2xl ${
+                endedOutOfLives
+                  ? "bg-rose-100 text-rose-800"
+                  : "bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]"
+              }`}
+            >
+              {endedOutOfLives ? <Flame className="h-9 w-9" /> : <Award className="h-9 w-9" />}
+            </div>
+            <h2 className="mt-4 font-display text-3xl font-bold text-[var(--color-ink)]">
+              {endedOutOfLives
+                ? "Марафон выживания завершён!"
+                : session.mode === "daily"
+                  ? "Испытание дня пройдено!"
+                  : "Партия завершена!"}
+            </h2>
+            <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
+              {endedOutOfLives
+                ? `Вы продержались ${historyDots.length} из ${session.totalQuestions} раундов. Очки и открытые карточки сохранены!`
+                : session.dailyAlreadyCompleted
+                  ? "Тренировочный повтор завершён! В рейтинге и XP учитывается ваша первая партия дня, а новые карточки сохранены."
+                  : "Результаты проверены сервером и зачтены в ваш ранг исследователя и достижения."}
+            </p>
 
-          <div className="mt-6 grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
-              <div className="tabular-nums font-display text-3xl font-bold text-[var(--color-brass-dark)]">
-                {session.score}
+            <div className="mt-6 grid w-full grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
+                <div className="tabular-nums font-display text-3xl font-bold text-[var(--color-brass-dark)]">
+                  {session.score}
+                </div>
+                <div className="text-xs text-[var(--color-ink-muted)]">
+                  из {session.maxScore} б.
+                </div>
               </div>
-              <div className="text-xs text-[var(--color-ink-muted)]">
-                из {session.maxScore} б.
+              <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
+                <div className="tabular-nums font-display text-3xl font-bold text-[var(--color-ink)]">
+                  {session.correctCount}/{answeredTotal}
+                </div>
+                <div className="text-xs text-[var(--color-ink-muted)]">верных ответов</div>
+              </div>
+              <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
+                <div className="tabular-nums font-display text-3xl font-bold text-emerald-700">
+                  {accuracy}%
+                </div>
+                <div className="text-xs text-[var(--color-ink-muted)]">точность</div>
+              </div>
+              <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
+                <div className="tabular-nums font-display text-3xl font-bold text-amber-700">
+                  {bestStreak}
+                </div>
+                <div className="text-xs text-[var(--color-ink-muted)]">лучшая серия</div>
               </div>
             </div>
-            <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
-              <div className="tabular-nums font-display text-3xl font-bold text-[var(--color-ink)]">
-                {session.correctCount}/{session.totalQuestions}
-              </div>
-              <div className="text-xs text-[var(--color-ink-muted)]">верных ответов</div>
-            </div>
-            <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
-              <div className="tabular-nums font-display text-3xl font-bold text-emerald-700">
-                {accuracy}%
-              </div>
-              <div className="text-xs text-[var(--color-ink-muted)]">точность</div>
-            </div>
-            <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
-              <div className="tabular-nums font-display text-3xl font-bold text-amber-700">
-                {bestStreak}
-              </div>
-              <div className="text-xs text-[var(--color-ink-muted)]">лучшая серия</div>
-            </div>
-          </div>
 
-          {unlockedCards.length > 0 && (
-            <div className="mt-6 w-full rounded-2xl border border-amber-300 bg-amber-50/70 p-4 text-left">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-900">
+            {unlockedCards.length > 0 && (
+              <div className="mt-6 w-full rounded-2xl border border-amber-300 bg-amber-50/70 p-4 text-left">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-900">
+                  <Sparkles className="h-4 w-4" />
+                  Новые карточки в вашей коллекции ({unlockedCards.length})
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {unlockedCards.map((c) => (
+                    <Link
+                      key={c.personId}
+                      href={`/personalities/${c.personId}`}
+                      className="btn-tactile rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-amber-500"
+                    >
+                      {c.personName} · <span className="text-amber-800">{c.rarity}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => startGame(session.mode)}
+                className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-ink)] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Сыграть ещё раз
+              </button>
+              <button
+                type="button"
+                onClick={exitToLobby}
+                className="btn-tactile rounded-full border border-[var(--color-border-warm)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+              >
+                Другой режим
+              </button>
+              <Link
+                href="/profile"
+                className="btn-tactile inline-flex items-center gap-2 rounded-full border border-[var(--color-border-warm)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+              >
+                <Trophy className="h-4 w-4 text-[var(--color-brass-dark)]" />
+                Достижения и ранг
+              </Link>
+              <Link
+                href="/collection"
+                className="btn-tactile inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-100"
+              >
                 <Sparkles className="h-4 w-4" />
-                Новые карточки в вашей коллекции ({unlockedCards.length})
-              </div>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {unlockedCards.map((c) => (
-                  <Link
-                    key={c.personId}
-                    href={`/personalities/${c.personId}`}
-                    className="btn-tactile rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-amber-500"
-                  >
-                    {c.personName} · <span className="text-amber-800">{c.rarity}</span>
-                  </Link>
-                ))}
-              </div>
+                Коллекция
+              </Link>
             </div>
-          )}
-
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => startGame(session.mode)}
-              className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-ink)] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
-            >
-              <RotateCcw className="h-4 w-4" />
-              Сыграть ещё раз
-            </button>
-            <button
-              type="button"
-              onClick={exitToLobby}
-              className="btn-tactile rounded-full border border-[var(--color-border-warm)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
-            >
-              Другой режим
-            </button>
-            <Link
-              href="/collection"
-              className="btn-tactile inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-100"
-            >
-              <Sparkles className="h-4 w-4" />
-              Открыть коллекцию
-            </Link>
           </div>
         </div>
-      </div>
       </div>
     );
   }
@@ -560,6 +735,11 @@ export function PlayHub({
         ? Math.max(0, (question.clues?.length ?? 0) - 1)
         : question.clues?.length ?? 0;
 
+    const timerPct =
+      question.timeLimitSec && secondsLeft !== null
+        ? Math.max(0, Math.min(100, (secondsLeft / question.timeLimitSec) * 100))
+        : null;
+
     return (
       <div className="mx-auto max-w-3xl space-y-3 px-3.5 py-3 sm:space-y-4 sm:px-6 sm:py-6">
         {/* Session HUD Header */}
@@ -575,23 +755,78 @@ export function PlayHub({
             <span className="tabular-nums text-xs font-semibold text-[var(--color-ink)] sm:text-sm">
               {question.index + 1} / {session.totalQuestions}
             </span>
+            {session.dailyDate && (
+              <span className="hidden items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 sm:inline-flex">
+                <Calendar className="h-3 w-3" />
+                {session.dailyDate}
+                {session.dailyAlreadyCompleted ? " · тренировка" : ""}
+              </span>
+            )}
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs sm:gap-2.5 sm:text-sm">
+          <div className="flex items-center gap-1.5 text-xs sm:gap-2 sm:text-sm">
+            {typeof session.maxLives === "number" && typeof session.livesRemaining === "number" && (
+              <span
+                className="inline-flex items-center gap-0.5 rounded-full bg-rose-50 px-2 py-1"
+                title={`Осталось жизней: ${session.livesRemaining} из ${session.maxLives}`}
+                aria-label={`Жизни: ${session.livesRemaining} из ${session.maxLives}`}
+              >
+                {Array.from({ length: session.maxLives }).map((_, i) => {
+                  const alive = i < (session.livesRemaining ?? 0);
+                  return (
+                    <Heart
+                      key={i}
+                      className={`h-3.5 w-3.5 transition ${
+                        alive
+                          ? "fill-rose-500 text-rose-600"
+                          : "text-rose-200"
+                      }`}
+                    />
+                  );
+                })}
+              </span>
+            )}
+
+            {secondsLeft !== null && !feedback && (
+              <span
+                className={`tabular-nums inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
+                  secondsLeft <= 5
+                    ? "animate-pulse bg-rose-600 text-white"
+                    : "bg-amber-100 text-amber-950"
+                }`}
+              >
+                <Timer className="h-3.5 w-3.5" />
+                {secondsLeft}с
+              </span>
+            )}
+
             {streak >= 2 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900 sm:px-2.5 sm:text-xs">
                 <Flame className="h-3 w-3 text-amber-600 sm:h-3.5 sm:w-3.5" />
                 {streak}
               </span>
             )}
-            <span className="tabular-nums hidden rounded-full bg-[var(--color-parchment)] px-2.5 py-1 text-xs font-semibold text-[var(--color-ink-muted)] sm:inline-block">
-              На кону: {potentialPoints} б.
+            <span className="tabular-nums hidden rounded-full bg-[var(--color-parchment)] px-2.5 py-1 text-xs font-semibold text-[var(--color-ink-muted)] md:inline-block">
+              До {potentialPoints} б.
             </span>
             <span className="tabular-nums rounded-full bg-[var(--color-ink)] px-2.5 py-1 text-xs font-bold text-amber-200 sm:px-3">
               Счёт: {session.score}
             </span>
+            <SoundToggleButton compact />
           </div>
         </div>
+
+        {/* Blitz Live Timer Bar */}
+        {timerPct !== null && !feedback && (
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-parchment-deep)]">
+            <div
+              className={`h-full transition-all duration-1000 ease-linear ${
+                (secondsLeft ?? 20) <= 5 ? "bg-rose-500" : "bg-[var(--color-brass)]"
+              }`}
+              style={{ width: `${timerPct}%` }}
+            />
+          </div>
+        )}
 
         {/* Segmented Step Dots */}
         <div
@@ -654,6 +889,19 @@ export function PlayHub({
             </div>
           )}
 
+          {question.visualUrl && (
+            <div className="mb-3 flex items-center gap-3.5 rounded-2xl border border-[var(--color-border-warm)]/70 bg-[var(--color-parchment)]/45 p-2.5 sm:mb-4">
+              <img
+                src={question.visualUrl}
+                alt=""
+                className="h-16 w-16 shrink-0 rounded-xl object-cover shadow-2xs sm:h-20 sm:w-20"
+              />
+              <div className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                Архивный портрет из верифицированного реестра JCWC
+              </div>
+            </div>
+          )}
+
           <h2 className="font-display text-[1.125rem] font-bold leading-snug text-[var(--color-ink)] sm:text-2xl">
             {question.prompt}
           </h2>
@@ -676,7 +924,10 @@ export function PlayHub({
               {!feedback && revealedHints < maxExtraHints && (
                 <button
                   type="button"
-                  onClick={() => setRevealedHints((h) => h + 1)}
+                  onClick={() => {
+                    playHintSound();
+                    setRevealedHints((h) => h + 1);
+                  }}
                   className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-white px-4 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-50"
                 >
                   <HelpCircle className="h-4 w-4" />
@@ -738,48 +989,75 @@ export function PlayHub({
               <div className="text-xs font-medium text-[var(--color-ink-muted)]">
                 От самой ранней эпохи (1) → к самой поздней (4):
               </div>
-              {timelineOrder.map((item, idx) => (
-                <div
-                  key={item.personId}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/45 px-4 py-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="tabular-nums flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-ink)] text-xs font-bold text-white">
-                      {idx + 1}
-                    </span>
-                    <div>
-                      <div className="font-semibold text-[var(--color-ink)]">
-                        {item.fullName}
-                      </div>
-                      <div className="text-xs text-[var(--color-ink-muted)]">
-                        {item.profession}
+              {timelineOrder.map((item, idx) => {
+                const solAtIdx = feedback?.timelineSolution?.[idx];
+                const solForItem = feedback?.timelineSolution?.find(
+                  (s) => s.personId === item.personId
+                );
+                const isExactSpot = Boolean(solAtIdx && solAtIdx.personId === item.personId);
+
+                return (
+                  <div
+                    key={item.personId}
+                    className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
+                      feedback
+                        ? isExactSpot
+                          ? "border-emerald-400 bg-emerald-50/70"
+                          : "border-rose-300 bg-rose-50/60"
+                        : "border-[var(--color-border-warm)] bg-[var(--color-parchment)]/45"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={`tabular-nums flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${
+                          feedback
+                            ? isExactSpot
+                              ? "bg-emerald-600"
+                              : "bg-rose-500"
+                            : "bg-[var(--color-ink)]"
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2 font-semibold text-[var(--color-ink)]">
+                          <span>{item.fullName}</span>
+                          {solForItem && (
+                            <span className="rounded-md bg-white/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--color-brass-dark)] shadow-2xs">
+                              {solForItem.lifespan}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-[var(--color-ink-muted)]">
+                          {item.profession}
+                        </div>
                       </div>
                     </div>
+                    {!feedback && (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => moveTimelineItem(idx, -1)}
+                          className="btn-tactile rounded-xl border border-[var(--color-border-warm)] bg-white p-2 text-[var(--color-ink)] hover:border-[var(--color-brass)] disabled:opacity-30"
+                          aria-label="Переместить выше"
+                        >
+                          <ArrowUp className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === timelineOrder.length - 1}
+                          onClick={() => moveTimelineItem(idx, 1)}
+                          className="btn-tactile rounded-xl border border-[var(--color-border-warm)] bg-white p-2 text-[var(--color-ink)] hover:border-[var(--color-brass)] disabled:opacity-30"
+                          aria-label="Переместить ниже"
+                        >
+                          <ArrowDown className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  {!feedback && (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        disabled={idx === 0}
-                        onClick={() => moveTimelineItem(idx, -1)}
-                        className="btn-tactile rounded-xl border border-[var(--color-border-warm)] bg-white p-2 text-[var(--color-ink)] hover:border-[var(--color-brass)] disabled:opacity-30"
-                        aria-label="Переместить выше"
-                      >
-                        <ArrowUp className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={idx === timelineOrder.length - 1}
-                        onClick={() => moveTimelineItem(idx, 1)}
-                        className="btn-tactile rounded-xl border border-[var(--color-border-warm)] bg-white p-2 text-[var(--color-ink)] hover:border-[var(--color-brass)] disabled:opacity-30"
-                        aria-label="Переместить ниже"
-                      >
-                        <ArrowDown className="h-4 w-4" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
+                );
+              })}
 
               {!feedback && (
                 <button
@@ -810,21 +1088,37 @@ export function PlayHub({
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 font-display text-lg font-bold">
+                <div className="flex flex-wrap items-center gap-2 font-display text-lg font-bold">
                   {feedback.isCorrect ? (
                     <>
                       <CheckCircle2 className="h-5 w-5 text-emerald-700" />
                       <span className="text-emerald-900">
                         Верно! +{feedback.pointsAwarded} баллов
                       </span>
+                      {((feedback.speedBonus ?? 0) > 0 || (feedback.comboBonus ?? 0) > 0) && (
+                        <span className="rounded-full bg-emerald-200/80 px-2.5 py-0.5 font-sans text-xs font-semibold text-emerald-950">
+                          {[
+                            (feedback.speedBonus ?? 0) > 0
+                              ? `+${feedback.speedBonus} скорость`
+                              : "",
+                            (feedback.comboBonus ?? 0) > 0
+                              ? `+${feedback.comboBonus} серия`
+                              : "",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      )}
                     </>
                   ) : (
                     <>
                       <XCircle className="h-5 w-5 text-rose-700" />
                       <span className="text-rose-900">
-                        {feedback.pointsAwarded > 0
-                          ? `Частичное совпадение (+${feedback.pointsAwarded} б.)`
-                          : "Неточный ответ"}
+                        {feedback.timedOut
+                          ? "Время вышло! Минус одна жизнь"
+                          : feedback.pointsAwarded > 0
+                            ? `Частичное совпадение (+${feedback.pointsAwarded} б.)`
+                            : "Неточный ответ"}
                       </span>
                     </>
                   )}
@@ -877,7 +1171,11 @@ export function PlayHub({
                   className="btn-tactile flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--color-ink)] py-3.5 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
                 >
                   <span>
-                    {feedback.nextQuestion ? "Следующий вопрос" : "Посмотреть итоги сессии"}
+                    {feedback.nextQuestion
+                      ? "Следующий вопрос"
+                      : feedback.outOfLives
+                        ? "Завершить марафон и посмотреть итоги"
+                        : "Посмотреть итоги сессии"}
                   </span>
                   <ArrowRight className="h-4 w-4" />
                   <kbd className="ml-1 hidden rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px] text-white/90 sm:inline">
@@ -893,7 +1191,7 @@ export function PlayHub({
   }
 
   // ============================================================================
-  // MODE SELECTOR LOBBY (with 1-Click Quick Start)
+  // MODE SELECTOR LOBBY (with 1-Click Quick Start & Daily Challenge)
   // ============================================================================
   const currentModeMeta = MODES.find((m) => m.id === selectedMode) ?? MODES[0];
 
@@ -901,256 +1199,282 @@ export function PlayHub({
     <>
       <PageHeader
         icon={Gamepad2}
-        eyebrow="Игровая арена"
+        eyebrow="Игровая арена · 1 200 личностей и 3 600 загадок"
         title="Выберите, как играть"
-        description="6 режимов — от быстрой викторины до исторических расследований. Ответы проверяются на сервере, каждая победа открывает карточку в коллекции."
+        description="8 режимов — от классической викторины и «Блиц-выживания» до ежедневного испытания и детективных досье. Ответы проверяются сервером, каждая победа открывает карточки и достижения."
       />
       <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8">
-      {/* Compact 1-click quick start with atmospheric engraving */}
-      <div className="card-sheen relative overflow-hidden rounded-3xl bg-[#0c1726] p-5 text-white shadow-lg sm:p-6">
-        <img
-          src="/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity"
-        />
-        <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(60%_120%_at_0%_0%,rgba(224,171,67,0.32),rgba(12,23,38,0.85)_65%)]" />
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-300/25">
-              <Zap className="h-5 w-5" />
-            </span>
-            <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300">
-                Быстрый старт
+        {/* Compact 1-click quick start & Daily Challenge banner */}
+        <div className="card-sheen relative overflow-hidden rounded-3xl bg-[#0c1726] p-5 text-white shadow-lg sm:p-6">
+          <img
+            src="/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity"
+          />
+          <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(60%_120%_at_0%_0%,rgba(224,171,67,0.32),rgba(12,23,38,0.85)_65%)]" />
+          <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-3.5">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-300/25">
+                <Zap className="h-5 w-5" />
+              </span>
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300">
+                  Мгновенный старт · Звук и достижения активны
+                </div>
+                <h2 className="font-display text-lg font-bold leading-snug sm:text-xl">
+                  Сыграйте быструю партию или примите единый вызов дня
+                </h2>
               </div>
-              <h2 className="font-display text-lg font-bold leading-snug sm:text-xl">
-                10 случайных загадок из всех эпох
-              </h2>
             </div>
-          </div>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => startGame("classic", undefined, true)}
-            className="btn-tactile inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--color-brass)] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_-8px_rgba(192,138,43,0.7)] hover:bg-[#d29a35] disabled:opacity-50"
-          >
-            Играть сразу
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-
-      <div className="flex items-end justify-between">
-        <h2 className="font-display text-xl font-bold text-[var(--color-ink)]">
-          Или выберите режим
-        </h2>
-        <span className="text-xs text-[var(--color-ink-muted)]">6 режимов</span>
-      </div>
-
-      {/* 6 Illustrated Mode Cards with distinct accents */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {MODES.map((m) => {
-          const Icon = m.icon;
-          const active = selectedMode === m.id;
-          const accent = MODE_ACCENT[m.id];
-          return (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setSelectedMode(m.id)}
-              aria-pressed={active}
-              className={`btn-tactile group relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-white text-left transition-shadow ${
-                active
-                  ? "shadow-[var(--shadow-card-hover)]"
-                  : "border-[var(--color-border-warm)] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]"
-              }`}
-              style={
-                active
-                  ? { borderColor: accent.color, boxShadow: `0 0 0 3px ${accent.tint}, var(--shadow-card-hover)` }
-                  : undefined
-              }
-            >
-              {/* Illustrated Mode Banner */}
-              <div className="card-sheen relative h-28 w-full overflow-hidden bg-[#101e33]">
-                <img
-                  src={accent.img}
-                  alt=""
-                  loading="lazy"
-                  className="img-zoom h-full w-full object-cover opacity-80"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0c1726]/85 via-[#0c1726]/30 to-transparent" />
-                <div className="absolute inset-x-4 top-3 flex items-center justify-between gap-2">
-                  <span
-                    className="flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-md ring-1 ring-white/25 backdrop-blur-xs"
-                    style={{ background: accent.color }}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="rounded-full bg-white/92 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-ink)] shadow-xs backdrop-blur-md">
-                    {m.tag}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-5 pt-4">
-                <div>
-                  <h3 className="font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
-                    {m.title}
-                  </h3>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-ink-muted)]">
-                    {m.subtitle}
-                  </p>
-                </div>
-                <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border-warm)]/50 pt-3">
-                  <span className="text-[11px] font-medium text-[var(--color-ink-muted)]">{m.rounds}</span>
-                  <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${
-                      active ? "text-white" : "border-[var(--color-border-warm)] text-transparent"
-                    }`}
-                    style={active ? { background: accent.color, borderColor: accent.color } : undefined}
-                  >
-                    <CheckCircle2 className="h-4 w-4" />
-                  </span>
-                </div>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Sticky launch bar — primary CTA always in reach */}
-      <div className="card-surface sticky bottom-[68px] z-20 rounded-3xl p-3.5 shadow-[0_-8px_32px_-12px_rgba(15,29,48,0.22)] sm:p-5 lg:bottom-4 lg:shadow-[0_-8px_40px_-12px_rgba(15,29,48,0.25)]">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-white"
-              style={{ background: MODE_ACCENT[selectedMode].color }}
-            >
-              <currentModeMeta.icon className="h-5 w-5" />
-            </span>
-            <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                Выбран режим
-              </div>
-              <h3 className="font-display text-base font-bold text-[var(--color-ink)] sm:text-lg">
-                {currentModeMeta.title}
-              </h3>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {selectedMode !== "pilot_quest" && (
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => setShowFilters((v) => !v)}
-                className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-warm)] bg-white px-4 py-2.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+                disabled={loading}
+                onClick={() => startGame("daily", undefined, true)}
+                className="btn-tactile inline-flex items-center justify-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-5 py-2.5 text-sm font-semibold text-emerald-100 backdrop-blur-xs hover:bg-emerald-500/35 disabled:opacity-50"
               >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                Настроить
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform ${
-                    showFilters ? "rotate-180" : ""
-                  }`}
-                />
+                <Calendar className="h-4 w-4 text-emerald-300" />
+                Испытание дня
               </button>
-            )}
-
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => startGame()}
-              className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-ink)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
-            >
-              <Gamepad2 className="h-4 w-4" />
-              {loading ? "Готовим партию…" : "Начать игру"}
-            </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => startGame("classic", undefined, true)}
+                className="btn-tactile inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--color-brass)] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_10px_30px_-8px_rgba(192,138,43,0.7)] hover:bg-[#d29a35] disabled:opacity-50"
+              >
+                Быстрый старт
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
 
-        {selectedMode === "pilot_quest" && (
-          <div className="mt-4 border-t border-[var(--color-border-warm)]/60 pt-4">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-              Выберите конкретный сюжет или случайный марафон из 5 квестов
-            </label>
-            <select
-              value={selectedQuestId}
-              onChange={(e) => setSelectedQuestId(e.target.value)}
-              className="mt-2 w-full rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3.5 py-2.5 text-sm text-[var(--color-ink)]"
-            >
-              <option value="random">Случайный марафон (5 из {pilotQuests.length} квестов)</option>
-              {pilotQuests.map((q) => (
-                <option key={q.questId} value={q.questId}>
-                  Квест {q.questNumber}. {q.title} (уровень {q.difficulty}/5)
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-xl font-bold text-[var(--color-ink)]">
+            Все игровые режимы
+          </h2>
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs text-[var(--color-ink-muted)]">8 режимов</span>
+            <SoundToggleButton />
+          </div>
+        </div>
+
+        {/* 8 Illustrated Mode Cards with distinct accents */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {MODES.map((m) => {
+            const Icon = m.icon;
+            const active = selectedMode === m.id;
+            const accent = MODE_ACCENT[m.id];
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => {
+                  playClickSound();
+                  setSelectedMode(m.id);
+                }}
+                aria-pressed={active}
+                className={`btn-tactile group relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-white text-left transition-shadow ${
+                  active
+                    ? "shadow-[var(--shadow-card-hover)]"
+                    : "border-[var(--color-border-warm)] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]"
+                }`}
+                style={
+                  active
+                    ? {
+                        borderColor: accent.color,
+                        boxShadow: `0 0 0 3px ${accent.tint}, var(--shadow-card-hover)`,
+                      }
+                    : undefined
+                }
+              >
+                {/* Illustrated Mode Banner */}
+                <div className="card-sheen relative h-26 w-full overflow-hidden bg-[#101e33]">
+                  <img
+                    src={accent.img}
+                    alt=""
+                    loading="lazy"
+                    className="img-zoom h-full w-full object-cover opacity-80"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0c1726]/85 via-[#0c1726]/30 to-transparent" />
+                  <div className="absolute inset-x-4 top-3 flex items-center justify-between gap-2">
+                    <span
+                      className="flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-md ring-1 ring-white/25 backdrop-blur-xs"
+                      style={{ background: accent.color }}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="rounded-full bg-white/92 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-ink)] shadow-xs backdrop-blur-md">
+                      {m.tag}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-4 pt-3.5">
+                  <div>
+                    <h3 className="font-display text-base font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)] sm:text-lg">
+                      {m.title}
+                    </h3>
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-ink-muted)]">
+                      {m.subtitle}
+                    </p>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border-warm)]/50 pt-3">
+                    <span className="text-[11px] font-medium text-[var(--color-ink-muted)]">
+                      {m.rounds}
+                    </span>
+                    <span
+                      className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${
+                        active ? "text-white" : "border-[var(--color-border-warm)] text-transparent"
+                      }`}
+                      style={
+                        active ? { background: accent.color, borderColor: accent.color } : undefined
+                      }
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Sticky launch bar — primary CTA always in reach */}
+        <div className="card-surface sticky bottom-[68px] z-20 rounded-3xl p-3.5 shadow-[0_-8px_32px_-12px_rgba(15,29,48,0.22)] sm:p-5 lg:bottom-4 lg:shadow-[0_-8px_40px_-12px_rgba(15,29,48,0.25)]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span
+                className="flex h-10 w-10 items-center justify-center rounded-xl text-white"
+                style={{ background: MODE_ACCENT[selectedMode].color }}
+              >
+                <currentModeMeta.icon className="h-5 w-5" />
+              </span>
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
+                  Выбран режим
+                </div>
+                <h3 className="font-display text-base font-bold text-[var(--color-ink)] sm:text-lg">
+                  {currentModeMeta.title}
+                </h3>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedMode !== "pilot_quest" && selectedMode !== "daily" && (
+                <button
+                  type="button"
+                  onClick={() => setShowFilters((v) => !v)}
+                  className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-warm)] bg-white px-4 py-2.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  Настроить
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${
+                      showFilters ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+              )}
+
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => startGame()}
+                className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-ink)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
+              >
+                <Gamepad2 className="h-4 w-4" />
+                {loading ? "Готовим партию…" : "Начать игру"}
+              </button>
+            </div>
+          </div>
+
+          {selectedMode === "pilot_quest" && (
+            <div className="mt-4 border-t border-[var(--color-border-warm)]/60 pt-4">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
+                Выберите конкретный сюжет или случайный марафон из 5 квестов
+              </label>
+              <select
+                value={selectedQuestId}
+                onChange={(e) => setSelectedQuestId(e.target.value)}
+                className="mt-2 w-full rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3.5 py-2.5 text-sm text-[var(--color-ink)]"
+              >
+                <option value="random">
+                  Случайный марафон (5 из {pilotQuests.length} квестов)
                 </option>
-              ))}
-            </select>
-          </div>
-        )}
+                {pilotQuests.map((q) => (
+                  <option key={q.questId} value={q.questId}>
+                    Квест {q.questNumber}. {q.title} (уровень {q.difficulty}/5)
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
-        {selectedMode !== "pilot_quest" && showFilters && (
-          <div className="animate-enter mt-4 grid gap-3 border-t border-[var(--color-border-warm)]/60 pt-4 sm:grid-cols-3">
-            <div>
-              <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
-                Историческая эпоха
-              </label>
-              <select
-                value={era}
-                onChange={(e) => setEra(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-2 text-sm"
-              >
-                <option value="all">Все эпохи</option>
-                {eras.map((e) => (
-                  <option key={e} value={e}>
-                    {e}
-                  </option>
-                ))}
-              </select>
+          {selectedMode !== "pilot_quest" && selectedMode !== "daily" && showFilters && (
+            <div className="animate-enter mt-4 grid gap-3 border-t border-[var(--color-border-warm)]/60 pt-4 sm:grid-cols-3">
+              <div>
+                <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+                  Историческая эпоха
+                </label>
+                <select
+                  value={era}
+                  onChange={(e) => setEra(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-2 text-sm"
+                >
+                  <option value="all">Все эпохи</option>
+                  {eras.map((e) => (
+                    <option key={e} value={e}>
+                      {e}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+                  Область вклада
+                </label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-2 text-sm"
+                >
+                  <option value="all">Все категории</option>
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+                  Уровень сложности
+                </label>
+                <select
+                  value={difficulty}
+                  onChange={(e) => setDifficulty(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-2 text-sm"
+                >
+                  <option value="all">Любая (1–5)</option>
+                  {[1, 2, 3, 4, 5].map((lvl) => (
+                    <option key={lvl} value={lvl}>
+                      Уровень {lvl}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
-                Область вклада
-              </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-2 text-sm"
-              >
-                <option value="all">Все категории</option>
-                {categories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
-                Уровень сложности
-              </label>
-              <select
-                value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3 py-2 text-sm"
-              >
-                <option value="all">Любая (1–5)</option>
-                {[1, 2, 3, 4, 5].map((lvl) => (
-                  <option key={lvl} value={lvl}>
-                    Уровень {lvl}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        )}
+          )}
 
-        {error && (
-          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">
-            {error}
-          </div>
-        )}
+          {error && (
+            <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">
+              {error}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
     </>
   );
 }

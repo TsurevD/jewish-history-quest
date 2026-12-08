@@ -15,11 +15,13 @@ const createSessionSchema = z.object({
     "who_among_them",
     "geo",
     "pilot_quest",
+    "blitz",
+    "daily",
   ]),
   era: z.string().max(80).optional(),
   category: z.string().max(100).optional(),
   difficulty: z.number().int().min(1).max(5).optional(),
-  count: z.number().int().min(1).max(20).optional(),
+  count: z.number().int().min(1).max(25).optional(),
   questId: z
     .string()
     .regex(/^QUEST-\d{2}$/)

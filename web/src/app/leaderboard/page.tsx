@@ -10,6 +10,8 @@ export const dynamic = "force-dynamic";
 const MODE_TABS = [
   { id: "all", label: "Общий зачёт" },
   { id: "classic", label: "Викторина" },
+  { id: "blitz", label: "Блиц-выживание" },
+  { id: "daily", label: "Испытание дня" },
   { id: "detective", label: "Детектив" },
   { id: "pilot_quest", label: "Квесты" },
   { id: "timeline", label: "Хронология" },

@@ -7,6 +7,8 @@ export const dynamic = "force-dynamic";
 
 const ALLOWED_MODES = new Set([
   "classic",
+  "blitz",
+  "daily",
   "detective",
   "timeline",
   "who_among_them",
@@ -36,6 +38,8 @@ export default async function PlayPage({
     params.mode && ALLOWED_MODES.has(params.mode)
       ? (params.mode as
           | "classic"
+          | "blitz"
+          | "daily"
           | "detective"
           | "timeline"
           | "who_among_them"

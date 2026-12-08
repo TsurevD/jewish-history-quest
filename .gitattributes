@@ -1,0 +1,4 @@
+# Enforce LF line endings on container entrypoints, deployment scripts, and Docker configs
+*.sh text eol=lf
+Dockerfile text eol=lf
+deploy/Caddyfile text eol=lf
