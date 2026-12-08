@@ -40,7 +40,15 @@ export default async function CollectionPage() {
       unlockedVia: own?.unlockedVia ?? null,
       // Collectible art is revealed only after unlocking
       cardArtSrc: own && card ? card.mobileSrc : null,
+      hasCustomArt: Boolean(card),
     };
+  });
+
+  // Show unlocked cards first, then cards with custom collector art
+  entries.sort((a, b) => {
+    if (a.unlocked !== b.unlocked) return a.unlocked ? -1 : 1;
+    if (a.hasCustomArt !== b.hasCustomArt) return a.hasCustomArt ? -1 : 1;
+    return a.person.eraSortYear - b.person.eraSortYear;
   });
 
   return (
@@ -50,6 +58,7 @@ export default async function CollectionPage() {
         eyebrow="Альбом достижений"
         title="Коллекция карточек"
         description="Каждый верный ответ открывает карточку исторической личности. Соберите все четыре уровня редкости — вплоть до Архивной."
+        backdropSrc="/api/media/derived/webp/illustrations/JQV-ILL-0004_tablet_768w.webp"
         stats={[
           { value: `${unlockedMap.size}/${entries.length}`, label: "открыто" },
         ]}
