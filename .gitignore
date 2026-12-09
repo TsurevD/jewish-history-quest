@@ -27,3 +27,6 @@ __pycache__/
 Thumbs.db
 *.log
 web/.next-prod/
+
+# Generated static SEO pages / share cards (built in CI by scripts/build_site.py)
+site/
