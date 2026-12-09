@@ -98,6 +98,23 @@ def run(page, base, label, shots, failures, n_persons, n_riddles):
     shot("02_solo")
     no_overflow("solo")
 
+    # QUIZ NIGHT solo deck: label must match the real deck size, and every
+    # answered card (some carry long unbroken source URLs) must fit the screen.
+    page.select_option("#soloDeckSelect", "quiz_night")
+    page.wait_for_timeout(150)
+    qn_total = int(page.inner_text("#soloProgress").split("/")[-1])
+    qn_label = page.inner_text("#soloDeckSelect option[value=quiz_night]")
+    check(f"({qn_total} " in qn_label, f"quiz night option label matches deck size {qn_total}: {qn_label}")
+    worst = 0
+    for _ in range(qn_total):
+        page.evaluate("document.querySelector('#soloCard [data-idx]')?.click()")
+        worst = max(worst, page.evaluate("document.documentElement.scrollWidth"))
+        if not page.evaluate("!!document.getElementById('soloNextBtn')"):
+            break
+        page.evaluate("document.getElementById('soloNextBtn').click()")
+    vw = page.viewport_size["width"]
+    check(worst <= vw + 1, f"no horizontal overflow on any answered quiz night solo card (worst {worst} <= {vw})")
+
     # Database
     page.click(".tab[data-tab=database]")
     cards = page.locator("#dbGrid .db-card").count()

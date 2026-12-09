@@ -69,7 +69,9 @@
         : (window.RIDDLES_LOAD_FAILED ? 'Большой марафон (не удалось загрузить)' : 'Большой марафон (загрузка…)');
     }
     const qnOpt = document.querySelector('#soloDeckSelect option[value="quiz_night"]');
-    if (qnOpt) qnOpt.textContent = `QUIZ NIGHT № 1 (${qnTotal} вопросов)`;
+    // Solo deck only uses choice questions (see startSolo), not all qnTotal host questions.
+    const soloQnCount = QUIZ.rounds.reduce((a, r) => a + r.questions.filter(q => ['single_choice', 'true_false', 'multi_choice'].includes(q.question_type)).length, 0);
+    if (qnOpt) qnOpt.textContent = `QUIZ NIGHT № 1 (${soloQnCount} ${soloQnCount % 10 === 1 && soloQnCount % 100 !== 11 ? 'вопрос' : (soloQnCount % 10 >= 2 && soloQnCount % 10 <= 4 && (soloQnCount % 100 < 12 || soloQnCount % 100 > 14)) ? 'вопроса' : 'вопросов'})`;
   }
   updateRiddleCounters();
 

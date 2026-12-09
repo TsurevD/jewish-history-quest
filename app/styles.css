@@ -800,6 +800,8 @@ input:focus, select:focus { outline: none; border-color: var(--gold); }
 .collect-grid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
 .qn-layout > *, .tab-panel, .stage-card, .card { min-width: 0; }
 .q-prompt, .answer-exp, .answer-main, .db-card, .collect-card, .modal-content { overflow-wrap: anywhere; }
+/* Source lines contain long unbroken URLs (origin_source / achievement_source) */
+.sources-line, #qnSources, .answer-box, .answer-copy, .hint-card, .option-item, .stage-card { overflow-wrap: anywhere; min-width: 0; }
 
 /* =========================================================================
    MOBILE (phones & small tablets)
