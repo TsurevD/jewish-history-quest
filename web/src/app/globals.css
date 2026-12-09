@@ -87,6 +87,40 @@ select {
   animation: sheetUp 240ms var(--ease-drawer) both;
 }
 
+/* Route loading skeleton (app/loading.tsx) — instant tap feedback on slow phones */
+@keyframes skeletonPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.skeleton {
+  background: color-mix(in srgb, var(--color-border-warm) 55%, white);
+  animation: skeletonPulse 1.4s ease-in-out infinite;
+}
+@keyframes routeProgress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+.route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  height: 3px;
+  width: 40%;
+  border-radius: 9999px;
+  background: var(--color-brass);
+  animation: routeProgress 1.1s ease-in-out infinite;
+}
+
 .font-display {
   font-family: var(--font-serif);
   letter-spacing: -0.015em;
@@ -277,11 +311,17 @@ p {
   .card-interactive,
   .animate-enter,
   .sheet-enter,
+  .skeleton,
   .float-gentle,
   .aurora-glow,
   .card-sheen::after {
     animation: none !important;
     transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease !important;
     transform: none !important;
+  }
+  .route-progress {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
   }
 }
