@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
+  CATALOG_SORT_KEYS,
   getAllPublishedPersons,
   getCatalogFacets,
   listPublishedPersons,
+  queryCatalogPage,
 } from "@/lib/persons-repo";
 
 const querySchema = z.object({
@@ -13,9 +15,11 @@ const querySchema = z.object({
   rarity: z.string().max(60).optional(),
   difficulty: z.coerce.number().int().min(1).max(5).optional(),
   hasPortrait: z.enum(["true", "false"]).optional(),
-  sort: z
-    .enum(["era_asc", "era_desc", "name_asc", "difficulty_desc", "rarity"])
-    .optional(),
+  sort: z.enum(CATALOG_SORT_KEYS).optional(),
+  // Paginated slim mode (used by the personalities catalog). Without `limit`
+  // the endpoint keeps its original full-list response for compatibility.
+  offset: z.coerce.number().int().min(0).max(100000).optional(),
+  limit: z.coerce.number().int().min(1).max(120).optional(),
 });
 
 export async function GET(request: Request) {
@@ -28,6 +32,8 @@ export async function GET(request: Request) {
     difficulty: searchParams.get("difficulty") ?? undefined,
     hasPortrait: searchParams.get("hasPortrait") ?? undefined,
     sort: searchParams.get("sort") ?? undefined,
+    offset: searchParams.get("offset") ?? undefined,
+    limit: searchParams.get("limit") ?? undefined,
   });
 
   if (!parsed.success) {
@@ -37,8 +43,7 @@ export async function GET(request: Request) {
     );
   }
 
-  const all = getAllPublishedPersons();
-  const items = listPublishedPersons({
+  const filters = {
     q: parsed.data.q,
     era: parsed.data.era,
     category: parsed.data.category,
@@ -46,7 +51,14 @@ export async function GET(request: Request) {
     difficulty: parsed.data.difficulty,
     hasPortrait: parsed.data.hasPortrait === "true",
     sort: parsed.data.sort,
-  });
+  };
+
+  if (parsed.data.limit !== undefined) {
+    return NextResponse.json(queryCatalogPage(filters, parsed.data.offset ?? 0, parsed.data.limit));
+  }
+
+  const all = getAllPublishedPersons();
+  const items = listPublishedPersons(filters, all);
 
   return NextResponse.json({
     total: items.length,

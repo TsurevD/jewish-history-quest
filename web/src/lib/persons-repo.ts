@@ -1,6 +1,9 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db, persons, personGameMetadata, riddles } from "@/db";
 import { getReadyVisualsMap, ResolvedVisual } from "@/lib/media";
+import type { CardVisual, CatalogItem } from "@/lib/ui-tokens";
+
+export type { CardVisual, CatalogItem } from "@/lib/ui-tokens";
 
 export interface PersonListItem {
   id: string;
@@ -72,7 +75,62 @@ export interface PersonFilterParams {
   rarity?: string;
   difficulty?: number;
   hasPortrait?: boolean;
-  sort?: "era_asc" | "era_desc" | "name_asc" | "difficulty_desc" | "rarity";
+  sort?: CatalogSortKey;
+}
+
+export const CATALOG_SORT_KEYS = [
+  "featured",
+  "era_asc",
+  "era_desc",
+  "name_asc",
+  "difficulty_desc",
+  "rarity",
+] as const;
+export type CatalogSortKey = (typeof CATALOG_SORT_KEYS)[number];
+
+/** Default page size for the server-paginated personalities catalog. */
+export const CATALOG_PAGE_SIZE = 36;
+
+/** Strip a visual down to the fields cards/thumbnails need (no licence/author blobs). */
+export function toCardVisual(v: ResolvedVisual | null): CardVisual | null {
+  if (!v) return null;
+  return { mobileSrc: v.mobileSrc, thumbSrc: v.thumbSrc, isAiReconstruction: v.isAiReconstruction };
+}
+
+/**
+ * Lightweight catalog card: only what the grid/list view renders. Keeps the
+ * personalities page payload small enough for phones (full list was ~2.5 MB).
+ */
+export function toCatalogItem(p: PersonListItem): CatalogItem {
+  return {
+    id: p.id,
+    fullName: p.fullName,
+    lifespan: p.lifespan,
+    era: p.era,
+    profession: p.profession,
+    primaryCategory: p.primaryCategory,
+    mainAchievement:
+      p.mainAchievement.length > 220 ? `${p.mainAchievement.slice(0, 217).trimEnd()}…` : p.mainAchievement,
+    cardRarity: p.cardRarity,
+    visual: toCardVisual(p.visual),
+  };
+}
+
+/** Filter + sort + slice the published catalog (shared by the page and /api/persons). */
+export function queryCatalogPage(
+  filters: PersonFilterParams,
+  offset = 0,
+  limit = CATALOG_PAGE_SIZE,
+  source?: PersonListItem[]
+): { total: number; offset: number; items: CatalogItem[] } {
+  const list = listPublishedPersons(filters, source);
+  const start = Math.max(0, Math.floor(offset));
+  const size = Math.max(1, Math.min(120, Math.floor(limit)));
+  return {
+    total: list.length,
+    offset: start,
+    items: list.slice(start, start + size).map(toCatalogItem),
+  };
 }
 
 export function getAllPublishedPersons(): PersonListItem[] {
@@ -115,8 +173,11 @@ export function getAllPublishedPersons(): PersonListItem[] {
   }));
 }
 
-export function listPublishedPersons(filters: PersonFilterParams = {}): PersonListItem[] {
-  let list = getAllPublishedPersons();
+export function listPublishedPersons(
+  filters: PersonFilterParams = {},
+  source?: PersonListItem[]
+): PersonListItem[] {
+  let list = source ? [...source] : getAllPublishedPersons();
 
   if (filters.q && filters.q.trim()) {
     const needle = filters.q.trim().toLowerCase();
@@ -158,6 +219,14 @@ export function listPublishedPersons(filters: PersonFilterParams = {}): PersonLi
   };
 
   switch (filters.sort) {
+    case "featured":
+      list.sort(
+        (a, b) =>
+          (a.visual ? 0 : 1) - (b.visual ? 0 : 1) ||
+          a.eraSortYear - b.eraSortYear ||
+          a.fullName.localeCompare(b.fullName, "ru")
+      );
+      break;
     case "era_desc":
       list.sort((a, b) => b.eraSortYear - a.eraSortYear);
       break;

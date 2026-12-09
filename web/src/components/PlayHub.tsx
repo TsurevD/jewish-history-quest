@@ -1364,36 +1364,44 @@ export function PlayHub({
         </div>
 
         {/* Sticky launch bar — primary CTA always in reach */}
-        <div className="card-surface sticky bottom-[68px] z-20 rounded-3xl p-3.5 shadow-[0_-8px_32px_-12px_rgba(15,29,48,0.22)] sm:p-5 lg:bottom-4 lg:shadow-[0_-8px_40px_-12px_rgba(15,29,48,0.25)]">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+        <div className="card-surface sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-20 rounded-3xl p-2.5 shadow-[0_-8px_32px_-12px_rgba(15,29,48,0.22)] sm:p-5 lg:bottom-4 lg:shadow-[0_-8px_40px_-12px_rgba(15,29,48,0.25)]">
+          {/* Phones: one compact row (mode · settings icon · start) so the bar
+              doesn't cover a third of the screen above the tab bar. */}
+          <div className="flex items-center justify-between gap-2 sm:flex-wrap sm:gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
               <span
-                className="flex h-10 w-10 items-center justify-center rounded-xl text-white"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
                 style={{ background: MODE_ACCENT[selectedMode].color }}
               >
                 <currentModeMeta.icon className="h-5 w-5" />
               </span>
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
+              <div className="min-w-0">
+                <div className="hidden text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)] min-[400px]:block">
                   Выбран режим
                 </div>
-                <h3 className="font-display text-base font-bold text-[var(--color-ink)] sm:text-lg">
+                <h3 className="line-clamp-2 font-display text-sm font-bold leading-tight text-[var(--color-ink)] min-[400px]:text-base sm:text-lg">
                   {currentModeMeta.title}
                 </h3>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               {selectedMode !== "pilot_quest" && selectedMode !== "daily" && (
                 <button
                   type="button"
                   onClick={() => setShowFilters((v) => !v)}
-                  className="btn-tactile inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-warm)] bg-white px-4 py-2.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+                  aria-expanded={showFilters}
+                  aria-label="Настроить партию"
+                  className={`btn-tactile inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-semibold hover:border-[var(--color-brass)] sm:h-auto sm:px-4 sm:py-2.5 ${
+                    showFilters
+                      ? "border-[var(--color-ink)] bg-[var(--color-parchment)] text-[var(--color-ink)]"
+                      : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink)]"
+                  }`}
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5" />
-                  Настроить
+                  <SlidersHorizontal className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+                  <span className="hidden sm:inline">Настроить</span>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform ${
+                    className={`hidden h-3.5 w-3.5 transition-transform sm:block ${
                       showFilters ? "rotate-180" : ""
                     }`}
                   />
@@ -1404,10 +1412,17 @@ export function PlayHub({
                 type="button"
                 disabled={loading}
                 onClick={() => startGame()}
-                className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-ink)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
+                className="btn-tactile inline-flex h-11 items-center gap-2 rounded-full bg-[var(--color-ink)] px-4 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50 sm:h-auto sm:px-6 sm:py-2.5"
               >
                 <Gamepad2 className="h-4 w-4" />
-                {loading ? "Готовим партию…" : "Начать игру"}
+                {loading ? (
+                  "Готовим…"
+                ) : (
+                  <>
+                    <span className="sm:hidden">Играть</span>
+                    <span className="hidden sm:inline">Начать игру</span>
+                  </>
+                )}
               </button>
             </div>
           </div>

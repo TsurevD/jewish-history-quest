@@ -716,3 +716,84 @@ test("14. «Поле чудес»: accuracy ≤ 100 %, bounded ×2 chains, guess
   const wheelStats = summary.modeStats.find((m) => m.mode === "wheel");
   assert.equal(wheelStats?.accuracyPct, 100);
 });
+
+test("15. Personalities catalog paginates on the server with slim rows and keeps every personality reachable", async () => {
+  const { getAllPublishedPersons, queryCatalogPage, CATALOG_PAGE_SIZE } = await import("../src/lib/persons-repo");
+  const all = getAllPublishedPersons();
+  assert.ok(all.length >= 100);
+
+  // Walking every page with the default (featured) sort reaches each personality exactly once.
+  const seen = new Set<string>();
+  for (let offset = 0; offset < all.length; offset += CATALOG_PAGE_SIZE) {
+    const page = queryCatalogPage({ sort: "featured" }, offset, CATALOG_PAGE_SIZE, all);
+    assert.equal(page.total, all.length);
+    for (const item of page.items) {
+      assert.ok(!seen.has(item.id), `duplicate ${item.id}`);
+      seen.add(item.id);
+    }
+  }
+  assert.equal(seen.size, all.length);
+
+  // Featured: portraits first.
+  const first = queryCatalogPage({ sort: "featured" }, 0, 120, all);
+  const withPortrait = all.filter((p) => p.visual).length;
+  assert.ok(first.items.slice(0, Math.min(120, withPortrait)).every((p) => p.visual !== null));
+
+  // Slim rows: no heavy fields, visual reduced to image URLs, achievement capped.
+  const row = first.items[0] as unknown as Record<string, unknown>;
+  for (const heavy of ["littleKnownFact", "alternativeNames", "cardTagline", "countrySummary", "geoMacroRegion"]) {
+    assert.ok(!(heavy in row), `${heavy} should not be shipped`);
+  }
+  assert.deepEqual(Object.keys(first.items[0].visual ?? {}).sort(), ["isAiReconstruction", "mobileSrc", "thumbSrc"]);
+  assert.ok(first.items.every((p) => p.mainAchievement.length <= 220));
+  assert.ok(JSON.stringify(queryCatalogPage({}, 0, CATALOG_PAGE_SIZE, all)).length < 40_000);
+
+  // Filters, search (incl. alternative names) and limits behave like the old client-side filter.
+  const era = all[0].era;
+  const byEra = queryCatalogPage({ era }, 0, 120, all);
+  assert.equal(byEra.total, all.filter((p) => p.era === era).length);
+  assert.ok(byEra.items.every((p) => p.era === era));
+  const target = all.find((p) => p.alternativeNames.length > 0) ?? all[0];
+  const needle = (target.alternativeNames[0] ?? target.fullName).toLowerCase();
+  const found = queryCatalogPage({ q: needle }, 0, 120, all);
+  assert.ok(found.items.some((p) => p.id === target.id));
+  const portraitsOnly = queryCatalogPage({ hasPortrait: true }, 0, 120, all);
+  assert.equal(portraitsOnly.total, withPortrait);
+  assert.equal(queryCatalogPage({}, 0, 9999, all).items.length, Math.min(120, all.length), "limit is capped");
+  assert.equal(queryCatalogPage({}, all.length + 5, 36, all).items.length, 0);
+});
+
+test("16. Map payload round-trips losslessly and is far smaller than plain marker objects", async () => {
+  const { getAllPublishedPersons } = await import("../src/lib/persons-repo");
+  const { encodeMapItems, decodeMapItems } = await import("../src/lib/map-payload");
+  const items = getAllPublishedPersons().map((p) => {
+    const geo = resolveGeoPoint(p.birthPlace, p.countryRegion);
+    return {
+      id: p.id,
+      fullName: p.fullName,
+      lifespan: p.lifespan,
+      birthPlace: p.birthPlace,
+      countryRegion: p.countryRegion,
+      era: p.era,
+      primaryCategory: p.primaryCategory,
+      profession: p.profession,
+      lat: Math.round(geo.lat * 1000) / 1000,
+      lng: Math.round(geo.lng * 1000) / 1000,
+      regionGroup: geo.regionGroup,
+      visual: p.visual ? { thumbSrc: p.visual.thumbSrc } : null,
+    };
+  });
+  const payload = encodeMapItems(items);
+  assert.deepEqual(decodeMapItems(JSON.parse(JSON.stringify(payload))), items);
+  assert.equal(payload.rows.length, items.length);
+  assert.ok(JSON.stringify(payload).length < JSON.stringify(items).length * 0.8);
+  assert.deepEqual(decodeMapItems({ strings: [], rows: [] }), []);
+
+  const { shortProfession, cleanCityLabel } = await import("../src/lib/map-payload");
+  assert.equal(shortProfession("физик"), "физик");
+  const long = "физик-теоретик, создатель общей теории относительности, лауреат Нобелевской премии по физике 1921 года";
+  const short = shortProfession(long);
+  assert.ok(short.length <= 65 && short.endsWith("…") && long.startsWith(short.slice(0, -1)));
+  assert.equal(cleanCityLabel("Вена (Австрийская империя)"), "Вена");
+  assert.equal(cleanCityLabel("Кордова или Лусена"), "Кордова");
+});

@@ -3,21 +3,37 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Gamepad2, Lock, Search, Sparkles, Unlock, X } from "lucide-react";
-import { RARITY_STYLES, type PersonCardData } from "@/lib/ui-tokens";
+import { RARITY_STYLES, type CardVisual } from "@/lib/ui-tokens";
 import { PersonVisual } from "@/components/PersonVisual";
 
+/**
+ * Compact album entry. `e`/`c`/`r` index into the `eras`/`categories`/`rarities`
+ * tables passed alongside; `u` is present only for unlocked cards, so locked
+ * cards never ship names or art (and the page stays small on phones).
+ */
 export interface CollectionCardEntry {
-  person: PersonCardData;
-  unlocked: boolean;
-  unlockedAt: string | null;
-  unlockedVia: string | null;
-  cardArtSrc?: string | null;
-  hasCustomArt?: boolean;
+  id: string;
+  e: number;
+  c: number;
+  r: number;
+  /** Has custom collector art (revealed on unlock). */
+  art?: 1;
+  u?: {
+    fullName: string;
+    cardTagline: string;
+    visual: CardVisual | null;
+    cardArtSrc: string | null;
+    unlockedVia: string | null;
+  };
 }
 
 interface CollectionAlbumProps {
   entries: CollectionCardEntry[];
+  eras: readonly string[];
+  categories: readonly string[];
   rarities: readonly string[];
+  /** Rarity tiers shown as progress counters (in display order). */
+  rarityOrder: readonly string[];
 }
 
 const PAGE_SIZE = 40;
@@ -77,22 +93,43 @@ const SHOWCASE_CARDS = [
   },
 ];
 
-export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
+export function CollectionAlbum({ entries: compactEntries, eras, categories, rarities, rarityOrder }: CollectionAlbumProps) {
   const [rarity, setRarity] = useState("all");
   const [status, setStatus] = useState<"all" | "unlocked" | "locked">("all");
   const [q, setQ] = useState("");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
+  // Expand the compact wire format into the shape the cards render.
+  const entries = useMemo(
+    () =>
+      compactEntries.map((en) => ({
+        person: {
+          id: en.id,
+          era: eras[en.e] ?? "",
+          primaryCategory: categories[en.c] ?? "",
+          cardRarity: rarities[en.r] ?? "Классическая",
+          fullName: en.u?.fullName ?? "",
+          cardTagline: en.u?.cardTagline ?? "",
+          visual: en.u?.visual ?? null,
+        },
+        unlocked: Boolean(en.u),
+        unlockedVia: en.u?.unlockedVia ?? null,
+        cardArtSrc: en.u?.cardArtSrc ?? null,
+        hasCustomArt: Boolean(en.art),
+      })),
+    [compactEntries, eras, categories, rarities]
+  );
+
   const unlockedCount = entries.filter((e) => e.unlocked).length;
   const pct = Math.round((unlockedCount / Math.max(1, entries.length)) * 100);
 
   const rarityStats = useMemo(() => {
-    return rarities.map((r) => {
+    return rarityOrder.map((r) => {
       const subset = entries.filter((e) => e.person.cardRarity === r);
       const owned = subset.filter((e) => e.unlocked).length;
       return { rarity: r, owned, total: subset.length };
     });
-  }, [entries, rarities]);
+  }, [entries, rarityOrder]);
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -159,7 +196,7 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
                   key={c.alt}
                   src={c.src}
                   alt={c.alt}
-                  className={`h-32 w-22 rounded-xl object-cover shadow-xl ring-1 ring-white/25 transition-transform duration-300 hover:-translate-y-2 sm:h-36 sm:w-26 ${c.cls}`}
+                  className={`h-24 w-[4.25rem] rounded-xl object-cover shadow-xl ring-1 ring-white/25 transition-transform duration-300 hover:-translate-y-2 sm:h-36 sm:w-26 ${c.cls}`}
                 />
               ))}
             </div>
@@ -225,7 +262,7 @@ export function CollectionAlbum({ entries, rarities }: CollectionAlbumProps) {
                     setStatus(val);
                     setVisibleCount(PAGE_SIZE);
                   }}
-                  className={`btn-tactile min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-semibold sm:min-h-0 ${
+                  className={`btn-tactile min-h-[36px] rounded-full px-3.5 py-1.5 text-xs font-semibold lg:min-h-0 ${
                     status === val
                       ? "bg-[var(--color-ink)] text-white"
                       : "bg-[var(--color-parchment)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"

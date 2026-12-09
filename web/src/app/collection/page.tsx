@@ -2,12 +2,20 @@ import { eq } from "drizzle-orm";
 import { Sparkles } from "lucide-react";
 import { db, userCollection } from "@/db";
 import { getRequestIdentity } from "@/lib/identity";
-import { getAllPublishedPersons, RARITY_ORDER } from "@/lib/persons-repo";
+import { CATEGORY_LIST, ERA_ORDER, getAllPublishedPersons, RARITY_ORDER, toCardVisual } from "@/lib/persons-repo";
 import { getReadyVisualsMap } from "@/lib/media";
-import { CollectionAlbum } from "@/components/CollectionAlbum";
+import { CollectionAlbum, type CollectionCardEntry } from "@/components/CollectionAlbum";
 import { PageHeader } from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
+
+/** Index into a lookup table, appending unknown values so nothing is lost. */
+function indexIn(table: string[], value: string): number {
+  const idx = table.indexOf(value);
+  if (idx !== -1) return idx;
+  table.push(value);
+  return table.length - 1;
+}
 
 export default async function CollectionPage() {
   const identity = await getRequestIdentity();
@@ -30,26 +38,49 @@ export default async function CollectionPage() {
     }
   }
 
-  const entries = all.map((person) => {
+  // Lookup tables keep the 1 200-card payload compact: locked cards ship only
+  // an id + 3 small indices instead of the full person record (~2.7 MB before).
+  const eras: string[] = [...ERA_ORDER];
+  const categories: string[] = [...CATEGORY_LIST];
+  const rarities: string[] = [...RARITY_ORDER];
+
+  const sortable = all.map((person) => {
     const own = unlockedMap.get(person.id);
     const card = cardByPersonId.get(person.id);
-    return {
-      person,
-      unlocked: Boolean(own),
-      unlockedAt: own?.unlockedAt ?? null,
-      unlockedVia: own?.unlockedVia ?? null,
-      // Collectible art is revealed only after unlocking
-      cardArtSrc: own && card ? card.mobileSrc : null,
-      hasCustomArt: Boolean(card),
+    const entry: CollectionCardEntry = {
+      id: person.id,
+      e: indexIn(eras, person.era),
+      c: indexIn(categories, person.primaryCategory),
+      r: indexIn(rarities, person.cardRarity),
+      ...(card ? { art: 1 as const } : {}),
+      ...(own
+        ? {
+            u: {
+              fullName: person.fullName,
+              cardTagline: person.cardTagline,
+              visual: toCardVisual(person.visual),
+              // Collectible art is revealed only after unlocking
+              cardArtSrc: card ? card.mobileSrc : null,
+              unlockedVia: own.unlockedVia ?? null,
+            },
+          }
+        : {}),
     };
+    return { entry, eraSortYear: person.eraSortYear };
   });
 
   // Show unlocked cards first, then cards with custom collector art
-  entries.sort((a, b) => {
-    if (a.unlocked !== b.unlocked) return a.unlocked ? -1 : 1;
-    if (a.hasCustomArt !== b.hasCustomArt) return a.hasCustomArt ? -1 : 1;
-    return a.person.eraSortYear - b.person.eraSortYear;
+  sortable.sort((a, b) => {
+    const au = Boolean(a.entry.u);
+    const bu = Boolean(b.entry.u);
+    if (au !== bu) return au ? -1 : 1;
+    const aa = Boolean(a.entry.art);
+    const ba = Boolean(b.entry.art);
+    if (aa !== ba) return aa ? -1 : 1;
+    return a.eraSortYear - b.eraSortYear;
   });
+  const entries = sortable.map((s) => s.entry);
+  const unlockedCount = entries.filter((e) => e.u).length;
 
   return (
     <>
@@ -59,12 +90,16 @@ export default async function CollectionPage() {
         title="Коллекция карточек"
         description="Каждый верный ответ открывает карточку исторической личности. Соберите все четыре уровня редкости — вплоть до Архивной."
         backdropSrc="/api/media/derived/webp/illustrations/JQV-ILL-0004_tablet_768w.webp"
-        stats={[
-          { value: `${unlockedMap.size}/${entries.length}`, label: "открыто" },
-        ]}
+        stats={[{ value: `${unlockedCount}/${entries.length}`, label: "открыто" }]}
       />
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <CollectionAlbum entries={entries} rarities={RARITY_ORDER} />
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        <CollectionAlbum
+          entries={entries}
+          eras={eras}
+          categories={categories}
+          rarities={rarities}
+          rarityOrder={RARITY_ORDER}
+        />
       </div>
     </>
   );

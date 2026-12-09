@@ -16,17 +16,14 @@ import {
   X,
   ZoomIn,
 } from "lucide-react";
-import type { PersonCardData } from "@/lib/ui-tokens";
 import { WORLD_110M_BORDERS, WORLD_110M_LAND } from "@/lib/world-110m-paths";
+import { cleanCityLabel, decodeMapItems, type MapPayload, type MapPersonItem } from "@/lib/map-payload";
 
-export interface MapPersonItem extends PersonCardData {
-  lat: number;
-  lng: number;
-  regionGroup: "europe" | "mediterranean" | "americas" | "asia_oceania";
-}
+export type { MapPersonItem } from "@/lib/map-payload";
 
 interface HistoricalMapViewProps {
-  items: MapPersonItem[];
+  /** Compact marker payload (see lib/map-payload) — keeps /map light on phones. */
+  data: MapPayload;
   eras: readonly string[];
   categories: readonly string[];
 }
@@ -98,14 +95,6 @@ function project(lat: number, lng: number) {
   return { x, y };
 }
 
-function cleanCityLabel(raw: string): string {
-  const base = raw
-    .replace(/\s*\([^)]*\)/g, "")
-    .split(/\s+или\s+|\/|,/)[0]
-    .trim();
-  return base || raw;
-}
-
 function clampCamera(cam: Camera): Camera {
   const zoom = Math.max(1, Math.min(14, Number(cam.zoom.toFixed(3))));
   const halfW = BASE_W / zoom / 2;
@@ -145,12 +134,14 @@ interface ScreenCluster {
 
 const STAGE_W = 900;
 const STAGE_H = 465;
+const PEOPLE_PAGE = 24;
 
 export function HistoricalMapView({
-  items,
+  data,
   eras,
   categories,
 }: HistoricalMapViewProps) {
+  const items = useMemo(() => decodeMapItems(data), [data]);
   const [era, setEra] = useState("all");
   const [category, setCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -443,6 +434,14 @@ export function HistoricalMapView({
     return clusters[0] ?? null;
   }, [clusters, selectedSiteKeys]);
 
+  // Dossier list is paginated: big hubs (e.g. Europe at world zoom) hold
+  // hundreds of people, which used to be rendered — and server-rendered — at once.
+  const [peopleLimit, setPeopleLimit] = useState(PEOPLE_PAGE);
+  const activeClusterId = activeCluster?.id ?? "";
+  useEffect(() => {
+    setPeopleLimit(PEOPLE_PAGE);
+  }, [activeClusterId]);
+
   // Multi-direction collision-free city labels (right -> left -> bottom -> top)
   const visibleLabels = useMemo(() => {
     type LabelSide = "right" | "left" | "bottom" | "top";
@@ -626,10 +625,35 @@ export function HistoricalMapView({
     );
   };
 
-  // Pointer drag pan handlers
+  // Pointer drag pan handlers (+ two-finger pinch zoom on touch screens)
+  const activePointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinchState = useRef<{ startDist: number; startCam: Camera } | null>(null);
+
+  const pointerDistance = () => {
+    const pts = [...activePointers.current.values()];
+    if (pts.length < 2) return 0;
+    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+  };
+
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.current.size === 2) {
+      const dist = pointerDistance();
+      if (dist > 0) {
+        pinchState.current = { startDist: dist, startCam: camera };
+        // A pinch is never a tap: suppress cluster click on release.
+        dragState.current = {
+          active: false,
+          moved: true,
+          startClientX: e.clientX,
+          startClientY: e.clientY,
+          startCam: camera,
+        };
+      }
+      return;
+    }
     dragState.current = {
       active: true,
       moved: false,
@@ -640,6 +664,18 @@ export function HistoricalMapView({
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (activePointers.current.has(e.pointerId)) {
+      activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+    const pinch = pinchState.current;
+    if (pinch && activePointers.current.size >= 2) {
+      const dist = pointerDistance();
+      if (dist > 0) {
+        setActivePreset("custom");
+        setCamera(clampCamera({ ...pinch.startCam, zoom: pinch.startCam.zoom * (dist / pinch.startDist) }));
+      }
+      return;
+    }
     const st = dragState.current;
     if (!st || !st.active || !svgRef.current) return;
     const dxPx = e.clientX - st.startClientX;
@@ -663,6 +699,8 @@ export function HistoricalMapView({
   };
 
   const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    activePointers.current.delete(e.pointerId);
+    if (activePointers.current.size < 2) pinchState.current = null;
     if (dragState.current) {
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
@@ -696,7 +734,7 @@ export function HistoricalMapView({
                 key={key}
                 type="button"
                 onClick={() => applyPreset(key)}
-                className={`btn-tactile min-h-[36px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold sm:min-h-0 sm:px-3 ${
+                className={`btn-tactile min-h-[36px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold lg:min-h-0 sm:px-3 ${
                   activePreset === key
                     ? "bg-[var(--color-ink)] text-white shadow-xs"
                     : "bg-[var(--color-parchment)] text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment-deep)] hover:text-[var(--color-ink)]"
@@ -771,7 +809,7 @@ export function HistoricalMapView({
                   }
                 }
               }}
-              className={`btn-tactile min-h-[34px] shrink-0 rounded-full border px-3 py-1 text-xs font-medium sm:min-h-0 ${
+              className={`btn-tactile min-h-[34px] shrink-0 rounded-full border px-3 py-1 text-xs font-medium lg:min-h-0 ${
                 activeRouteId === r.id
                   ? "border-[var(--color-brass)] bg-[var(--color-brass-soft)] font-semibold text-[var(--color-brass-dark)]"
                   : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink-muted)] hover:border-[var(--color-brass)] hover:text-[var(--color-ink)]"
@@ -805,7 +843,7 @@ export function HistoricalMapView({
                           })
                         );
                       }}
-                      className={`btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold sm:min-h-0 ${
+                      className={`btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold lg:min-h-0 ${
                         isActive
                           ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
                           : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] hover:border-[var(--color-brass)]"
@@ -838,7 +876,7 @@ export function HistoricalMapView({
                 type="button"
                 onClick={() => zoomBy(1.45)}
                 disabled={camera.zoom >= 13.9}
-                className="btn-tactile flex h-10 w-10 items-center justify-center rounded-xl text-[var(--color-ink)] hover:bg-[var(--color-parchment)] disabled:opacity-35 sm:h-8 sm:w-8"
+                className="btn-tactile flex h-10 w-10 items-center justify-center rounded-xl text-[var(--color-ink)] hover:bg-[var(--color-parchment)] disabled:opacity-35 lg:h-8 lg:w-8"
                 title="Приблизить"
                 aria-label="Приблизить карту"
               >
@@ -851,7 +889,7 @@ export function HistoricalMapView({
                 type="button"
                 onClick={() => zoomBy(1 / 1.45)}
                 disabled={camera.zoom <= 1.01}
-                className="btn-tactile flex h-10 w-10 items-center justify-center rounded-xl text-[var(--color-ink)] hover:bg-[var(--color-parchment)] disabled:opacity-35 sm:h-8 sm:w-8"
+                className="btn-tactile flex h-10 w-10 items-center justify-center rounded-xl text-[var(--color-ink)] hover:bg-[var(--color-parchment)] disabled:opacity-35 lg:h-8 lg:w-8"
                 title="Отдалить"
                 aria-label="Отдалить карту"
               >
@@ -861,7 +899,7 @@ export function HistoricalMapView({
               <button
                 type="button"
                 onClick={() => applyPreset("world")}
-                className="btn-tactile flex h-10 w-10 items-center justify-center rounded-xl text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment)] hover:text-[var(--color-ink)] sm:h-8 sm:w-8"
+                className="btn-tactile flex h-10 w-10 items-center justify-center rounded-xl text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment)] hover:text-[var(--color-ink)] lg:h-8 lg:w-8"
                 title="Показать весь мир"
                 aria-label="Сбросить масштаб"
               >
@@ -915,6 +953,7 @@ export function HistoricalMapView({
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
                 onDoubleClick={() => zoomBy(1.75)}
                 className="block h-full w-full max-w-full cursor-grab touch-none active:cursor-grabbing"
                 role="img"
@@ -1221,7 +1260,7 @@ export function HistoricalMapView({
               <button
                 type="button"
                 onClick={() => setEra("all")}
-                className={`btn-tactile min-h-[34px] shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold sm:min-h-0 ${
+                className={`btn-tactile min-h-[34px] shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold lg:min-h-0 ${
                   era === "all"
                     ? "bg-[var(--color-ink)] text-white"
                     : "bg-[var(--color-parchment)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
@@ -1238,7 +1277,7 @@ export function HistoricalMapView({
                     key={label}
                     type="button"
                     onClick={() => setEra(active ? "all" : label)}
-                    className={`btn-tactile inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium sm:min-h-0 ${
+                    className={`btn-tactile inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium lg:min-h-0 ${
                       active
                         ? "border-transparent text-white shadow-xs"
                         : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] hover:border-[var(--color-brass)]"
@@ -1283,7 +1322,7 @@ export function HistoricalMapView({
                       key={site.siteKey}
                       type="button"
                       onClick={() => focusCitySite(site)}
-                      className={`btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium sm:min-h-0 ${
+                      className={`btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium lg:min-h-0 ${
                         isCurrent
                           ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
                           : "border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 text-[var(--color-ink)] hover:border-[var(--color-brass)] hover:bg-white"
@@ -1349,7 +1388,7 @@ export function HistoricalMapView({
                           })
                         );
                       }}
-                      className="btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-3 py-1.5 text-xs sm:min-h-0 font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)] hover:bg-white"
+                      className="btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-3 py-1.5 text-xs lg:min-h-0 font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)] hover:bg-white"
                       title="Приблизить на карте"
                     >
                       <ZoomIn className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />
@@ -1359,13 +1398,14 @@ export function HistoricalMapView({
                 </div>
 
                 {/* People Cards with Portrait Thumbnails */}
-                <div className="scroll-thin mt-3.5 max-h-[370px] space-y-2.5 overflow-y-auto pr-1">
-                  {activeCluster.people.map((person) => {
+                <div className="scroll-thin mt-3.5 max-h-[60vh] space-y-2.5 overflow-y-auto overscroll-contain pr-1 lg:max-h-[370px]">
+                  {activeCluster.people.slice(0, peopleLimit).map((person) => {
                     const eraColor = ERA_COLORS[person.era] ?? "#0f1d30";
                     return (
                       <Link
                         key={person.id}
                         href={`/personalities/${person.id}`}
+                        prefetch={false}
                         className="group flex items-start gap-3 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/45 p-3 transition-colors hover:border-[var(--color-brass)] hover:bg-white"
                       >
                         {person.visual ? (
@@ -1401,6 +1441,16 @@ export function HistoricalMapView({
                       </Link>
                     );
                   })}
+                  {activeCluster.people.length > peopleLimit && (
+                    <button
+                      type="button"
+                      onClick={() => setPeopleLimit((n) => n + PEOPLE_PAGE)}
+                      className="btn-tactile flex min-h-11 w-full items-center justify-center rounded-2xl border border-dashed border-[var(--color-border-warm)] bg-white px-3 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+                    >
+                      Показать ещё {Math.min(PEOPLE_PAGE, activeCluster.people.length - peopleLimit)} из{" "}
+                      {activeCluster.people.length - peopleLimit}
+                    </button>
+                  )}
                 </div>
               </>
             ) : (

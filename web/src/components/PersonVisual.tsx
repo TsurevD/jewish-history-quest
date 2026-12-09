@@ -1,13 +1,13 @@
 import { Compass, Landmark, Sparkles } from "lucide-react";
-import type { ResolvedVisual } from "@/lib/ui-tokens";
+import type { CardVisual } from "@/lib/ui-tokens";
 
 interface PersonVisualProps {
   fullName: string;
   era: string;
   primaryCategory: string;
   cardRarity: string;
-  visual: ResolvedVisual | null;
-  size?: "card" | "hero" | "thumb";
+  visual: CardVisual | null;
+  size?: "card" | "hero" | "thumb" | "tile";
   showAttribution?: boolean;
 }
 
@@ -75,18 +75,21 @@ export function PersonVisual({
   size = "card",
   showAttribution = false,
 }: PersonVisualProps) {
+  // "tile" = catalog card: square on phones (2-column grid), 4:3 from sm up.
   const aspectClass =
     size === "hero"
-      ? "aspect-[4/5] max-h-[440px]"
+      ? "aspect-[4/3] sm:aspect-[4/5] max-h-[440px]"
       : size === "thumb"
         ? "aspect-square"
-        : "aspect-[4/3]";
-  const radius = size === "thumb" ? "rounded-xl" : "rounded-2xl";
+        : size === "tile"
+          ? "aspect-square sm:aspect-[4/3]"
+          : "aspect-[4/3]";
+  const radius = size === "thumb" ? "rounded-xl" : size === "tile" ? "rounded-xl sm:rounded-2xl" : "rounded-2xl";
   const isRare = cardRarity === "Архивная редкость" || cardRarity === "Эпическая";
 
   if (visual) {
     const imgSrc =
-      size === "hero" ? visual.src : size === "thumb" ? visual.thumbSrc : visual.mobileSrc;
+      size === "hero" ? (visual.src ?? visual.mobileSrc) : size === "thumb" ? visual.thumbSrc : visual.mobileSrc;
 
     return (
       <div
@@ -133,7 +136,7 @@ export function PersonVisual({
           )}
         </div>
 
-        {showAttribution && (
+        {showAttribution && visual.title && (
           <div className="border-t border-[var(--color-border-warm)] bg-white px-3.5 py-2.5 text-[11px] leading-snug text-[var(--color-ink-muted)]">
             <div className="font-medium text-[var(--color-ink)] [overflow-wrap:anywhere]">
               {visual.title}
@@ -187,7 +190,11 @@ export function PersonVisual({
       {/* Foil Monogram Medallion */}
       <div
         className={`relative flex items-center justify-center rounded-full border border-white/30 font-display font-bold text-white backdrop-blur-xs ${
-          size === "thumb" ? "h-10 w-10 text-sm" : "h-16 w-16 text-2xl"
+          size === "thumb"
+            ? "h-10 w-10 text-sm"
+            : size === "tile"
+              ? "h-12 w-12 text-lg sm:h-16 sm:w-16 sm:text-2xl"
+              : "h-16 w-16 text-2xl"
         }`}
         style={{
           background: `linear-gradient(145deg, ${accent}, ${accent}bb)`,
@@ -202,7 +209,7 @@ export function PersonVisual({
       {size !== "thumb" && (
         <>
           <div
-            className="relative mt-2.5 max-w-[85%] rounded-full bg-black/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] backdrop-blur-xs"
+            className="relative mt-2.5 max-w-[85%] truncate rounded-full bg-black/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] backdrop-blur-xs"
             style={{ color: "#fde68a" }}
           >
             {era}
@@ -210,7 +217,11 @@ export function PersonVisual({
           <div className="relative mt-1 line-clamp-1 max-w-[85%] text-[11px] font-medium text-white/80 drop-shadow-xs">
             {primaryCategory}
           </div>
-          <span className="pointer-events-none absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full border border-white/15 bg-slate-950/60 px-2 py-0.5 text-[9.5px] font-medium text-amber-100/85 backdrop-blur-md">
+          <span
+            className={`pointer-events-none absolute bottom-2.5 left-2.5 items-center gap-1 rounded-full border border-white/15 bg-slate-950/60 px-2 py-0.5 text-[9.5px] font-medium text-amber-100/85 backdrop-blur-md ${
+              size === "tile" ? "hidden sm:inline-flex" : "inline-flex"
+            }`}
+          >
             <Compass className="h-2.5 w-2.5 text-amber-300" />
             Гравюра эпохи
           </span>

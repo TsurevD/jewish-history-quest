@@ -13,6 +13,27 @@ export interface ResolvedVisual {
   verificationStatus: string;
 }
 
+/**
+ * Minimal visual needed to draw a card/thumbnail. Full ResolvedVisual is a
+ * superset, so detail pages can still pass the complete object (with
+ * attribution fields) while list pages ship only image URLs.
+ */
+export type CardVisual = Pick<ResolvedVisual, "mobileSrc" | "thumbSrc" | "isAiReconstruction"> &
+  Partial<ResolvedVisual>;
+
+/** Slim catalog row used by the server-paginated personalities grid/list. */
+export interface CatalogItem {
+  id: string;
+  fullName: string;
+  lifespan: string;
+  era: string;
+  profession: string;
+  primaryCategory: string;
+  mainAchievement: string;
+  cardRarity: string;
+  visual: CardVisual | null;
+}
+
 export interface PersonCardData {
   id: string;
   fullName: string;
