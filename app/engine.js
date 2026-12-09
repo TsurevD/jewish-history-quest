@@ -2,10 +2,15 @@
   const DB = window.JCWC_DB || [];
   const VISUALS = window.JCWC_VISUALS || [];
   const QUIZ = window.QUIZ_NIGHT_01;
-  const BATCH_RIDDLES = window.BATCH_RIDDLES || [];
+  // Riddles (3 600) live in riddles-bundle.js, loaded async so the first screen is not blocked.
+  let BATCH_RIDDLES = window.BATCH_RIDDLES || [];
 
   const DB_MAP = new Map(DB.map(p => [p.id, p]));
   const VIS_MAP = new Map(VISUALS.map(v => [v.asset_id, v]));
+
+  // Resolve a person ID by exact full name (IDs were renumbered when the base grew to 1 200).
+  const PID_BY_NAME = new Map(DB.map(p => [p.full_name, p.id]));
+  const pidOf = (name, fallback) => PID_BY_NAME.get(name) || fallback;
 
   // Relative path resolver from app/index.html -> ../assets/...
   const assetUrl = rel => rel ? `../${String(rel).replace(/^\.?\//, '')}` : '';
@@ -54,7 +59,19 @@
   document.getElementById('dbCountBadge').textContent = DB.length;
   document.getElementById('visCountBadge').textContent = VISUALS.length;
   const qnTotal = QUIZ.rounds.reduce((a, r) => a + r.questions.length, 0);
-  document.getElementById('riddleCountBadge').textContent = qnTotal + BATCH_RIDDLES.length;
+  const RIDDLE_PERSON_COUNT = () => new Set(BATCH_RIDDLES.map(r => r.person_id)).size;
+  function updateRiddleCounters() {
+    document.getElementById('riddleCountBadge').textContent = qnTotal + BATCH_RIDDLES.length;
+    const opt = document.querySelector('#soloDeckSelect option[value="marathon"]');
+    if (opt) {
+      opt.textContent = BATCH_RIDDLES.length
+        ? `Большой марафон (${BATCH_RIDDLES.length} загадок · ${RIDDLE_PERSON_COUNT()} героев)`
+        : (window.RIDDLES_LOAD_FAILED ? 'Большой марафон (не удалось загрузить)' : 'Большой марафон (загрузка…)');
+    }
+    const qnOpt = document.querySelector('#soloDeckSelect option[value="quiz_night"]');
+    if (qnOpt) qnOpt.textContent = `QUIZ NIGHT № 1 (${qnTotal} вопросов)`;
+  }
+  updateRiddleCounters();
 
   // Era -> subtle mystery background asset
   const ERA_BG = {
@@ -565,13 +582,13 @@
           person_ids: [r.person_id],
           question_type: 'single_choice',
           difficulty: diffNumToLabel(r.difficulty),
-          meta_tag: `${r.era} · ${r.angle || r.category}`,
+          meta_tag: [p?.era, r.angle || p?.primary_category].filter(Boolean).join(' · '),
           prompt: r.prompt,
           options: r.options,
           correct_indices: [r.correct_index],
-          answer: r.answer,
+          answer: r.options[r.correct_index],
           explanation: r.explanation,
-          sources: p ? [p.origin_source, p.achievement_source] : ['JCWC Master Database']
+          sources: p ? [p.origin_source, p.achievement_source].filter(Boolean) : ['JCWC Master Database']
         };
       }).filter(q => filter === 'ALL' || q.difficulty === filter);
       if (doShuffle || deck === 'marathon') soloPool = shuffleArr(soloPool);
@@ -596,6 +613,13 @@
     document.getElementById('soloAccuracy').textContent = done > 0 ? `${Math.round((soloCorrect / done) * 100)}%` : '—';
 
     if (!soloPool.length) {
+      const deckNow = document.getElementById('soloDeckSelect').value;
+      if (deckNow === 'marathon' && !BATCH_RIDDLES.length) {
+        card.innerHTML = window.RIDDLES_LOAD_FAILED
+          ? `<p class="muted">Не удалось загрузить вопросы марафона. Проверьте подключение и обновите страницу.</p>`
+          : `<p class="muted">Загружаем 3 600 вопросов марафона…</p>`;
+        return;
+      }
       card.innerHTML = `<p class="muted">Нет вопросов для выбранного фильтра. Попробуйте переключиться на «Большой марафон» или «Все сложности».</p>`;
       return;
     }
@@ -694,6 +718,19 @@
   document.getElementById('soloDiffFilter').addEventListener('change', () => startSolo(false));
   document.getElementById('soloDeckSelect').addEventListener('change', () => startSolo(false));
 
+  // riddles-bundle.js is loaded async (see index.html). Pick it up whenever it arrives.
+  function onRiddlesReady() {
+    if (BATCH_RIDDLES.length || !Array.isArray(window.BATCH_RIDDLES)) return;
+    BATCH_RIDDLES = window.BATCH_RIDDLES;
+    updateRiddleCounters();
+    if (document.getElementById('soloDeckSelect').value === 'marathon' && !soloPool.length) startSolo(false);
+  }
+  window.addEventListener('riddles-ready', onRiddlesReady);
+  window.addEventListener('riddles-failed', () => {
+    updateRiddleCounters();
+    if (document.getElementById('soloDeckSelect').value === 'marathon' && !soloPool.length) renderSolo();
+  });
+
   // =========================================================================
   // TAB 3: ALL 9 GAME MODES (CANONICAL JCWC-0001..0104 + WEBP VISUALS)
   // =========================================================================
@@ -710,6 +747,7 @@
   ];
   let activeMode = 'detective';
   let activeMapId = 'JQV-MAP-0003';
+  let collectLimit = 60; // 'all' view renders in pages (1 200 cards are too heavy for phones)
   let collectView = 'rendered'; // 'rendered' (22 WebP cards) | 'all' (104)
 
   let detClueStep = 1;
@@ -728,12 +766,12 @@
   let whoisChecked = false;
 
   const TM_ITEMS_INIT = [
-    { key: 'A', year: 2000, era: 'XXI век', id: 'JCWC-0104', text: 'Выход карманного USB-флеш-накопителя DiskOnKey (Дов Моран)' },
+    { key: 'A', year: 2000, era: 'XXI век', id: pidOf('Дов Моран', 'JCWC-0198'), text: 'Выход карманного USB-флеш-накопителя DiskOnKey (Дов Моран)' },
     { key: 'B', year: 1170, era: 'Средние века', id: 'JCWC-0016', text: 'Путевой дневник «Книга странствий» за 100 лет до Марко Поло' },
     { key: 'C', year: 1896, era: 'XIX век', id: 'JCWC-0058', text: 'Коридорная лаборатория в Бомбее и первая вакцина от чумы' },
     { key: 'D', year: 1556, era: 'Раннее Новое время', id: 'JCWC-0024', text: 'Международный торговый бойкот папского порта Анкона' },
     { key: 'E', year: 75, era: 'Древний мир', id: 'JCWC-0005', text: 'Политический визит иудейской царицы Береники в Рим' },
-    { key: 'F', year: 1957, era: 'XX век', id: 'JCWC-0102', text: 'Системы управления для запуска «Спутника-1» в ОКБ-1' }
+    { key: 'F', year: 1957, era: 'XX век', id: pidOf('Борис Евсеевич Черток', 'JCWC-0175'), text: 'Системы управления для запуска «Спутника-1» в ОКБ-1' }
   ];
   let tmOrder = [...TM_ITEMS_INIT];
   let tmChecked = false;
@@ -999,7 +1037,7 @@
             { step: '1 · VIII век (Багдад)', id: 'JCWC-0009', note: 'Трактаты об астролябии → учебники в Европе' },
             { step: '2 · XIV век (Прованс)', id: 'JCWC-0020', note: 'Изобретение «посоха Якова» и камера-обскура' },
             { step: '3 · XV век (Саламанка)', id: 'JCWC-0022', note: 'Медная астролябия и Almanach Perpetuum (1496)' },
-            { step: '4 · XX–XXI вв. (США / Чили)', id: 'JCWC-0103', note: 'Кривые вращения галактик → тёмная материя' }
+            { step: '4 · XX–XXI вв. (США / Чили)', id: pidOf('Вера Рубин', 'JCWC-0192'), note: 'Кривые вращения галактик → тёмная материя' }
           ].map(n => {
             const p = DB_MAP.get(n.id);
             const prt = PORTRAIT_BY_PERSON.get(n.id);
@@ -1102,7 +1140,7 @@
           </div>
         ` : `
           <div class="collect-grid">
-            ${DB.map(p => {
+            ${DB.slice(0, collectLimit).map(p => {
               const [rCls, rLbl] = getRarity(p);
               const prt = PORTRAIT_BY_PERSON.get(p.id);
               return `
@@ -1123,10 +1161,13 @@
               `;
             }).join('')}
           </div>
+          ${DB.length > collectLimit ? `<div class="load-more-row"><button class="btn btn-ghost" id="cvMore">Показать ещё ${Math.min(60, DB.length - collectLimit)} (осталось ${DB.length - collectLimit})</button></div>` : ''}
         `}
       `;
       document.getElementById('cvRendered').onclick = () => { collectView = 'rendered'; renderModes(); };
-      document.getElementById('cvAll').onclick = () => { collectView = 'all'; renderModes(); };
+      document.getElementById('cvAll').onclick = () => { collectView = 'all'; collectLimit = 60; renderModes(); };
+      const cvMore = document.getElementById('cvMore');
+      if (cvMore) cvMore.onclick = () => { collectLimit += 60; renderModes(); };
     }
 
     else if (activeMode === 'whatif') {
@@ -1168,7 +1209,13 @@
   eras.forEach(e => { eraSel.innerHTML += `<option value="${esc(e)}">${esc(e)}</option>`; });
   cats.forEach(c => { catSel.innerHTML += `<option value="${esc(c)}">${esc(c)}</option>`; });
 
-  function renderDB() {
+  // 1 200 records: render in pages so phones stay responsive.
+  const DB_PAGE = 48;
+  let dbLimit = DB_PAGE;
+  let dbSearchTimer = null;
+
+  function renderDB(resetLimit = true) {
+    if (resetLimit === true) dbLimit = DB_PAGE;
     const q = document.getElementById('dbSearch').value.trim().toLowerCase();
     const era = eraSel.value;
     const cat = catSel.value;
@@ -1181,8 +1228,17 @@
       const hay = `${p.id} ${p.full_name} ${(p.alternative_names || []).join(' ')} ${p.country_region} ${p.profession} ${p.main_achievement} ${p.little_known_fact}`.toLowerCase();
       return hay.includes(q);
     });
-    document.getElementById('dbShownCount').textContent = `Показано: ${filtered.length} из ${DB.length}`;
-    document.getElementById('dbGrid').innerHTML = filtered.map(p => {
+    const shown = filtered.slice(0, dbLimit);
+    document.getElementById('dbShownCount').textContent = filtered.length > shown.length
+      ? `Показано: ${shown.length} из ${filtered.length} (всего в базе ${DB.length})`
+      : `Показано: ${filtered.length} из ${DB.length}`;
+    const moreBtn = document.getElementById('dbMoreBtn');
+    if (moreBtn) {
+      const rest = filtered.length - shown.length;
+      moreBtn.classList.toggle('hidden', rest <= 0);
+      moreBtn.textContent = `Показать ещё ${Math.min(DB_PAGE, rest)} (осталось ${rest})`;
+    }
+    document.getElementById('dbGrid').innerHTML = (shown.length ? '' : '<p class="muted">Ничего не найдено. Измените запрос или фильтры.</p>') + shown.map(p => {
       const prt = PORTRAIT_BY_PERSON.get(p.id);
       return `
         <div class="db-card" onclick="openPersonModal('${esc(p.id)}')">
@@ -1208,15 +1264,24 @@
     }).join('');
   }
 
-  document.getElementById('dbSearch').addEventListener('input', renderDB);
-  eraSel.addEventListener('change', renderDB);
-  catSel.addEventListener('change', renderDB);
-  onlyPrtCb.addEventListener('change', renderDB);
+  document.getElementById('dbSearch').addEventListener('input', () => {
+    clearTimeout(dbSearchTimer);
+    dbSearchTimer = setTimeout(() => renderDB(true), 180);
+  });
+  eraSel.addEventListener('change', () => renderDB(true));
+  catSel.addEventListener('change', () => renderDB(true));
+  onlyPrtCb.addEventListener('change', () => renderDB(true));
+  document.getElementById('dbMoreBtn')?.addEventListener('click', () => {
+    dbLimit += DB_PAGE;
+    renderDB(false);
+  });
 
   // Initial render
   renderQN();
   renderTeams();
   startSolo(false);
   renderModes();
-  renderDB();
+  renderDB(true);
+  onRiddlesReady();
+  document.getElementById('bootLoader')?.remove();
 })();

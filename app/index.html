@@ -2,12 +2,14 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1728" />
+  <meta name="description" content="Код цивилизации — квиз по еврейской истории: 1 200 проверенных личностей и 3 600 вопросов." />
   <title>Код цивилизации — Jewish History Quiz &amp; Game Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261209" />
 </head>
 <body>
   <header class="topbar">
@@ -15,7 +17,7 @@
       <div class="brand-mark" aria-hidden="true">✦</div>
       <div>
         <h1>Код цивилизации</h1>
-        <p class="brand-sub">Jewish History Quiz &amp; Game Engine · <span id="dbCountBadge">104</span> личностей · <span id="visCountBadge">70</span> визуалов · <span id="riddleCountBadge">335</span> вопросов</p>
+        <p class="brand-sub">Jewish History Quiz &amp; Game Engine · <span id="dbCountBadge">1200</span> личностей · <span id="visCountBadge">263</span> визуалов · <span id="riddleCountBadge">3600+</span> вопросов</p>
       </div>
     </div>
     <nav class="tabs" role="tablist">
@@ -30,6 +32,7 @@
   </header>
 
   <main class="container">
+    <div id="bootLoader" class="boot-loader" role="status">Загружаем базу из 1 200 личностей…</div>
     <!-- TAB 1: QUIZ NIGHT (HOST & PROJECTOR) -->
     <section id="tab-quiznight" class="tab-panel active">
       <div class="qn-layout">
@@ -130,7 +133,7 @@
         <div class="solo-controls">
           <select id="soloDeckSelect">
             <option value="quiz_night">QUIZ NIGHT № 1 (22 вопроса)</option>
-            <option value="marathon">Большой марафон (300 загадок · 100 героев)</option>
+            <option value="marathon">Большой марафон (загрузка…)</option>
           </select>
           <select id="soloDiffFilter">
             <option value="ALL">Все сложности</option>
@@ -176,6 +179,7 @@
         <span class="muted" id="dbShownCount"></span>
       </div>
       <div id="dbGrid" class="db-grid"></div>
+      <div class="load-more-row"><button class="btn btn-ghost hidden" id="dbMoreBtn">Показать ещё</button></div>
     </section>
   </main>
 
@@ -188,7 +192,18 @@
     </div>
   </div>
 
-  <script src="data-bundle.js"></script>
-  <script src="engine.js"></script>
+  <script>
+    // 3 600 marathon riddles: fetched in parallel, never blocks the first screen.
+    (function () {
+      var s = document.createElement('script');
+      s.src = 'riddles-bundle.js?v=20261209';
+      s.async = true;
+      s.onload = function () { window.dispatchEvent(new Event('riddles-ready')); };
+      s.onerror = function () { window.RIDDLES_LOAD_FAILED = true; window.dispatchEvent(new Event('riddles-failed')); };
+      document.head.appendChild(s);
+    })();
+  </script>
+  <script src="data-bundle.js?v=20261209"></script>
+  <script src="engine.js?v=20261209"></script>
 </body>
 </html>
