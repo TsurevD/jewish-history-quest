@@ -245,7 +245,7 @@ export function QuizNightTeamClient({ code }: { code: string }) {
           <div className="text-[11px] uppercase tracking-wider text-amber-300">
             Команда · {data.code}
           </div>
-          <div className="truncate font-display text-xl font-bold">{data.currentTeam.name}</div>
+          <div className="line-clamp-2 break-words font-display text-lg font-bold leading-tight sm:text-xl">{data.currentTeam.name}</div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <div className="rounded-xl bg-white/10 px-3 py-1.5 text-center">

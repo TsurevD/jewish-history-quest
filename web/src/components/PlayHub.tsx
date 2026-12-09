@@ -1370,7 +1370,7 @@ export function PlayHub({
           <div className="flex items-center justify-between gap-2 sm:flex-wrap sm:gap-3">
             <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
               <span
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
+                className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white min-[360px]:flex"
                 style={{ background: MODE_ACCENT[selectedMode].color }}
               >
                 <currentModeMeta.icon className="h-5 w-5" />
@@ -1379,7 +1379,7 @@ export function PlayHub({
                 <div className="hidden text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)] min-[400px]:block">
                   Выбран режим
                 </div>
-                <h3 className="line-clamp-2 font-display text-sm font-bold leading-tight text-[var(--color-ink)] min-[400px]:text-base sm:text-lg">
+                <h3 className="line-clamp-2 font-display text-sm font-bold leading-tight text-[var(--color-ink)] [hyphens:auto] [overflow-wrap:anywhere] min-[400px]:text-base sm:text-lg">
                   {currentModeMeta.title}
                 </h3>
               </div>
@@ -1412,9 +1412,9 @@ export function PlayHub({
                 type="button"
                 disabled={loading}
                 onClick={() => startGame()}
-                className="btn-tactile inline-flex h-11 items-center gap-2 rounded-full bg-[var(--color-ink)] px-4 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50 sm:h-auto sm:px-6 sm:py-2.5"
+                className="btn-tactile inline-flex h-11 items-center gap-2 rounded-full bg-[var(--color-ink)] px-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50 min-[360px]:px-4 sm:h-auto sm:px-6 sm:py-2.5"
               >
-                <Gamepad2 className="h-4 w-4" />
+                <Gamepad2 className="hidden h-4 w-4 min-[360px]:block" />
                 {loading ? (
                   "Готовим…"
                 ) : (

@@ -650,7 +650,7 @@ export function QuizNightHostClient({ code }: { code: string }) {
                             delta: -1,
                           })
                         }
-                        className="h-7 w-7 rounded-lg border border-[var(--color-border-warm)] bg-white text-xs font-bold hover:bg-rose-50"
+                        className="btn-tactile h-10 w-10 rounded-lg border border-[var(--color-border-warm)] bg-white text-sm font-bold hover:bg-rose-50 lg:h-7 lg:w-7 lg:text-xs"
                       >
                         -1
                       </button>
@@ -667,7 +667,7 @@ export function QuizNightHostClient({ code }: { code: string }) {
                             delta: 1,
                           })
                         }
-                        className="h-7 w-7 rounded-lg border border-[var(--color-border-warm)] bg-white text-xs font-bold hover:bg-emerald-50"
+                        className="btn-tactile h-10 w-10 rounded-lg border border-[var(--color-border-warm)] bg-white text-sm font-bold hover:bg-emerald-50 lg:h-7 lg:w-7 lg:text-xs"
                       >
                         +1
                       </button>

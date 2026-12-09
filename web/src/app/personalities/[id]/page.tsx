@@ -148,7 +148,7 @@ export default async function PersonalityDetailPage({
               </Link>
             </div>
 
-            <h1 className="mt-4 font-display text-3xl font-bold leading-tight text-[var(--color-ink)] sm:text-4xl">
+            <h1 className="mt-4 font-display text-[1.625rem] font-bold leading-tight text-[var(--color-ink)] [hyphens:auto] [overflow-wrap:break-word] min-[400px]:text-3xl sm:text-4xl">
               {person.fullName}
             </h1>
 

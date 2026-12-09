@@ -86,6 +86,11 @@ export function Navbar() {
   // "Меню" tab there so the user always sees where they are.
   const inMenuOnlySection = !MOBILE_TABS.some((t) => isActive(t.href));
 
+  // Live Quiz Night rooms (team phone, host console, projector) are focused game
+  // clients: the bottom tab bar would cover answer/host controls and a stray tap
+  // would leave the game. The header menu stays available.
+  const immersive = /^\/quiz-night\/(play|host|screen)\//.test(pathname);
+
   // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -339,6 +344,7 @@ export function Navbar() {
       )}
 
       {/* Mobile / tablet bottom tab bar (thumb zone). */}
+      {!immersive && (
       <nav
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-border-warm)]/90 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
         aria-label="Мобильная навигация"
@@ -406,6 +412,7 @@ export function Navbar() {
           </button>
         </div>
       </nav>
+      )}
 
       <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>

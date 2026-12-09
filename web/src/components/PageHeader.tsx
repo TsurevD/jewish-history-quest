@@ -67,12 +67,12 @@ export function PageHeader({
             {stats?.map((s) => (
               <div
                 key={s.label}
-                className="flex items-baseline gap-1.5 rounded-full border border-[var(--color-border-warm)] bg-white/85 px-3 py-1 shadow-[var(--shadow-card)] backdrop-blur-sm sm:block sm:min-w-[96px] sm:rounded-2xl sm:px-4 sm:py-2.5"
+                className="flex items-baseline gap-1 rounded-full border border-[var(--color-border-warm)] bg-white/85 px-2.5 py-0.5 shadow-[var(--shadow-card)] backdrop-blur-sm sm:block sm:min-w-[96px] sm:rounded-2xl sm:px-4 sm:py-2.5"
               >
-                <div className="tabular-nums font-display text-base font-bold text-[var(--color-ink)] sm:text-2xl">
+                <div className="tabular-nums font-display text-[15px] font-bold text-[var(--color-ink)] sm:text-2xl">
                   {s.value}
                 </div>
-                <div className="text-[11px] font-medium text-[var(--color-ink-muted)]">
+                <div className="whitespace-nowrap text-[10.5px] font-medium text-[var(--color-ink-muted)] sm:text-[11px]">
                   {s.label}
                 </div>
               </div>

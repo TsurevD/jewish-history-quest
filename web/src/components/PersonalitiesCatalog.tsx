@@ -95,6 +95,32 @@ function filtersToParams(f: CatalogFilters, forApi: boolean): URLSearchParams {
   return sp;
 }
 
+const SORT_KEYS: readonly SortKey[] = ["featured", "era_asc", "era_desc", "name_asc", "difficulty_desc", "rarity"];
+
+/** Mirror of the server-side parser in app/personalities/page.tsx. */
+function parseFiltersFromSearch(
+  search: string,
+  allowed: { eras: readonly string[]; categories: readonly string[]; rarities: readonly string[] }
+): CatalogFilters {
+  const sp = new URLSearchParams(search);
+  const get = (k: string) => {
+    const v = sp.get(k);
+    return v && v.length <= 120 ? v : undefined;
+  };
+  const pick = (v: string | undefined, list: readonly string[]) => (v && list.includes(v) ? v : "all");
+  const diff = get("difficulty");
+  const sort = get("sort");
+  return {
+    q: get("q") ?? "",
+    era: pick(get("era"), allowed.eras),
+    category: pick(get("category"), allowed.categories),
+    rarity: pick(get("rarity"), allowed.rarities),
+    difficulty: diff && /^[1-5]$/.test(diff) ? diff : "all",
+    onlyPortraits: get("portrait") === "1",
+    sort: sort && (SORT_KEYS as readonly string[]).includes(sort) ? (sort as SortKey) : "featured",
+  };
+}
+
 export function PersonalitiesCatalog({
   initialItems,
   initialTotal,
@@ -122,6 +148,7 @@ export function PersonalitiesCatalog({
   const effectiveKey = filtersToParams(effective, true).toString();
   const loadedKey = useRef(filtersToParams(initialFilters, true).toString());
   const requestSeq = useRef(0);
+  const urlChecked = useRef(false);
 
   const set = <K extends keyof CatalogFilters>(key: K, value: CatalogFilters[K]) =>
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -141,6 +168,18 @@ export function PersonalitiesCatalog({
 
   // Refetch the first page whenever the effective filters change.
   useEffect(() => {
+    if (!urlChecked.current) {
+      // On back/forward Next restores a cached server render whose props may be
+      // older than the address bar (filters are synced via replaceState). The
+      // URL is the source of truth: adopt it instead of overwriting it.
+      urlChecked.current = true;
+      const fromUrl = parseFiltersFromSearch(window.location.search, { eras, categories, rarities });
+      if (filtersToParams(fromUrl, true).toString() !== effectiveKey) {
+        setFilters(fromUrl);
+        setDebouncedQ(fromUrl.q);
+        return;
+      }
+    }
     // Keep the address bar shareable without triggering a server navigation.
     const pageQs = filtersToParams({ ...filters, q: debouncedQ }, false).toString();
     const nextUrl = `${window.location.pathname}${pageQs ? `?${pageQs}` : ""}`;
@@ -180,7 +219,9 @@ export function PersonalitiesCatalog({
     setLoadingMore(true);
     setError(null);
     try {
-      const data = await fetchPage(effectiveKey, items.length);
+      // Page the list that is actually on screen (if the last filter request
+      // failed, `effectiveKey` no longer matches `items`).
+      const data = await fetchPage(loadedKey.current, items.length);
       if (seq !== requestSeq.current) return;
       setItems((prev) => {
         const seen = new Set(prev.map((p) => p.id));
@@ -302,7 +343,7 @@ export function PersonalitiesCatalog({
           </button>
 
           <div
-            className="inline-flex h-11 shrink-0 items-center rounded-full border border-[var(--color-border-warm)] bg-white p-1 sm:h-10"
+            className="hidden h-11 shrink-0 items-center rounded-full border border-[var(--color-border-warm)] bg-white p-1 min-[360px]:inline-flex sm:h-10"
             role="group"
             aria-label="Режим отображения"
           >

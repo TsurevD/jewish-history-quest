@@ -72,6 +72,9 @@ export default async function PersonalitiesPage({ searchParams }: { searchParams
       />
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         <PersonalitiesCatalog
+          // Remount on soft navigation to the same route with other params
+          // (e.g. a Link to ?era=…) so client state follows the new URL.
+          key={JSON.stringify(filters)}
           initialItems={firstPage.items}
           initialTotal={firstPage.total}
           grandTotal={facets.total}

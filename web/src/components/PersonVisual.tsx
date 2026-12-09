@@ -124,7 +124,14 @@ export function PersonVisual({
               {visual.isAiReconstruction ? (
                 <>
                   <Sparkles className="h-3 w-3 text-amber-300" />
-                  AI-реконструкция
+                  {size === "tile" ? (
+                    <>
+                      <span className="sm:hidden">AI</span>
+                      <span className="hidden sm:inline">AI-реконструкция</span>
+                    </>
+                  ) : (
+                    "AI-реконструкция"
+                  )}
                 </>
               ) : (
                 <>
@@ -137,15 +144,31 @@ export function PersonVisual({
         </div>
 
         {showAttribution && visual.title && (
-          <div className="border-t border-[var(--color-border-warm)] bg-white px-3.5 py-2.5 text-[11px] leading-snug text-[var(--color-ink-muted)]">
-            <div className="font-medium text-[var(--color-ink)] [overflow-wrap:anywhere]">
-              {visual.title}
+          <>
+            {/* Phones/tablets: keep the credit one tap away so the name and
+                biography aren't pushed below the fold by licence text. */}
+            <details className="group border-t border-[var(--color-border-warm)] bg-white text-[11px] leading-snug text-[var(--color-ink-muted)] lg:hidden">
+              <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2 font-medium [&::-webkit-details-marker]:hidden">
+                <span className="truncate">Источник изображения · {visual.license}</span>
+                <span aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180">▾</span>
+              </summary>
+              <div className="px-3.5 pb-2.5">
+                <div className="font-medium text-[var(--color-ink)] [overflow-wrap:anywhere]">{visual.title}</div>
+                <div className="mt-0.5 [overflow-wrap:anywhere]">
+                  {visual.sourceOrModel} · {visual.author}
+                </div>
+              </div>
+            </details>
+            <div className="hidden border-t border-[var(--color-border-warm)] bg-white px-3.5 py-2.5 text-[11px] leading-snug text-[var(--color-ink-muted)] lg:block">
+              <div className="font-medium text-[var(--color-ink)] [overflow-wrap:anywhere]">
+                {visual.title}
+              </div>
+              <div className="mt-0.5">
+                {visual.sourceOrModel} · {visual.author} ·{" "}
+                <span className="font-medium">{visual.license}</span>
+              </div>
             </div>
-            <div className="mt-0.5">
-              {visual.sourceOrModel} · {visual.author} ·{" "}
-              <span className="font-medium">{visual.license}</span>
-            </div>
-          </div>
+          </>
         )}
       </div>
     );
