@@ -1,0 +1,30 @@
+# Render Blueprint: free Docker web service built from this repo's Dockerfile.
+# Deploy: Render dashboard -> New -> Blueprint -> pick this repository.
+#
+# Free-plan limits (important):
+#  - the service sleeps after ~15 min without traffic; the first visit then takes ~1 min to wake it
+#  - the disk is ephemeral: the SQLite database (accounts, progress, leaderboard) is recreated from the
+#    verified datasets on every restart/redeploy, so user-generated data does NOT survive
+#  - 512 MB RAM
+services:
+  - type: web
+    name: jewish-history-quest
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: JHQ_AUTO_SEED
+        value: "1"
+      - key: JHQ_DB_PATH
+        value: /data/jhq.db
+      - key: JHQ_ADMIN_EMAIL
+        value: admin@jhq.local
+      - key: JHQ_ADMIN_PASSWORD
+        generateValue: true
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=384
+      - key: SITE_URL
+        value: https://jewishquiz.gtags.link

@@ -26,3 +26,10 @@ __pycache__
 **/__pycache__
 *.pyc
 *.log
+
+# Local build outputs / backups
+web/.next*
+web/.next-prod.bak
+web/public/cards
+deploy/*.log
+deploy/*.err
