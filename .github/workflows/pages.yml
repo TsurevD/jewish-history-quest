@@ -26,24 +26,43 @@ jobs:
 
       - name: Assemble static site
         run: |
-          mkdir -p _site/app _site/assets/derived _site/assets/originals
-          cp -r app/. _site/app/
+          # Full site URL (Next.js server) lives in deploy/public-url.txt; the static quiz stays available at /quiz/ as a fallback.
+          FULL_URL="$(tr -d '[:space:]' < deploy/public-url.txt)"
+          mkdir -p _site/quiz _site/app _site/assets/derived _site/assets/originals
+          cp -r app/. _site/quiz/
           cp -r assets/derived/webp _site/assets/derived/webp
           [ -d assets/originals/character_cards ] && cp -r assets/originals/character_cards _site/assets/originals/character_cards || true
           [ -d assets/originals/game_assets ] && cp -r assets/originals/game_assets _site/assets/originals/game_assets || true
-          cat > _site/index.html << 'EOF'
+          for target in _site/index.html _site/app/index.html; do
+            if [ "$target" = "_site/index.html" ]; then QUIZ_HREF="./quiz/"; else QUIZ_HREF="../quiz/"; fi
+            cat > "$target" << EOF
           <!DOCTYPE html>
           <html lang="ru">
           <head>
             <meta charset="UTF-8" />
-            <meta http-equiv="refresh" content="0; url=./app/" />
-            <title>Код цивилизации — Jewish History Quiz</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <meta http-equiv="refresh" content="0; url=${FULL_URL}" />
+            <link rel="canonical" href="${FULL_URL}" />
+            <title>Jewish History Quest</title>
+            <style>
+              body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f9f7f2; color: #0f1d30; font-family: system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; }
+              a.btn { display: inline-block; margin-top: 16px; padding: 12px 22px; border-radius: 999px; background: #c08a2b; color: #fff; text-decoration: none; font-weight: 600; }
+              p.small { margin-top: 20px; font-size: 13px; color: #526277; }
+              p.small a { color: #966819; }
+            </style>
+            <script>window.location.replace("${FULL_URL}");</script>
           </head>
           <body>
-            <p>Переход к приложению… <a href="./app/">Открыть «Код цивилизации»</a></p>
+            <main>
+              <h1>Jewish History Quest</h1>
+              <p>Переход на сайт…</p>
+              <a class="btn" href="${FULL_URL}">Открыть сайт</a>
+              <p class="small">Если сайт не открывается, попробуйте <a href="${QUIZ_HREF}">статичную версию квиза</a>.</p>
+            </main>
           </body>
           </html>
           EOF
+          done
           touch _site/.nojekyll
 
       - name: Setup Pages
