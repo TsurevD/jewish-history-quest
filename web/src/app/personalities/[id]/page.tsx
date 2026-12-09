@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
@@ -14,10 +17,43 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getPublishedPersonById } from "@/lib/persons-repo";
+import { getSiteOrigin } from "@/lib/site-url";
 import { RARITY_STYLES } from "@/lib/ui-tokens";
 import { PersonVisual } from "@/components/PersonVisual";
 
 export const dynamic = "force-dynamic";
+
+/** Share card (public/cards/<id>.png) is rendered by `scripts/build_site.py --cards-only`. */
+function shareCardPath(id: string): string | null {
+  if (!/^JCWC-\d{4}$/.test(id)) return null;
+  return existsSync(path.join(process.cwd(), "public", "cards", `${id}.png`)) ? `/cards/${id}.png` : null;
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const result = getPublishedPersonById(id);
+  if (!result) return { title: "Личность не найдена" };
+  const { person } = result;
+  const origin = await getSiteOrigin();
+  const url = `${origin}/personalities/${person.id}`;
+  const years = person.birthYear === person.deathYear ? person.birthYear : person.lifespan;
+  const title = `${person.fullName} (${years}) — ${person.cardTagline}`;
+  const description =
+    person.mainAchievement.length > 160 ? `${person.mainAchievement.slice(0, 157)}…` : person.mainAchievement;
+  const card = shareCardPath(person.id);
+  const images = card ? [{ url: `${origin}${card}`, width: 1200, height: 630, alt: person.fullName }] : undefined;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "article", url, title, description, siteName: "Jewish History Quest", locale: "ru_RU", images },
+    twitter: { card: images ? "summary_large_image" : "summary", title, description, images: images?.map((i) => i.url) },
+  };
+}
 
 export default async function PersonalityDetailPage({
   params,
@@ -34,9 +70,24 @@ export default async function PersonalityDetailPage({
   const { person, related, prevPerson, nextPerson } = result;
   const rarityStyle =
     RARITY_STYLES[person.cardRarity] ?? RARITY_STYLES["Классическая"];
+  const origin = await getSiteOrigin();
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: person.fullName,
+    alternateName: person.alternativeNames,
+    jobTitle: person.profession,
+    description: person.mainAchievement,
+    birthPlace: person.birthPlace,
+    url: `${origin}/personalities/${person.id}`,
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       {/* Breadcrumb Navigation */}
       <nav
         className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-[var(--color-ink-muted)]"

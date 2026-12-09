@@ -30,3 +30,6 @@ web/.next-prod/
 
 # Generated static SEO pages / share cards (built in CI by scripts/build_site.py)
 site/
+
+# Share cards for the Next.js app (generated: python scripts/build_site.py --cards-only --cards-dir web/public/cards)
+web/public/cards/

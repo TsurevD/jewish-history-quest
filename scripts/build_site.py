@@ -127,6 +127,8 @@ def make_card(rec, meta, portrait: tuple[Path, bool] | None, out: Path, fonts) -
     d.text((60, H - 130), f"{years(rec)} · {rec['era']}", font=fonts["small"], fill=st["accent"])
     d.text((60, H - 95), meta["geo_region_norm"], font=fonts["small"], fill=(200, 208, 225))
     d.text((60, H - 55), "Jewish History Quest · сыграйте в загадку об этой личности", font=fonts["tiny"], fill=(170, 180, 200))
+    # 128-colour palette keeps 1200 cards ~4x smaller with no visible loss for share previews
+    img = img.convert("P", palette=Image.ADAPTIVE, colors=128)
     img.save(out, "PNG", optimize=True)
 
 
@@ -288,6 +290,9 @@ def main() -> int:
     ap.add_argument("--base-url", default="https://example.org")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--no-cards", action="store_true")
+    ap.add_argument("--cards-only", action="store_true",
+                    help="Only render share cards (no HTML pages), e.g. for the Next.js app")
+    ap.add_argument("--cards-dir", default="", help="Output dir for cards (default: site/cards)")
     args = ap.parse_args()
     base = args.base_url.rstrip("/")
 
@@ -295,6 +300,16 @@ def main() -> int:
     all_persons = persons
     if args.limit:
         persons = persons[:args.limit]
+
+    if args.cards_only:
+        out_dir = Path(args.cards_dir) if args.cards_dir else SITE / "cards"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        fonts = {"name": find_font(FONT_BOLD, 62), "tag": find_font(FONT_REG, 34),
+                 "small": find_font(FONT_BOLD, 28), "tiny": find_font(FONT_REG, 24)}
+        for r in persons:
+            make_card(r, quiz[r["id"]]["game_metadata"], portraits.get(r["id"]), out_dir / f"{r['id']}.png", fonts)
+        print(f"cards written: {len(persons)} -> {out_dir}")
+        return 0
     for sub in ("persons", "cards", "daily", "img"):
         (SITE / sub).mkdir(parents=True, exist_ok=True)
     (SITE / "style.css").write_text(CSS, encoding="utf-8")
