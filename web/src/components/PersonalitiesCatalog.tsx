@@ -316,7 +316,7 @@ export function PersonalitiesCatalog({
           <button
             type="button"
             onClick={() => setOnlyPortraits((v) => !v)}
-            className={`btn-tactile shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium ${
+            className={`btn-tactile min-h-[36px] shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium sm:min-h-0 ${
               onlyPortraits
                 ? "bg-[var(--color-brass)] text-white shadow-sm"
                 : "text-[var(--color-ink-muted)] hover:bg-white hover:text-[var(--color-ink)]"

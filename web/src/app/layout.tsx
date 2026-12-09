@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Lora } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
@@ -20,6 +20,13 @@ export const metadata: Metadata = {
   title: "Jewish History Quest — Верифицированная история и интерактивные квесты",
   description:
     "Образовательная игровая платформа о подтверждённом вкладе еврейских исторических личностей в мировую цивилизацию: 100+ биографий, 300+ загадок, карта и Quiz Night.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // Keep pinch-zoom available (accessibility); iOS focus-zoom is prevented via 16px inputs in globals.css.
+  themeColor: "#f9f7f2",
 };
 
 export default function RootLayout({

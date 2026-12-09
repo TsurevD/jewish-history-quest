@@ -624,7 +624,7 @@ export function WheelOfFortuneGame() {
   // -------------------------------------------------------------------------
   if (!state) {
     return (
-      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+      <div className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:gap-8 sm:px-6 sm:py-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
         <div className="order-2 lg:order-1">
           <h2 className="font-display text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">Как играть</h2>
           <ol className="mt-4 space-y-3 text-sm leading-relaxed text-[var(--color-ink-muted)] sm:text-base">
@@ -634,19 +634,34 @@ export function WheelOfFortuneGame() {
             <li><b className="text-[var(--color-ink)]">4.</b> {WHEEL_LIVES_PER_ROUND} ошибки — раунд проигран. Можно назвать слово целиком: бонус за каждую закрытую букву, но ошибка стоит раунда.</li>
             <li><b className="text-[var(--color-ink)]">5.</b> Угаданная личность попадает в вашу коллекцию, очки — в таблицу лидеров.</li>
           </ol>
-          {error && <p className="mt-4 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm text-rose-900">{error}</p>}
+          {error && <p className="mt-4 hidden rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm text-rose-900 lg:block">{error}</p>}
           <button
             type="button"
             onClick={startNewGame}
             disabled={busy}
-            className="btn-tactile mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--color-ink)] px-6 py-4 text-base font-semibold text-white shadow-lg hover:bg-[var(--color-brass-dark)] disabled:opacity-60 sm:w-auto"
+            className="btn-tactile mt-6 hidden items-center justify-center gap-2 rounded-2xl bg-[var(--color-ink)] px-6 py-4 text-base font-semibold text-white shadow-lg hover:bg-[var(--color-brass-dark)] disabled:opacity-60 lg:inline-flex"
           >
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
             Начать игру — 3 раунда
           </button>
         </div>
-        <div className="order-1 flex justify-center lg:order-2">
-          <WheelSvg rotation={rotation} activeSector={-1} decorative />
+        <div className="order-1 flex flex-col items-center lg:order-2">
+          {/* Phones/tablets: smaller drum so the start button is visible without scrolling */}
+          <div className="flex w-full max-w-[min(380px,72vw,40vh)] justify-center lg:max-w-none">
+            <WheelSvg rotation={rotation} activeSector={-1} decorative />
+          </div>
+          <div className="mt-5 w-full max-w-md lg:hidden">
+            {error && <p className="mb-3 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm text-rose-900">{error}</p>}
+            <button
+              type="button"
+              onClick={startNewGame}
+              disabled={busy}
+              className="btn-tactile inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--color-ink)] px-6 py-4 text-base font-semibold text-white shadow-lg hover:bg-[var(--color-brass-dark)] disabled:opacity-60"
+            >
+              {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+              Начать игру — 3 раунда
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -657,15 +672,15 @@ export function WheelOfFortuneGame() {
   const lettersDisabled = state.phase !== "letter" || busy || spinning;
 
   return (
-    <div id="wheel-game-top" className="mx-auto max-w-6xl scroll-mt-20 px-3 pb-28 pt-4 sm:px-6 sm:pt-8">
-      {/* Scoreboard */}
-      <div className="mb-4 flex flex-wrap items-center gap-2 sm:gap-3">
-        <div className="flex items-center gap-1.5 rounded-2xl border border-[var(--color-border-warm)] bg-white px-3 py-2 shadow-[var(--shadow-card)]">
+    <div id="wheel-game-top" className="mx-auto max-w-6xl scroll-mt-20 px-3 pb-28 pt-3 sm:px-6 sm:pt-8">
+      {/* Scoreboard — one compact row on phones, roomy chips from sm */}
+      <div className="mb-3 flex items-stretch gap-1.5 sm:mb-4 sm:flex-wrap sm:items-center sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1 rounded-2xl border border-[var(--color-border-warm)] bg-white px-2.5 py-2 shadow-[var(--shadow-card)] sm:gap-1.5 sm:px-3">
           {state.history.map((h, i) => (
             <span
               key={i}
               title={`Раунд ${i + 1}`}
-              className={`h-2.5 w-6 rounded-full ${
+              className={`h-2.5 w-3.5 rounded-full sm:w-6 ${
                 i === state.roundIndex && !isOver
                   ? "bg-[var(--color-brass)]"
                   : h.status === "won"
@@ -676,11 +691,12 @@ export function WheelOfFortuneGame() {
               }`}
             />
           ))}
-          <span className="ml-1 text-xs font-semibold text-[var(--color-ink-muted)]">
-            Раунд {state.roundIndex + 1}/{state.totalRounds}
+          <span className="ml-1 whitespace-nowrap text-xs font-semibold text-[var(--color-ink-muted)]">
+            <span className="hidden sm:inline">Раунд </span>
+            {state.roundIndex + 1}/{state.totalRounds}
           </span>
         </div>
-        <div className="flex items-center gap-1 rounded-2xl border border-[var(--color-border-warm)] bg-white px-3 py-2 shadow-[var(--shadow-card)]" aria-label={`Жизни: ${round.lives} из ${round.maxLives}`}>
+        <div className="flex shrink-0 items-center gap-0.5 rounded-2xl border border-[var(--color-border-warm)] bg-white px-2.5 py-2 shadow-[var(--shadow-card)] sm:gap-1 sm:px-3" aria-label={`Жизни: ${round.lives} из ${round.maxLives}`}>
           {Array.from({ length: round.maxLives }).map((_, i) => (
             <Heart
               key={i}
@@ -688,20 +704,21 @@ export function WheelOfFortuneGame() {
             />
           ))}
         </div>
-        <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white px-3 py-1.5 shadow-[var(--shadow-card)]">
+        <div className="min-w-0 flex-1 rounded-2xl border border-[var(--color-border-warm)] bg-white px-2.5 py-1 shadow-[var(--shadow-card)] sm:flex-none sm:px-3 sm:py-1.5">
           <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">Раунд</div>
-          <div className="tabular-nums font-display text-lg font-bold leading-tight text-[var(--color-ink)]">{round.roundScore}</div>
+          <div className="tabular-nums font-display text-base font-bold leading-tight text-[var(--color-ink)] sm:text-lg">{round.roundScore}</div>
         </div>
-        <div className="rounded-2xl border border-[var(--color-brass)]/40 bg-[var(--color-brass-soft)] px-3 py-1.5 shadow-[var(--shadow-card)]">
+        <div className="min-w-0 flex-1 rounded-2xl border border-[var(--color-brass)]/40 bg-[var(--color-brass-soft)] px-2.5 py-1 shadow-[var(--shadow-card)] sm:flex-none sm:px-3 sm:py-1.5">
           <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">Всего</div>
-          <div className="tabular-nums font-display text-lg font-bold leading-tight text-[var(--color-ink)]">{state.totalScore}</div>
+          <div className="tabular-nums font-display text-base font-bold leading-tight text-[var(--color-ink)] sm:text-lg">{state.totalScore}</div>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        {/* Wheel column */}
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        {/* Wheel column. On phones the drum is capped by viewport width AND height
+            so the board below stays in reach (landscape phones get a smaller drum). */}
         <div className="flex flex-col items-center">
-          <div id="wheel-drum" className="relative w-full max-w-[380px] scroll-mt-20 select-none touch-none">
+          <div id="wheel-drum" className="relative w-full max-w-[min(380px,78vw,48vh)] scroll-mt-20 select-none touch-none lg:max-w-[380px]">
             <WheelSvg
               ref={wheelRef}
               rotation={rotation}
@@ -734,7 +751,14 @@ export function WheelOfFortuneGame() {
             </button>
           </div>
           <p className="mt-2 text-center text-xs text-[var(--color-ink-muted)]">
-            {canSpin ? "Нажмите «Крутить», пробел — или раскрутите барабан пальцем" : "\u00A0"}
+            {canSpin ? (
+              <>
+                <span className="sm:hidden">Нажмите «Крутить» или раскрутите барабан пальцем</span>
+                <span className="hidden sm:inline">Нажмите «Крутить», пробел — или раскрутите барабан пальцем</span>
+              </>
+            ) : (
+              "\u00A0"
+            )}
           </p>
         </div>
 

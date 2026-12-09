@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { LucideIcon } from "lucide-react";
 import {
+  BarChart3,
   BookOpen,
   Compass,
   Disc3,
   Gamepad2,
   Home,
+  LayoutGrid,
   Map as MapIcon,
   Menu,
   Search,
@@ -22,7 +25,9 @@ import {
 import { CommandPalette } from "@/components/CommandPalette";
 import { SoundToggleButton } from "@/components/SoundToggleButton";
 
-const PRIMARY_NAV = [
+type NavItem = { href: string; label: string; icon: LucideIcon; hint?: string };
+
+const PRIMARY_NAV: NavItem[] = [
   { href: "/", label: "Главная", icon: Home },
   { href: "/explore", label: "Исследовать", icon: Compass },
   { href: "/personalities", label: "Личности", icon: Users },
@@ -32,21 +37,54 @@ const PRIMARY_NAV = [
   { href: "/quiz-night", label: "Quiz Night", icon: Trophy },
 ];
 
-const MOBILE_BOTTOM_NAV = [
+/** Full site map shown in the menu sheet (phones / tablets / small laptops). */
+const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
+  {
+    title: "Играть",
+    items: [
+      { href: "/play", label: "Все режимы", icon: Gamepad2, hint: "Викторина, Блиц, Испытание дня" },
+      { href: "/wheel", label: "Поле чудес", icon: Disc3, hint: "Барабан и буквы" },
+      { href: "/quiz-night", label: "Quiz Night", icon: Trophy, hint: "Командный вечер" },
+    ],
+  },
+  {
+    title: "Исследовать",
+    items: [
+      { href: "/explore", label: "Исследовать", icon: Compass, hint: "Эпохи и дисциплины" },
+      { href: "/personalities", label: "Личности", icon: Users, hint: "1200 досье" },
+      { href: "/map", label: "Карта мира", icon: MapIcon, hint: "Города и маршруты" },
+      { href: "/collection", label: "Коллекция", icon: Sparkles, hint: "Карточки личностей" },
+    ],
+  },
+  {
+    title: "Аккаунт",
+    items: [
+      { href: "/profile", label: "Кабинет", icon: User, hint: "Профиль и достижения" },
+      { href: "/leaderboard", label: "Лидеры", icon: BarChart3, hint: "Таблица рейтинга" },
+      { href: "/admin", label: "Админ-панель", icon: ShieldCheck, hint: "Модерация" },
+    ],
+  },
+];
+
+/** Thumb-zone tab bar for phones and tablets (< lg). The last tab opens the menu sheet. */
+const MOBILE_TABS: (NavItem & { highlight?: boolean })[] = [
   { href: "/", label: "Главная", icon: Home },
   { href: "/personalities", label: "Личности", icon: Users },
   { href: "/play", label: "Играть", icon: Gamepad2, highlight: true },
-  { href: "/map", label: "Карта", icon: MapIcon },
-  { href: "/quiz-night", label: "Quiz Night", icon: Trophy },
+  { href: "/profile", label: "Кабинет", icon: User },
 ];
 
 export function Navbar() {
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+  // Sections that are only reachable from the menu sheet on phones: highlight the
+  // "Меню" tab there so the user always sees where they are.
+  const inMenuOnlySection = !MOBILE_TABS.some((t) => isActive(t.href));
 
   // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
@@ -60,10 +98,25 @@ export function Navbar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Close mobile drawer on route change
+  // Close menu sheet on route change
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  // While the sheet is open: lock page scroll (iOS-safe) and close on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   return (
     <>
@@ -74,15 +127,15 @@ export function Navbar() {
         Перейти к основному содержанию
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-[var(--color-border-warm)]/80 bg-[var(--color-parchment)]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-[var(--color-border-warm)]/80 bg-[var(--color-parchment)]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
           {/* Brand Logo */}
-          <Link href="/" className="flex shrink-0 items-center gap-2.5 group">
-            <span className="btn-tactile flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-ink)] text-[var(--color-brass-soft)] shadow-sm group-hover:bg-[var(--color-brass-dark)]">
+          <Link href="/" className="group flex min-w-0 items-center gap-2 sm:gap-2.5" aria-label="Jewish History Quest — на главную">
+            <span className="btn-tactile flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-ink)] text-[var(--color-brass-soft)] shadow-sm group-hover:bg-[var(--color-brass-dark)]">
               <BookOpen className="h-4.5 w-4.5" />
             </span>
-            <div className="leading-tight">
-              <div className="whitespace-nowrap font-display text-base font-bold tracking-tight text-[var(--color-ink)]">
+            <div className="min-w-0 leading-tight">
+              <div className="truncate font-display text-[15px] font-bold tracking-tight text-[var(--color-ink)] sm:text-base">
                 Jewish History Quest
               </div>
               <div className="hidden whitespace-nowrap text-[10px] font-semibold uppercase tracking-widest text-[var(--color-ink-muted)] sm:block xl:hidden">
@@ -105,6 +158,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={`btn-tactile whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium ${
                     active
                       ? "bg-[var(--color-ink)] text-white shadow-2xs"
@@ -117,17 +171,17 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right Actions: Instant Search + Prominent Play CTA + Profile + Admin */}
+          {/* Right Actions */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="btn-tactile inline-flex h-11 w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-border-warm)] bg-white text-xs font-medium text-[var(--color-ink-muted)] shadow-2xs hover:border-[var(--color-brass)] hover:text-[var(--color-ink)] sm:h-9 sm:w-auto sm:px-3"
+              className="btn-tactile inline-flex h-10 w-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-border-warm)] bg-white text-xs font-medium text-[var(--color-ink-muted)] shadow-2xs hover:border-[var(--color-brass)] hover:text-[var(--color-ink)] sm:h-9 sm:w-auto sm:px-3"
               aria-label="Быстрый поиск (Ctrl+K)"
             >
               <Search className="h-4 w-4 text-[var(--color-brass-dark)] sm:h-3.5 sm:w-3.5" />
               <span className="hidden sm:inline">Поиск</span>
-              <kbd className="hidden rounded border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-ink-muted)] md:inline">
+              <kbd className="hidden rounded border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-ink-muted)] lg:inline">
                 ⌘K
               </kbd>
             </button>
@@ -155,8 +209,8 @@ export function Navbar() {
                   ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
                   : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] hover:border-[var(--color-brass)]"
               }`}
-              title="Профиль игрока"
-              aria-label="Профиль игрока"
+              title="Кабинет игрока"
+              aria-label="Кабинет игрока"
             >
               <User className="h-3.5 w-3.5" />
             </Link>
@@ -174,76 +228,123 @@ export function Navbar() {
               <ShieldCheck className="h-4 w-4" />
             </Link>
 
-            {/* Mobile / Tablet Menu Drawer Trigger */}
+            {/* Menu trigger: always available below xl (on phones the bottom bar has one too). */}
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="btn-tactile inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] sm:h-9 sm:w-9 xl:hidden"
+              className="btn-tactile inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] sm:h-9 sm:w-9 xl:hidden"
               aria-label={open ? "Закрыть меню" : "Открыть меню"}
               aria-expanded={open}
+              aria-controls="site-menu"
             >
               {open ? <X className="h-5 w-5 sm:h-4.5 sm:w-4.5" /> : <Menu className="h-5 w-5 sm:h-4.5 sm:w-4.5" />}
             </button>
           </div>
         </div>
+      </header>
 
-        {/* Mobile / Tablet Slide-Down Sheet with Backdrop */}
-        {open && (
-          <>
-            <div
-              className="fixed inset-x-0 top-16 bottom-0 z-30 bg-slate-950/25 backdrop-blur-[1px] xl:hidden"
-              onClick={() => setOpen(false)}
-              aria-hidden="true"
-            />
-            <div className="animate-enter relative z-40 border-t border-[var(--color-border-warm)] bg-white px-4 py-4 shadow-xl xl:hidden">
-              <div className="mx-auto grid max-w-2xl grid-cols-2 gap-2 sm:grid-cols-3">
-                {[
-                  { href: "/", label: "Главная", icon: Home },
-                  { href: "/play", label: "Играть", icon: Gamepad2 },
-                  { href: "/wheel", label: "Поле чудес", icon: Disc3 },
-                  { href: "/explore", label: "Исследовать", icon: Compass },
-                  { href: "/personalities", label: "Личности", icon: Users },
-                  { href: "/map", label: "Карта мира", icon: MapIcon },
-                  { href: "/collection", label: "Коллекция", icon: Sparkles },
-                  { href: "/quiz-night", label: "Quiz Night", icon: Trophy },
-                  { href: "/profile", label: "Профиль и рейтинг", icon: User },
-                  { href: "/admin", label: "Админ-панель", icon: ShieldCheck },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(item.href);
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setOpen(false)}
-                      className={`btn-tactile flex min-h-[44px] items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
-                        active
-                          ? "bg-[var(--color-ink)] text-white shadow-xs"
-                          : "bg-[var(--color-parchment)]/80 text-[var(--color-ink)] hover:bg-[var(--color-parchment-deep)]"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-              <div className="mx-auto mt-3 flex max-w-2xl items-center justify-between border-t border-[var(--color-border-warm)]/60 pt-3 sm:hidden">
-                <span className="text-xs font-medium text-[var(--color-ink-muted)]">Звуковые эффекты игры</span>
+      {/* Menu sheet. Rendered OUTSIDE the header: the header's backdrop-filter makes
+          it the containing block for fixed children, which used to shrink the
+          backdrop to the header's own box. Bottom sheet on phones, dropdown panel
+          from lg. */}
+      {open && (
+        <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Меню сайта">
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full cursor-default bg-slate-950/45 backdrop-blur-[2px]"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            id="site-menu"
+            className="sheet-enter absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-3xl border-t border-[var(--color-border-warm)] bg-white shadow-2xl lg:bottom-auto lg:left-auto lg:right-4 lg:top-[4.5rem] lg:max-h-[calc(100dvh-6rem)] lg:w-[440px] lg:rounded-3xl lg:border"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border-warm)]/60 px-4 pb-3 pt-2 lg:pt-3">
+              <span aria-hidden="true" className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-[var(--color-border-warm)] lg:hidden" />
+              <span className="pt-3 font-display text-lg font-bold text-[var(--color-ink)] lg:pt-0">Разделы</span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="btn-tactile mt-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-parchment)] text-[var(--color-ink)] lg:mt-0"
+                aria-label="Закрыть меню"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto overscroll-contain px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  setSearchOpen(true);
+                }}
+                className="btn-tactile flex min-h-12 w-full items-center gap-2.5 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 px-4 text-left text-sm text-[var(--color-ink-muted)]"
+              >
+                <Search className="h-4 w-4 text-[var(--color-brass-dark)]" />
+                Найти личность, режим или город…
+              </button>
+
+              {MENU_GROUPS.map((group) => (
+                <section key={group.title} className="mt-4">
+                  <h2 className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brass-dark)]">
+                    {group.title}
+                  </h2>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const active = isActive(item.href);
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={`btn-tactile flex min-h-[56px] items-center gap-2.5 rounded-2xl px-3 py-2.5 ${
+                            active
+                              ? "bg-[var(--color-ink)] text-white shadow-xs"
+                              : "bg-[var(--color-parchment)]/80 text-[var(--color-ink)] hover:bg-[var(--color-parchment-deep)]"
+                          }`}
+                        >
+                          <span
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                              active ? "bg-white/15 text-[var(--color-brass-soft)]" : "bg-white text-[var(--color-brass-dark)]"
+                            }`}
+                          >
+                            <Icon className="h-4.5 w-4.5" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-semibold">{item.label}</span>
+                            {item.hint && (
+                              <span className={`block truncate text-[11px] ${active ? "text-white/70" : "text-[var(--color-ink-muted)]"}`}>
+                                {item.hint}
+                              </span>
+                            )}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-warm)]/70 px-4 py-2.5">
+                <span className="text-sm font-medium text-[var(--color-ink-muted)]">Звуковые эффекты</span>
                 <SoundToggleButton />
               </div>
             </div>
-          </>
-        )}
-      </header>
+          </div>
+        </div>
+      )}
 
-      {/* Mobile Floating Bottom Tab Bar (Fitts's Law thumb-zone ergonomics) */}
+      {/* Mobile / tablet bottom tab bar (thumb zone). */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-border-warm)]/90 bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--color-border-warm)]/90 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
         aria-label="Мобильная навигация"
       >
-        <div className="mx-auto grid max-w-md grid-cols-5 items-center py-1.5">
-          {MOBILE_BOTTOM_NAV.map((item) => {
+        <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-stretch px-1">
+          {MOBILE_TABS.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
             if (item.highlight) {
@@ -251,43 +352,58 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className="btn-tactile flex flex-col items-center justify-center"
                 >
                   <span
-                    className={`flex h-9 w-12 items-center justify-center rounded-2xl bg-[var(--color-brass)] text-white shadow-[0_6px_16px_-6px_rgba(192,138,43,0.8)] ${
+                    className={`flex h-10 w-12 items-center justify-center rounded-2xl bg-[var(--color-brass)] text-white shadow-[0_6px_16px_-6px_rgba(192,138,43,0.8)] ${
                       active ? "ring-2 ring-[var(--color-brass)]/35 ring-offset-2 ring-offset-white" : ""
                     }`}
                   >
-                    <Icon className="h-4.5 w-4.5" />
+                    <Icon className="h-5 w-5" />
                   </span>
-                  <span className="mt-0.5 text-[10px] font-semibold text-[var(--color-brass-dark)]">
-                    {item.label}
-                  </span>
+                  <span className="mt-0.5 text-[11px] font-semibold text-[var(--color-brass-dark)]">{item.label}</span>
                 </Link>
               );
             }
-
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`btn-tactile flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[10px] font-medium ${
-                  active
-                    ? "font-semibold text-[var(--color-ink)]"
-                    : "text-[var(--color-ink-muted)]"
+                aria-current={active ? "page" : undefined}
+                className={`btn-tactile flex flex-col items-center justify-center gap-0.5 text-[11px] ${
+                  active ? "font-semibold text-[var(--color-ink)]" : "font-medium text-[var(--color-ink-muted)]"
                 }`}
               >
                 <span
-                  className={`flex h-7 w-10 items-center justify-center rounded-full ${
+                  className={`flex h-8 w-12 items-center justify-center rounded-full ${
                     active ? "bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]" : ""
                   }`}
                 >
-                  <Icon className="h-4.5 w-4.5" />
+                  <Icon className="h-5 w-5" />
                 </span>
                 <span>{item.label}</span>
               </Link>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="site-menu"
+            className={`btn-tactile flex flex-col items-center justify-center gap-0.5 text-[11px] ${
+              open || inMenuOnlySection ? "font-semibold text-[var(--color-ink)]" : "font-medium text-[var(--color-ink-muted)]"
+            }`}
+          >
+            <span
+              className={`relative flex h-8 w-12 items-center justify-center rounded-full ${
+                open || inMenuOnlySection ? "bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]" : ""
+              }`}
+            >
+              {open ? <X className="h-5 w-5" /> : <LayoutGrid className="h-5 w-5" />}
+            </span>
+            <span>Меню</span>
+          </button>
         </div>
       </nav>
 

@@ -43,6 +43,50 @@ select {
   vertical-align: middle;
 }
 
+/* Older mobile Safari (< 16) does not support overflow: clip — fall back to hidden
+   on body only (html stays visible so sticky header keeps working). */
+@supports not (overflow: clip) {
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Touch devices: kill the 300ms double-tap-zoom delay and the grey tap flash,
+   and keep form fields at >=16px so iOS Safari does not auto-zoom on focus. */
+@media (pointer: coarse) {
+  a,
+  button,
+  [role="button"],
+  label,
+  summary,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* Menu bottom sheet (phones) / dropdown panel (lg) entrance */
+@keyframes sheetUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.sheet-enter {
+  animation: sheetUp 240ms var(--ease-drawer) both;
+}
+
 .font-display {
   font-family: var(--font-serif);
   letter-spacing: -0.015em;
@@ -232,6 +276,7 @@ p {
   .card-surface,
   .card-interactive,
   .animate-enter,
+  .sheet-enter,
   .float-gentle,
   .aurora-glow,
   .card-sheen::after {

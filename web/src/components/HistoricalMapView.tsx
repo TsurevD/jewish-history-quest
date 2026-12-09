@@ -805,7 +805,7 @@ export function HistoricalMapView({
                           })
                         );
                       }}
-                      className={`btn-tactile inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+                      className={`btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold sm:min-h-0 ${
                         isActive
                           ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
                           : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink)] hover:border-[var(--color-brass)]"
@@ -1283,7 +1283,7 @@ export function HistoricalMapView({
                       key={site.siteKey}
                       type="button"
                       onClick={() => focusCitySite(site)}
-                      className={`btn-tactile inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                      className={`btn-tactile inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium sm:min-h-0 ${
                         isCurrent
                           ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
                           : "border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 text-[var(--color-ink)] hover:border-[var(--color-brass)] hover:bg-white"
@@ -1349,7 +1349,7 @@ export function HistoricalMapView({
                           })
                         );
                       }}
-                      className="btn-tactile inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-3 py-1.5 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)] hover:bg-white"
+                      className="btn-tactile inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-3 py-1.5 text-xs sm:min-h-0 font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)] hover:bg-white"
                       title="Приблизить на карте"
                     >
                       <ZoomIn className="h-3.5 w-3.5 text-[var(--color-brass-dark)]" />

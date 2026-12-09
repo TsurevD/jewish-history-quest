@@ -6,6 +6,7 @@ const LINK_GROUPS = [
     title: "Играть",
     links: [
       { href: "/play", label: "Все игровые режимы" },
+      { href: "/wheel", label: "Поле чудес" },
       { href: "/play?mode=detective", label: "Исторический детектив" },
       { href: "/play?mode=pilot_quest", label: "20 сюжетных квестов" },
       { href: "/quiz-night", label: "Quiz Night для команд" },
@@ -31,7 +32,7 @@ const LINK_GROUPS = [
 
 export function Footer() {
   return (
-    <footer className="mt-20 bg-[#0d1828] pb-24 text-slate-300 lg:pb-0">
+    <footer className="mt-20 bg-[#0d1828] pb-[calc(5rem+env(safe-area-inset-bottom))] text-slate-300 lg:pb-0">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -60,12 +61,12 @@ export function Footer() {
                 <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brass)]">
                   {group.title}
                 </div>
-                <ul className="mt-4 space-y-2.5 text-sm">
+                <ul className="mt-3 space-y-0.5 text-sm lg:mt-4 lg:space-y-1">
                   {group.links.map((l) => (
                     <li key={l.href}>
                       <Link
                         href={l.href}
-                        className="text-slate-400 transition-colors hover:text-white"
+                        className="inline-block py-1.5 text-slate-400 transition-colors hover:text-white lg:py-0.5"
                       >
                         {l.label}
                       </Link>
