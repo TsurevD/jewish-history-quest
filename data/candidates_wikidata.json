@@ -1,0 +1,4178 @@
+[
+  {
+    "qid": "Q132524",
+    "name_ru": "Айн Рэнд",
+    "name_en": "Ayn Rand",
+    "description": "американская и русская писательница и философ",
+    "gender": "женский пол",
+    "birth_year": 1905,
+    "death_year": 1982,
+    "era_hint": "XX век",
+    "birth_place": "Санкт-Петербург",
+    "countries": [
+      "РСФСР",
+      "Российская империя",
+      "Российская республика",
+      "СССР",
+      "США"
+    ],
+    "occupations": [
+      "драматург",
+      "журналист",
+      "литературный критик",
+      "писатель",
+      "писатель-фантаст"
+    ],
+    "external_ids": {
+      "britannica": "biography/Ayn-Rand",
+      "loc": "n50054463"
+    },
+    "sitelinks": 127
+  },
+  {
+    "qid": "Q84233",
+    "name_ru": "Людвиг фон Мизес",
+    "name_en": "Ludwig von Mises",
+    "description": "Американский экономист, историк, философ",
+    "gender": "мужской пол",
+    "birth_year": 1881,
+    "death_year": 1973,
+    "era_hint": "XX век",
+    "birth_place": "Львов",
+    "countries": [
+      "Австрия",
+      "США"
+    ],
+    "occupations": [
+      "писатель",
+      "преподаватель университета",
+      "социолог",
+      "философ",
+      "экономист"
+    ],
+    "external_ids": {
+      "britannica": "biography/Ludwig-Edler-von-Mises",
+      "loc": "n79097308"
+    },
+    "sitelinks": 79
+  },
+  {
+    "qid": "Q1384661",
+    "name_ru": "Джесси Л. Ласки",
+    "name_en": "Jesse Louis Lasky",
+    "description": "American film producer and co-founder of Paramount Pictures (1880–1958)",
+    "gender": "мужской пол",
+    "birth_year": 1880,
+    "death_year": 1958,
+    "era_hint": "XX век",
+    "birth_place": "Сан-Франциско",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "исполнительный продюсер",
+      "кинопродюсер",
+      "продюсер",
+      "режиссёр",
+      "сценарист"
+    ],
+    "external_ids": {
+      "britannica": "biography/Jesse-Lasky",
+      "loc": "n85273992"
+    },
+    "sitelinks": 26
+  },
+  {
+    "qid": "Q1273621",
+    "name_ru": "Йип Харбург",
+    "name_en": "Yip Harburg",
+    "description": "Американский поэт-песенник и либреттист",
+    "gender": "мужской пол",
+    "birth_year": 1896,
+    "death_year": 1981,
+    "era_hint": "XX век",
+    "birth_place": "Нижний Ист-Сайд",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "композитор",
+      "либреттист",
+      "музыкант",
+      "писатель"
+    ],
+    "external_ids": {
+      "britannica": "biography/EY-Harburg",
+      "loc": "n85342788"
+    },
+    "sitelinks": 22
+  },
+  {
+    "qid": "Q1233679",
+    "name_ru": "Леоне Гинзбург",
+    "name_en": "Leone Ginzburg",
+    "description": "итальянский писатель",
+    "gender": "мужской пол",
+    "birth_year": 1909,
+    "death_year": 1944,
+    "era_hint": "XX век",
+    "birth_place": "Одесса",
+    "countries": [
+      "Королевство Италия"
+    ],
+    "occupations": [
+      "журналист",
+      "партизан",
+      "переводчик",
+      "писатель",
+      "политик"
+    ],
+    "external_ids": {
+      "britannica": "biography/Leone-Ginzburg",
+      "loc": "nr91034101"
+    },
+    "sitelinks": 22
+  },
+  {
+    "qid": "Q1365108",
+    "name_ru": "Джил Кац",
+    "name_en": "Gil Kane",
+    "description": "American comic book artist (1926–2000)",
+    "gender": "мужской пол",
+    "birth_year": 1926,
+    "death_year": 2000,
+    "era_hint": "XX век",
+    "birth_place": "Рига",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "колорист",
+      "контуровщик",
+      "рисовальщик комиксов",
+      "художник комиксов"
+    ],
+    "external_ids": {
+      "britannica": "biography/Gil-Kane",
+      "loc": "n88615131"
+    },
+    "sitelinks": 16
+  },
+  {
+    "qid": "Q302",
+    "name_ru": "Иисус Христос",
+    "name_en": "Jesus Christ",
+    "description": "центральная личность в христианстве",
+    "gender": "мужской пол",
+    "birth_year": -5,
+    "death_year": 33,
+    "era_hint": "Древний мир",
+    "birth_place": "Вифлеем",
+    "countries": [
+      "Иродианская Иудея"
+    ],
+    "occupations": [
+      "каменщик",
+      "мессия",
+      "основатель религии",
+      "пастор",
+      "плотник"
+    ],
+    "external_ids": {
+      "britannica": "biography/Jesus"
+    },
+    "sitelinks": 348
+  },
+  {
+    "qid": "Q4616",
+    "name_ru": "Мэрилин Монро",
+    "name_en": "Marilyn Monroe",
+    "description": "американская киноактриса, певица, модель и секс-символ 1950-х годов",
+    "gender": "женский пол",
+    "birth_year": 1926,
+    "death_year": 1962,
+    "era_hint": "XX век",
+    "birth_place": "Лос-Анджелес",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "Playboy Playmate",
+      "автобиограф",
+      "актёр",
+      "киноактёр",
+      "кинопродюсер"
+    ],
+    "external_ids": {
+      "jwa": "Marilyn-Monroe"
+    },
+    "sitelinks": 244
+  },
+  {
+    "qid": "Q4612",
+    "name_ru": "Марлен Дитрих",
+    "name_en": "Marlene Dietrich",
+    "description": "немецкая и американская актриса и певица",
+    "gender": "женский пол",
+    "birth_year": 1901,
+    "death_year": 1992,
+    "era_hint": "XX век",
+    "birth_place": "Роте-Инзель",
+    "countries": [
+      "Веймарская республика",
+      "Германская империя",
+      "Германский рейх",
+      "Нацистская Германия",
+      "США"
+    ],
+    "occupations": [
+      "автобиограф",
+      "актёр",
+      "боец сопротивления",
+      "киноактёр",
+      "музыкант"
+    ],
+    "external_ids": {
+      "jwa": "Marlene-Dietrich"
+    },
+    "sitelinks": 204
+  },
+  {
+    "qid": "Q5105",
+    "name_ru": "Селин Дион",
+    "name_en": "Céline Dion",
+    "description": "канадская певица",
+    "gender": "женский пол",
+    "birth_year": 1968,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Шарлемань",
+    "countries": [
+      "Канада"
+    ],
+    "occupations": [
+      "композитор",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Celine-Dion"
+    },
+    "sitelinks": 163
+  },
+  {
+    "qid": "Q81438",
+    "name_ru": "Уолт Уитмен",
+    "name_en": "Walt Whitman",
+    "description": "американский поэт, публицист (1819-1892)",
+    "gender": "мужской пол",
+    "birth_year": 1819,
+    "death_year": 1892,
+    "era_hint": "XIX век",
+    "birth_place": "West Hills",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "журналист",
+      "издатель",
+      "писатель",
+      "поэт",
+      "редактор текста"
+    ],
+    "external_ids": {
+      "britannica": "biography/Walt-Whitman"
+    },
+    "sitelinks": 151
+  },
+  {
+    "qid": "Q151892",
+    "name_ru": "Ариана Гранде",
+    "name_en": "Ariana Grande",
+    "description": "американская певица и актриса",
+    "gender": "женский пол",
+    "birth_year": 1993,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Бока-Ратон",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "актёр",
+      "актёр озвучивания",
+      "киноактёр",
+      "музыкант",
+      "поп-музыкант"
+    ],
+    "external_ids": {
+      "jwa": "Ariana-Grande"
+    },
+    "sitelinks": 145
+  },
+  {
+    "qid": "Q42493",
+    "name_ru": "Кэти Перри",
+    "name_en": "Katy Perry",
+    "description": "американская певица, композитор и актриса",
+    "gender": "женский пол",
+    "birth_year": 1984,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Санта-Барбара",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "актёр",
+      "актёр озвучивания",
+      "бизнесмен",
+      "дизайнер обуви"
+    ],
+    "external_ids": {
+      "jwa": "Katy-Perry"
+    },
+    "sitelinks": 139
+  },
+  {
+    "qid": "Q41594",
+    "name_ru": "Кристина Агилера",
+    "name_en": "Christina Aguilera",
+    "description": "американская певица, автор песен, танцовщица, актриса, продюсер, телезвезда, филантроп, посол доброй воли ООН",
+    "gender": "женский пол",
+    "birth_year": 1980,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Статен-Айленд",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "актёр",
+      "актёр озвучивания",
+      "кинопродюсер",
+      "кинорежиссёр"
+    ],
+    "external_ids": {
+      "jwa": "Christina-Aguilera"
+    },
+    "sitelinks": 131
+  },
+  {
+    "qid": "Q41076",
+    "name_ru": "Мэрайя Кэри",
+    "name_en": "Mariah Carey",
+    "description": "американская певица и актриса",
+    "gender": "женский пол",
+    "birth_year": 1969,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Хантингтон",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "актёр",
+      "композитор",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Mariah-Carey"
+    },
+    "sitelinks": 127
+  },
+  {
+    "qid": "Q125121",
+    "name_ru": "Арета Франклин",
+    "name_en": "Aretha Franklin",
+    "description": "американская певица в стилях ритм-энд-блюз, соул и госпел",
+    "gender": "женский пол",
+    "birth_year": 1942,
+    "death_year": 2018,
+    "era_hint": "XXI век",
+    "birth_place": "Мемфис",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "soul musician",
+      "автор песен",
+      "активист",
+      "композитор",
+      "музыкальный продюсер"
+    ],
+    "external_ids": {
+      "jwa": "Aretha-Franklin"
+    },
+    "sitelinks": 118
+  },
+  {
+    "qid": "Q79904",
+    "name_ru": "Джером Дэвид Сэлинджер",
+    "name_en": "J. D. Salinger",
+    "description": "американский писатель",
+    "gender": "мужской пол",
+    "birth_year": 1919,
+    "death_year": 2010,
+    "era_hint": "XXI век",
+    "birth_place": "Манхэттен",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "писатель",
+      "романист"
+    ],
+    "external_ids": {
+      "britannica": "biography/J-D-Salinger"
+    },
+    "sitelinks": 117
+  },
+  {
+    "qid": "Q131814",
+    "name_ru": "Тина Тёрнер",
+    "name_en": "Tina Turner",
+    "description": "американская певица, автор песен, актриса и танцовщица",
+    "gender": "женский пол",
+    "birth_year": 1939,
+    "death_year": 2023,
+    "era_hint": "XXI век",
+    "birth_place": "Натбуш",
+    "countries": [
+      "США",
+      "Швейцария"
+    ],
+    "occupations": [
+      "автобиограф",
+      "автор песен",
+      "актёр",
+      "кинорежиссёр",
+      "музыкант"
+    ],
+    "external_ids": {
+      "jwa": "Tina-Turner"
+    },
+    "sitelinks": 114
+  },
+  {
+    "qid": "Q42745",
+    "name_ru": "Рита Хейворт",
+    "name_en": "Rita Hayworth",
+    "description": "американская актриса, танцорка, модель и режиссёр",
+    "gender": "женский пол",
+    "birth_year": 1918,
+    "death_year": 1987,
+    "era_hint": "XX век",
+    "birth_place": "Нью-Йорк",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "актёр",
+      "киноактёр",
+      "модель",
+      "музыкант",
+      "пинап-гёрл"
+    ],
+    "external_ids": {
+      "jwa": "Rita-Hayworth"
+    },
+    "sitelinks": 106
+  },
+  {
+    "qid": "Q131324",
+    "name_ru": "Джанет Джексон",
+    "name_en": "Janet Jackson",
+    "description": "американская певица, автор песен, представительница музыкальной династии Джексонов",
+    "gender": "женский пол",
+    "birth_year": 1966,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Гэри",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "актёр",
+      "киноактёр",
+      "кинопродюсер",
+      "композитор"
+    ],
+    "external_ids": {
+      "jwa": "Janet-Jackson"
+    },
+    "sitelinks": 106
+  },
+  {
+    "qid": "Q166389",
+    "name_ru": "Дэниел Дэй-Льюис",
+    "name_en": "Daniel Day-Lewis",
+    "description": "британско актёр",
+    "gender": "мужской пол",
+    "birth_year": 1957,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Лондон",
+    "countries": [
+      "Великобритания",
+      "Ирландия"
+    ],
+    "occupations": [
+      "театральный актёр"
+    ],
+    "external_ids": {
+      "britannica": "biography/Daniel-Day-Lewis"
+    },
+    "sitelinks": 104
+  },
+  {
+    "qid": "Q121507",
+    "name_ru": "Алиша Киз",
+    "name_en": "Алиша Киз",
+    "description": "американская певица, пианистка, поэтесса и композитор",
+    "gender": "женский пол",
+    "birth_year": 1981,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Хеллс Китчен",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "актёр",
+      "коллекционер произведений искусства",
+      "композитор",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Alicia-Keys"
+    },
+    "sitelinks": 101
+  },
+  {
+    "qid": "Q56009",
+    "name_ru": "Джина Лоллобриджида",
+    "name_en": "Gina Lollobrigida",
+    "description": "итальянская киноактриса (1927–2023)",
+    "gender": "женский пол",
+    "birth_year": 1927,
+    "death_year": 2023,
+    "era_hint": "XXI век",
+    "birth_place": "Субьяко",
+    "countries": [
+      "Италия"
+    ],
+    "occupations": [
+      "актёр"
+    ],
+    "external_ids": {
+      "jwa": "Gina-Lollobrigida"
+    },
+    "sitelinks": 98
+  },
+  {
+    "qid": "Q426582",
+    "name_ru": "Энтони Бурден",
+    "name_en": "Anthony Bourdain",
+    "description": "американский шеф-повар, писатель и телеведущий",
+    "gender": "мужской пол",
+    "birth_year": 1956,
+    "death_year": 2018,
+    "era_hint": "XXI век",
+    "birth_place": "Нью-Йорк",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "актёр",
+      "журналист",
+      "писатель",
+      "повар",
+      "путешественник"
+    ],
+    "external_ids": {
+      "britannica": "biography/Anthony-Bourdain"
+    },
+    "sitelinks": 96
+  },
+  {
+    "qid": "Q47447",
+    "name_ru": "Эд Ширан",
+    "name_en": "Ed Sheeran",
+    "description": "английский автор-исполнитель",
+    "gender": "мужской пол",
+    "birth_year": 1991,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Royal Halifax Infirmary",
+    "countries": [
+      "Великобритания"
+    ],
+    "occupations": [
+      "автор песен",
+      "автор-исполнитель",
+      "актёр",
+      "композитор",
+      "музыкальный продюсер"
+    ],
+    "external_ids": {
+      "jwa": "Ed-Sheeran"
+    },
+    "sitelinks": 96
+  },
+  {
+    "qid": "Q47875",
+    "name_ru": "Робби Уильямс",
+    "name_en": "Robbie Williams",
+    "description": "британский певец",
+    "gender": "мужской пол",
+    "birth_year": 1974,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Сток-он-Трент",
+    "countries": [
+      "Великобритания"
+    ],
+    "occupations": [
+      "автор песен",
+      "киноактёр",
+      "композитор",
+      "музыкальный продюсер",
+      "музыкант"
+    ],
+    "external_ids": {
+      "jwa": "Robbie-Williams"
+    },
+    "sitelinks": 92
+  },
+  {
+    "qid": "Q122020",
+    "name_ru": "Хилари Дафф",
+    "name_en": "Hilary Duff",
+    "description": "American actress (born 1987)",
+    "gender": "женский пол",
+    "birth_year": 1987,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Хьюстон",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "актёр",
+      "актёр озвучивания",
+      "киноактёр",
+      "кинопродюсер"
+    ],
+    "external_ids": {
+      "jwa": "Hilary-Duff"
+    },
+    "sitelinks": 91
+  },
+  {
+    "qid": "Q63243883",
+    "name_ru": "Оливия Родриго",
+    "name_en": "Olivia Rodrigo",
+    "description": "американская актриса, певица и автор песен",
+    "gender": "женский пол",
+    "birth_year": 2003,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Марриета",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "актёр",
+      "киноактёр",
+      "композитор",
+      "музыкант"
+    ],
+    "external_ids": {
+      "jwa": "Olivia-Rodrigo"
+    },
+    "sitelinks": 89
+  },
+  {
+    "qid": "Q363846",
+    "name_ru": "Борис Ефимович Немцов",
+    "name_en": "Boris Nemtsov",
+    "description": "российский ученый, государственный деятель и либеральный политик (1959—2015)",
+    "gender": "мужской пол",
+    "birth_year": 1959,
+    "death_year": 2015,
+    "era_hint": "XXI век",
+    "birth_place": "Сочи",
+    "countries": [
+      "Россия",
+      "СССР"
+    ],
+    "occupations": [
+      "государственный деятель",
+      "политик",
+      "физик"
+    ],
+    "external_ids": {
+      "britannica": "biography/Boris-Nemtsov"
+    },
+    "sitelinks": 88
+  },
+  {
+    "qid": "Q93181",
+    "name_ru": "Эхуд Ольмерт",
+    "name_en": "Ehud Olmert",
+    "description": "израильский политический и общественный деятель",
+    "gender": "мужской пол",
+    "birth_year": 1945,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Nahalat Jabotinsky",
+    "countries": [
+      "Израиль"
+    ],
+    "occupations": [
+      "адвокат",
+      "мэр",
+      "политик"
+    ],
+    "external_ids": {
+      "britannica": "biography/Ehud-Olmert"
+    },
+    "sitelinks": 86
+  },
+  {
+    "qid": "Q483379",
+    "name_ru": "Гвен Стефани",
+    "name_en": "Gwen Stefani",
+    "description": "американский музыкант, вокалистка группы No Doubt",
+    "gender": "женский пол",
+    "birth_year": 1969,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Фуллертон",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "актёр",
+      "модельер",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Gwen-Stefani"
+    },
+    "sitelinks": 83
+  },
+  {
+    "qid": "Q155700",
+    "name_ru": "Крис Браун",
+    "name_en": "Крис Браун",
+    "description": "американский певец, рэпер и танцор",
+    "gender": "мужской пол",
+    "birth_year": 1989,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Таппаханнок",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "актёр",
+      "танцор"
+    ],
+    "external_ids": {
+      "jwa": "Chris-Brown"
+    },
+    "sitelinks": 78
+  },
+  {
+    "qid": "Q153172",
+    "name_ru": "Вангелис",
+    "name_en": "Vangelis",
+    "description": "греческий композитор, один из первых исполнителей электронной музыки, автор саундтреков ко многим известным фильмам",
+    "gender": "мужской пол",
+    "birth_year": 1943,
+    "death_year": 2022,
+    "era_hint": "XXI век",
+    "birth_place": "Агрия",
+    "countries": [
+      "Греция"
+    ],
+    "occupations": [
+      "автор",
+      "музыкальный продюсер"
+    ],
+    "external_ids": {
+      "jwa": "Vangelis"
+    },
+    "sitelinks": 76
+  },
+  {
+    "qid": "Q106706",
+    "name_ru": "Джефф Голдблюм",
+    "name_en": "Jeff Goldblum",
+    "description": "американский актёр",
+    "gender": "мужской пол",
+    "birth_year": 1952,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "West Homestead",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "киноактёр"
+    ],
+    "external_ids": {
+      "loc": "no92022758"
+    },
+    "sitelinks": 75
+  },
+  {
+    "qid": "Q51023",
+    "name_ru": "Ванесса Паради",
+    "name_en": "Vanessa Paradis",
+    "description": "французская актриса, певица и фотомодель",
+    "gender": "женский пол",
+    "birth_year": 1972,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Сен-Мор-де-Фоссе",
+    "countries": [
+      "Франция"
+    ],
+    "occupations": [
+      "актёр",
+      "модель",
+      "музыкант",
+      "певец",
+      "фотомодель"
+    ],
+    "external_ids": {
+      "jwa": "Vanessa-Paradis"
+    },
+    "sitelinks": 74
+  },
+  {
+    "qid": "Q131433",
+    "name_ru": "Шанайя Твейн",
+    "name_en": "Shania Twain",
+    "description": "канадская певица (род. 1965)",
+    "gender": "женский пол",
+    "birth_year": 1965,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Уинсор",
+    "countries": [
+      "Канада"
+    ],
+    "occupations": [
+      "автор песен",
+      "автор-исполнитель",
+      "композитор",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Shania-Twain"
+    },
+    "sitelinks": 74
+  },
+  {
+    "qid": "Q104146",
+    "name_ru": "Дебора Керр",
+    "name_en": "Deborah Kerr",
+    "description": "шотландская актриса (1921–2007)",
+    "gender": "женский пол",
+    "birth_year": 1921,
+    "death_year": 2007,
+    "era_hint": "XXI век",
+    "birth_place": "Hillhead",
+    "countries": [
+      "Великобритания"
+    ],
+    "occupations": [
+      "актёр",
+      "артист балета",
+      "киноактёр",
+      "театральный актёр"
+    ],
+    "external_ids": {
+      "jwa": "Deborah-Kerr"
+    },
+    "sitelinks": 71
+  },
+  {
+    "qid": "Q104326",
+    "name_ru": "Жан-Мишель Жарр",
+    "name_en": "Jean-Michel Jarre",
+    "description": "французский композитор, исполнитель и музыкальный продюсер, пионер электронной музыки (род. 1948)",
+    "gender": "мужской пол",
+    "birth_year": 1948,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "4-й округ Лиона",
+    "countries": [
+      "Франция"
+    ],
+    "occupations": [
+      "keytarist",
+      "клавишник",
+      "композитор",
+      "музыкальный продюсер",
+      "музыкант"
+    ],
+    "external_ids": {
+      "jwa": "Jean-Michel-Jarre"
+    },
+    "sitelinks": 71
+  },
+  {
+    "qid": "Q52392",
+    "name_ru": "Тим Карри",
+    "name_en": "Tim Curry",
+    "description": "британский актёр (1946—2026)",
+    "gender": "мужской пол",
+    "birth_year": 1946,
+    "death_year": 2026,
+    "era_hint": "XXI век",
+    "birth_place": "Грейпенхол",
+    "countries": [
+      "Великобритания",
+      "США"
+    ],
+    "occupations": [
+      "актёр",
+      "актёр дубляжа",
+      "киноактёр",
+      "кинопродюсер",
+      "комик"
+    ],
+    "external_ids": {
+      "jwa": "Tim-Curry"
+    },
+    "sitelinks": 70
+  },
+  {
+    "qid": "Q95019",
+    "name_ru": "Норма Ширер",
+    "name_en": "Norma Shearer",
+    "description": "Canadian-American actress (1902-1983)",
+    "gender": "женский пол",
+    "birth_year": 1902,
+    "death_year": 1983,
+    "era_hint": "XX век",
+    "birth_place": "Монреаль",
+    "countries": [
+      "Канада",
+      "США"
+    ],
+    "occupations": [
+      "актёр",
+      "киноактёр",
+      "модель",
+      "театральный актёр"
+    ],
+    "external_ids": {
+      "britannica": "biography/Norma-Shearer"
+    },
+    "sitelinks": 69
+  },
+  {
+    "qid": "Q92739",
+    "name_ru": "Джон Маккарти",
+    "name_en": "John McCarthy",
+    "description": "американский специалист в области информатики, основной автор языка Лисп",
+    "gender": "мужской пол",
+    "birth_year": 1927,
+    "death_year": 2011,
+    "era_hint": "XXI век",
+    "birth_place": "Бостон",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "инженер",
+      "исследователь искусственного интеллекта",
+      "математик",
+      "преподаватель университета",
+      "специалист в области информатики"
+    ],
+    "external_ids": {
+      "britannica": "biography/John-McCarthy"
+    },
+    "sitelinks": 67
+  },
+  {
+    "qid": "Q76826",
+    "name_ru": "Макс Хоркхаймер",
+    "name_en": "Max Horkheimer",
+    "description": "немецкий философ и социолог",
+    "gender": "мужской пол",
+    "birth_year": 1895,
+    "death_year": 1973,
+    "era_hint": "XX век",
+    "birth_place": "Цуффенхаузен",
+    "countries": [
+      "Германия",
+      "США"
+    ],
+    "occupations": [
+      "литературный критик",
+      "педагог",
+      "преподаватель университета",
+      "профессор",
+      "социолог"
+    ],
+    "external_ids": {
+      "britannica": "biography/Max-Horkheimer"
+    },
+    "sitelinks": 66
+  },
+  {
+    "qid": "Q56755505",
+    "name_ru": "Эйва Макс",
+    "name_en": "Ava Max",
+    "description": "американская певица и автор песен",
+    "gender": "женский пол",
+    "birth_year": 1994,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Милуоки",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "певец",
+      "поэт-песенник"
+    ],
+    "external_ids": {
+      "jwa": "Ava-Max"
+    },
+    "sitelinks": 64
+  },
+  {
+    "qid": "Q159099",
+    "name_ru": "Нина Хаген",
+    "name_en": "Nina Hagen",
+    "description": "немецкая певица и актриса",
+    "gender": "женский пол",
+    "birth_year": 1955,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Восточный Берлин",
+    "countries": [
+      "ГДР",
+      "Германия"
+    ],
+    "occupations": [
+      "автор песен",
+      "актёр",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Nina-Hagen"
+    },
+    "sitelinks": 63
+  },
+  {
+    "qid": "Q319189",
+    "name_ru": "Джеффри Сакс",
+    "name_en": "Jeffrey Sachs",
+    "description": "американский экономист",
+    "gender": "мужской пол",
+    "birth_year": 1954,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Детройт",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "писатель",
+      "преподаватель университета",
+      "экономист"
+    ],
+    "external_ids": {
+      "britannica": "biography/Jeffrey-D-Sachs"
+    },
+    "sitelinks": 62
+  },
+  {
+    "qid": "Q77024",
+    "name_ru": "Лион Фейхтвангер",
+    "name_en": "Lion Feuchtwanger",
+    "description": "немецкий писатель еврейского происхождения",
+    "gender": "мужской пол",
+    "birth_year": 1884,
+    "death_year": 1958,
+    "era_hint": "XX век",
+    "birth_place": "Мюнхен",
+    "countries": [
+      "Веймарская республика",
+      "Германия",
+      "Германская империя",
+      "США",
+      "Франция"
+    ],
+    "occupations": [
+      "драматург",
+      "журналист",
+      "литературный критик",
+      "переводчик",
+      "писатель"
+    ],
+    "external_ids": {
+      "britannica": "biography/Lion-Feuchtwanger"
+    },
+    "sitelinks": 62
+  },
+  {
+    "qid": "Q380900",
+    "name_ru": "Чака Шумера",
+    "name_en": "Chuck Schumer",
+    "description": "Американский политик, старший сенатор от штата Нью-Йорк, лидер Демократов в Сенате США",
+    "gender": "мужской пол",
+    "birth_year": 1950,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Бруклин",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "адвокат",
+      "писатель",
+      "политик",
+      "юрист"
+    ],
+    "external_ids": {
+      "britannica": "biography/Chuck-Schumer"
+    },
+    "sitelinks": 61
+  },
+  {
+    "qid": "Q296249",
+    "name_ru": "Имре Лакатос",
+    "name_en": "Imre Lakatos",
+    "description": "английский математик и философ науки венгерского происхождения",
+    "gender": "мужской пол",
+    "birth_year": 1922,
+    "death_year": 1974,
+    "era_hint": "XX век",
+    "birth_place": "Дебрецен",
+    "countries": [
+      "Великобритания",
+      "Венгрия"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета",
+      "физик",
+      "философ"
+    ],
+    "external_ids": {
+      "britannica": "biography/Imre-Lakatos"
+    },
+    "sitelinks": 58
+  },
+  {
+    "qid": "Q12830",
+    "name_ru": "Рейнхард Зельтен",
+    "name_en": "Reinhard Selten",
+    "description": "немецкий экономист",
+    "gender": "мужской пол",
+    "birth_year": 1930,
+    "death_year": 2016,
+    "era_hint": "XXI век",
+    "birth_place": "Вроцлав",
+    "countries": [
+      "Германия"
+    ],
+    "occupations": [
+      "магистр экономики",
+      "математик",
+      "преподаватель университета",
+      "экономист",
+      "эсперантист"
+    ],
+    "external_ids": {
+      "nobel": "713"
+    },
+    "sitelinks": 58
+  },
+  {
+    "qid": "Q62617",
+    "name_ru": "Армин ван Бюрен",
+    "name_en": "Armin van Buuren",
+    "description": "нидерландский музыкант",
+    "gender": "мужской пол",
+    "birth_year": 1976,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Лейден",
+    "countries": [
+      "Королевство Нидерландов"
+    ],
+    "occupations": [
+      "адвокат",
+      "диджей",
+      "клубный диджей",
+      "композитор",
+      "музыкальный продюсер"
+    ],
+    "external_ids": {
+      "jwa": "Armin-van-Buuren"
+    },
+    "sitelinks": 57
+  },
+  {
+    "qid": "Q119546",
+    "name_ru": "Говард Зинн",
+    "name_en": "Howard Zinn",
+    "description": "American historian, playwright, and socialist thinker (1922–2010)",
+    "gender": "мужской пол",
+    "birth_year": 1922,
+    "death_year": 2010,
+    "era_hint": "XXI век",
+    "birth_place": "Бруклин",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "антивоенный активист",
+      "драматург",
+      "журналист",
+      "историк",
+      "историк рабочего движения"
+    ],
+    "external_ids": {
+      "loc": "n79059761"
+    },
+    "sitelinks": 57
+  },
+  {
+    "qid": "Q65105",
+    "name_ru": "Франка Потенте",
+    "name_en": "Franka Potente",
+    "description": "немецкая актриса",
+    "gender": "женский пол",
+    "birth_year": 1974,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Мюнстер",
+    "countries": [
+      "Германия"
+    ],
+    "occupations": [
+      "актёр озвучивания",
+      "киноактёр",
+      "кинорежиссёр",
+      "певец",
+      "писатель"
+    ],
+    "external_ids": {
+      "jwa": "Franka-Potente"
+    },
+    "sitelinks": 56
+  },
+  {
+    "qid": "Q62591281",
+    "name_ru": "Lil Nas X",
+    "name_en": "Lil Nas X",
+    "description": "американский певец, рэпер и автор песен",
+    "gender": "мужской пол",
+    "birth_year": 1999,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Атланта",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "актёр",
+      "актёр видеоигр",
+      "киноактёр",
+      "музыкант"
+    ],
+    "external_ids": {
+      "jwa": "Lil-Nas-X"
+    },
+    "sitelinks": 55
+  },
+  {
+    "qid": "Q155412",
+    "name_ru": "Тони Брэкстон",
+    "name_en": "Toni Braxton",
+    "description": "американская певица",
+    "gender": "женский пол",
+    "birth_year": 1967,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Сиверн",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "автор-исполнитель",
+      "киноактёр",
+      "композитор",
+      "музыкальный продюсер"
+    ],
+    "external_ids": {
+      "jwa": "Toni-Braxton"
+    },
+    "sitelinks": 55
+  },
+  {
+    "qid": "Q84165",
+    "name_ru": "Ганс Кельзен",
+    "name_en": "Hans Kelsen",
+    "description": "австрийско-немецкий юрист и философ, теоретик права (1881—1973)",
+    "gender": "мужской пол",
+    "birth_year": 1881,
+    "death_year": 1973,
+    "era_hint": "XX век",
+    "birth_place": "Прага",
+    "countries": [
+      "Австрия",
+      "США",
+      "Цислейтания",
+      "Чехословакия"
+    ],
+    "occupations": [
+      "адвокат",
+      "преподаватель университета",
+      "судья",
+      "учёный-правовед",
+      "философ"
+    ],
+    "external_ids": {
+      "britannica": "biography/Hans-Kelsen"
+    },
+    "sitelinks": 54
+  },
+  {
+    "qid": "Q92621",
+    "name_ru": "Эндрю Таненбаум",
+    "name_en": "Andrew S. Tanenbaum",
+    "description": "американский исследователь в области информатики",
+    "gender": "мужской пол",
+    "birth_year": 1944,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Нью-Йорк",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "hoogleraar",
+      "инженер",
+      "писатель",
+      "преподаватель университета",
+      "программист"
+    ],
+    "external_ids": {
+      "loc": "n80112769"
+    },
+    "sitelinks": 53
+  },
+  {
+    "qid": "Q1174579",
+    "name_ru": "Дэвид Грэбер",
+    "name_en": "David Graeber",
+    "description": "американский антрополог и активист",
+    "gender": "мужской пол",
+    "birth_year": 1961,
+    "death_year": 2020,
+    "era_hint": "XXI век",
+    "birth_place": "Нью-Йорк",
+    "countries": [
+      "Великобритания",
+      "США"
+    ],
+    "occupations": [
+      "антрополог",
+      "культурный антрополог",
+      "писатель",
+      "преподаватель университета",
+      "профсоюзный деятель"
+    ],
+    "external_ids": {
+      "loc": "no97027235"
+    },
+    "sitelinks": 53
+  },
+  {
+    "qid": "Q450429",
+    "name_ru": "Грейс Джонс",
+    "name_en": "Grace Jones",
+    "description": "Jamaican singer, model and actress",
+    "gender": "женский пол",
+    "birth_year": 1948,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Спаниш-Таун",
+    "countries": [
+      "Великобритания",
+      "США",
+      "Франция",
+      "Ямайка"
+    ],
+    "occupations": [
+      "автор песен",
+      "актёр",
+      "киноактёр",
+      "композитор",
+      "модель"
+    ],
+    "external_ids": {
+      "jwa": "Grace-Jones"
+    },
+    "sitelinks": 52
+  },
+  {
+    "qid": "Q75812",
+    "name_ru": "Норберт Элиас",
+    "name_en": "Norbert Elias",
+    "description": "Социолог, теоретик общественного развития",
+    "gender": "мужской пол",
+    "birth_year": 1897,
+    "death_year": 1990,
+    "era_hint": "XX век",
+    "birth_place": "Вроцлав",
+    "countries": [
+      "Великобритания",
+      "Германия"
+    ],
+    "occupations": [
+      "philosopher of culture",
+      "историк культуры",
+      "музыковед",
+      "писатель",
+      "поэт"
+    ],
+    "external_ids": {
+      "britannica": "biography/Norbert-Elias"
+    },
+    "sitelinks": 51
+  },
+  {
+    "qid": "Q48280",
+    "name_ru": "Марианна Фейтфулл",
+    "name_en": "Marianne Faithfull",
+    "description": "британская певица и актриса (1946–2025)",
+    "gender": "женский пол",
+    "birth_year": 1946,
+    "death_year": 2025,
+    "era_hint": "XXI век",
+    "birth_place": "Хампстед",
+    "countries": [
+      "Великобритания"
+    ],
+    "occupations": [
+      "актёр",
+      "киноактёр",
+      "музыкант",
+      "певец",
+      "поп-певец"
+    ],
+    "external_ids": {
+      "jwa": "Marianne-Faithfull"
+    },
+    "sitelinks": 51
+  },
+  {
+    "qid": "Q315910",
+    "name_ru": "Мюррей Букчин",
+    "name_en": "Murray Bookchin",
+    "description": "американский писатель, оратор и философ либертарно-социалистических взглядов (1921-2006)",
+    "gender": "мужской пол",
+    "birth_year": 1921,
+    "death_year": 2006,
+    "era_hint": "XXI век",
+    "birth_place": "Бронкс",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "антивоенный активист",
+      "защитник окружающей среды",
+      "историк",
+      "писатель",
+      "политик"
+    ],
+    "external_ids": {
+      "britannica": "biography/Murray-Bookchin"
+    },
+    "sitelinks": 50
+  },
+  {
+    "qid": "Q76793",
+    "name_ru": "Клаус Шваб",
+    "name_en": "Klaus Schwab",
+    "description": "немецкий экономист, основатель Всемирного экономического форума",
+    "gender": "мужской пол",
+    "birth_year": 1938,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Равенсбург",
+    "countries": [
+      "Германия"
+    ],
+    "occupations": [
+      "инженер",
+      "педагог",
+      "учёный",
+      "экономист"
+    ],
+    "external_ids": {
+      "britannica": "biography/Klaus-Schwab"
+    },
+    "sitelinks": 50
+  },
+  {
+    "qid": "Q153996",
+    "name_ru": "Nena",
+    "name_en": "Nena",
+    "description": "немецкая певица и актриса",
+    "gender": "женский пол",
+    "birth_year": 1960,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Хаген",
+    "countries": [
+      "Германия"
+    ],
+    "occupations": [
+      "актёр дубляжа"
+    ],
+    "external_ids": {
+      "jwa": "Nena"
+    },
+    "sitelinks": 50
+  },
+  {
+    "qid": "Q323232",
+    "name_ru": "Андре Вейль",
+    "name_en": "André Weil",
+    "description": "французский математик",
+    "gender": "мужской пол",
+    "birth_year": 1906,
+    "death_year": 1998,
+    "era_hint": "XX век",
+    "birth_place": "Париж",
+    "countries": [
+      "Франция"
+    ],
+    "occupations": [
+      "историк математики",
+      "математик",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "britannica": "biography/Andre-Weil"
+    },
+    "sitelinks": 47
+  },
+  {
+    "qid": "Q57604",
+    "name_ru": "Хильдегард Кнеф",
+    "name_en": "Hildegard Knef",
+    "description": "немецкая актриса и певица",
+    "gender": "женский пол",
+    "birth_year": 1925,
+    "death_year": 2002,
+    "era_hint": "XXI век",
+    "birth_place": "Ульм",
+    "countries": [
+      "Германия",
+      "ФРГ"
+    ],
+    "occupations": [
+      "автобиограф",
+      "актёр",
+      "киноактёр",
+      "певец",
+      "писатель"
+    ],
+    "external_ids": {
+      "jwa": "Hildegard-Knef"
+    },
+    "sitelinks": 47
+  },
+  {
+    "qid": "Q319447",
+    "name_ru": "Ежи Косинский",
+    "name_en": "Jerzy Kosiński",
+    "description": "американский писатель и литературовед",
+    "gender": "мужской пол",
+    "birth_year": 1933,
+    "death_year": 1991,
+    "era_hint": "XX век",
+    "birth_place": "Лодзь",
+    "countries": [
+      "Польша",
+      "США"
+    ],
+    "occupations": [
+      "писатель",
+      "романист",
+      "социолог",
+      "сценарист",
+      "эссеист"
+    ],
+    "external_ids": {
+      "britannica": "biography/Jerzy-Kosinski"
+    },
+    "sitelinks": 45
+  },
+  {
+    "qid": "Q78570",
+    "name_ru": "Отто Нейрат",
+    "name_en": "Otto Neurath",
+    "description": "Austrian economist, philosopher and sociologist (1882–1945)",
+    "gender": "мужской пол",
+    "birth_year": 1882,
+    "death_year": 1945,
+    "era_hint": "XX век",
+    "birth_place": "Вена",
+    "countries": [
+      "Австрия"
+    ],
+    "occupations": [
+      "education policymaker",
+      "графический дизайнер",
+      "иллюстратор",
+      "историк экономики",
+      "политик"
+    ],
+    "external_ids": {
+      "britannica": "biography/Otto-Neurath"
+    },
+    "sitelinks": 45
+  },
+  {
+    "qid": "Q316857",
+    "name_ru": "Джерри Стиллер",
+    "name_en": "Jerry Stiller",
+    "description": "American actor and comedian (1927–2020)",
+    "gender": "мужской пол",
+    "birth_year": 1927,
+    "death_year": 2020,
+    "era_hint": "XXI век",
+    "birth_place": "Бруклин",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "актёр",
+      "актёр видеоигр",
+      "актёр озвучивания",
+      "киноактёр",
+      "кинопродюсер"
+    ],
+    "external_ids": {
+      "britannica": "biography/Jerry-Stiller"
+    },
+    "sitelinks": 42
+  },
+  {
+    "qid": "Q337040",
+    "name_ru": "Джордж Бернард Данциг",
+    "name_en": "George Bernard Dantzig",
+    "description": "американский математик, известен как разработчик алгоритма, применяемого в решениях задач симплекс-методом (1914-2005)",
+    "gender": "мужской пол",
+    "birth_year": 1914,
+    "death_year": 2005,
+    "era_hint": "XXI век",
+    "birth_place": "Портленд",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета",
+      "специалист в области информатики",
+      "статистик"
+    ],
+    "external_ids": {
+      "britannica": "biography/George-Dantzig"
+    },
+    "sitelinks": 42
+  },
+  {
+    "qid": "Q130549",
+    "name_ru": "Трейси Ульман",
+    "name_en": "Tracey Ullman",
+    "description": "British actress (born 1959)",
+    "gender": "женский пол",
+    "birth_year": 1959,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Слау",
+    "countries": [
+      "Великобритания",
+      "США"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "актёр",
+      "актёр озвучивания",
+      "киноактёр",
+      "комик"
+    ],
+    "external_ids": {
+      "jwa": "Tracey-Ullman"
+    },
+    "sitelinks": 41
+  },
+  {
+    "qid": "Q313992",
+    "name_ru": "Дэвид Ли Рот",
+    "name_en": "David Lee Roth",
+    "description": "американский певец",
+    "gender": "мужской пол",
+    "birth_year": 1954,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Блумингтон",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "музыкант",
+      "певец",
+      "радиоведущий",
+      "рок-музыкант"
+    ],
+    "external_ids": {
+      "britannica": "biography/David-Lee-Roth"
+    },
+    "sitelinks": 40
+  },
+  {
+    "qid": "Q470429",
+    "name_ru": "Эмели Санде",
+    "name_en": "Emeli Sandé",
+    "description": "British singer",
+    "gender": "женский пол",
+    "birth_year": 1987,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Сандерленд",
+    "countries": [
+      "Великобритания"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "композитор",
+      "музыкант",
+      "певец",
+      "поп-музыкант"
+    ],
+    "external_ids": {
+      "jwa": "Emeli-Sande"
+    },
+    "sitelinks": 40
+  },
+  {
+    "qid": "Q63664",
+    "name_ru": "Сара Коннор",
+    "name_en": "Sarah Connor",
+    "description": "немецкая певица, автор песен, танцовщица, пианист, теле-персона",
+    "gender": "женский пол",
+    "birth_year": 1980,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Дельменхорст",
+    "countries": [
+      "Германия"
+    ],
+    "occupations": [
+      "автор",
+      "автор песен",
+      "актёр озвучивания",
+      "композитор",
+      "музыкант"
+    ],
+    "external_ids": {
+      "jwa": "Sarah-Connor"
+    },
+    "sitelinks": 40
+  },
+  {
+    "qid": "Q76709",
+    "name_ru": "Коген, Герман",
+    "name_en": "Hermann Cohen",
+    "description": "немецкий философ (1842–1918)",
+    "gender": "мужской пол",
+    "birth_year": 1842,
+    "death_year": 1918,
+    "era_hint": "XX век",
+    "birth_place": "Косвиг",
+    "countries": [
+      "Герцогство Ангальт"
+    ],
+    "occupations": [
+      "преподаватель университета",
+      "философ"
+    ],
+    "external_ids": {
+      "britannica": "biography/Hermann-Cohen"
+    },
+    "sitelinks": 39
+  },
+  {
+    "qid": "Q76440",
+    "name_ru": "Курт Эйснер",
+    "name_en": "Kurt Eisner",
+    "description": "немецкий левый политический деятель и журналист (1867-1919)",
+    "gender": "мужской пол",
+    "birth_year": 1867,
+    "death_year": 1919,
+    "era_hint": "XX век",
+    "birth_place": "Берлин",
+    "countries": [
+      "Германия"
+    ],
+    "occupations": [
+      "глава правительства",
+      "журналист",
+      "министр",
+      "министр иностранных дел",
+      "писатель"
+    ],
+    "external_ids": {
+      "britannica": "biography/Kurt-Eisner"
+    },
+    "sitelinks": 39
+  },
+  {
+    "qid": "Q58168",
+    "name_ru": "Нольвенн Леруа",
+    "name_en": "Nolwenn Leroy",
+    "description": "French musician",
+    "gender": "женский пол",
+    "birth_year": 1982,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Сен-Ренан",
+    "countries": [
+      "Франция"
+    ],
+    "occupations": [
+      "автор песен",
+      "композитор",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Nolwenn-Leroy"
+    },
+    "sitelinks": 39
+  },
+  {
+    "qid": "Q380235",
+    "name_ru": "Герман Бонди",
+    "name_en": "Hermann Bondi",
+    "description": "Austrian-British mathematician and cosmologist",
+    "gender": "мужской пол",
+    "birth_year": 1919,
+    "death_year": 2005,
+    "era_hint": "XXI век",
+    "birth_place": "Вена",
+    "countries": [
+      "Великобритания"
+    ],
+    "occupations": [
+      "астроном",
+      "математик",
+      "преподаватель университета",
+      "физик"
+    ],
+    "external_ids": {
+      "britannica": "biography/Hermann-Bondi"
+    },
+    "sitelinks": 38
+  },
+  {
+    "qid": "Q374117",
+    "name_ru": "Джейкоб Броновски",
+    "name_en": "Jacob Bronowski",
+    "description": "английский ученый, литератор и публицист",
+    "gender": "мужской пол",
+    "birth_year": 1908,
+    "death_year": 1974,
+    "era_hint": "XX век",
+    "birth_place": "Лодзь",
+    "countries": [
+      "Великобритания"
+    ],
+    "occupations": [
+      "биолог",
+      "гуманист",
+      "драматург",
+      "изобретатель",
+      "историк"
+    ],
+    "external_ids": {
+      "britannica": "biography/Jacob-Bronowski"
+    },
+    "sitelinks": 38
+  },
+  {
+    "qid": "Q1980296",
+    "name_ru": "Иосиф Кобзон",
+    "name_en": "Joseph Kobzon",
+    "description": "советский и российский эстрадный певец, политический и общественный деятель (1937—2018)",
+    "gender": "мужской пол",
+    "birth_year": 1937,
+    "death_year": 2018,
+    "era_hint": "XXI век",
+    "birth_place": "Часов Яр",
+    "countries": [
+      "Россия",
+      "СССР"
+    ],
+    "occupations": [
+      "музыкальный педагог",
+      "общественный деятель",
+      "певец",
+      "политик"
+    ],
+    "external_ids": {
+      "loc": "no2004040247"
+    },
+    "sitelinks": 38
+  },
+  {
+    "qid": "Q434745",
+    "name_ru": "Тинаше",
+    "name_en": "Tinashe",
+    "description": "американская певица",
+    "gender": "женский пол",
+    "birth_year": 1993,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Лексингтон",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "актёр",
+      "актёр озвучивания",
+      "киноактёр",
+      "кинорежиссёр"
+    ],
+    "external_ids": {
+      "jwa": "Tinashe"
+    },
+    "sitelinks": 36
+  },
+  {
+    "qid": "Q278625",
+    "name_ru": "Владимир Соловьёв",
+    "name_en": "Vladimir Solovyov",
+    "description": "российский журналист, радио- и телеведущий, пропагандист",
+    "gender": "мужской пол",
+    "birth_year": 1963,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Москва",
+    "countries": [
+      "Россия"
+    ],
+    "occupations": [
+      "телеведущий"
+    ],
+    "external_ids": {
+      "loc": "nr2005022055"
+    },
+    "sitelinks": 36
+  },
+  {
+    "qid": "Q84430",
+    "name_ru": "Йозеф Брейер",
+    "name_en": "Josef Breuer",
+    "description": "Austrian physician (1842-1925)",
+    "gender": "мужской пол",
+    "birth_year": 1842,
+    "death_year": 1925,
+    "era_hint": "XX век",
+    "birth_place": "Вена",
+    "countries": [
+      "Австрийская империя",
+      "Австрия",
+      "Цислейтания"
+    ],
+    "occupations": [
+      "врач",
+      "интернист",
+      "преподаватель университета",
+      "психоаналитик",
+      "физиолог"
+    ],
+    "external_ids": {
+      "britannica": "biography/Josef-Breuer"
+    },
+    "sitelinks": 35
+  },
+  {
+    "qid": "Q78524",
+    "name_ru": "Александр фон Цемлинский",
+    "name_en": "Alexander von Zemlinsky",
+    "description": "австрийский композитор и дирижёр",
+    "gender": "мужской пол",
+    "birth_year": 1871,
+    "death_year": 1942,
+    "era_hint": "XX век",
+    "birth_place": "Вена",
+    "countries": [
+      "Австро-Венгрия"
+    ],
+    "occupations": [
+      "аранжировщик",
+      "дирижёр",
+      "коллекционер произведений искусства",
+      "композитор",
+      "композитор классической музыки"
+    ],
+    "external_ids": {
+      "britannica": "biography/Alexander-Zemlinsky"
+    },
+    "sitelinks": 34
+  },
+  {
+    "qid": "Q266583",
+    "name_ru": "Джоанна Энджел",
+    "name_en": "Joanna Angel",
+    "description": "американская порноактриса",
+    "gender": "женский пол",
+    "birth_year": 1980,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Бруклин",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "киноактёр",
+      "кинопродюсер",
+      "кинорежиссёр",
+      "писатель",
+      "порноактёр"
+    ],
+    "external_ids": {
+      "loc": "no2012159847"
+    },
+    "sitelinks": 34
+  },
+  {
+    "qid": "Q344822",
+    "name_ru": "Герб Алперт",
+    "name_en": "Herb Alpert",
+    "description": "американский трубач, композитор и бизнесмен",
+    "gender": "мужской пол",
+    "birth_year": 1935,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Лос-Анджелес",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "актёр",
+      "бэнд-лидер",
+      "джазмен",
+      "дирижёр"
+    ],
+    "external_ids": {
+      "britannica": "biography/Herb-Alpert"
+    },
+    "sitelinks": 33
+  },
+  {
+    "qid": "Q76710",
+    "name_ru": "Франц Розенцвейг",
+    "name_en": "Franz Rosenzweig",
+    "description": "немецкий и еврейский философ",
+    "gender": "мужской пол",
+    "birth_year": 1886,
+    "death_year": 1929,
+    "era_hint": "XX век",
+    "birth_place": "Кассель",
+    "countries": [
+      "Германия"
+    ],
+    "occupations": [
+      "богослов",
+      "историк",
+      "переводчик",
+      "переводчик Библии",
+      "писатель"
+    ],
+    "external_ids": {
+      "britannica": "biography/Franz-Rosenzweig"
+    },
+    "sitelinks": 33
+  },
+  {
+    "qid": "Q113741",
+    "name_ru": "Ольга Таусски-Тодд",
+    "name_en": "Olga Taussky-Todd",
+    "description": "американская ученая-математик австрийского происхождения",
+    "gender": "женский пол",
+    "birth_year": 1906,
+    "death_year": 1995,
+    "era_hint": "XX век",
+    "birth_place": "Оломоуц",
+    "countries": [
+      "Австрия"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "loc": "n82074270"
+    },
+    "sitelinks": 33
+  },
+  {
+    "qid": "Q76770",
+    "name_ru": "Бено Гутенберг",
+    "name_en": "Beno Gutenberg",
+    "description": "немецкий и американский сейсмолог",
+    "gender": "мужской пол",
+    "birth_year": 1889,
+    "death_year": 1960,
+    "era_hint": "XX век",
+    "birth_place": "Дармштадт",
+    "countries": [
+      "Германия",
+      "США"
+    ],
+    "occupations": [
+      "геолог",
+      "геофизик",
+      "метеоролог",
+      "преподаватель университета",
+      "сейсмолог"
+    ],
+    "external_ids": {
+      "britannica": "biography/Beno-Gutenberg"
+    },
+    "sitelinks": 32
+  },
+  {
+    "qid": "Q465249",
+    "name_ru": "Анни Корди",
+    "name_en": "Annie Cordy",
+    "description": "Belgian actress and singer (1928–2020)",
+    "gender": "женский пол",
+    "birth_year": 1928,
+    "death_year": 2020,
+    "era_hint": "XXI век",
+    "birth_place": "Лакен",
+    "countries": [
+      "Бельгия",
+      "Франция"
+    ],
+    "occupations": [
+      "актёр",
+      "киноактёр",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Annie-Cordy"
+    },
+    "sitelinks": 32
+  },
+  {
+    "qid": "Q596590",
+    "name_ru": "Луис Ниренберг",
+    "name_en": "Louis Nirenberg",
+    "description": "American mathematician of Canadian origin (1925-2020)",
+    "gender": "мужской пол",
+    "birth_year": 1925,
+    "death_year": 2020,
+    "era_hint": "XXI век",
+    "birth_place": "Гамильтон",
+    "countries": [
+      "Канада",
+      "США"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета",
+      "учёный"
+    ],
+    "external_ids": {
+      "britannica": "biography/Louis-Nirenberg"
+    },
+    "sitelinks": 31
+  },
+  {
+    "qid": "Q123463",
+    "name_ru": "Клара Хаскил",
+    "name_en": "Clara Haskil",
+    "description": "румынская пианистка",
+    "gender": "женский пол",
+    "birth_year": 1895,
+    "death_year": 1960,
+    "era_hint": "XX век",
+    "birth_place": "Бухарест",
+    "countries": [
+      "Королевство Румыния",
+      "Швейцария"
+    ],
+    "occupations": [
+      "пианист"
+    ],
+    "external_ids": {
+      "loc": "n83153250"
+    },
+    "sitelinks": 31
+  },
+  {
+    "qid": "Q72599",
+    "name_ru": "Исай Шур",
+    "name_en": "Issai Schur",
+    "description": "немецкий и израильский математик",
+    "gender": "мужской пол",
+    "birth_year": 1876,
+    "death_year": 1941,
+    "era_hint": "XX век",
+    "birth_place": "Могилёв",
+    "countries": [
+      "Германский рейх"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "loc": "n84801612"
+    },
+    "sitelinks": 31
+  },
+  {
+    "qid": "Q535833",
+    "name_ru": "Самуэль Эйленберг",
+    "name_en": "Samuel Eilenberg",
+    "description": "математик",
+    "gender": "мужской пол",
+    "birth_year": 1913,
+    "death_year": 1998,
+    "era_hint": "XX век",
+    "birth_place": "Варшава",
+    "countries": [
+      "Польша",
+      "США"
+    ],
+    "occupations": [
+      "коллекционер произведений искусства",
+      "математик",
+      "преподаватель университета",
+      "тополог"
+    ],
+    "external_ids": {
+      "britannica": "biography/Samuel-Eilenberg"
+    },
+    "sitelinks": 30
+  },
+  {
+    "qid": "Q59727812",
+    "name_ru": "Джек Харлоу",
+    "name_en": "Джек Харлоу",
+    "description": "американский рэпер",
+    "gender": "мужской пол",
+    "birth_year": 1998,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Луисвилл",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "актёр",
+      "музыкальный продюсер",
+      "певец",
+      "рэпер"
+    ],
+    "external_ids": {
+      "jwa": "Jack-Harlow"
+    },
+    "sitelinks": 30
+  },
+  {
+    "qid": "Q672099",
+    "name_ru": "Аркадий Исаакович Райкин",
+    "name_en": "Arkady Raikin",
+    "description": "советский актёр театра, эстрады, кино, театральный режиссёр, юморист",
+    "gender": "мужской пол",
+    "birth_year": 1911,
+    "death_year": 1987,
+    "era_hint": "XX век",
+    "birth_place": "Рига",
+    "countries": [
+      "Российская империя",
+      "СССР"
+    ],
+    "occupations": [
+      "актёр",
+      "директор театра",
+      "кинорежиссёр",
+      "комик",
+      "конферансье"
+    ],
+    "external_ids": {
+      "britannica": "biography/Arkady-Isaakovich-Raikin"
+    },
+    "sitelinks": 29
+  },
+  {
+    "qid": "Q78716",
+    "name_ru": "Гвидо Адлер",
+    "name_en": "Guido Adler",
+    "description": "Moravianian-Austrian musicologist and writer (1855–1941)",
+    "gender": "мужской пол",
+    "birth_year": 1855,
+    "death_year": 1941,
+    "era_hint": "XX век",
+    "birth_place": "Иванчице",
+    "countries": [
+      "Австрия",
+      "Цислейтания"
+    ],
+    "occupations": [
+      "историк музыки",
+      "композитор",
+      "музыковед",
+      "педагог",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "britannica": "biography/Guido-Adler"
+    },
+    "sitelinks": 29
+  },
+  {
+    "qid": "Q379117",
+    "name_ru": "Mohombi",
+    "name_en": "Mohombi",
+    "description": "Congolese-Swedish musician, singer, composer and dancer",
+    "gender": "мужской пол",
+    "birth_year": 1986,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Киншаса",
+    "countries": [
+      "Демократическая Республика Конго",
+      "Швеция"
+    ],
+    "occupations": [
+      "композитор",
+      "музыкант",
+      "певец",
+      "танцор"
+    ],
+    "external_ids": {
+      "jwa": "Mohombi"
+    },
+    "sitelinks": 29
+  },
+  {
+    "qid": "Q454911",
+    "name_ru": "София Эссаиди",
+    "name_en": "Sofia Essaïdi",
+    "description": "French-Moroccan singer",
+    "gender": "женский пол",
+    "birth_year": 1984,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Касабланка",
+    "countries": [
+      "Марокко",
+      "Франция"
+    ],
+    "occupations": [
+      "актёр",
+      "киноактёр",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Sofia-Essaidi"
+    },
+    "sitelinks": 29
+  },
+  {
+    "qid": "Q482991",
+    "name_ru": "Тхэян",
+    "name_en": "Taeyang",
+    "description": "южнокорейский певец, танцор и композитор",
+    "gender": "мужской пол",
+    "birth_year": 1988,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Ыйджонбу",
+    "countries": [
+      "Республика Корея"
+    ],
+    "occupations": [
+      "композитор",
+      "певец",
+      "поп-певец",
+      "танцор"
+    ],
+    "external_ids": {
+      "jwa": "TAEYANG"
+    },
+    "sitelinks": 29
+  },
+  {
+    "qid": "Q553302",
+    "name_ru": "Вячеслав Александрович Фетисов",
+    "name_en": "Viacheslav Fetisov",
+    "description": "советский и российский хоккеист, тренер, функционер",
+    "gender": "мужской пол",
+    "birth_year": 1958,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Москва",
+    "countries": [
+      "Россия",
+      "СССР"
+    ],
+    "occupations": [
+      "государственный деятель",
+      "политик",
+      "тренер",
+      "хоккеист",
+      "хоккейный тренер"
+    ],
+    "external_ids": {
+      "yivo": "vyacheslav-fetisov"
+    },
+    "sitelinks": 29
+  },
+  {
+    "qid": "Q642477",
+    "name_ru": "Booba",
+    "name_en": "Booba",
+    "description": "French rapper",
+    "gender": "мужской пол",
+    "birth_year": 1976,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Севр",
+    "countries": [
+      "Франция"
+    ],
+    "occupations": [
+      "автор песен",
+      "композитор",
+      "модельер",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Booba"
+    },
+    "sitelinks": 28
+  },
+  {
+    "qid": "Q1329182",
+    "name_ru": "Элиас Стейн",
+    "name_en": "Elias M. Stein",
+    "description": "американский математик",
+    "gender": "мужской пол",
+    "birth_year": 1931,
+    "death_year": 2018,
+    "era_hint": "XXI век",
+    "birth_place": "Антверпен",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "loc": "n79090040"
+    },
+    "sitelinks": 28
+  },
+  {
+    "qid": "Q1987569",
+    "name_ru": "Леонид Семёнович Каневский",
+    "name_en": "Leonid Kanevsky",
+    "description": "советский и российский актёр театра и кино",
+    "gender": "мужской пол",
+    "birth_year": 1939,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Киев",
+    "countries": [
+      "Израиль",
+      "Россия",
+      "СССР"
+    ],
+    "occupations": [
+      "актёр",
+      "ведущий",
+      "киноактёр",
+      "кинорежиссёр",
+      "театральный актёр"
+    ],
+    "external_ids": {
+      "loc": "no2011166306"
+    },
+    "sitelinks": 28
+  },
+  {
+    "qid": "Q931452",
+    "name_ru": "Евгений Михайлович Лифшиц",
+    "name_en": "Evgeny Lifshitz",
+    "description": "классический советский физик-теоретик",
+    "gender": "мужской пол",
+    "birth_year": 1915,
+    "death_year": 1985,
+    "era_hint": "XX век",
+    "birth_place": "Харьков",
+    "countries": [
+      "СССР"
+    ],
+    "occupations": [
+      "физик-теоретик"
+    ],
+    "external_ids": {
+      "britannica": "biography/Yevgeny-Lifshitz"
+    },
+    "sitelinks": 27
+  },
+  {
+    "qid": "Q713443",
+    "name_ru": "Ан-ский, Семён Акимович",
+    "name_en": "S. An-sky",
+    "description": "российско-еврейский революционер, поэт и этнограф",
+    "gender": "мужской пол",
+    "birth_year": 1863,
+    "death_year": 1920,
+    "era_hint": "XX век",
+    "birth_place": "Чашники",
+    "countries": [
+      "Польша",
+      "Российская империя"
+    ],
+    "occupations": [
+      "депутат",
+      "драматург",
+      "журналист",
+      "писатель",
+      "поэт"
+    ],
+    "external_ids": {
+      "britannica": "biography/S-Ansky"
+    },
+    "sitelinks": 26
+  },
+  {
+    "qid": "Q725828",
+    "name_ru": "Лоренц Харт",
+    "name_en": "Lorenz Hart",
+    "description": "American lyricist (1895–1943)",
+    "gender": "мужской пол",
+    "birth_year": 1895,
+    "death_year": 1943,
+    "era_hint": "XX век",
+    "birth_place": "Гарлем",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "драматург",
+      "композитор",
+      "либреттист",
+      "писатель"
+    ],
+    "external_ids": {
+      "britannica": "biography/Lorenz-Hart"
+    },
+    "sitelinks": 26
+  },
+  {
+    "qid": "Q47528726",
+    "name_ru": "Ману Риос",
+    "name_en": "Manu Ríos",
+    "description": "Испанский актёр, модель и певец",
+    "gender": "мужской пол",
+    "birth_year": 1998,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Кальсада-де-Калатрава",
+    "countries": [
+      "Испания"
+    ],
+    "occupations": [
+      "актёр",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Manu-Rios"
+    },
+    "sitelinks": 26
+  },
+  {
+    "qid": "Q144166",
+    "name_ru": "Zaho",
+    "name_en": "Zaho",
+    "description": "Algerian-Canadian singer and songwriter",
+    "gender": "женский пол",
+    "birth_year": 1980,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Алжир",
+    "countries": [
+      "Канада"
+    ],
+    "occupations": [
+      "композитор",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Zaho"
+    },
+    "sitelinks": 26
+  },
+  {
+    "qid": "Q1340699",
+    "name_ru": "Виктор Михайлович Пинчук",
+    "name_en": "Victor Pinchuk",
+    "description": "украинский предприниматель, зять экс-президента Украины Леонида Кучмы",
+    "gender": "мужской пол",
+    "birth_year": 1960,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Киев",
+    "countries": [
+      "СССР",
+      "Украина"
+    ],
+    "occupations": [
+      "бизнесмен",
+      "бизнесмен-олигарх",
+      "инженер",
+      "металлург",
+      "меценат"
+    ],
+    "external_ids": {
+      "loc": "no2009094829"
+    },
+    "sitelinks": 26
+  },
+  {
+    "qid": "Q449030",
+    "name_ru": "Хэл Дэвид",
+    "name_en": "Hal David",
+    "description": "американский поэт-песенник (1921—2012)",
+    "gender": "мужской пол",
+    "birth_year": 1921,
+    "death_year": 2012,
+    "era_hint": "XXI век",
+    "birth_place": "Нью-Йорк",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор",
+      "автор песен",
+      "композитор",
+      "пианист",
+      "поэт-песенник"
+    ],
+    "external_ids": {
+      "britannica": "biography/Hal-David"
+    },
+    "sitelinks": 25
+  },
+  {
+    "qid": "Q455605",
+    "name_ru": "Эл Купер",
+    "name_en": "Al Kooper",
+    "description": "американский музыкант и музыкальный продюсер",
+    "gender": "мужской пол",
+    "birth_year": 1944,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Бруклин",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "гитарист",
+      "музыкальный педагог",
+      "музыкальный продюсер",
+      "музыкант"
+    ],
+    "external_ids": {
+      "britannica": "biography/Al-Kooper"
+    },
+    "sitelinks": 25
+  },
+  {
+    "qid": "Q380799",
+    "name_ru": "Мэтт Покора",
+    "name_en": "M. Pokora",
+    "description": "French singer",
+    "gender": "мужской пол",
+    "birth_year": 1985,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Страсбург",
+    "countries": [
+      "Франция"
+    ],
+    "occupations": [
+      "актёр",
+      "композитор",
+      "модель",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "M-Pokora"
+    },
+    "sitelinks": 25
+  },
+  {
+    "qid": "Q273385",
+    "name_ru": "Мардж Пирси",
+    "name_en": "Marge Piercy",
+    "description": "American novelist and poet (born 1936)",
+    "gender": "женский пол",
+    "birth_year": 1936,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Детройт",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "активист",
+      "борец за права женщин",
+      "деятель феминизма",
+      "климатический активист",
+      "писатель"
+    ],
+    "external_ids": {
+      "loc": "n79088854"
+    },
+    "sitelinks": 25
+  },
+  {
+    "qid": "Q1687792",
+    "name_ru": "Джерри Эдлер",
+    "name_en": "Jerry Adler",
+    "description": "американский актёр",
+    "gender": "мужской пол",
+    "birth_year": 1929,
+    "death_year": 2025,
+    "era_hint": "XXI век",
+    "birth_place": "Бруклин",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "актёр",
+      "директор театра",
+      "драматург-режиссёр",
+      "киноактёр",
+      "театральный актёр"
+    ],
+    "external_ids": {
+      "loc": "no2008050542"
+    },
+    "sitelinks": 25
+  },
+  {
+    "qid": "Q1965002",
+    "name_ru": "Михаил Михайлович Жванецкий",
+    "name_en": "Mikhail Zhvanetsky",
+    "description": "российский писатель-сатирик и исполнитель собственных литературных произведений (1934—2020)",
+    "gender": "мужской пол",
+    "birth_year": 1934,
+    "death_year": 2020,
+    "era_hint": "XXI век",
+    "birth_place": "Одесса",
+    "countries": [
+      "Россия",
+      "СССР"
+    ],
+    "occupations": [
+      "актёр",
+      "ведущий",
+      "инженер",
+      "механик",
+      "писатель"
+    ],
+    "external_ids": {
+      "loc": "n80114709"
+    },
+    "sitelinks": 25
+  },
+  {
+    "qid": "Q467288",
+    "name_ru": "Пегги Марч",
+    "name_en": "Peggy March",
+    "description": "американская певица",
+    "gender": "женский пол",
+    "birth_year": 1948,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Лансдейл",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "актёр",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Peggy-March"
+    },
+    "sitelinks": 24
+  },
+  {
+    "qid": "Q720012",
+    "name_ru": "Брайан Майкл Бендис",
+    "name_en": "Brian Michael Bendis",
+    "description": "автор комиксов",
+    "gender": "мужской пол",
+    "birth_year": 1967,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Кливленд",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "актёр озвучивания",
+      "доцент",
+      "киносценарист",
+      "сценарист",
+      "сценарист комиксов"
+    ],
+    "external_ids": {
+      "britannica": "biography/Brian-Michael-Bendis"
+    },
+    "sitelinks": 23
+  },
+  {
+    "qid": "Q381883",
+    "name_ru": "Aesop Rock",
+    "name_en": "Aesop Rock",
+    "description": "американский рэпер и продюсер",
+    "gender": "мужской пол",
+    "birth_year": 1976,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Сайоссет",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "композитор",
+      "музыкальный продюсер",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Aesop-Rock"
+    },
+    "sitelinks": 23
+  },
+  {
+    "qid": "Q465296",
+    "name_ru": "Бет Ортон",
+    "name_en": "Beth Orton",
+    "description": "British folktronica indie-pop singer-songwriter",
+    "gender": "женский пол",
+    "birth_year": 1970,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Норфолк",
+    "countries": [
+      "Великобритания"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "гитарист",
+      "композитор",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Beth-Orton"
+    },
+    "sitelinks": 23
+  },
+  {
+    "qid": "Q61742923",
+    "name_ru": "Омар Рудберг",
+    "name_en": "Omar Rudberg",
+    "description": "Шведский певец, актёр",
+    "gender": "мужской пол",
+    "birth_year": 1998,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Анако",
+    "countries": [
+      "Венесуэла",
+      "Швеция"
+    ],
+    "occupations": [
+      "автор песен",
+      "актёр",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Omar-Rudberg"
+    },
+    "sitelinks": 23
+  },
+  {
+    "qid": "Q587741",
+    "name_ru": "Джул Стайн",
+    "name_en": "Jule Styne",
+    "description": "американский композитор",
+    "gender": "мужской пол",
+    "birth_year": 1905,
+    "death_year": 1994,
+    "era_hint": "XX век",
+    "birth_place": "Лондон",
+    "countries": [
+      "Великобритания",
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "кинокомпозитор",
+      "композитор",
+      "музыкант"
+    ],
+    "external_ids": {
+      "britannica": "biography/Jule-Styne"
+    },
+    "sitelinks": 22
+  },
+  {
+    "qid": "Q705149",
+    "name_ru": "Каллиник (инженер)",
+    "name_en": "Callinicus of Heliopolis",
+    "description": "Byzantine architect, builder, inventor, and alchemist active in the 6th and 7th centuries",
+    "gender": "мужской пол",
+    "birth_year": 600,
+    "death_year": 700,
+    "era_hint": "Средние века",
+    "birth_place": "Баальбек",
+    "countries": [
+      "Византия"
+    ],
+    "occupations": [
+      "алхимик",
+      "архитектор",
+      "генеральный подрядчик",
+      "изобретатель"
+    ],
+    "external_ids": {
+      "britannica": "biography/Callinicus-of-Heliopolis"
+    },
+    "sitelinks": 22
+  },
+  {
+    "qid": "Q981479",
+    "name_ru": "Карл Айкан",
+    "name_en": "Carl Icahn",
+    "description": "американский предприниматель, финансист, корпоративный рейдер, миллиардер",
+    "gender": "мужской пол",
+    "birth_year": 1936,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Фар-Рокавей",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "бизнесмен",
+      "биржевой маклер",
+      "торговец",
+      "финансист"
+    ],
+    "external_ids": {
+      "britannica": "biography/Carl-C-Icahn"
+    },
+    "sitelinks": 22
+  },
+  {
+    "qid": "Q77146",
+    "name_ru": "Лео Лёвенталь",
+    "name_en": "Leo Löwenthal",
+    "description": "German sociologist (1900–1993)",
+    "gender": "мужской пол",
+    "birth_year": 1900,
+    "death_year": 1993,
+    "era_hint": "XX век",
+    "birth_place": "Франкфурт-на-Майне",
+    "countries": [
+      "Германия"
+    ],
+    "occupations": [
+      "преподаватель университета",
+      "профессор",
+      "социолог",
+      "учёный-литературовед",
+      "философ"
+    ],
+    "external_ids": {
+      "britannica": "biography/Leo-Lowenthal"
+    },
+    "sitelinks": 22
+  },
+  {
+    "qid": "Q1135252",
+    "name_ru": "Коррадо Сегре",
+    "name_en": "Corrado Segre",
+    "description": "итальянский математик",
+    "gender": "мужской пол",
+    "birth_year": 1863,
+    "death_year": 1924,
+    "era_hint": "XX век",
+    "birth_place": "Салуццо",
+    "countries": [
+      "Королевство Италия"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "loc": "n84801176"
+    },
+    "sitelinks": 22
+  },
+  {
+    "qid": "Q1972714",
+    "name_ru": "Лолита Милявская",
+    "name_en": "Lolita Milyavskaya",
+    "description": "российская певица, актриса и телеведущая",
+    "gender": "женский пол",
+    "birth_year": 1963,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Мукачево",
+    "countries": [
+      "Израиль",
+      "Россия",
+      "СССР"
+    ],
+    "occupations": [
+      "актёр",
+      "ведущий",
+      "певец",
+      "режиссёр",
+      "студийный музыкант"
+    ],
+    "external_ids": {
+      "loc": "no2017112958"
+    },
+    "sitelinks": 22
+  },
+  {
+    "qid": "Q66282",
+    "name_ru": "Карл Эйнштейн",
+    "name_en": "Carl Einstein",
+    "description": "немецкий поэт и прозаик-экспериментатор, теоретик искусства, художественный критик",
+    "gender": "мужской пол",
+    "birth_year": 1885,
+    "death_year": 1940,
+    "era_hint": "XX век",
+    "birth_place": "Нойвид",
+    "countries": [
+      "Германия",
+      "Германская империя"
+    ],
+    "occupations": [
+      "анархист",
+      "историк искусства",
+      "критик",
+      "писатель",
+      "поэт"
+    ],
+    "external_ids": {
+      "loc": "n80104380"
+    },
+    "sitelinks": 22
+  },
+  {
+    "qid": "Q78632",
+    "name_ru": "Рихард Таубер",
+    "name_en": "Richard Tauber",
+    "description": "Austrian tenor (1891-1948)",
+    "gender": "мужской пол",
+    "birth_year": 1891,
+    "death_year": 1948,
+    "era_hint": "XX век",
+    "birth_place": "Линц",
+    "countries": [
+      "Австрия",
+      "Великобритания"
+    ],
+    "occupations": [
+      "актёр",
+      "дирижёр",
+      "кинопродюсер",
+      "композитор",
+      "оперный певец"
+    ],
+    "external_ids": {
+      "britannica": "biography/Richard-Tauber"
+    },
+    "sitelinks": 21
+  },
+  {
+    "qid": "Q79005",
+    "name_ru": "Антон Уолбрук",
+    "name_en": "Anton Walbrook",
+    "description": "австрийский актёр (1896-1967)",
+    "gender": "мужской пол",
+    "birth_year": 1896,
+    "death_year": 1967,
+    "era_hint": "XX век",
+    "birth_place": "Вена",
+    "countries": [
+      "Австрия"
+    ],
+    "occupations": [
+      "актёр",
+      "киноактёр"
+    ],
+    "external_ids": {
+      "britannica": "biography/Anton-Walbrook"
+    },
+    "sitelinks": 21
+  },
+  {
+    "qid": "Q454567",
+    "name_ru": "Туве Стирке",
+    "name_en": "Tove Styrke",
+    "description": "Swedish singer and songwriter",
+    "gender": "женский пол",
+    "birth_year": 1992,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Tegs församling",
+    "countries": [
+      "Швеция"
+    ],
+    "occupations": [
+      "автор песен",
+      "модель",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Tove-Styrke"
+    },
+    "sitelinks": 21
+  },
+  {
+    "qid": "Q719307",
+    "name_ru": "Паскаль Обиспо",
+    "name_en": "Pascal Obispo",
+    "description": "Французский певец",
+    "gender": "мужской пол",
+    "birth_year": 1965,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Бержерак",
+    "countries": [
+      "Франция"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "актёр",
+      "киноактёр",
+      "композитор",
+      "либреттист"
+    ],
+    "external_ids": {
+      "jwa": "Pascal-Obispo"
+    },
+    "sitelinks": 21
+  },
+  {
+    "qid": "Q94513",
+    "name_ru": "Йозеф Шмидт",
+    "name_en": "Joseph Schmidt",
+    "description": "оперный певец, тенор",
+    "gender": "мужской пол",
+    "birth_year": 1904,
+    "death_year": 1942,
+    "era_hint": "XX век",
+    "birth_place": "Давыдовка",
+    "countries": [
+      "Австро-Венгрия",
+      "Румыния"
+    ],
+    "occupations": [
+      "актёр",
+      "киноактёр",
+      "музыкант",
+      "оперный певец",
+      "певец"
+    ],
+    "external_ids": {
+      "loc": "n82003141"
+    },
+    "sitelinks": 21
+  },
+  {
+    "qid": "Q1821848",
+    "name_ru": "Самуил Марокканский",
+    "name_en": "Al-Samawal al-Maghribi",
+    "description": "Исламский математик, астроном и врач еврейского происхождения",
+    "gender": "мужской пол",
+    "birth_year": 1130,
+    "death_year": 1180,
+    "era_hint": "Средние века",
+    "birth_place": "Багдад",
+    "countries": [
+      "Аббасидский халифат"
+    ],
+    "occupations": [
+      "астролог",
+      "астроном",
+      "врач",
+      "инженер",
+      "математик"
+    ],
+    "external_ids": {
+      "loc": "nr90007881"
+    },
+    "sitelinks": 21
+  },
+  {
+    "qid": "Q587455",
+    "name_ru": "Барри Диллер",
+    "name_en": "Barry Diller",
+    "description": "American businessman (born 1942)",
+    "gender": "мужской пол",
+    "birth_year": 1942,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Сан-Франциско",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "исполнительный директор",
+      "кинопродюсер",
+      "предприниматель"
+    ],
+    "external_ids": {
+      "britannica": "biography/Barry-Diller"
+    },
+    "sitelinks": 20
+  },
+  {
+    "qid": "Q76998",
+    "name_ru": "Цунц, Иом Тов Липман",
+    "name_en": "Leopold Zunz",
+    "description": "еврейский историк и общественный деятель",
+    "gender": "мужской пол",
+    "birth_year": 1794,
+    "death_year": 1886,
+    "era_hint": "XIX век",
+    "birth_place": "Детмольд",
+    "countries": [
+      "Княжество Липпе"
+    ],
+    "occupations": [
+      "Rabbinic literature scholar",
+      "журналист",
+      "историк",
+      "историк литературы",
+      "иудаист"
+    ],
+    "external_ids": {
+      "britannica": "biography/Leopold-Zunz"
+    },
+    "sitelinks": 20
+  },
+  {
+    "qid": "Q66914",
+    "name_ru": "Рихард Гольдшмидт",
+    "name_en": "Richard Goldschmidt",
+    "description": "биолог",
+    "gender": "мужской пол",
+    "birth_year": 1878,
+    "death_year": 1958,
+    "era_hint": "XX век",
+    "birth_place": "Франкфурт-на-Майне",
+    "countries": [
+      "Германский рейх",
+      "США"
+    ],
+    "occupations": [
+      "биолог",
+      "ботаник",
+      "генетик",
+      "зоолог",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "britannica": "biography/Richard-B-Goldschmidt"
+    },
+    "sitelinks": 20
+  },
+  {
+    "qid": "Q560248",
+    "name_ru": "Серж Лама",
+    "name_en": "Serge Lama",
+    "description": "французский певец и автор песен",
+    "gender": "мужской пол",
+    "birth_year": 1943,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Бордо",
+    "countries": [
+      "Франция"
+    ],
+    "occupations": [
+      "автор песен",
+      "актёр",
+      "композитор",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Serge-Lama"
+    },
+    "sitelinks": 20
+  },
+  {
+    "qid": "Q721223",
+    "name_ru": "Кристоф Виллем",
+    "name_en": "Christophe Willem",
+    "description": "French recording artist; singer",
+    "gender": "мужской пол",
+    "birth_year": 1983,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Ангьен-ле-Бэн",
+    "countries": [
+      "Франция"
+    ],
+    "occupations": [
+      "композитор",
+      "музыкант",
+      "певец",
+      "поп-певец",
+      "поэт"
+    ],
+    "external_ids": {
+      "jwa": "Christophe-Willem"
+    },
+    "sitelinks": 20
+  },
+  {
+    "qid": "Q568578",
+    "name_ru": "Жюльен Доре",
+    "name_en": "Julien Doré",
+    "description": "Французский певец",
+    "gender": "мужской пол",
+    "birth_year": 1982,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Алес",
+    "countries": [
+      "Франция"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "актёр",
+      "композитор",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Julien-Dore"
+    },
+    "sitelinks": 20
+  },
+  {
+    "qid": "Q1372513",
+    "name_ru": "Джеф Лоуб",
+    "name_en": "Jeph Loeb",
+    "description": "Американский сценарист и продюсер кино и телевидения и автор комиксов",
+    "gender": "мужской пол",
+    "birth_year": 1958,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Стамфорд",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "исполнительный продюсер",
+      "кинопродюсер",
+      "сценарист",
+      "сценарист комиксов",
+      "телепродюсер"
+    ],
+    "external_ids": {
+      "loc": "n96066991"
+    },
+    "sitelinks": 20
+  },
+  {
+    "qid": "Q1356831",
+    "name_ru": "Евгений Дынкин",
+    "name_en": "Eugene Dynkin",
+    "description": "советский и американский математик",
+    "gender": "мужской пол",
+    "birth_year": 1924,
+    "death_year": 2014,
+    "era_hint": "XXI век",
+    "birth_place": "Санкт-Петербург",
+    "countries": [
+      "СССР",
+      "США"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "loc": "n81092336"
+    },
+    "sitelinks": 20
+  },
+  {
+    "qid": "Q71633",
+    "name_ru": "Hanna Neumann",
+    "name_en": "Hanna Neumann",
+    "description": "German Australian mathematician (1914–1971)",
+    "gender": "женский пол",
+    "birth_year": 1914,
+    "death_year": 1971,
+    "era_hint": "XX век",
+    "birth_place": "Ланквиц",
+    "countries": [
+      "Австралия",
+      "Германия"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "loc": "no2003110764"
+    },
+    "sitelinks": 20
+  },
+  {
+    "qid": "Q68505",
+    "name_ru": "Ганс Леви",
+    "name_en": "Hans Lewy",
+    "description": "американский математик немецко-еврейского происхождения",
+    "gender": "мужской пол",
+    "birth_year": 1904,
+    "death_year": 1988,
+    "era_hint": "XX век",
+    "birth_place": "Вроцлав",
+    "countries": [
+      "Германия",
+      "США"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "loc": "n80158718"
+    },
+    "sitelinks": 20
+  },
+  {
+    "qid": "Q443897",
+    "name_ru": "Гретхен Уилсон",
+    "name_en": "Gretchen Wilson",
+    "description": "американская певица, автор песен, гитаристка и актриса",
+    "gender": "женский пол",
+    "birth_year": 1973,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Pocahontas",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "автор-исполнитель",
+      "гитарист",
+      "композитор",
+      "музыкальный продюсер"
+    ],
+    "external_ids": {
+      "jwa": "Gretchen-Wilson"
+    },
+    "sitelinks": 19
+  },
+  {
+    "qid": "Q2704999",
+    "name_ru": "Алексей Геннадьевич Гуськов",
+    "name_en": "Aleksei Guskov",
+    "description": "советский и российский актёр, продюсер",
+    "gender": "мужской пол",
+    "birth_year": 1958,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Бжег",
+    "countries": [
+      "Россия"
+    ],
+    "occupations": [
+      "актёр",
+      "изготовитель",
+      "кинопродюсер",
+      "сценарист",
+      "телеактёр"
+    ],
+    "external_ids": {
+      "yivo": "aleksey-guskov"
+    },
+    "sitelinks": 19
+  },
+  {
+    "qid": "Q1371363",
+    "name_ru": "Микки Коэн",
+    "name_en": "Mickey Cohen",
+    "description": "American criminal (1913–1976)",
+    "gender": "мужской пол",
+    "birth_year": 1913,
+    "death_year": 1976,
+    "era_hint": "XX век",
+    "birth_place": "Браунсвилл",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "боксёр",
+      "преступник"
+    ],
+    "external_ids": {
+      "loc": "n2006015098"
+    },
+    "sitelinks": 19
+  },
+  {
+    "qid": "Q1711917",
+    "name_ru": "Julia Sebutinde",
+    "name_en": "Julia Sebutinde",
+    "description": "Ugandan judge",
+    "gender": "женский пол",
+    "birth_year": 1954,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Энтеббе",
+    "countries": [
+      "Уганда"
+    ],
+    "occupations": [
+      "адвокат",
+      "судья",
+      "юрист"
+    ],
+    "external_ids": {
+      "loc": "no2013084652"
+    },
+    "sitelinks": 19
+  },
+  {
+    "qid": "Q85719",
+    "name_ru": "Ильза Бинг",
+    "name_en": "Ilse Bing",
+    "description": "German photographer (1899-1998)",
+    "gender": "женский пол",
+    "birth_year": 1899,
+    "death_year": 1998,
+    "era_hint": "XX век",
+    "birth_place": "Франкфурт-на-Майне",
+    "countries": [
+      "Германия",
+      "США"
+    ],
+    "occupations": [
+      "фотограф"
+    ],
+    "external_ids": {
+      "britannica": "biography/Ilse-Bing"
+    },
+    "sitelinks": 18
+  },
+  {
+    "qid": "Q502070",
+    "name_ru": "Андрей Ильич Мерзликин",
+    "name_en": "Andrey Merzlikin",
+    "description": "российский актёр театра и кино, кинорежиссёр, телеведущий",
+    "gender": "мужской пол",
+    "birth_year": 1973,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "Королёв",
+    "countries": [
+      "Россия",
+      "СССР"
+    ],
+    "occupations": [
+      "актёр",
+      "ведущий",
+      "киноактёр",
+      "кинорежиссёр",
+      "театральный актёр"
+    ],
+    "external_ids": {
+      "yivo": "andrey-merzlikin"
+    },
+    "sitelinks": 18
+  },
+  {
+    "qid": "Q129368",
+    "name_ru": "Ирвинг Капланский",
+    "name_en": "Irving Kaplansky",
+    "description": "канадский и американский математик",
+    "gender": "мужской пол",
+    "birth_year": 1917,
+    "death_year": 2006,
+    "era_hint": "XXI век",
+    "birth_place": "Торонто",
+    "countries": [
+      "Канада",
+      "США"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "loc": "n79056726"
+    },
+    "sitelinks": 18
+  },
+  {
+    "qid": "Q983851",
+    "name_ru": "Владимир Иосифович Ресин",
+    "name_en": "Vladimir Resin",
+    "description": "российский политик",
+    "gender": "мужской пол",
+    "birth_year": 1936,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Минск",
+    "countries": [
+      "Россия",
+      "СССР"
+    ],
+    "occupations": [
+      "политик",
+      "строительный подрядчик",
+      "экономист"
+    ],
+    "external_ids": {
+      "loc": "nr00014415"
+    },
+    "sitelinks": 18
+  },
+  {
+    "qid": "Q1068631",
+    "name_ru": "Корнелий Ланцош",
+    "name_en": "Cornelius Lanczos",
+    "description": "венгерский, американский и ирландский физик и математик",
+    "gender": "мужской пол",
+    "birth_year": 1893,
+    "death_year": 1974,
+    "era_hint": "XX век",
+    "birth_place": "Секешфехервар",
+    "countries": [
+      "Венгрия",
+      "Ирландия",
+      "США"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета",
+      "учёный",
+      "физик",
+      "физик-теоретик"
+    ],
+    "external_ids": {
+      "loc": "n50038706"
+    },
+    "sitelinks": 18
+  },
+  {
+    "qid": "Q982050",
+    "name_ru": "Гершом Меор ха-гола",
+    "name_en": "Gershom ben Judah",
+    "description": "rabbi",
+    "gender": "мужской пол",
+    "birth_year": 961,
+    "death_year": 1028,
+    "era_hint": "Средние века",
+    "birth_place": "Мец",
+    "countries": [
+      "Германия"
+    ],
+    "occupations": [
+      "богослов",
+      "писатель",
+      "раввин",
+      "талмудист",
+      "философ"
+    ],
+    "external_ids": {
+      "britannica": "biography/Gershom-ben-Judah"
+    },
+    "sitelinks": 17
+  },
+  {
+    "qid": "Q1333734",
+    "name_ru": "Марв Вольфман",
+    "name_en": "Marv Wolfman",
+    "description": "редактор комиксов, создатель Блэйда",
+    "gender": "мужской пол",
+    "birth_year": 1946,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Бруклин",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "писатель",
+      "редактор текста",
+      "художник комиксов"
+    ],
+    "external_ids": {
+      "loc": "n81059404"
+    },
+    "sitelinks": 17
+  },
+  {
+    "qid": "Q1384851",
+    "name_ru": "Gene H. Golub",
+    "name_en": "Gene H. Golub",
+    "description": "American computer scientist and numerical analyst (1932-2007)",
+    "gender": "мужской пол",
+    "birth_year": 1932,
+    "death_year": 2007,
+    "era_hint": "XXI век",
+    "birth_place": "Чикаго",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета",
+      "специалист в области информатики",
+      "статистик"
+    ],
+    "external_ids": {
+      "loc": "n83005601"
+    },
+    "sitelinks": 17
+  },
+  {
+    "qid": "Q1610257",
+    "name_ru": "Герман Чернов",
+    "name_en": "Herman Chernoff",
+    "description": "American statistician",
+    "gender": "мужской пол",
+    "birth_year": 1923,
+    "death_year": 2026,
+    "era_hint": "XXI век",
+    "birth_place": "Нью-Йорк",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета",
+      "статистик",
+      "физик"
+    ],
+    "external_ids": {
+      "loc": "n83063008"
+    },
+    "sitelinks": 17
+  },
+  {
+    "qid": "Q1978432",
+    "name_ru": "Анатолий Александрович Вассерман",
+    "name_en": "Anatoly Wasserman",
+    "description": "российский государственный деятель, телеведущий",
+    "gender": "мужской пол",
+    "birth_year": 1952,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Одесса",
+    "countries": [
+      "Россия"
+    ],
+    "occupations": [
+      "ведущий",
+      "журналист",
+      "игрок в интеллектуальные игры",
+      "инженер",
+      "политик"
+    ],
+    "external_ids": {
+      "loc": "n2010038256"
+    },
+    "sitelinks": 17
+  },
+  {
+    "qid": "Q339458",
+    "name_ru": "Джефф Барри",
+    "name_en": "Jeff Barry",
+    "description": "Американский автор песен, певец, продюсер",
+    "gender": "мужской пол",
+    "birth_year": 1938,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Бруклин",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "автор песен",
+      "автор-исполнитель",
+      "композитор",
+      "музыкальный продюсер",
+      "певец"
+    ],
+    "external_ids": {
+      "britannica": "biography/Jeff-Barry"
+    },
+    "sitelinks": 16
+  },
+  {
+    "qid": "Q944527",
+    "name_ru": "Дмитрий Григорьевич Богров",
+    "name_en": "Dmitry Bogrov",
+    "description": "русский анархист-террорист, убийца П. А. Столыпина",
+    "gender": "мужской пол",
+    "birth_year": 1887,
+    "death_year": 1911,
+    "era_hint": "XX век",
+    "birth_place": "Киев",
+    "countries": [
+      "Российская империя"
+    ],
+    "occupations": [
+      "политический убийца"
+    ],
+    "external_ids": {
+      "britannica": "biography/Dmitry-Bogrov"
+    },
+    "sitelinks": 16
+  },
+  {
+    "qid": "Q71033",
+    "name_ru": "Сэмюэль Хартлиб",
+    "name_en": "Samuel Hartlib",
+    "description": "Royal Prussian-born English polymath c. 1600–1662",
+    "gender": "мужской пол",
+    "birth_year": 1600,
+    "death_year": 1662,
+    "era_hint": "Раннее Новое время",
+    "birth_place": "Эльблонг",
+    "countries": [
+      "Королевство Англия"
+    ],
+    "occupations": [
+      "агроном",
+      "книготорговец",
+      "педагог",
+      "писатель",
+      "универсальный человек"
+    ],
+    "external_ids": {
+      "britannica": "biography/Samuel-Hartlib"
+    },
+    "sitelinks": 16
+  },
+  {
+    "qid": "Q464534",
+    "name_ru": "Робер Шарльбуа",
+    "name_en": "Robert Charlebois",
+    "description": "канадский (квебекский) певец и актёр",
+    "gender": "мужской пол",
+    "birth_year": 1944,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Монреаль",
+    "countries": [
+      "Канада"
+    ],
+    "occupations": [
+      "автор-исполнитель",
+      "актёр",
+      "киноактёр",
+      "композитор",
+      "музыкант"
+    ],
+    "external_ids": {
+      "jwa": "Robert-Charlebois"
+    },
+    "sitelinks": 16
+  },
+  {
+    "qid": "Q543561",
+    "name_ru": "Жанна Мас",
+    "name_en": "Jeanne Mas",
+    "description": "французская певица",
+    "gender": "женский пол",
+    "birth_year": 1958,
+    "death_year": null,
+    "era_hint": "XX век",
+    "birth_place": "Аликанте",
+    "countries": [
+      "США",
+      "Франция"
+    ],
+    "occupations": [
+      "автор песен",
+      "актёр",
+      "музыкант",
+      "певец"
+    ],
+    "external_ids": {
+      "jwa": "Jeanne-Mas"
+    },
+    "sitelinks": 16
+  },
+  {
+    "qid": "Q48964824",
+    "name_ru": "Soolking",
+    "name_en": "Soolking",
+    "description": "французский рэпер и танцор",
+    "gender": "мужской пол",
+    "birth_year": 1989,
+    "death_year": null,
+    "era_hint": "XXI век",
+    "birth_place": "El Hammamet",
+    "countries": [
+      "Алжир"
+    ],
+    "occupations": [
+      "певец",
+      "рэпер"
+    ],
+    "external_ids": {
+      "jwa": "Soolking"
+    },
+    "sitelinks": 16
+  },
+  {
+    "qid": "Q78889",
+    "name_ru": "Адольф Еллинек",
+    "name_en": "Adolf Jellinek",
+    "description": "австрийский иудейский богослов и проповедник",
+    "gender": "мужской пол",
+    "birth_year": 1821,
+    "death_year": 1893,
+    "era_hint": "XIX век",
+    "birth_place": "Дрславице",
+    "countries": [
+      "Австрийская империя"
+    ],
+    "occupations": [
+      "Rabbinic literature scholar",
+      "богослов",
+      "востоковед",
+      "проповедник",
+      "раввин"
+    ],
+    "external_ids": {
+      "britannica": "biography/Adolf-Jellinek"
+    },
+    "sitelinks": 15
+  },
+  {
+    "qid": "Q73131",
+    "name_ru": "Альфред Мессель",
+    "name_en": "Alfred Messel",
+    "description": "немецкий архитектор",
+    "gender": "мужской пол",
+    "birth_year": 1853,
+    "death_year": 1909,
+    "era_hint": "XX век",
+    "birth_place": "Дармштадт",
+    "countries": [
+      "Великое герцогство Гессен"
+    ],
+    "occupations": [
+      "архитектор",
+      "военнослужащий",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "britannica": "biography/Alfred-Messel"
+    },
+    "sitelinks": 15
+  },
+  {
+    "qid": "Q993835",
+    "name_ru": "Отакар Фишер",
+    "name_en": "Otokar Fischer",
+    "description": "Czech translator, playwright, poet and critic (1883-1938)",
+    "gender": "мужской пол",
+    "birth_year": 1883,
+    "death_year": 1938,
+    "era_hint": "XX век",
+    "birth_place": "Колин",
+    "countries": [
+      "Австро-Венгрия"
+    ],
+    "occupations": [
+      "германист",
+      "драматург",
+      "драматург-режиссёр",
+      "историк литературы",
+      "литературный критик"
+    ],
+    "external_ids": {
+      "loc": "n83215052"
+    },
+    "sitelinks": 15
+  },
+  {
+    "qid": "Q281728",
+    "name_ru": "Ал Джаффи",
+    "name_en": "Al Jaffee",
+    "description": "American cartoonist (1921–2023)",
+    "gender": "мужской пол",
+    "birth_year": 1921,
+    "death_year": 2023,
+    "era_hint": "XXI век",
+    "birth_place": "Саванна",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "рисовальщик карикатур",
+      "сценарист комиксов",
+      "художник комиксов"
+    ],
+    "external_ids": {
+      "loc": "n83017617"
+    },
+    "sitelinks": 15
+  },
+  {
+    "qid": "Q1443394",
+    "name_ru": "Фрэнк Харари",
+    "name_en": "Frank Harary",
+    "description": "американский математик",
+    "gender": "мужской пол",
+    "birth_year": 1921,
+    "death_year": 2005,
+    "era_hint": "XXI век",
+    "birth_place": "Нью-Йорк",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета"
+    ],
+    "external_ids": {
+      "loc": "n79070055"
+    },
+    "sitelinks": 15
+  },
+  {
+    "qid": "Q1706412",
+    "name_ru": "Иосиф Юльевич Ахрон",
+    "name_en": "Joseph Achron",
+    "description": "Польский скрипач и композитор",
+    "gender": "мужской пол",
+    "birth_year": 1886,
+    "death_year": 1943,
+    "era_hint": "XX век",
+    "birth_place": "Лаздияй",
+    "countries": [
+      "США"
+    ],
+    "occupations": [
+      "аранжировщик",
+      "композитор",
+      "музыкальный педагог",
+      "музыкант",
+      "скрипач"
+    ],
+    "external_ids": {
+      "loc": "n81073611"
+    },
+    "sitelinks": 15
+  },
+  {
+    "qid": "Q68542",
+    "name_ru": "Отто Блюменталь",
+    "name_en": "Otto Blumenthal",
+    "description": "German mathematician (1876-1944)",
+    "gender": "мужской пол",
+    "birth_year": 1876,
+    "death_year": 1944,
+    "era_hint": "XX век",
+    "birth_place": "Франкфурт-на-Майне",
+    "countries": [
+      "Германский рейх"
+    ],
+    "occupations": [
+      "математик",
+      "преподаватель университета",
+      "профессор"
+    ],
+    "external_ids": {
+      "loc": "n87831038"
+    },
+    "sitelinks": 15
+  }
+]
