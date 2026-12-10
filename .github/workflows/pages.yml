@@ -87,4 +87,15 @@ jobs:
 
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      # deploy-pages sometimes queries the artifact right after upload and gets "Found 0 artifact(s)"
+      # ("Fetching artifact metadata failed"). Wait and retry instead of leaving the redirect stale.
+      - name: Wait before retrying deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (retry)
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
