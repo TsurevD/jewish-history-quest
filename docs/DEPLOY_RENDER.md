@@ -19,6 +19,25 @@
 6. Пришлите адрес сервиса. После этого старый адрес GitHub Pages станет перенаправлять на Render:
    для этого достаточно записать адрес в `deploy/public-url.txt` и отправить коммит в `main`.
 
+## Пока Render не запущен: сайт с компьютера обновляется сам
+
+`deploy/site-host.ps1` поднимает production-сервер на :3000 (если он не запущен), запускает Cloudflare
+Quick Tunnel, берёт его новый адрес `*.trycloudflare.com` и, если адрес изменился, отправляет в `main`
+коммит, который меняет только `deploy/public-url.txt`. После этого GitHub Pages
+(<https://tsurevd.github.io/jewish-history-quest/>) через 1–2 минуты перенаправляет на новый адрес.
+Остальные файлы в рабочей копии скрипт не трогает: коммит собирается во временном индексе поверх `origin/main`.
+
+- Включить автозапуск при входе в Windows (без прав администратора, ярлык в папке «Автозагрузка»):
+  `powershell -NoProfile -ExecutionPolicy Bypass -File deploy\install-autostart.ps1`.
+  При входе запускается `site-host.ps1 -Watch`: он раз в минуту проверяет сервер и туннель, перезапускает
+  их, если они упали, и публикует новый адрес.
+- Запустить вручную один раз: `powershell -NoProfile -ExecutionPolicy Bypass -File deploy\site-host.ps1`
+  (с `-ForceNewTunnel` туннель пересоздаётся принудительно).
+- Отключить автозапуск: `deploy\install-autostart.ps1 -Uninstall`.
+- Логи, копия `cloudflared.exe` и состояние лежат вне репозитория: `%LOCALAPPDATA%\JewishHistoryQuest`.
+- Если в `deploy/public-url.txt` записан постоянный адрес (не `trycloudflare.com`, например Render),
+  скрипт его не перезаписывает. После запуска Render автозапуск можно отключить.
+
 ## Ограничения бесплатного тарифа
 
 - После ~15 минут без посетителей сервис засыпает. Первое открытие после этого занимает около минуты.
