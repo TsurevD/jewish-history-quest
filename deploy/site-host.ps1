@@ -223,6 +223,9 @@ function Test-TunnelHealthy([string]$Url) {
     if (-not $Url) { return $false }
     for ($i = 0; $i -lt 3; $i++) {
         if (Test-Ok (Get-HttpCode "$Url/" -Doh)) { return $true }
+        # Fallback to system DNS: if DoH (1.1.1.1) is blocked on this network, a working tunnel
+        # must not be reported dead (that would recreate the tunnel every 3 minutes).
+        if (Test-Ok (Get-HttpCode "$Url/")) { return $true }
         Start-Sleep -Seconds 5
     }
     return $false
@@ -274,6 +277,7 @@ function Publish-Url([string]$Url) {
             $push = Invoke-Git push --quiet origin "$($commit.Out):refs/heads/$Branch"
             if ($push.Code -eq 0) {
                 Write-Log "pushed $($commit.Out.Substring(0,7)) to origin/${Branch}: $UrlRelPath = $Url"
+                $script:PublishedAt = Get-Date
                 Invoke-Git fetch --quiet origin $Branch | Out-Null
                 Sync-LocalBranch
                 return $true
@@ -366,19 +370,26 @@ function Invoke-Pass([bool]$First) {
         Save-State $state
     }
 
-    if ($state.url -and ($First -or $state.published -ne $state.url)) {
+    # Every few minutes re-check origin/main even if nothing changed locally: if someone pushed a
+    # different (e.g. stale, dead) trycloudflare.com address, put the working one back.
+    # Publish-Url never overwrites a permanent (non-trycloudflare) address.
+    $recheck = $Watch -and $script:Failures -eq 0 -and
+        (((Get-Date) - $script:LastOriginCheck).TotalMinutes -ge $script:OriginCheckMin)
+    if ($state.url -and ($First -or $recheck -or $state.published -ne $state.url)) {
+        $script:LastOriginCheck = Get-Date
         if (Publish-Url $state.url) {
             $state.published = $state.url
             Save-State $state
-            $script:PublishedAt = Get-Date
         }
     }
 
     if ($Watch -and $state.url -and $state.published -eq $state.url) { Confirm-PagesRedirect $state.url }
 }
 
-$script:PublishedAt = Get-Date
+$script:PublishedAt = Get-Date   # set again by Publish-Url after every real push
 $script:LastRedeploy = [datetime]::MinValue
+$script:LastOriginCheck = Get-Date
+$script:OriginCheckMin = 5
 
 function Confirm-PagesRedirect([string]$Url) {
     # GitHub Pages deploys sometimes fail transiently ("Fetching artifact metadata failed").

@@ -30,7 +30,8 @@ Quick Tunnel, берёт его новый адрес `*.trycloudflare.com` и, 
 - Включить автозапуск при входе в Windows (без прав администратора, ярлык в папке «Автозагрузка»):
   `powershell -NoProfile -ExecutionPolicy Bypass -File deploy\install-autostart.ps1`.
   При входе запускается `site-host.ps1 -Watch`: он раз в минуту проверяет сервер и туннель, перезапускает
-  их, если они упали, и публикует новый адрес.
+  их, если они упали, и публикует новый адрес. Раз в 5 минут он также сверяет `deploy/public-url.txt` в
+  `origin/main` и возвращает рабочий адрес, если туда попал устаревший `trycloudflare.com`.
 - Запустить вручную один раз: `powershell -NoProfile -ExecutionPolicy Bypass -File deploy\site-host.ps1`
   (с `-ForceNewTunnel` туннель пересоздаётся принудительно). Если фоновый `-Watch` уже работает, ручной
   запуск сразу завершается (одновременно работает только один экземпляр).
