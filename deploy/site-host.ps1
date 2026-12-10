@@ -146,13 +146,15 @@ function Initialize-Server {
 
     $node = Get-NodeExe
     if (-not $node) { Write-Log 'ERROR: node.exe not found'; return $false }
-    $nextBin = Join-Path $WebDir 'node_modules\next\dist\bin\next'
+    # Relative path: Start-Process does not quote arguments, and the repo path contains spaces.
+    $nextRel = 'node_modules/next/dist/bin/next'
+    $nextBin = Join-Path $WebDir $nextRel
     if (-not (Test-Path $nextBin)) { Write-Log "ERROR: $nextBin missing (run npm ci in web/)"; return $false }
 
     $env:NEXT_DIST_DIR = '.next-prod'   # never touch web/.next (used by the dev server on :3005)
     if (-not (Test-Path (Join-Path $WebDir '.next-prod\BUILD_ID'))) {
         Write-Log 'web/.next-prod has no build; running next build (NEXT_DIST_DIR=.next-prod)'
-        $b = Start-Process -FilePath $node -ArgumentList @($nextBin, 'build') -WorkingDirectory $WebDir `
+        $b = Start-Process -FilePath $node -ArgumentList @($nextRel, 'build') -WorkingDirectory $WebDir `
             -WindowStyle Hidden -Wait -PassThru `
             -RedirectStandardOutput (Join-Path $LogDir 'next-build.log') `
             -RedirectStandardError (Join-Path $LogDir 'next-build.err')
@@ -160,7 +162,7 @@ function Initialize-Server {
     }
 
     Write-Log "starting next start on :$Port"
-    $p = Start-Process -FilePath $node -ArgumentList @($nextBin, 'start', '-H', '0.0.0.0', '-p', "$Port") `
+    $p = Start-Process -FilePath $node -ArgumentList @($nextRel, 'start', '-H', '0.0.0.0', '-p', "$Port") `
         -WorkingDirectory $WebDir -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput (Join-Path $LogDir 'next-start.log') `
         -RedirectStandardError (Join-Path $LogDir 'next-start.err')
@@ -300,6 +302,8 @@ function Sync-LocalBranch {
 # ---------- one pass ----------
 
 $script:Failures = 0
+$script:TunnelFailures = 0
+$script:NextTunnelAttempt = [datetime]::MinValue
 
 function Invoke-Pass([bool]$First) {
     if (-not (Initialize-Cloudflared)) { return }
@@ -341,8 +345,22 @@ function Invoke-Pass([bool]$First) {
 
     if ($restart) {
         $script:Failures = 0
+        # Cloudflare rate-limits quick tunnel creation (HTTP 429), so back off after failures:
+        # 1, 2, 4, 8, 15 minutes between attempts.
+        if ((Get-Date) -lt $script:NextTunnelAttempt) {
+            Write-Log "tunnel creation backing off until $($script:NextTunnelAttempt.ToString('HH:mm:ss'))"
+            return
+        }
         $t = Start-Tunnel
-        if (-not $t) { return }
+        if (-not $t) {
+            $script:TunnelFailures++
+            $delay = [Math]::Min(60 * [Math]::Pow(2, $script:TunnelFailures - 1), 900)
+            $script:NextTunnelAttempt = (Get-Date).AddSeconds($delay)
+            Write-Log "next tunnel attempt in $delay s"
+            return
+        }
+        $script:TunnelFailures = 0
+        $script:NextTunnelAttempt = [datetime]::MinValue
         $state = [pscustomobject]@{ url = $t.url; pid = $t.pid; log = $t.log; published = $null }
         Save-State $state
     }
