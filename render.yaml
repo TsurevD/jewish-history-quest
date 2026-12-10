@@ -26,5 +26,6 @@ services:
         generateValue: true
       - key: NODE_OPTIONS
         value: --max-old-space-size=384
-      - key: SITE_URL
-        value: https://jewishquiz.gtags.link
+      # SITE_URL is intentionally not set: canonical/sitemap/share URLs are derived from the request's
+      # forwarded host (https://<service>.onrender.com). Set it in the dashboard only after attaching a
+      # custom domain you own.

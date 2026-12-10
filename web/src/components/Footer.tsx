@@ -19,6 +19,7 @@ const LINK_GROUPS = [
       { href: "/explore", label: "Эпохи и дисциплины" },
       { href: "/map", label: "Карта мира" },
       { href: "/collection", label: "Коллекция карточек" },
+      { href: "/about-jcwc", label: "О реестре JCWC" },
     ],
   },
   {
@@ -45,8 +46,11 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
-              Образовательная игровая платформа на базе верифицированного исследовательского
-              реестра JCWC. Каждая биография подкреплена проверяемыми источниками, а игровые
+              Образовательная игровая платформа на базе верифицированного исследовательского{" "}
+              <Link href="/about-jcwc" className="text-slate-300 underline underline-offset-2 hover:text-white">
+                реестра JCWC
+              </Link>
+              . Каждая биография подкреплена проверяемыми источниками, а игровые
               механики строго отделены от исторического ядра.
             </p>
             <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300">
@@ -79,7 +83,12 @@ export function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} Jewish History Quest · Исследовательский реестр JCWC</span>
+          <span>
+            © {new Date().getFullYear()} Jewish History Quest ·{" "}
+            <Link href="/about-jcwc" className="underline-offset-2 transition-colors hover:text-white hover:underline">
+              Исследовательский реестр JCWC
+            </Link>
+          </span>
           <span>Непроверенный контент никогда не публикуется автоматически</span>
         </div>
       </div>
