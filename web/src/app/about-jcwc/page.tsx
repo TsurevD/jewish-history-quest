@@ -54,8 +54,9 @@ export default function AboutJcwcPage() {
             <p>
               Реестр JCWC — это исследовательская часть проекта: список исторических личностей с биографиями,
               датами, сферами деятельности, ключевыми достижениями и ссылками на источники. Каждой записи
-              присвоен постоянный код от <code className="font-mono text-[var(--color-ink)]">JCWC-0001</code> до{" "}
-              <code className="font-mono text-[var(--color-ink)]">JCWC-1200</code> — он указан на странице каждой
+              присвоен постоянный код от{" "}
+              <code className="whitespace-nowrap font-mono text-[var(--color-ink)]">JCWC-0001</code> до{" "}
+              <code className="whitespace-nowrap font-mono text-[var(--color-ink)]">JCWC-1200</code> — он указан на странице каждой
               личности в поле «Код реестра».
             </p>
             <p>
@@ -77,7 +78,7 @@ export default function AboutJcwcPage() {
             {CRITERIA.map((c) => (
               <li
                 key={c.code}
-                className="flex gap-3 rounded-xl border border-[var(--color-border-warm)] bg-white/60 p-4"
+                className="flex items-start gap-3 rounded-xl border border-[var(--color-border-warm)] bg-white/60 p-4"
               >
                 <span className="shrink-0 rounded-md bg-[var(--color-brass)] px-2 py-0.5 font-mono text-sm font-semibold text-white">
                   {c.code}
