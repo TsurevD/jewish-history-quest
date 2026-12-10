@@ -43,6 +43,7 @@ $RepoRoot   = Split-Path -Parent $PSScriptRoot
 $WebDir     = Join-Path $RepoRoot 'web'
 $UrlRelPath = 'deploy/public-url.txt'
 $Branch     = 'main'
+$PagesUrl   = 'https://tsurevd.github.io/jewish-history-quest/'
 $LocalUrl   = "http://127.0.0.1:$Port"
 $TunnelArg  = "--url $LocalUrl"
 
@@ -369,8 +370,31 @@ function Invoke-Pass([bool]$First) {
         if (Publish-Url $state.url) {
             $state.published = $state.url
             Save-State $state
+            $script:PublishedAt = Get-Date
         }
     }
+
+    if ($Watch -and $state.url -and $state.published -eq $state.url) { Confirm-PagesRedirect $state.url }
+}
+
+$script:PublishedAt = Get-Date
+$script:LastRedeploy = [datetime]::MinValue
+
+function Confirm-PagesRedirect([string]$Url) {
+    # GitHub Pages deploys sometimes fail transiently ("Fetching artifact metadata failed").
+    # If the live redirect still is not pointing at $Url 6+ minutes after publishing, re-dispatch
+    # the Pages workflow (at most every 15 minutes). Needs an authenticated GitHub CLI; skipped otherwise.
+    if (((Get-Date) - $script:PublishedAt).TotalMinutes -lt 6) { return }
+    if (((Get-Date) - $script:LastRedeploy).TotalMinutes -lt 15) { return }
+    $html = & curl.exe -s -m 15 "$PagesUrl`?nocache=$(Get-Random)" 2>$null
+    if (-not $html) { return }
+    if (($html -join "`n").Contains("url=$Url")) { return }
+    if ((Invoke-Git show "origin/${Branch}:$UrlRelPath").Out.Trim() -ne $Url) { return }  # a permanent host is published
+    $script:LastRedeploy = Get-Date
+    if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { Write-Log "Pages redirect is stale and gh CLI is missing; re-run the Pages workflow by hand"; return }
+    Push-Location $RepoRoot
+    try { $out = & gh workflow run pages.yml --ref $Branch 2>&1 | Out-String } finally { Pop-Location }
+    Write-Log "Pages redirect still stale; dispatched pages.yml (exit $LASTEXITCODE) $($out.Trim())"
 }
 
 # ---------- main ----------
