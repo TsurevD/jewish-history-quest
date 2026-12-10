@@ -32,7 +32,8 @@ Quick Tunnel, берёт его новый адрес `*.trycloudflare.com` и, 
   При входе запускается `site-host.ps1 -Watch`: он раз в минуту проверяет сервер и туннель, перезапускает
   их, если они упали, и публикует новый адрес.
 - Запустить вручную один раз: `powershell -NoProfile -ExecutionPolicy Bypass -File deploy\site-host.ps1`
-  (с `-ForceNewTunnel` туннель пересоздаётся принудительно).
+  (с `-ForceNewTunnel` туннель пересоздаётся принудительно). Если фоновый `-Watch` уже работает, ручной
+  запуск сразу завершается (одновременно работает только один экземпляр).
 - Отключить автозапуск: `deploy\install-autostart.ps1 -Uninstall`.
 - Логи, копия `cloudflared.exe` и состояние лежат вне репозитория: `%LOCALAPPDATA%\JewishHistoryQuest`.
 - Если в `deploy/public-url.txt` записан постоянный адрес (не `trycloudflare.com`, например Render),
