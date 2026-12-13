@@ -34,7 +34,8 @@ const PRIMARY_NAV: NavItem[] = [
   { href: "/explore", label: "Исследовать", icon: Compass },
   { href: "/personalities", label: "Личности", icon: Users },
   { href: "/map", label: "Карта", icon: MapIcon },
-  { href: "/collection", label: "Коллекция", icon: Sparkles },
+  { href: "/photo-quiz", label: "Фото-квиз", icon: Camera },
+  { href: "/klezmer", label: "Клезмеры", icon: Music },
   { href: "/wheel", label: "Поле чудес", icon: Disc3 },
   { href: "/quiz-night", label: "Quiz Night", icon: Trophy },
 ];
@@ -169,7 +170,7 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`btn-tactile whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium ${
+                  className={`btn-tactile whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium ${
                     active
                       ? "bg-[var(--color-ink)] text-white shadow-2xs"
                       : "text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment)] hover:text-[var(--color-ink)]"

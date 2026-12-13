@@ -22,10 +22,12 @@ interface KlezmerPlayerProps {
 
 export function KlezmerPlayer({ tracks }: KlezmerPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const autoPlayNextRef = useRef(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const [volume, setVolume] = useState(0.85);
 
   // Musical round mode for Quiz Night / live hosting
@@ -34,6 +36,7 @@ export function KlezmerPlayer({ tracks }: KlezmerPlayerProps) {
   const [revealed, setRevealed] = useState(false);
 
   const track = tracks[currentIndex];
+  const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -41,24 +44,47 @@ export function KlezmerPlayer({ tracks }: KlezmerPlayerProps) {
     audio.volume = volume;
   }, [volume]);
 
-  const selectTrack = (index: number, autoPlay = true) => {
-    setCurrentIndex(index);
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
     setCurrentTime(0);
     setDuration(0);
+    setAudioError(null);
+    audio.load();
+    if (autoPlayNextRef.current) {
+      autoPlayNextRef.current = false;
+      const playPromise = audio.play();
+      if (playPromise) {
+        playPromise.catch(() => {
+          setIsPlaying(false);
+        });
+      }
+    }
+  }, [track.audioSrc]);
+
+  const syncDuration = () => {
+    const d = audioRef.current?.duration;
+    if (d !== undefined && Number.isFinite(d) && d > 0) {
+      setDuration(d);
+    }
+  };
+
+  const selectTrack = (index: number, autoPlay = true) => {
+    autoPlayNextRef.current = autoPlay;
+    setCurrentIndex(index);
     setShowHint(false);
     setRevealed(false);
-    if (autoPlay) {
-      setTimeout(() => {
-        audioRef.current?.play().catch(() => {});
-      }, 40);
-    }
   };
 
   const togglePlay = () => {
     const audio = audioRef.current;
     if (!audio) return;
+    setAudioError(null);
     if (audio.paused) {
-      audio.play().catch(() => {});
+      audio.play().catch(() => {
+        audio.load();
+        audio.play().catch(() => setAudioError("Не удалось воспроизвести трек. Нажмите Play ещё раз."));
+      });
     } else {
       audio.pause();
     }
@@ -165,11 +191,23 @@ export function KlezmerPlayer({ tracks }: KlezmerPlayerProps) {
         <audio
           ref={audioRef}
           src={track.audioSrc}
-          preload="metadata"
-          onTimeUpdate={() => setCurrentTime(audioRef.current?.currentTime ?? 0)}
-          onLoadedMetadata={() => setDuration(audioRef.current?.duration ?? 0)}
-          onPlay={() => setIsPlaying(true)}
+          preload="auto"
+          onTimeUpdate={() => {
+            setCurrentTime(audioRef.current?.currentTime ?? 0);
+            syncDuration();
+          }}
+          onLoadedMetadata={syncDuration}
+          onDurationChange={syncDuration}
+          onCanPlay={syncDuration}
+          onPlay={() => {
+            setIsPlaying(true);
+            setAudioError(null);
+          }}
           onPause={() => setIsPlaying(false)}
+          onError={() => {
+            setIsPlaying(false);
+            setAudioError("Ошибка загрузки аудио. Нажмите Play для повторной попытки.");
+          }}
           onEnded={() => {
             setIsPlaying(false);
             if (!quizMode) {
@@ -182,17 +220,20 @@ export function KlezmerPlayer({ tracks }: KlezmerPlayerProps) {
           <input
             type="range"
             min="0"
-            max={duration > 0 ? duration : 100}
+            max={safeDuration > 0 ? safeDuration : 75}
             step="0.5"
-            value={Math.min(currentTime, duration || 100)}
+            value={Math.min(currentTime, safeDuration > 0 ? safeDuration : 75)}
             onChange={handleSeek}
             aria-label="Позиция воспроизведения"
             className="h-2 w-full cursor-pointer rounded-full accent-[var(--color-brass)]"
           />
           <div className="mt-1.5 flex justify-between font-mono text-xs text-[var(--color-ink-muted)]">
             <span>{formatTime(currentTime)}</span>
-            <span>{formatTime(duration)}</span>
+            <span>{safeDuration > 0 ? formatTime(safeDuration) : "1:15"}</span>
           </div>
+          {audioError && (
+            <p className="mt-2 text-xs font-medium text-red-600">{audioError}</p>
+          )}
         </div>
 
         {/* Active Track Info or Quiz Mode Card */}

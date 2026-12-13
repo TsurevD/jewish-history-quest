@@ -45,6 +45,23 @@ export function KlezmerQuizClient({ packs }: KlezmerQuizClientProps) {
 
   const question = activePack ? activePack.questions[questionIdx] : null;
   const answered = selectedIdx !== null || (timerEnabled && timeLeft === 0);
+  const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
+
+  const syncDuration = () => {
+    const d = audioRef.current?.duration;
+    if (d !== undefined && Number.isFinite(d) && d > 0) {
+      setDuration(d);
+    }
+  };
+
+  useEffect(() => {
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+    if (audioRef.current) {
+      audioRef.current.load();
+    }
+  }, [question?.id]);
 
   // Countdown timer
   useEffect(() => {
@@ -115,7 +132,10 @@ export function KlezmerQuizClient({ packs }: KlezmerQuizClientProps) {
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
-      audio.play().catch(() => {});
+      audio.play().catch(() => {
+        audio.load();
+        audio.play().catch(() => {});
+      });
     } else {
       audio.pause();
     }
@@ -331,9 +351,14 @@ export function KlezmerQuizClient({ packs }: KlezmerQuizClientProps) {
               ref={audioRef}
               key={question.id}
               src={question.audioSrc}
-              preload="metadata"
-              onTimeUpdate={() => setCurrentTime(audioRef.current?.currentTime ?? 0)}
-              onLoadedMetadata={() => setDuration(audioRef.current?.duration ?? 0)}
+              preload="auto"
+              onTimeUpdate={() => {
+                setCurrentTime(audioRef.current?.currentTime ?? 0);
+                syncDuration();
+              }}
+              onLoadedMetadata={syncDuration}
+              onDurationChange={syncDuration}
+              onCanPlay={syncDuration}
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
               onEnded={() => setIsPlaying(false)}
@@ -354,15 +379,17 @@ export function KlezmerQuizClient({ packs }: KlezmerQuizClientProps) {
                     {isPlaying ? "Звучит архивная запись..." : "Нажмите Play, чтобы прослушать мелодию"}
                   </span>
                   <span className="font-mono">
-                    {formatTime(currentTime)} / {formatTime(duration)}
+                    {safeDuration > 0
+                      ? `${formatTime(currentTime)} / ${formatTime(safeDuration)}`
+                      : formatTime(currentTime)}
                   </span>
                 </div>
                 <input
                   type="range"
                   min="0"
-                  max={duration > 0 ? duration : 100}
+                  max={safeDuration > 0 ? safeDuration : 75}
                   step="0.5"
-                  value={Math.min(currentTime, duration || 100)}
+                  value={Math.min(currentTime, safeDuration > 0 ? safeDuration : 75)}
                   onChange={(e) => {
                     const next = Number(e.target.value);
                     if (audioRef.current && Number.isFinite(next)) {
