@@ -5,9 +5,9 @@ import { PhotoQuizClient } from "@/components/PhotoQuizClient";
 import { PHOTO_QUIZ_PACKS } from "@/lib/photo-quizzes";
 
 export const metadata: Metadata = {
-  title: "Фото-квиз по еврейской истории (680+ фото) — Jewish History Quest",
+  title: "Фото-квиз по еврейской истории (580+ фото) — Jewish History Quest",
   description:
-    "21 тематический фото-квиз и 680+ подлинных фотографий Wikimedia Commons: исторические моменты, Тора и церемонии, Старый Иерусалим, штетл, синагоги мира и личности.",
+    "21 тематический фото-квиз и 586 подлинных фотографий Wikimedia Commons на русском языке: исторические моменты, Тора и церемонии, Старый Иерусалим, штетл, синагоги мира и личности.",
 };
 
 export default function PhotoQuizPage() {
@@ -19,7 +19,7 @@ export default function PhotoQuizPage() {
         icon={Camera}
         eyebrow="Визуальный архив"
         title="Фото-квиз по еврейской истории"
-        description="Двадцать один тематический раунд (686 подлинных фотографий из открытых архивов): исторические моменты и церемонии, Старый Иерусалим, живой штетл, синагоги мира, археология, Восток и личности."
+        description={`Двадцать один тематический раунд (${totalPhotos} подлинных фотографий из открытых архивов): исторические моменты и церемонии, Старый Иерусалим, живой штетл, синагоги мира, археология, Восток и личности.`}
         stats={[
           { value: PHOTO_QUIZ_PACKS.length, label: "тематических раундов" },
           { value: totalPhotos, label: "реальных фото" },
