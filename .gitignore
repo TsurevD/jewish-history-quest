@@ -27,6 +27,11 @@ __pycache__/
 Thumbs.db
 *.log
 web/.next-prod/
+web/.next-prod.bak/
+web/.open-next/
+.wrangler/
+web/.wrangler/
+deploy/*.err
 
 # Generated static SEO pages / share cards (built in CI by scripts/build_site.py)
 site/

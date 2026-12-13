@@ -7,6 +7,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
   BookOpen,
+  Camera,
   Compass,
   Disc3,
   Gamepad2,
@@ -14,6 +15,7 @@ import {
   LayoutGrid,
   Map as MapIcon,
   Menu,
+  Music,
   Search,
   ShieldCheck,
   Sparkles,
@@ -45,6 +47,8 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/play", label: "Все режимы", icon: Gamepad2, hint: "Викторина, Блиц, Испытание дня" },
       { href: "/wheel", label: "Поле чудес", icon: Disc3, hint: "Барабан и буквы" },
       { href: "/quiz-night", label: "Quiz Night", icon: Trophy, hint: "Командный вечер" },
+      { href: "/klezmer/quiz", label: "Клезмер-квизы", icon: Music, hint: "12 музыкальных раундов" },
+      { href: "/photo-quiz", label: "Фото-квиз", icon: Camera, hint: "Места, события, лица" },
     ],
   },
   {
@@ -54,6 +58,7 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/personalities", label: "Личности", icon: Users, hint: "1200 досье" },
       { href: "/map", label: "Карта мира", icon: MapIcon, hint: "Города и маршруты" },
       { href: "/collection", label: "Коллекция", icon: Sparkles, hint: "Карточки личностей" },
+      { href: "/klezmer", label: "Клезмеры", icon: Music, hint: "Песни и история" },
     ],
   },
   {

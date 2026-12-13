@@ -1,0 +1,314 @@
+{
+  "quiz_id": "QUIZ_NIGHT_KLEZMER",
+  "title": "Музыкальный квиз: Песни клезмеров и их история",
+  "theme": "Клезмерская музыка, знаменитые мелодии на идише и иврите, великие кларнетисты 1920–1930-х годов и история жанра",
+  "description": "Готовый музыкальный командный квиз из 3 раундов (24 вопроса) с локальными архивными MP3-записями (Public Domain / YIVO / Library of Congress). Подходит для самостоятельной игры на /klezmer/quiz и для проведения живых музыкальных раундов.",
+  "mode": "quiz_night",
+  "duration_minutes": 45,
+  "rounds_count": 3,
+  "team_rules": {
+    "min_teams": 2,
+    "max_teams": 12,
+    "min_players": 2,
+    "max_players": 6
+  },
+  "scoring_summary": {
+    "max_points": 32,
+    "notes": "Р1 (Угадай мелодию): 8×1=8; Р2 (Золотой век и мастера): 8×2=16; Р3 (История и секреты клезмера): 8×1=8."
+  },
+  "host_instructions": [
+    "Проверьте звук и воспроизведение MP3-файлов из web/public/media/klezmer/ перед началом игры.",
+    "В Раундах 1 и 2 включайте по 20–30 секунд каждой записи; при необходимости зачитайте подсказку после 15-й секунды.",
+    "В Раунде 3 вопросы текстовые — можно проводить без аудио как интеллектуальный финал."
+  ],
+  "rounds": [
+    {
+      "round_number": 1,
+      "title": "Угадай мелодию",
+      "subtitle": "Аудио-раунд · 8 знаменитых песен · 1 балл за ответ",
+      "timer_seconds": 30,
+      "points_per_question": 1,
+      "questions": [
+        {
+          "id": "K1.1",
+          "question_type": "audio_single_choice",
+          "difficulty": "Beginner",
+          "audio_src": "/media/klezmer/10-hava-nagila.mp3",
+          "prompt": "Какая самая узнаваемая еврейская праздничная мелодия звучит в этой записи?",
+          "options": ["Хава нагила (Hava Nagila)", "Тумбалалайка (Tumbalalaika)", "Бай мир бисту шейн", "Одесский булгар"],
+          "correct_indices": [0],
+          "answer": "Хава нагила (Hava Nagila)",
+          "explanation": "Основой стал буковинский хасидский нигун, к которому Авраам Цви Идельсон написал слова на иврите в 1918 году."
+        },
+        {
+          "id": "K1.2",
+          "question_type": "audio_single_choice",
+          "difficulty": "Beginner",
+          "audio_src": "/media/klezmer/07-disc1-01-01-tumbalalaika.mp3",
+          "prompt": "Эта знаменитая народная песня-загадка на идише спрашивает: «Что растёт без дождя и плачет без слёз?»",
+          "options": ["Ойфн припечик", "Тумбалалайка", "Изюм с миндалём", "Папиросн"],
+          "correct_indices": [1],
+          "answer": "Тумбалалайка",
+          "explanation": "«Тумбалалайка» — классическая песня-диалог на идише; ответы на загадки — камень, любовь и сердце."
+        },
+        {
+          "id": "K1.3",
+          "question_type": "audio_single_choice",
+          "difficulty": "Beginner",
+          "audio_src": "/media/klezmer/11-bei-mir-bist-du-schon.mp3",
+          "prompt": "Мелодия из идиш-театра 1932 года покорила мировой джаз и стала основой «В кейптаунском порту». Что это?",
+          "options": ["Горячий булгар", "Танец Стамбула", "Бай мир бисту шейн (Bei Mir Bist Du Schön)", "Бердичевский шер"],
+          "correct_indices": [2],
+          "answer": "Бай мир бисту шейн (Bei Mir Bist Du Schön)",
+          "explanation": "Написана в 1932 году Шолом Секундой и Джейкобом Джейкобсом для театра на Второй авеню в Нью-Йорке."
+        },
+        {
+          "id": "K1.4",
+          "question_type": "audio_single_choice",
+          "difficulty": "Intermediate",
+          "audio_src": "/media/klezmer/14-oyfn-pripetshik.mp3",
+          "prompt": "Песня Марка Варшавского о том, как ребе у тёплой печки учит детей алфавиту. Как она называется?",
+          "options": ["Изюм с миндалём", "Папиросн", "Национальная хора", "Ойфн припечик («У камелька»)"],
+          "correct_indices": [3],
+          "answer": "Ойфн припечик («У камелька»)",
+          "explanation": "Опубликована в 1900 году при поддержке Шолом-Алейхема; прозвучала в фильме «Список Шиндлера»."
+        },
+        {
+          "id": "K1.5",
+          "question_type": "audio_single_choice",
+          "difficulty": "Intermediate",
+          "audio_src": "/media/klezmer/13-rozhinkes-mit-mandlen.mp3",
+          "prompt": "Знаменитая колыбельная из оперетты Авраама Гольдфадена «Шуламис» (1880) о белом козлёнке.",
+          "options": ["Изюм с миндалём (Rozhinkes mit Mandlen)", "Ойфн припечик", "Тумбалалайка", "Дойна"],
+          "correct_indices": [0],
+          "answer": "Изюм с миндалём (Rozhinkes mit Mandlen)",
+          "explanation": "Написана «отцом еврейского театра» Авраамом Гольдфаденом в 1880 году."
+        },
+        {
+          "id": "K1.6",
+          "question_type": "audio_single_choice",
+          "difficulty": "Intermediate",
+          "audio_src": "/media/klezmer/12-papirosn.mp3",
+          "prompt": "Пронзительная баллада 1922 года Германа Яблокова о мальчике-сироте под дождём.",
+          "options": ["Танц а фрейлехс", "Папиросн («Купите папиросы»)", "Бай мир бисту шейн", "Буковинский фрейлехс"],
+          "correct_indices": [1],
+          "answer": "Папиросн («Купите папиросы»)",
+          "explanation": "Сочинена актёром и поэтом Германом Яблоковым под впечатлением от судеб сирот после Первой мировой войны."
+        },
+        {
+          "id": "K1.7",
+          "question_type": "audio_single_choice",
+          "difficulty": "Beginner",
+          "audio_src": "/media/klezmer/01-abe-schwartz-and-his-klezmer-band-odessa-bulgar-1927.mp3",
+          "prompt": "Какой портовый город увековечен в названии этого булгара оркестра Эйба Шварца (1927)?",
+          "options": ["Вильно", "Бердичев", "Одесса («Одесский булгар»)", "Стамбул"],
+          "correct_indices": [2],
+          "answer": "Одесса («Одесский булгар»)",
+          "explanation": "«Одесский булгар» (1927) — один из главных хитов Эйба Шварца и причерноморского клезмера."
+        },
+        {
+          "id": "K1.8",
+          "question_type": "audio_single_choice",
+          "difficulty": "Intermediate",
+          "audio_src": "/media/klezmer/08-doina.mp3",
+          "prompt": "Какой традиционный клезмерский жанр — свободная, «плачущая» импровизация без строгого ритма — звучит здесь?",
+          "options": ["Шер", "Булгар", "Фрейлехс", "Дойна"],
+          "correct_indices": [3],
+          "answer": "Дойна",
+          "explanation": "Дойна — свободная импровизационная прелюдия, близкая к канторскому пению (хазануту)."
+        }
+      ]
+    },
+    {
+      "round_number": 2,
+      "title": "Золотой век и мастера клезмера",
+      "subtitle": "Аудио + история · 8 архивных записей · 2 балла за ответ",
+      "timer_seconds": 35,
+      "points_per_question": 2,
+      "questions": [
+        {
+          "id": "K2.1",
+          "question_type": "audio_single_choice",
+          "difficulty": "Intermediate",
+          "audio_src": "/media/klezmer/15-naftule-brandwein.mp3",
+          "prompt": "Кто записал эту пластинку 1923 года («Heiser Bulgar») и называл себя «Королём еврейской музыки»?",
+          "options": ["Нафтуле Брандвайн", "Бенни Гудмен", "Авраам Гольдфаден", "Шолом Секунда"],
+          "correct_indices": [0],
+          "answer": "Нафтуле Брандвайн",
+          "explanation": "Нафтуле Брандвайн (1884–1963) — самый темпераментный кларнетист «золотого века» клезмера в США."
+        },
+        {
+          "id": "K2.2",
+          "question_type": "audio_single_choice",
+          "difficulty": "Intermediate",
+          "audio_src": "/media/klezmer/02-dave-tarras-and-his-klezmer-band-bukoviner-freylekh-1938.mp3",
+          "prompt": "Какому историческому региону Дейв Таррас посвятил этот фрейлехс 1938 года?",
+          "options": ["Галиция", "Буковина («Буковинский фрейлехс»)", "Литва", "Волынь"],
+          "correct_indices": [1],
+          "answer": "Буковина («Буковинский фрейлехс»)",
+          "explanation": "«Буковинский фрейлехс» (1938) — эталонная запись кларнетиста Дейва Тарраса."
+        },
+        {
+          "id": "K2.3",
+          "question_type": "audio_single_choice",
+          "difficulty": "Intermediate",
+          "audio_src": "/media/klezmer/03-dave-tarras-and-his-klezmer-band-tants-istanbul-1938.mp3",
+          "prompt": "Имя какого города вынесено в название этой восточной клезмерской пьесы Дейва Тарраса (1938)?",
+          "options": ["Иерусалим", "Салоники", "Стамбул («Tants Istanbul»)", "Каир"],
+          "correct_indices": [2],
+          "answer": "Стамбул («Tants Istanbul»)",
+          "explanation": "«Tants Istanbul» отражает музыкальный диалог клезмеров с османской и балканской традициями."
+        },
+        {
+          "id": "K2.4",
+          "question_type": "audio_single_choice",
+          "difficulty": "Advanced",
+          "audio_src": "/media/klezmer/16-klezmer-sher.mp3",
+          "prompt": "Какому городу Волыни посвящён этот кадрильный танец «шер» из архива Yiddish Book Center?",
+          "options": ["Кишинёв", "Львов", "Краков", "Бердичев («Бердичевский шер»)"],
+          "correct_indices": [3],
+          "answer": "Бердичев («Бердичевский шер»)",
+          "explanation": "«Бердичевский шер» хранит свадебную традицию одного из главных еврейских центров Волыни."
+        },
+        {
+          "id": "K2.5",
+          "question_type": "audio_single_choice",
+          "difficulty": "Intermediate",
+          "audio_src": "/media/klezmer/06-national-hora-pt1.mp3",
+          "prompt": "Как называется этот величавый трёхдольный танец (3/8) из архива YIVO?",
+          "options": ["Хора («National Hora»)", "Шер", "Булгар", "Казачок"],
+          "correct_indices": [0],
+          "answer": "Хора («National Hora»)",
+          "explanation": "Традиционная бессарабская хора отличается плавным хромающим трёхдольным ритмом."
+        },
+        {
+          "id": "K2.6",
+          "question_type": "audio_single_choice",
+          "difficulty": "Beginner",
+          "audio_src": "/media/klezmer/04-tantz-a-freilichs.mp3",
+          "prompt": "Как буквально переводится с идиша слово «фрейлехс» в названии этой записи YIVO?",
+          "options": ["«Свадебный»", "«Весёлый / радостный»", "«Ножницы»", "«Круговой»"],
+          "correct_indices": [1],
+          "answer": "«Весёлый / радостный»",
+          "explanation": "«Танц а фрейлехс!» — традиционный свадебный призыв станцевать весёлый танец."
+        },
+        {
+          "id": "K2.7",
+          "question_type": "audio_single_choice",
+          "difficulty": "Beginner",
+          "audio_src": "/media/klezmer/09-der-heyser-bulgar.mp3",
+          "prompt": "Какой инструмент исторически был главным солистом старинных клезмерских капелл до прихода кларнета?",
+          "options": ["Саксофон", "Фортепиано", "Скрипка", "Труба"],
+          "correct_indices": [2],
+          "answer": "Скрипка",
+          "explanation": "Скрипка вместе с цимбалами и басом веками составляла основу клезмерской капеллы."
+        },
+        {
+          "id": "K2.8",
+          "question_type": "audio_single_choice",
+          "difficulty": "Advanced",
+          "audio_src": "/media/klezmer/05-freylekhs-in-d.mp3",
+          "prompt": "Какой знаменитый нью-йоркский институт еврейской культуры хранит этот звуковой архив?",
+          "options": ["Технион", "Яд ва-Шем", "Джульярдская школа", "YIVO (ИВО)"],
+          "correct_indices": [3],
+          "answer": "YIVO (ИВО)",
+          "explanation": "Институт YIVO (основан в Вильно в 1925 году) хранит крупнейший архив клезмерских записей."
+        }
+      ]
+    },
+    {
+      "round_number": 3,
+      "title": "История, лады и секреты клезмера",
+      "subtitle": "Интеллектуальный раунд · 8 вопросов · 1 балл за ответ",
+      "timer_seconds": 25,
+      "points_per_question": 1,
+      "questions": [
+        {
+          "id": "K3.1",
+          "question_type": "single_choice",
+          "difficulty": "Beginner",
+          "prompt": "От какого древнееврейского выражения происходит слово «клезмер»?",
+          "options": [
+            "«Клей-земер» — сосуды песни / музыкальные инструменты",
+            "«Коль-шаббат» — голос субботы",
+            "«Кфар-земер» — поющая деревня",
+            "«Кетер-шир» — венец мелодии"
+          ],
+          "correct_indices": [0],
+          "answer": "«Клей-земер» — сосуды песни / музыкальные инструменты",
+          "explanation": "От древнееврейского כְּלֵי זֶמֶר — буквально «инструменты (сосуды) песни»."
+        },
+        {
+          "id": "K3.2",
+          "question_type": "single_choice",
+          "difficulty": "Intermediate",
+          "prompt": "Как называется фирменный клезмерский орнаментальный приём — музыкальный «вздох» или «всхлип»?",
+          "options": ["Нигун", "Крехц (krekhts)", "Бадхен", "Штетл"],
+          "correct_indices": [1],
+          "answer": "Крехц (krekhts)",
+          "explanation": "«Крехц» имитирует живую интонацию человеческого голоса и плача."
+        },
+        {
+          "id": "K3.3",
+          "question_type": "single_choice",
+          "difficulty": "Advanced",
+          "prompt": "Какой клезмерский лад с увеличенной секундой носит название молитвы «Великая любовь»?",
+          "options": ["Дорийский", "Миксолидийский", "Ахава Раба (Фрейгиш)", "Пентатоника"],
+          "correct_indices": [2],
+          "answer": "Ахава Раба (Фрейгиш)",
+          "explanation": "Лад «Ахава Раба» (Фрейгиш) родственен синагогальному канторскому пению."
+        },
+        {
+          "id": "K3.4",
+          "question_type": "single_choice",
+          "difficulty": "Intermediate",
+          "prompt": "Какой свадебный танец получил своё название на идише от слова «ножницы»?",
+          "options": ["Булгар", "Хора", "Дойна", "Шер"],
+          "correct_indices": [3],
+          "answer": "Шер",
+          "explanation": "«Шер» (идиш: שער — «ножницы») — фигурный кадрильный танец для четырёх пар."
+        },
+        {
+          "id": "K3.5",
+          "question_type": "single_choice",
+          "difficulty": "Intermediate",
+          "prompt": "Кто в 1918 году написал слова на иврите к буковинскому нигуну, создав «Хаву нагилу»?",
+          "options": ["Авраам Цви Идельсон", "Шолом-Алейхем", "Дейв Таррас", "Джордж Гершвин"],
+          "correct_indices": [0],
+          "answer": "Авраам Цви Идельсон",
+          "explanation": "Этномузыковед Авраам Цви Идельсон записал нигун и сочинил текст «Хава нагила ве-нисмеха» в 1918 году."
+        },
+        {
+          "id": "K3.6",
+          "question_type": "single_choice",
+          "difficulty": "Beginner",
+          "prompt": "Какую знаменитую колыбельную Авраам Гольдфаден написал для оперетты «Шуламис» (1880)?",
+          "options": ["Тумбалалайка", "Изюм с миндалём (Rozhinkes mit Mandlen)", "Папиросн", "Бай мир бисту шейн"],
+          "correct_indices": [1],
+          "answer": "Изюм с миндалём (Rozhinkes mit Mandlen)",
+          "explanation": "Колыбельная о белом козлёнке быстро стала восприниматься как народная."
+        },
+        {
+          "id": "K3.7",
+          "question_type": "single_choice",
+          "difficulty": "Beginner",
+          "prompt": "Какой формат звукозаписи подарил американскому клезмеру «золотой век» в 1910–1930-х годах?",
+          "options": ["Катушечные магнитофоны", "Компакт-кассеты", "Шеллаковые пластинки на 78 об/мин", "Виниловые LP на 33 об/мин"],
+          "correct_indices": [2],
+          "answer": "Шеллаковые пластинки на 78 об/мин",
+          "explanation": "Пластинки 78 об/мин сделали звёздами Нафтуле Брандвайна, Дейва Тарраса и Эйба Шварца."
+        },
+        {
+          "id": "K3.8",
+          "question_type": "single_choice",
+          "difficulty": "Intermediate",
+          "prompt": "В каком десятилетии началось мировое движение Klezmer Revival («Возрождение клезмера»)?",
+          "options": ["В 1940-е годы", "В 1950-е годы", "В 1990-е годы", "В 1970-е годы"],
+          "correct_indices": [3],
+          "answer": "В 1970-е годы",
+          "explanation": "В середине 1970-х ансамбли The Klezmorim, Kapelye и Klezmer Conservatory Band возродили интерес к клезмеру."
+        }
+      ]
+    }
+  ]
+}

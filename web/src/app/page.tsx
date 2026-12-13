@@ -1,13 +1,16 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Camera,
   Clock,
   Compass,
   Gamepad2,
+  Headphones,
   Landmark,
   Map as MapIcon,
+  Music,
   Search,
   ShieldCheck,
   Sparkles,
@@ -31,37 +34,37 @@ const HISTORICAL_PANORAMAS = [
     title: "Античная Александрия",
     era: "Древний мир",
     subtitle: "Философия, алхимия и великая библиотека Средиземноморья",
-    img: "/api/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
+    img: "/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
     href: "/personalities?era=%D0%94%D1%80%D0%B5%D0%B2%D0%BD%D0%B8%D0%B9%20%D0%BC%D0%B8%D1%80",
   },
   {
     title: "Золотой век Аль-Андалуса",
     era: "Средние века",
     subtitle: "Поэзия, астрономия и медицина Гранады, Кордовы и Толедо",
-    img: "/api/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
+    img: "/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
     href: "/personalities?era=%D0%A1%D1%80%D0%B5%D0%B4%D0%BD%D0%B8%D0%B5%20%D0%B2%D0%B5%D0%BA%D0%B0",
   },
   {
     title: "Амстердам и Венеция",
     era: "Раннее Новое время",
     subtitle: "Книгопечатание, морская навигация, оптика и музыка барокко",
-    img: "/api/media/derived/webp/environments/JQV-ENV-0009_tablet_768w.webp",
+    img: "/media/derived/webp/environments/JQV-ENV-0009_tablet_768w.webp",
     href: "/personalities?era=%D0%A0%D0%B0%D0%BD%D0%BD%D0%B5%D0%B5%20%D0%9D%D0%BE%D0%B2%D0%BE%D0%B5%20%D0%B2%D1%80%D0%B5%D0%BC%D1%8F",
   },
   {
     title: "Лаборатории XX века",
     era: "XX век",
     subtitle: "Квантовая физика, биохимия, кинематограф и цифровая эра",
-    img: "/api/media/derived/webp/environments/JQV-ENV-0006_tablet_768w.webp",
+    img: "/media/derived/webp/environments/JQV-ENV-0006_tablet_768w.webp",
     href: "/personalities?era=XX%20%D0%B2%D0%B5%D0%BA",
   },
 ];
 
-export default function HomePage() {
-  const all = getAllPublishedPersons();
-  const facets = getCatalogFacets(all);
-  const riddleCount = getPublishedRiddleCount();
-  const featured = getFeaturedPersonOfDay(all);
+export default async function HomePage() {
+  const all = await getAllPublishedPersons();
+  const facets = await getCatalogFacets(all);
+  const riddleCount = await getPublishedRiddleCount();
+  const featured = await getFeaturedPersonOfDay(all);
 
   const portraitHighlights = all.filter((p) => p.visual !== null).slice(0, 8);
   const heroMiniPortraits = portraitHighlights
@@ -78,7 +81,7 @@ export default function HomePage() {
           aria-hidden="true"
         >
           <img
-            src="/api/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp"
+            src="/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp"
             alt=""
             className="h-full w-full object-cover object-center"
           />
@@ -191,7 +194,7 @@ export default function HomePage() {
               {/* Floating Collectible Artifact Badge */}
               <div className="float-gentle pointer-events-none absolute -right-2 -top-4 z-20 hidden items-center gap-2 rounded-2xl border border-amber-200/40 bg-[#102036]/90 px-3 py-2 text-xs text-amber-100 shadow-xl backdrop-blur-md sm:flex">
                 <img
-                  src="/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp"
+                  src="/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp"
                   alt=""
                   className="h-8 w-8 rounded-lg object-cover ring-1 ring-amber-300/40"
                 />
@@ -257,7 +260,7 @@ export default function HomePage() {
 
         <aside className="card-surface relative overflow-hidden rounded-3xl p-5 sm:p-6 lg:col-span-4">
           <img
-            src="/api/media/derived/webp/maps/JQV-MAP-0001_tablet_768w.webp"
+            src="/media/derived/webp/maps/JQV-MAP-0001_tablet_768w.webp"
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-32 w-full object-cover opacity-[0.12] mix-blend-multiply [mask-image:linear-gradient(to_top,#000,transparent)]"
@@ -324,7 +327,7 @@ export default function HomePage() {
           >
             <div className="card-sheen relative h-44 w-full overflow-hidden bg-[#101e33] sm:h-48">
               <img
-                src="/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0002_tablet_768w.webp"
+                src="/media/derived/webp/mystery_backgrounds/JQV-MYS-0002_tablet_768w.webp"
                 alt=""
                 loading="lazy"
                 className="img-zoom h-full w-full object-cover opacity-80"
@@ -333,12 +336,12 @@ export default function HomePage() {
               {/* Floating Quiz Artifacts Trio */}
               <div className="pointer-events-none absolute bottom-3 right-4 flex items-end gap-2.5">
                 <img
-                  src="/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0001_tablet_768w.webp"
+                  src="/media/derived/webp/quiz_illustrations/JQV-QIZ-0001_tablet_768w.webp"
                   alt=""
                   className="hidden h-20 w-20 -rotate-3 rounded-2xl border-2 border-white/30 object-cover shadow-lg sm:block"
                 />
                 <img
-                  src="/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp"
+                  src="/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp"
                   alt=""
                   className="h-24 w-24 rotate-3 rounded-2xl border-2 border-amber-300/60 object-cover shadow-xl"
                 />
@@ -390,7 +393,7 @@ export default function HomePage() {
             className="card-sheen group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#243B5E] bg-gradient-to-br from-[#101e33] to-[#1D3557] p-6 text-white shadow-md transition-transform duration-200 hover:-translate-y-1 md:col-span-5"
           >
             <img
-              src="/api/media/derived/webp/environments/JQV-ENV-0007_tablet_768w.webp"
+              src="/media/derived/webp/environments/JQV-ENV-0007_tablet_768w.webp"
               alt=""
               loading="lazy"
               className="img-zoom pointer-events-none absolute inset-0 h-full w-full object-cover opacity-28 mix-blend-luminosity"
@@ -426,7 +429,7 @@ export default function HomePage() {
           >
             <div className="card-sheen relative h-36 w-full overflow-hidden bg-[#dfd4be]">
               <img
-                src="/api/media/derived/webp/maps/JQV-MAP-0001_tablet_768w.webp"
+                src="/media/derived/webp/maps/JQV-MAP-0001_tablet_768w.webp"
                 alt=""
                 loading="lazy"
                 className="img-zoom h-full w-full object-cover"
@@ -456,19 +459,19 @@ export default function HomePage() {
               {/* Fanned 3 Collectible Character Cards */}
               <div className="relative flex items-center justify-center pt-3">
                 <img
-                  src="/api/media/derived/webp/character_cards/JQV-CRD-0006_card_600x840.webp"
+                  src="/media/derived/webp/character_cards/JQV-CRD-0006_card_600x840.webp"
                   alt=""
                   loading="lazy"
                   className="h-28 w-20 -translate-x-3 translate-y-1 -rotate-12 rounded-lg object-cover shadow-lg ring-1 ring-white/25 transition-transform duration-300 group-hover:-translate-x-5 group-hover:-rotate-15"
                 />
                 <img
-                  src="/api/media/derived/webp/character_cards/JQV-CRD-0005_card_600x840.webp"
+                  src="/media/derived/webp/character_cards/JQV-CRD-0005_card_600x840.webp"
                   alt=""
                   loading="lazy"
                   className="z-10 h-30 w-22 -translate-y-1 rounded-lg object-cover shadow-2xl ring-2 ring-amber-300/70 transition-transform duration-300 group-hover:-translate-y-2.5"
                 />
                 <img
-                  src="/api/media/derived/webp/character_cards/JQV-CRD-0008_card_600x840.webp"
+                  src="/media/derived/webp/character_cards/JQV-CRD-0008_card_600x840.webp"
                   alt=""
                   loading="lazy"
                   className="h-28 w-20 translate-x-3 translate-y-1 rotate-12 rounded-lg object-cover shadow-lg ring-1 ring-white/25 transition-transform duration-300 group-hover:translate-x-5 group-hover:rotate-15"
@@ -491,7 +494,7 @@ export default function HomePage() {
           >
             <div className="card-sheen relative h-36 w-full overflow-hidden bg-[#221a13]">
               <img
-                src="/api/media/derived/webp/illustrations/JQV-ILL-0004_tablet_768w.webp"
+                src="/media/derived/webp/illustrations/JQV-ILL-0004_tablet_768w.webp"
                 alt=""
                 loading="lazy"
                 className="img-zoom h-full w-full object-cover"
@@ -561,6 +564,91 @@ export default function HomePage() {
               </div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* New Media & Special Rounds Showcase: Photo Quiz + Klezmer */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
+              Медиа-архив и спецраунды
+            </div>
+            <h2 className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
+              Фото-квизы и музыка клезмеров
+            </h2>
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-5 md:grid-cols-3">
+          <Link
+            href="/photo-quiz"
+            className="card-surface card-interactive group flex flex-col justify-between rounded-2xl p-6"
+          >
+            <div>
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
+                <Camera className="h-5 w-5" />
+              </div>
+              <div className="mt-4 text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
+                21 раунд · 686 реальных фото
+              </div>
+              <h3 className="mt-1 font-display text-xl font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                Фото-квиз по истории
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                Подлинные снимки Wikimedia Commons: исторические моменты и церемонии, Старый Иерусалим, штетл, синагоги мира и личности.
+              </p>
+            </div>
+            <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brass-dark)]">
+              Открыть фото-квизы <ArrowRight className="h-4 w-4" />
+            </div>
+          </Link>
+
+          <Link
+            href="/klezmer/quiz"
+            className="card-surface card-interactive group flex flex-col justify-between rounded-2xl p-6"
+          >
+            <div>
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
+                <Headphones className="h-5 w-5" />
+              </div>
+              <div className="mt-4 text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
+                12 раундов · 96 вопросов
+              </div>
+              <h3 className="mt-1 font-display text-xl font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                Музыкальные клезмер-квизы
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                Угадай мелодию, золотой век кларнета, великие канторы, архив YIVO и генератор случайных музыкальных раундов.
+              </p>
+            </div>
+            <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brass-dark)]">
+              Играть в аудио-квиз <ArrowRight className="h-4 w-4" />
+            </div>
+          </Link>
+
+          <Link
+            href="/klezmer"
+            className="card-surface card-interactive group flex flex-col justify-between rounded-2xl p-6"
+          >
+            <div>
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
+                <Music className="h-5 w-5" />
+              </div>
+              <div className="mt-4 text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
+                94 очищенные записи · 1911–2023
+              </div>
+              <h3 className="mt-1 font-display text-xl font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                Фонотека и история клезмеров
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                Очищенные архивные записи 78 об/мин, истории каждой песни и режим ведущего для проведения живых музыкальных раундов.
+              </p>
+            </div>
+            <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brass-dark)]">
+              Слушать фонотеку <ArrowRight className="h-4 w-4" />
+            </div>
+          </Link>
         </div>
       </section>
 

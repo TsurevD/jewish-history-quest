@@ -10,6 +10,8 @@ const LINK_GROUPS = [
       { href: "/play?mode=detective", label: "Исторический детектив" },
       { href: "/play?mode=pilot_quest", label: "20 сюжетных квестов" },
       { href: "/quiz-night", label: "Quiz Night для команд" },
+      { href: "/klezmer/quiz", label: "Музыкальные клезмер-квизы" },
+      { href: "/photo-quiz", label: "Фото-квиз по истории" },
     ],
   },
   {
@@ -19,6 +21,7 @@ const LINK_GROUPS = [
       { href: "/explore", label: "Эпохи и дисциплины" },
       { href: "/map", label: "Карта мира" },
       { href: "/collection", label: "Коллекция карточек" },
+      { href: "/klezmer", label: "Песни клезмеров" },
       { href: "/about-jcwc", label: "О реестре JCWC" },
     ],
   },
