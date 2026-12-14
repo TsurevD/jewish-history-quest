@@ -658,7 +658,7 @@ export default async function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
-              6 тематических разделов · 176 новых вопросов
+              8 спецрубрик и конкурсов · по 50 вопросов
             </div>
             <h2 className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
               Спецрубрики и «Правда или миф»

@@ -53,9 +53,11 @@ export function TrueFalseGameClient({ decks }: Props) {
     setFinished(false);
   };
 
+  const totalAllCards = decks.reduce((sum, d) => sum + d.cards.length, 0);
+
   const startMega = () => {
     const all = decks.flatMap((d) => d.cards);
-    startDeck("Мега-колода: все 40 фактов", all);
+    startDeck(`Мега-колода: все ${all.length} фактов`, all);
   };
 
   const handleAnswer = (val: boolean) => {
@@ -254,7 +256,7 @@ export function TrueFalseGameClient({ decks }: Props) {
     <div className="space-y-7">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] p-4 sm:px-6">
         <div className="text-sm text-[var(--color-ink-muted)]">
-          Выберите тематическую колоду или проверьте интуицию на всех <strong className="text-[var(--color-ink)]">40 карточках</strong> сразу.
+          Выберите тематическую колоду или проверьте интуицию на всех <strong className="text-[var(--color-ink)]">{totalAllCards} карточках</strong> сразу.
         </div>
         <button
           type="button"
@@ -262,7 +264,7 @@ export function TrueFalseGameClient({ decks }: Props) {
           className="btn-tactile inline-flex items-center gap-2 rounded-xl bg-[var(--color-brass)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)]"
         >
           <Shuffle className="h-3.5 w-3.5" />
-          Играть все 40 карточек
+          Играть все {totalAllCards} карточек
         </button>
       </div>
 

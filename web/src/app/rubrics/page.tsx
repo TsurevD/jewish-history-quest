@@ -3,22 +3,26 @@ import Link from "next/link";
 import {
   ArrowRight,
   Calendar,
+  Camera,
   Clapperboard,
   HelpCircle,
   Languages,
   Lightbulb,
+  Music,
   UtensilsCrossed,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { ALL_RUBRICS } from "@/lib/rubrics";
 
 export const metadata: Metadata = {
-  title: "Спецрубрики: кухня, слова, кино, мифы, календарь, изобретения — Jewish History Quest",
+  title: "Спецрубрики и конкурсы: фото, клезмеры, кухня, иврит, кино, мифы — Jewish History Quest",
   description:
-    "Шесть тематических рубрик с интерактивными квизами, карточками «Правда или миф» и справочниками по еврейской культуре, языку, кухне, кино, праздникам и изобретениям.",
+    "Восемь тематических рубрик и конкурсов: фото-конкурс (460 фото), клезмерский музыкальный конкурс (96 вопросов), а также по 50 вопросов в рубриках кухня, современный иврит, кино, правда или миф, календарь и изобретения.",
 };
 
 const ICON_BY_SLUG = {
+  "photo-contest": Camera,
+  "klezmer-contest": Music,
   cuisine: UtensilsCrossed,
   words: Languages,
   cinema: Clapperboard,
@@ -31,9 +35,9 @@ export default function RubricsHubPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
       <PageHeader
-        eyebrow="6 тематических рубрик · 176 новых вопросов"
+        eyebrow="8 спецрубрик и конкурсов · 856 вопросов"
         title="Спецрубрики и новые форматы"
-        description="Шесть тематических рубрик с интерактивными квизами, карточками «Правда или миф» и справочниками по еврейской культуре, языку, кухне, кино, праздникам и изобретениям."
+        description="Фото-конкурс (460 фото), клезмерский музыкальный конкурс (96 вопросов), а также 6 тематических рубрик по 50 вопросов в каждой: кухня, современный иврит и идиш, кино и театр, «Правда или миф», календарь праздников и великие изобретения."
       />
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
