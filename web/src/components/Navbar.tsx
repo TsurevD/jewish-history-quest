@@ -40,8 +40,6 @@ const PRIMARY_NAV: NavItem[] = [
   { href: "/explore", label: "Исследовать", icon: Compass },
   { href: "/personalities", label: "Личности", icon: Users },
   { href: "/map", label: "Карта", icon: MapIcon },
-  { href: "/photo-quiz", label: "Фото-квиз", icon: Camera },
-  { href: "/klezmer", label: "Клезмеры", icon: Music },
   { href: "/rubrics", label: "Рубрики", icon: LayoutGrid },
   { href: "/wheel", label: "Поле чудес", icon: Disc3 },
 ];
