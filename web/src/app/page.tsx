@@ -590,7 +590,7 @@ export default async function HomePage() {
                 <Camera className="h-5 w-5" />
               </div>
               <div className="mt-4 text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
-                21 раунд · 586 реальных фото
+                21 раунд · 460 реальных фото
               </div>
               <h3 className="mt-1 font-display text-xl font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
                 Фото-квиз по истории
