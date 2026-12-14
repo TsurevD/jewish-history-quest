@@ -6,9 +6,31 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = await getSiteOrigin();
-  const staticPaths = ["/", "/personalities", "/play", "/map", "/collection", "/quiz-night", "/leaderboard", "/wheel", "/explore", "/about-jcwc"];
+  const staticPaths = [
+    "/",
+    "/personalities",
+    "/play",
+    "/map",
+    "/collection",
+    "/quiz-night",
+    "/leaderboard",
+    "/wheel",
+    "/explore",
+    "/about-jcwc",
+    "/photo-quiz",
+    "/klezmer",
+    "/klezmer/quiz",
+    "/rubrics",
+    "/cuisine",
+    "/words",
+    "/cinema",
+    "/myths",
+    "/calendar",
+    "/inventions",
+  ];
+  const personsList = await getAllPublishedPersons();
   return [
     ...staticPaths.map((p) => ({ url: `${origin}${p === "/" ? "" : p}` })),
-    ...getAllPublishedPersons().map((p) => ({ url: `${origin}/personalities/${p.id}` })),
+    ...personsList.map((p) => ({ url: `${origin}/personalities/${p.id}` })),
   ];
 }

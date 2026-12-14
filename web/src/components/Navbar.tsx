@@ -7,12 +7,17 @@ import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
   BookOpen,
+  Calendar,
   Camera,
+  Clapperboard,
   Compass,
   Disc3,
   Gamepad2,
+  HelpCircle,
   Home,
+  Languages,
   LayoutGrid,
+  Lightbulb,
   Map as MapIcon,
   Menu,
   Music,
@@ -22,6 +27,7 @@ import {
   Trophy,
   User,
   Users,
+  UtensilsCrossed,
   X,
 } from "lucide-react";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -36,6 +42,7 @@ const PRIMARY_NAV: NavItem[] = [
   { href: "/map", label: "Карта", icon: MapIcon },
   { href: "/photo-quiz", label: "Фото-квиз", icon: Camera },
   { href: "/klezmer", label: "Клезмеры", icon: Music },
+  { href: "/rubrics", label: "Рубрики", icon: LayoutGrid },
   { href: "/wheel", label: "Поле чудес", icon: Disc3 },
   { href: "/quiz-night", label: "Quiz Night", icon: Trophy },
 ];
@@ -60,6 +67,18 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/map", label: "Карта мира", icon: MapIcon, hint: "Города и маршруты" },
       { href: "/collection", label: "Коллекция", icon: Sparkles, hint: "Карточки личностей" },
       { href: "/klezmer", label: "Клезмеры", icon: Music, hint: "Песни и история" },
+    ],
+  },
+  {
+    title: "Спецрубрики",
+    items: [
+      { href: "/rubrics", label: "Все 6 рубрик", icon: LayoutGrid, hint: "160 новых вопросов" },
+      { href: "/cuisine", label: "Кухня и традиции", icon: UtensilsCrossed, hint: "Блюда и гастро-квиз" },
+      { href: "/words", label: "Идиш и иврит", icon: Languages, hint: "Словарь и квиз" },
+      { href: "/cinema", label: "Кино и театр", icon: Clapperboard, hint: "Фильмы и анимация" },
+      { href: "/myths", label: "Правда или миф", icon: HelpCircle, hint: "40 карточек «Верю / не верю»" },
+      { href: "/calendar", label: "Календарь и праздники", icon: Calendar, hint: "Годовой цикл и обычаи" },
+      { href: "/inventions", label: "Изобретено здесь", icon: Lightbulb, hint: "Прорывы и Нобелиаты" },
     ],
   },
   {

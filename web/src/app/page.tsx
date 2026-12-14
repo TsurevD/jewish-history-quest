@@ -26,6 +26,7 @@ import {
 } from "@/lib/persons-repo";
 import { PersonVisual } from "@/components/PersonVisual";
 import { QuickQuizTeaser } from "@/components/QuickQuizTeaser";
+import { ALL_RUBRICS } from "@/lib/rubrics";
 
 export const dynamic = "force-dynamic";
 
@@ -649,6 +650,51 @@ export default async function HomePage() {
               Слушать фонотеку <ArrowRight className="h-4 w-4" />
             </div>
           </Link>
+        </div>
+      </section>
+
+      {/* 6 New Special Rubrics */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
+              6 тематических разделов · 160 новых вопросов
+            </div>
+            <h2 className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
+              Спецрубрики и «Правда или миф»
+            </h2>
+          </div>
+          <Link
+            href="/rubrics"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-brass-dark)] hover:underline"
+          >
+            Все рубрики <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {ALL_RUBRICS.map((rubric) => (
+            <Link
+              key={rubric.slug}
+              href={rubric.href}
+              className="card-surface card-interactive group flex flex-col justify-between rounded-2xl p-5"
+            >
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
+                  {rubric.statsLabel}
+                </div>
+                <h3 className="mt-1.5 font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)]">
+                  {rubric.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                  {rubric.tagline}
+                </p>
+              </div>
+              <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-brass-dark)]">
+                Открыть <ArrowRight className="h-3.5 w-3.5" />
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
