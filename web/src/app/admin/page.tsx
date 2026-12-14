@@ -36,7 +36,7 @@ export default async function AdminPage() {
     );
   }
 
-  const overview = getAdminOverviewData();
+  const overview = await getAdminOverviewData();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
@@ -51,6 +51,12 @@ export default async function AdminPage() {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/quiz-night"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-ink)] px-3.5 py-2 text-xs font-semibold text-amber-200 shadow-xs hover:bg-[var(--color-brass-dark)] hover:text-white"
+          >
+            Студия Quiz Night →
+          </Link>
           <Link
             href="/admin/models"
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-3.5 py-2 text-xs font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass-dark)]"

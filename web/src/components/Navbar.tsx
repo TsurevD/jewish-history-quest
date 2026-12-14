@@ -44,7 +44,6 @@ const PRIMARY_NAV: NavItem[] = [
   { href: "/klezmer", label: "Клезмеры", icon: Music },
   { href: "/rubrics", label: "Рубрики", icon: LayoutGrid },
   { href: "/wheel", label: "Поле чудес", icon: Disc3 },
-  { href: "/quiz-night", label: "Quiz Night", icon: Trophy },
 ];
 
 /** Full site map shown in the menu sheet (phones / tablets / small laptops). */
@@ -54,7 +53,7 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { href: "/play", label: "Все режимы", icon: Gamepad2, hint: "Викторина, Блиц, Испытание дня" },
       { href: "/wheel", label: "Поле чудес", icon: Disc3, hint: "Барабан и буквы" },
-      { href: "/quiz-night", label: "Quiz Night", icon: Trophy, hint: "Командный вечер" },
+      { href: "/myths", label: "Правда или миф", icon: HelpCircle, hint: "40 карточек «Верю / не верю»" },
       { href: "/klezmer/quiz", label: "Клезмер-квизы", icon: Music, hint: "12 музыкальных раундов" },
       { href: "/photo-quiz", label: "Фото-квиз", icon: Camera, hint: "Места, события, лица" },
     ],
@@ -72,9 +71,9 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Спецрубрики",
     items: [
-      { href: "/rubrics", label: "Все 6 рубрик", icon: LayoutGrid, hint: "160 новых вопросов" },
+      { href: "/rubrics", label: "Все 6 рубрик", icon: LayoutGrid, hint: "176 новых вопросов" },
       { href: "/cuisine", label: "Кухня и традиции", icon: UtensilsCrossed, hint: "Блюда и гастро-квиз" },
-      { href: "/words", label: "Идиш и иврит", icon: Languages, hint: "Словарь и квиз" },
+      { href: "/words", label: "Современный иврит и идиш", icon: Languages, hint: "28 слов и 5 квизов" },
       { href: "/cinema", label: "Кино и театр", icon: Clapperboard, hint: "Фильмы и анимация" },
       { href: "/myths", label: "Правда или миф", icon: HelpCircle, hint: "40 карточек «Верю / не верю»" },
       { href: "/calendar", label: "Календарь и праздники", icon: Calendar, hint: "Годовой цикл и обычаи" },

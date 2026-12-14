@@ -22,8 +22,14 @@ export async function POST(request: Request) {
   }
 
   const identity = await getRequestIdentity();
+  if (!identity.user || !["admin", "editor"].includes(identity.user.role)) {
+    return NextResponse.json(
+      { error: "Доступ к созданию комнат Quiz Night открыт только владельцу/администратору." },
+      { status: 403 }
+    );
+  }
   try {
-    const created = createQuizNightRoom({
+    const created = await createQuizNightRoom({
       packId: parsed.data.packId,
       title: parsed.data.title,
       hostUserId: identity.user?.id ?? null,

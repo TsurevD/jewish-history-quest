@@ -63,10 +63,10 @@ const QUICK_ACTIONS = [
     icon: MapIcon,
   },
   {
-    id: "act-quiz-night",
-    label: "Провести командный Quiz Night",
-    sub: "Пульт ведущего, экран проектора и вход команд",
-    href: "/quiz-night",
+    id: "act-rubrics",
+    label: "Открыть 6 спецрубрик и «Правда или миф»",
+    sub: "Кухня, современный иврит, кино, календарь, изобретения",
+    href: "/rubrics",
     icon: Trophy,
   },
   {

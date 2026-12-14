@@ -111,7 +111,7 @@ export default async function HomePage() {
             </h1>
             <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-slate-200/90 sm:mt-5 sm:text-lg">
               Подтверждённые биографии от античной Александрии до XXI века — в 6 игровых
-              режимах, иллюстрированной коллекции карточек и командных вечерах Quiz Night.
+              режимах, фото-квизах, фонотеке клезмеров и тематических спецрубриках.
             </p>
 
             {/* Primary → Secondary → Tertiary CTA hierarchy */}
@@ -132,11 +132,11 @@ export default async function HomePage() {
                 Каталог личностей
               </Link>
               <Link
-                href="/quiz-night"
+                href="/rubrics"
                 className="group inline-flex min-h-[44px] items-center gap-1.5 px-1 text-sm font-semibold text-amber-200/95 hover:text-amber-100"
               >
-                <Trophy className="h-4 w-4" />
-                Quiz Night
+                <Sparkles className="h-4 w-4" />
+                Спецрубрики
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
@@ -388,9 +388,9 @@ export default async function HomePage() {
             </div>
           </Link>
 
-          {/* Featured Bento Card: Live Quiz Night with Atmospheric Stage Art */}
+          {/* Featured Bento Card: True or Myth Fast Card Game */}
           <Link
-            href="/quiz-night"
+            href="/myths"
             className="card-sheen group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#243B5E] bg-gradient-to-br from-[#101e33] to-[#1D3557] p-6 text-white shadow-md transition-transform duration-200 hover:-translate-y-1 md:col-span-5"
           >
             <img
@@ -404,22 +404,22 @@ export default async function HomePage() {
             <div className="relative">
               <div className="flex items-center justify-between">
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-400/20 text-amber-200 ring-1 ring-amber-300/35 backdrop-blur-xs">
-                  <Trophy className="h-5 w-5" />
+                  <Sparkles className="h-5 w-5" />
                 </span>
                 <span className="rounded-full border border-amber-300/35 bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-200 backdrop-blur-xs">
-                  Для компаний и клубов
+                  4 колоды · 40 карточек
                 </span>
               </div>
               <h3 className="mt-5 font-display text-2xl font-bold text-white">
-                Командный Quiz Night
+                Правда или миф
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-slate-200/95">
-                Готовый 90-минутный сценарий из 7 раундов: пульт ведущего, экран проектора,
-                подключение команд со смартфонов по коду и финальные ставки.
+                Быстрая карточная игра «Верю — не верю»: отделяйте реальные исторические факты
+                об изобретениях, кино и традициях от красивых мифов и собирайте серию побед.
               </p>
             </div>
             <div className="relative mt-6 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 group-hover:text-amber-200">
-              Создать комнату или войти по коду <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              Открыть колоды «Правда или миф» <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </div>
           </Link>
 
@@ -658,7 +658,7 @@ export default async function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
-              6 тематических разделов · 160 новых вопросов
+              6 тематических разделов · 176 новых вопросов
             </div>
             <h2 className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
               Спецрубрики и «Правда или миф»

@@ -9,7 +9,7 @@ const LINK_GROUPS = [
       { href: "/wheel", label: "Поле чудес" },
       { href: "/play?mode=detective", label: "Исторический детектив" },
       { href: "/play?mode=pilot_quest", label: "20 сюжетных квестов" },
-      { href: "/quiz-night", label: "Quiz Night для команд" },
+      { href: "/myths", label: "Правда или миф" },
       { href: "/klezmer/quiz", label: "Музыкальные клезмер-квизы" },
       { href: "/photo-quiz", label: "Фото-квиз по истории" },
     ],
