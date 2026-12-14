@@ -19,6 +19,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { KlezmerQuizPack } from "@/lib/klezmer-quizzes";
+import { gaEvent } from "@/lib/gtag";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 
@@ -85,6 +86,11 @@ export function KlezmerQuizClient({ packs }: KlezmerQuizClientProps) {
 
   const startPack = (pack: KlezmerQuizPack) => {
     stopAudio();
+    gaEvent("game_started", {
+      game_mode: "klezmer_quiz",
+      pack_id: pack.id.startsWith("random-") ? pack.title : pack.id,
+      planned_questions: pack.questions.length,
+    });
     setActivePack(pack);
     setQuestionIdx(0);
     setSelectedIdx(null);
@@ -111,6 +117,13 @@ export function KlezmerQuizClient({ packs }: KlezmerQuizClientProps) {
   const handleSelect = (idx: number) => {
     if (!question || answered) return;
     setSelectedIdx(idx);
+    gaEvent("question_answered", {
+      game_mode: "klezmer_quiz",
+      pack_id: activePack?.title,
+      question_position: questionIdx + 1,
+      is_correct: idx === question.correctIndex,
+      answer_result: idx === question.correctIndex ? "correct" : "wrong",
+    });
     if (idx === question.correctIndex) {
       setScore((s) => s + 1);
     }
@@ -119,7 +132,23 @@ export function KlezmerQuizClient({ packs }: KlezmerQuizClientProps) {
   const handleNext = () => {
     if (!activePack) return;
     stopAudio();
+    if (selectedIdx === null && question) {
+      gaEvent("question_answered", {
+        game_mode: "klezmer_quiz",
+        pack_id: activePack.title,
+        question_position: questionIdx + 1,
+        is_correct: false,
+        answer_result: "timeout",
+      });
+    }
     if (questionIdx + 1 >= activePack.questions.length) {
+      gaEvent("game_completed", {
+        game_mode: "klezmer_quiz",
+        pack_id: activePack.title,
+        score,
+        correct_answers: score,
+        planned_questions: activePack.questions.length,
+      });
       setFinished(true);
     } else {
       setQuestionIdx((i) => i + 1);

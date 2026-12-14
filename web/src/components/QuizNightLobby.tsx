@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { gaEvent } from "@/lib/gtag";
 import {
   Bell,
   Camera,
@@ -199,6 +200,7 @@ export function QuizNightLobby({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Не удалось создать комнату");
+      gaEvent("quiz_night_room_created", { game_mode: "quiz_night", pack_id: packId });
       router.push(`/quiz-night/host/${data.code}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка создания комнаты");

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { gaEvent } from "@/lib/gtag";
 import {
   ArrowLeft,
   ArrowRight,
@@ -107,6 +108,12 @@ export function RubricQuizClient({
   }, [activePackTitle, finished, timerEnabled, answered]);
 
   const startPack = (pack: RubricQuizPack) => {
+    gaEvent("game_started", {
+      game_mode: "rubric_quiz",
+      rubric: rubricTitle,
+      pack_id: pack.title,
+      planned_questions: pack.questions.length,
+    });
     setActivePackTitle(pack.title);
     setActiveQuestions(prepareQuestions(pack.questions));
     setTimerSeconds(pack.timerSeconds);
@@ -120,6 +127,12 @@ export function RubricQuizClient({
   const startRandomBlitz = () => {
     const all = packs.flatMap((p) => p.questions);
     const picked = shuffleArray(all).slice(0, Math.min(10, all.length));
+    gaEvent("game_started", {
+      game_mode: "rubric_quiz",
+      rubric: rubricTitle,
+      pack_id: `${rubricTitle}: случайный блиц`,
+      planned_questions: picked.length,
+    });
     setActivePackTitle(`${rubricTitle}: случайный блиц`);
     setActiveQuestions(prepareQuestions(picked));
     setTimerSeconds(30);
@@ -133,13 +146,39 @@ export function RubricQuizClient({
   const handleSelect = (idx: number) => {
     if (answered || !question) return;
     setSelectedIdx(idx);
+    gaEvent("question_answered", {
+      game_mode: "rubric_quiz",
+      rubric: rubricTitle,
+      pack_id: activePackTitle,
+      question_position: questionIdx + 1,
+      is_correct: idx === question.correctIndex,
+      answer_result: idx === question.correctIndex ? "correct" : "wrong",
+    });
     if (idx === question.correctIndex) {
       setScore((s) => s + 1);
     }
   };
 
   const handleNext = () => {
+    if (selectedIdx === null && question) {
+      gaEvent("question_answered", {
+        game_mode: "rubric_quiz",
+        rubric: rubricTitle,
+        pack_id: activePackTitle,
+        question_position: questionIdx + 1,
+        is_correct: false,
+        answer_result: "timeout",
+      });
+    }
     if (questionIdx + 1 >= activeQuestions.length) {
+      gaEvent("game_completed", {
+        game_mode: "rubric_quiz",
+        rubric: rubricTitle,
+        pack_id: activePackTitle,
+        score,
+        correct_answers: score,
+        planned_questions: activeQuestions.length,
+      });
       setFinished(true);
     } else {
       setQuestionIdx((i) => i + 1);

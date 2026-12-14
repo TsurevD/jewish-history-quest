@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Clock, Send, Trophy, Users, XCircle } from "lucide-react";
+import { gaEvent } from "@/lib/gtag";
 
 interface TeamSnapshot {
   code: string;
@@ -109,6 +110,7 @@ export function QuizNightTeamClient({ code }: { code: string }) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Не удалось подключиться");
+      gaEvent("quiz_night_team_joined", { game_mode: "quiz_night", room_code: code });
       await load();
     } catch (err) {
       setJoinError(err instanceof Error ? err.message : "Ошибка входа");
@@ -131,6 +133,11 @@ export function QuizNightTeamClient({ code }: { code: string }) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Не удалось отправить ответ");
+      gaEvent("quiz_night_answer_submitted", {
+        game_mode: "quiz_night",
+        room_code: code,
+        bet_points: betPoints || undefined,
+      });
       setAnswerText(val);
       setMessage("Ответ принят ведущим!");
       await load();

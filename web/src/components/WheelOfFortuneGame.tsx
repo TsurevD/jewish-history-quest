@@ -27,6 +27,7 @@ import {
   playVictorySound,
   playWrongSound,
 } from "@/lib/sound-effects";
+import { gaEvent } from "@/lib/gtag";
 
 // ---------------------------------------------------------------------------
 // Types mirrored from the server (no secret fields are ever present here)
@@ -165,6 +166,7 @@ export function WheelOfFortuneGame() {
     moved: boolean;
   } | null>(null);
   const wheelRef = useRef<SVGSVGElement | null>(null);
+  const completedTrackedRef = useRef<string | null>(null);
 
   const applyRotation = useCallback((deg: number) => {
     const prev = rotationRef.current;
@@ -200,6 +202,11 @@ export function WheelOfFortuneGame() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "UNKNOWN");
       setState(data as ClientState);
+      gaEvent("game_started", {
+        game_mode: "wheel",
+        session_id: data.sessionId,
+        planned_questions: data.totalRounds,
+      });
       try {
         localStorage.setItem(STORAGE_KEY, data.sessionId);
       } catch {}
@@ -301,6 +308,41 @@ export function WheelOfFortuneGame() {
     const plus = events.find((e) => e.type === "plus_opened");
     const word = events.find((e) => e.type === "word_correct" || e.type === "word_wrong");
     const spin = events.find((e) => e.type === "spin");
+
+    // GA4: letter / word guesses, round results and unlocked cards.
+    const gaBase = { game_mode: "wheel", session_id: next.sessionId, round_index: prev.roundIndex + 1 };
+    if (hit || miss) {
+      gaEvent("question_answered", {
+        ...gaBase,
+        answer_type: "letter",
+        is_correct: Boolean(hit),
+        answer_result: hit ? "correct" : "wrong",
+        points_awarded: hit?.points ?? 0,
+      });
+    }
+    if (word) {
+      gaEvent("question_answered", {
+        ...gaBase,
+        answer_type: "word",
+        is_correct: word.type === "word_correct",
+        answer_result: word.type === "word_correct" ? "correct" : "wrong",
+      });
+    }
+    if (roundEnd) {
+      gaEvent("wheel_round_completed", {
+        ...gaBase,
+        round_result: roundEnd.type === "round_won" ? "won" : "lost",
+        points_awarded: roundEnd.points ?? 0,
+        person_id: next.round.reveal?.personId,
+      });
+      if (roundEnd.unlockedCard?.isNew) {
+        gaEvent("card_unlocked", {
+          game_mode: "wheel",
+          person_id: roundEnd.unlockedCard.personId,
+          card_rarity: roundEnd.unlockedCard.rarity,
+        });
+      }
+    }
 
     // Highlight newly opened tiles.
     const newly: number[] = [];
@@ -423,6 +465,16 @@ export function WheelOfFortuneGame() {
       return;
     }
     const spinEvt = result.events.find((e) => e.type === "spin");
+    if (typeof spinEvt?.sectorIndex === "number") {
+      const sector = WHEEL_SECTORS[spinEvt.sectorIndex];
+      gaEvent("wheel_spin", {
+        game_mode: "wheel",
+        session_id: prev.sessionId,
+        round_index: prev.roundIndex + 1,
+        sector_kind: sector?.kind,
+        sector_value: sector?.kind === "points" ? sector.value : undefined,
+      });
+    }
     if (typeof spinEvt?.sectorIndex !== "number") {
       setState(result.state);
       setSpinning(false);
@@ -496,6 +548,16 @@ export function WheelOfFortuneGame() {
   // Clear the saved session once the game is completed.
   useEffect(() => {
     if (state?.status === "completed") {
+      if (completedTrackedRef.current !== state.sessionId) {
+        completedTrackedRef.current = state.sessionId;
+        gaEvent("game_completed", {
+          game_mode: "wheel",
+          session_id: state.sessionId,
+          score: state.totalScore,
+          correct_answers: state.roundsWon,
+          planned_questions: state.totalRounds,
+        });
+      }
       try {
         localStorage.removeItem(STORAGE_KEY);
       } catch {}

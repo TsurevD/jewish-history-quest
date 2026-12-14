@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import type { TrueFalseCard, TrueFalseDeck } from "@/lib/rubrics-types";
+import { gaEvent } from "@/lib/gtag";
 
 interface Props {
   decks: TrueFalseDeck[];
@@ -43,6 +44,7 @@ export function TrueFalseGameClient({ decks }: Props) {
   const answered = choice !== null;
 
   const startDeck = (title: string, list: TrueFalseCard[]) => {
+    gaEvent("game_started", { game_mode: "true_false", pack_id: title, planned_questions: list.length });
     setActiveTitle(title);
     setCards(shuffle(list));
     setIdx(0);
@@ -63,6 +65,13 @@ export function TrueFalseGameClient({ decks }: Props) {
   const handleAnswer = (val: boolean) => {
     if (answered || !card) return;
     setChoice(val);
+    gaEvent("question_answered", {
+      game_mode: "true_false",
+      pack_id: activeTitle,
+      question_position: idx + 1,
+      is_correct: val === card.isTrue,
+      answer_result: val === card.isTrue ? "correct" : "wrong",
+    });
     if (val === card.isTrue) {
       setScore((s) => s + 1);
       setStreak((st) => {
@@ -77,6 +86,14 @@ export function TrueFalseGameClient({ decks }: Props) {
 
   const handleNext = () => {
     if (idx + 1 >= cards.length) {
+      gaEvent("game_completed", {
+        game_mode: "true_false",
+        pack_id: activeTitle,
+        score,
+        correct_answers: score,
+        planned_questions: cards.length,
+        best_streak: bestStreak,
+      });
       setFinished(true);
     } else {
       setIdx((i) => i + 1);

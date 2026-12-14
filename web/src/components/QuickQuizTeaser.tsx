@@ -16,6 +16,7 @@ import {
   playCorrectSound,
   playWrongSound,
 } from "@/lib/sound-effects";
+import { gaEvent } from "@/lib/gtag";
 
 interface MiniQuestion {
   index: number;
@@ -90,6 +91,22 @@ export function QuickQuizTeaser() {
       if (res.ok) {
         const data: MiniFeedback = await res.json();
         setFeedback(data);
+        // Homepage teaser: the session is auto-created on page load, so only real answers are tracked.
+        gaEvent("question_answered", {
+          game_mode: "home_teaser",
+          session_id: sessionId,
+          person_id: data.personId,
+          is_correct: data.isCorrect,
+          answer_result: data.isCorrect ? "correct" : "wrong",
+          points_awarded: data.pointsAwarded,
+        });
+        if (data.unlockedCard?.isNew) {
+          gaEvent("card_unlocked", {
+            game_mode: "home_teaser",
+            person_id: data.unlockedCard.personId,
+            card_rarity: data.unlockedCard.rarity,
+          });
+        }
         if (data.isCorrect) {
           playCorrectSound(1);
           if (data.unlockedCard?.isNew) {

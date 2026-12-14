@@ -17,6 +17,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 import type { PhotoQuizPack } from "@/lib/photo-quizzes";
+import { gaEvent } from "@/lib/gtag";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 
@@ -54,6 +55,11 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
       pack.questions.length > 20
         ? [...pack.questions].sort(() => Math.random() - 0.5).slice(0, 15)
         : pack.questions;
+    gaEvent("game_started", {
+      game_mode: "photo_quiz",
+      pack_id: pack.id.startsWith("photo-mix-") ? pack.title : pack.id,
+      planned_questions: questions.length,
+    });
     setActivePack({ ...pack, questions });
     setQuestionIdx(0);
     setSelectedIdx(null);
@@ -81,6 +87,13 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
   const handleSelect = (idx: number) => {
     if (!question || answered) return;
     setSelectedIdx(idx);
+    gaEvent("question_answered", {
+      game_mode: "photo_quiz",
+      pack_id: activePack?.title,
+      question_position: questionIdx + 1,
+      is_correct: idx === question.correctIndex,
+      answer_result: idx === question.correctIndex ? "correct" : "wrong",
+    });
     if (idx === question.correctIndex) {
       setScore((s) => s + 1);
     }
@@ -89,7 +102,23 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
   const handleNext = () => {
     if (!activePack) return;
     setZoomOpen(false);
+    if (selectedIdx === null && question) {
+      gaEvent("question_answered", {
+        game_mode: "photo_quiz",
+        pack_id: activePack.title,
+        question_position: questionIdx + 1,
+        is_correct: false,
+        answer_result: "timeout",
+      });
+    }
     if (questionIdx + 1 >= activePack.questions.length) {
+      gaEvent("game_completed", {
+        game_mode: "photo_quiz",
+        pack_id: activePack.title,
+        score,
+        correct_answers: score,
+        planned_questions: activePack.questions.length,
+      });
       setFinished(true);
     } else {
       setQuestionIdx((i) => i + 1);

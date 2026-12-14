@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { gaEvent } from "@/lib/gtag";
 import {
   Check,
   ChevronLeft,
@@ -129,6 +130,12 @@ export function QuizNightHostClient({ code }: { code: string }) {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Команда отклонена");
       setData(json);
+      if (payload.action === "start" || payload.action === "finish") {
+        gaEvent(payload.action === "start" ? "quiz_night_started" : "quiz_night_finished", {
+          game_mode: "quiz_night",
+          room_code: code,
+        });
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ошибка");
     } finally {

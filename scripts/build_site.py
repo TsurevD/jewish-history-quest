@@ -28,6 +28,14 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 
+# Google Analytics 4 — same property as the main Next.js site (web/src/lib/gtag.ts).
+GA_MEASUREMENT_ID = "G-LW09N0F4BZ"
+GA_SNIPPET = (
+    f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}"></script>'
+    "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
+    f"gtag('js',new Date());gtag('config','{GA_MEASUREMENT_ID}');</script>"
+)
+
 RARITY_STYLE = {
     "Классическая": {"bg": (38, 56, 84), "accent": (150, 180, 220), "slug": "classic"},
     "Редкая": {"bg": (24, 80, 120), "accent": (90, 200, 250), "slug": "rare"},
@@ -181,7 +189,7 @@ def page_person(rec, meta, riddle, related, portrait_rel, base_url):
 <meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{esc(base_url)}/cards/{pid}.png">
 <meta property="og:url" content="{esc(url)}"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../style.css">
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{GA_SNIPPET}</head><body>
 <header class="site"><a href="../index.html">Jewish History Quest</a></header><main>
 <span class="badge">{esc(meta['card_rarity'])}</span>
 <h1>{esc(rec['full_name'])}</h1>
@@ -207,7 +215,7 @@ def page_index(persons, quiz):
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Каталог личностей | Jewish History Quest</title>
 <meta name="description" content="Каталог верифицированных исторических личностей еврейского происхождения: поиск по эпохе, региону и категории.">
-<link rel="stylesheet" href="style.css"></head><body><header class="site"><a href="index.html">Jewish History Quest</a> · <a href="daily/index.html">Загадка дня</a></header>
+<link rel="stylesheet" href="style.css">{GA_SNIPPET}</head><body><header class="site"><a href="index.html">Jewish History Quest</a> · <a href="daily/index.html">Загадка дня</a></header>
 <main><h1>Каталог личностей</h1><p class="meta" id="count"></p>
 <input id="q" placeholder="Поиск по имени или достижению"> <select id="e"><option value="">Все эпохи</option>{opts('e')}</select>
 <select id="g"><option value="">Все регионы</option>{opts('g')}</select><select id="c"><option value="">Все категории</option>{opts('c')}</select>
@@ -247,7 +255,7 @@ def build_daily_pool(persons, quiz, limit=365):
 DAILY_HTML = """<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Загадка дня | Jewish History Quest</title>
 <meta name="description" content="Одна историческая загадка в день. Сохраняйте серию и делитесь результатом.">
-<link rel="stylesheet" href="../style.css"></head><body>
+<link rel="stylesheet" href="../style.css">__GA_SNIPPET__</head><body>
 <header class="site"><a href="../index.html">Jewish History Quest</a></header><main>
 <h1>Загадка дня <span class="meta" id="num"></span></h1><p class="meta" id="streak"></p>
 <div class="card" id="box"></div><div id="after"></div></main>
@@ -346,7 +354,7 @@ def main() -> int:
     pool = build_daily_pool(all_persons, quiz)
     (SITE / "daily" / "pool.js").write_text(
         "window.JHQ_POOL=" + json.dumps(pool, ensure_ascii=False) + ";", encoding="utf-8")
-    (SITE / "daily" / "index.html").write_text(DAILY_HTML, encoding="utf-8")
+    (SITE / "daily" / "index.html").write_text(DAILY_HTML.replace("__GA_SNIPPET__", GA_SNIPPET), encoding="utf-8")
 
     urls = [f"{base}/index.html", f"{base}/daily/index.html"] + [f"{base}/persons/{r['id']}.html" for r in persons]
     (SITE / "sitemap.xml").write_text(

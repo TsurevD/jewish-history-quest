@@ -13,6 +13,7 @@ import {
   playVictorySound,
   playWrongSound,
 } from "@/lib/sound-effects";
+import { gaEvent } from "@/lib/gtag";
 import {
   ArrowDown,
   ArrowRight,
@@ -283,6 +284,7 @@ export function PlayHub({
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [endedOutOfLives, setEndedOutOfLives] = useState(false);
   const timeoutHandledForRef = useRef<string | null>(null);
+  const gameStartedAtRef = useRef<number>(0);
   const lastTickKeyRef = useRef<string | null>(null);
 
   const startGame = async (
@@ -341,6 +343,17 @@ export function PlayHub({
         totalQuestions: data.totalQuestions,
         status: data.status,
       });
+      gameStartedAtRef.current = Date.now();
+      gaEvent("game_started", {
+        game_mode: data.mode,
+        session_id: data.sessionId,
+        pack_id: modeToRun === "pilot_quest" ? (payload.questId as string | undefined) ?? "random" : undefined,
+        era_filter: typeof payload.era === "string" ? payload.era : undefined,
+        category_filter: typeof payload.category === "string" ? payload.category : undefined,
+        difficulty_filter: typeof payload.difficulty === "number" ? payload.difficulty : undefined,
+        planned_questions: data.totalQuestions,
+        is_daily_replay: modeToRun === "daily" ? Boolean(data.dailyAlreadyCompleted) : undefined,
+      });
       setQuestion(data.currentQuestion);
       setRevealedHints(0);
       setTimelineOrder(data.currentQuestion?.timelineItems ?? []);
@@ -383,6 +396,37 @@ export function PlayHub({
       if (data.unlockedCard?.isNew) {
         setUnlockedCards((prev) => [...prev, data.unlockedCard!]);
         setTimeout(() => playCardUnlockSound(data.unlockedCard?.rarity), 180);
+      }
+
+      const gaMode = data.session?.mode;
+      const gaSessionId = data.session?.sessionId;
+      gaEvent("question_answered", {
+        game_mode: gaMode,
+        session_id: gaSessionId,
+        person_id: data.personId,
+        is_correct: data.isCorrect,
+        answer_result: data.isCorrect ? "correct" : data.timedOut ? "timeout" : "wrong",
+        points_awarded: data.pointsAwarded,
+      });
+      if (data.unlockedCard?.isNew) {
+        gaEvent("card_unlocked", {
+          game_mode: gaMode,
+          person_id: data.unlockedCard.personId,
+          card_rarity: data.unlockedCard.rarity,
+        });
+      }
+      if (data.session?.status === "completed") {
+        const startedAt = gameStartedAtRef.current;
+        gaEvent("game_completed", {
+          game_mode: gaMode,
+          session_id: gaSessionId,
+          score: data.session.score,
+          max_score: data.session.maxScore,
+          correct_answers: data.session.correctCount,
+          planned_questions: data.session.totalQuestions,
+          out_of_lives: Boolean(data.outOfLives),
+          duration_sec: startedAt ? Math.round((Date.now() - startedAt) / 1000) : undefined,
+        });
       }
     },
     []
