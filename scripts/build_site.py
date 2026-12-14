@@ -105,7 +105,7 @@ def wrap(draw, text, font, max_w):
 
 def make_card(rec, meta, portrait: tuple[Path, bool] | None, out: Path, fonts) -> None:
     W, H = 1200, 630
-    st = RARITY_STYLE[meta["card_rarity"]]
+    st = RARITY_STYLE.get(meta.get("card_rarity", ""), RARITY_STYLE["Классическая"])
     img = Image.new("RGB", (W, H), st["bg"])
     d = ImageDraw.Draw(img)
     d.rectangle([18, 18, W - 18, H - 18], outline=st["accent"], width=4)
@@ -133,7 +133,8 @@ def make_card(rec, meta, portrait: tuple[Path, bool] | None, out: Path, fonts) -
         d.text((60, y), line, font=fonts["tag"], fill=(225, 232, 245))
         y += 44
     d.text((60, H - 130), f"{years(rec)} · {rec['era']}", font=fonts["small"], fill=st["accent"])
-    d.text((60, H - 95), meta["geo_region_norm"], font=fonts["small"], fill=(200, 208, 225))
+    geo = meta.get("geo_region_norm") or meta.get("geo_macro_region") or rec.get("country_region") or ""
+    d.text((60, H - 95), geo, font=fonts["small"], fill=(200, 208, 225))
     d.text((60, H - 55), "Jewish History Quest · сыграйте в загадку об этой личности", font=fonts["tiny"], fill=(170, 180, 200))
     # 128-colour palette keeps 1200 cards ~4x smaller with no visible loss for share previews
     img = img.convert("P", palette=Image.ADAPTIVE, colors=128)
@@ -208,7 +209,12 @@ def page_person(rec, meta, riddle, related, portrait_rel, base_url):
 
 def page_index(persons, quiz):
     items = [{"id": r["id"], "n": r["full_name"], "e": r["era"], "c": r["primary_category"],
-              "g": quiz[r["id"]]["game_metadata"]["geo_region_norm"],
+              "g": (
+                  quiz[r["id"]]["game_metadata"].get("geo_region_norm")
+                  or quiz[r["id"]]["game_metadata"].get("geo_macro_region")
+                  or r.get("country_region")
+                  or ""
+              ),
               "r": quiz[r["id"]]["game_metadata"]["card_rarity"],
               "t": quiz[r["id"]]["game_metadata"]["card_tagline"]} for r in persons]
     opts = lambda key: "".join(f'<option>{esc(v)}</option>' for v in sorted({i[key] for i in items}))
