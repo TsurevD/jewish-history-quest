@@ -1,11 +1,23 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getSiteOrigin } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
+function getEnvVar(name: string): string | undefined {
+  try {
+    const ctx = getCloudflareContext();
+    const val = (ctx?.env as Record<string, unknown> | undefined)?.[name];
+    if (typeof val === "string" && val.trim()) return val.trim();
+  } catch {
+    // local Node fallback
+  }
+  return process.env[name]?.trim();
+}
+
 export async function GET() {
-  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientId = getEnvVar("GOOGLE_CLIENT_ID");
   const origin = await getSiteOrigin();
 
   if (!clientId) {

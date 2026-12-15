@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { eq } from "drizzle-orm";
 import { db, users } from "@/db";
 import {
@@ -12,6 +13,17 @@ import { AUTH_COOKIE, GUEST_COOKIE } from "@/lib/identity";
 import { getSiteOrigin } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
+
+function getEnvVar(name: string): string | undefined {
+  try {
+    const ctx = getCloudflareContext();
+    const val = (ctx?.env as Record<string, unknown> | undefined)?.[name];
+    if (typeof val === "string" && val.trim()) return val.trim();
+  } catch {
+    // local Node fallback
+  }
+  return process.env[name]?.trim();
+}
 
 export async function GET(request: Request) {
   const origin = await getSiteOrigin();
@@ -26,8 +38,8 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${origin}/profile?oauth=failed`);
   }
 
-  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+  const clientId = getEnvVar("GOOGLE_CLIENT_ID");
+  const clientSecret = getEnvVar("GOOGLE_CLIENT_SECRET");
   if (!clientId || !clientSecret) {
     return NextResponse.redirect(`${origin}/profile?oauth=google_not_configured`);
   }
