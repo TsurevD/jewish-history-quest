@@ -525,3 +525,23 @@ export const aiUsageLogs = sqliteTable(
     index("idx_ai_usage_agent").on(table.agentName),
   ]
 );
+
+// ============================================================================
+// RUBRIC / PHOTO / KLEZMER / PARASHA QUESTION ATTEMPTS (ZERO-REPEAT + RATING)
+// ============================================================================
+export const rubricAttempts = sqliteTable(
+  "rubric_attempts",
+  {
+    id: text("id").primaryKey(),
+    ownerKey: text("owner_key").notNull(), // "user:<id>" | "guest:<token>"
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+    rubricSlug: text("rubric_slug").notNull(),
+    questionId: text("question_id").notNull(),
+    isCorrect: integer("is_correct", { mode: "boolean" }).notNull(),
+    answeredAt: text("answered_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("idx_rubric_attempt_unique").on(table.ownerKey, table.questionId),
+    index("idx_rubric_attempt_user").on(table.userId),
+  ]
+);

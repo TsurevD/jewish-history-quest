@@ -1,11 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { LogIn, LogOut, UserPlus } from "lucide-react";
 
 export function AuthForms({ guestSessionsCount }: { guestSessionsCount: number }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const oauthNotice = searchParams.get("oauth");
   const [tab, setTab] = useState<"login" | "register">("login");
   const [login, setLogin] = useState("");
   const [email, setEmail] = useState("");
@@ -86,7 +88,56 @@ export function AuthForms({ guestSessionsCount }: { guestSessionsCount: number }
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <div className="mt-4">
+        <a
+          href="/api/auth/google"
+          className="btn-tactile flex w-full items-center justify-center gap-2.5 rounded-xl border border-[var(--color-border-warm)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--color-ink)] shadow-2xs transition hover:border-[var(--color-brass)] hover:bg-[var(--color-parchment)]/60"
+        >
+          <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#4285F4"
+              d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.88-3c-1.07.72-2.44 1.15-4.05 1.15-3.12 0-5.76-2.1-6.7-4.93H1.29v3.1A12 12 0 0 0 12 24z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.3 14.32a7.2 7.2 0 0 1 0-4.64v-3.1H1.29a12 12 0 0 0 0 10.84l4.01-3.1z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 4.75c1.76 0 3.34.6 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.58l4.01 3.1c.94-2.83 3.58-4.93 6.7-4.93z"
+            />
+          </svg>
+          Войти или зарегистрироваться через Google
+        </a>
+
+        {oauthNotice === "google_not_configured" && (
+          <div className="mt-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            Вход через Google готов к работе — администратору нужно добавить ключи{" "}
+            <code className="font-mono">GOOGLE_CLIENT_ID</code> и{" "}
+            <code className="font-mono">GOOGLE_CLIENT_SECRET</code> в Cloudflare Secrets. Пока
+            можно мгновенно войти по email ниже.
+          </div>
+        )}
+        {oauthNotice && oauthNotice !== "google_not_configured" && (
+          <div className="mt-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+            Не удалось завершить вход через Google. Попробуйте ещё раз или используйте email.
+          </div>
+        )}
+
+        <div className="relative my-4 flex items-center">
+          <div className="flex-1 border-t border-[var(--color-border-warm)]" />
+          <span className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
+            или по email
+          </span>
+          <div className="flex-1 border-t border-[var(--color-border-warm)]" />
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
         {tab === "login" ? (
           <div>
             <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
@@ -184,6 +235,8 @@ export function AuthForms({ guestSessionsCount }: { guestSessionsCount: number }
 
 export function LogoutButton() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const oauthNotice = searchParams.get("oauth");
   const [loading, setLoading] = useState(false);
 
   const handleLogout = async () => {

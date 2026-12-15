@@ -299,7 +299,7 @@ export default async function HomePage() {
                 className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--color-ink)] px-5 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)]"
               >
                 <BookOpen className="h-4 w-4 text-amber-300" />
-                Квиз по недельной главе (50)
+                Квиз главы {weeklyParasha.nameRu} (30)
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link

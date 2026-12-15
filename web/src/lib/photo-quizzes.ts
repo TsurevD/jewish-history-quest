@@ -1,5 +1,6 @@
 import rawCuratedPacks from "@/data/photo-quiz-200.json";
 import rawMomentsPacks from "@/data/photo-quiz-moments-500.json";
+import rawIsraelPack from "@/data/photo-quiz-israel.json";
 
 export type PhotoQuizQuestion = {
   id: string;
@@ -26,7 +27,12 @@ export type PhotoQuizPack = {
   questions: PhotoQuizQuestion[];
 };
 
+export const ISRAEL_PHOTO_QUIZ_PACK = rawIsraelPack as PhotoQuizPack;
 const momentsPacks = (rawMomentsPacks as PhotoQuizPack[]).filter((p) => p.questions.length >= 4);
 const curatedPacks = (rawCuratedPacks as PhotoQuizPack[]).filter((p) => p.questions.length >= 4);
 
-export const PHOTO_QUIZ_PACKS: PhotoQuizPack[] = [...momentsPacks, ...curatedPacks];
+export const PHOTO_QUIZ_PACKS: PhotoQuizPack[] = [
+  ISRAEL_PHOTO_QUIZ_PACK,
+  ...momentsPacks,
+  ...curatedPacks,
+];

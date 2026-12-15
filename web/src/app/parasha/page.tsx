@@ -7,6 +7,7 @@ import {
   PARASHA_CARDS,
   PARASHA_QUIZZES,
 } from "@/lib/rubrics/parasha";
+import { getWeeklyParasha30Pack } from "@/lib/rubrics/parasha-weekly-30";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,8 @@ export const metadata: Metadata = {
 
 export default function ParashaPage() {
   const current = getCurrentWeeklyParasha();
+  const weekly30Pack = getWeeklyParasha30Pack(current);
+  const allParashaPacks = [weekly30Pack, ...PARASHA_QUIZZES];
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
@@ -76,9 +79,10 @@ export default function ParashaPage() {
       </section>
 
       <RubricQuizClient
+        rubricSlug="parasha"
         rubricTitle="Недельная глава, Раши и Мидраш"
         referenceLabel="Справочник по Торе, Раши и Мидрашу"
-        packs={PARASHA_QUIZZES}
+        packs={allParashaPacks}
         cards={PARASHA_CARDS}
       />
     </div>

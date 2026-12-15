@@ -6,6 +6,7 @@ import {
   authSessions,
   gameSessions,
   userCollection,
+  rubricAttempts,
 } from "@/db";
 import { sha256 } from "@/lib/identity";
 
@@ -24,16 +25,17 @@ export function verifyPassword(password: string, storedHash: string): boolean {
   return crypto.timingSafeEqual(derived, storedBuf);
 }
 
-export function createAuthSession(userId: string): {
+export async function createAuthSession(userId: string): Promise<{
   token: string;
   expiresAt: string;
-} {
+}> {
   const token = crypto.randomBytes(32).toString("hex");
   const tokenHash = sha256(token);
   const now = new Date();
   const expiresAt = new Date(now.getTime() + 1000 * 60 * 60 * 24 * 30).toISOString();
 
-  db.insert(authSessions)
+  await db
+    .insert(authSessions)
     .values({
       id: crypto.randomUUID(),
       userId,
@@ -46,31 +48,32 @@ export function createAuthSession(userId: string): {
   return { token, expiresAt };
 }
 
-export function revokeAuthSession(token: string) {
+export async function revokeAuthSession(token: string) {
   const tokenHash = sha256(token);
-  db.delete(authSessions).where(eq(authSessions.tokenHash, tokenHash)).run();
+  await db.delete(authSessions).where(eq(authSessions.tokenHash, tokenHash)).run();
 }
 
-export function migrateGuestProgressToUser(guestToken: string | null, userId: string) {
+export async function migrateGuestProgressToUser(guestToken: string | null, userId: string) {
   if (!guestToken) return;
   const guestOwnerKey = `guest:${guestToken}`;
   const userOwnerKey = `user:${userId}`;
 
   // Attach guest game sessions
-  db.update(gameSessions)
+  await db
+    .update(gameSessions)
     .set({ userId })
     .where(and(eq(gameSessions.guestToken, guestToken)))
     .run();
 
   // Migrate unlocked cards without violating unique(owner_key, person_id)
-  const guestCards = db
+  const guestCards = await db
     .select()
     .from(userCollection)
     .where(eq(userCollection.ownerKey, guestOwnerKey))
     .all();
 
   for (const card of guestCards) {
-    const existing = db
+    const existing = await db
       .select()
       .from(userCollection)
       .where(
@@ -82,17 +85,48 @@ export function migrateGuestProgressToUser(guestToken: string | null, userId: st
       .get();
 
     if (existing) {
-      db.delete(userCollection).where(eq(userCollection.id, card.id)).run();
+      await db.delete(userCollection).where(eq(userCollection.id, card.id)).run();
     } else {
-      db.update(userCollection)
+      await db
+        .update(userCollection)
         .set({ ownerKey: userOwnerKey, userId })
         .where(eq(userCollection.id, card.id))
         .run();
     }
   }
+
+  // Migrate guest rubric / photo / klezmer / parasha attempts without duplicates
+  const guestAttempts = await db
+    .select()
+    .from(rubricAttempts)
+    .where(eq(rubricAttempts.ownerKey, guestOwnerKey))
+    .all();
+
+  for (const att of guestAttempts) {
+    const existing = await db
+      .select({ id: rubricAttempts.id })
+      .from(rubricAttempts)
+      .where(
+        and(
+          eq(rubricAttempts.ownerKey, userOwnerKey),
+          eq(rubricAttempts.questionId, att.questionId)
+        )
+      )
+      .get();
+
+    if (existing) {
+      await db.delete(rubricAttempts).where(eq(rubricAttempts.id, att.id)).run();
+    } else {
+      await db
+        .update(rubricAttempts)
+        .set({ ownerKey: userOwnerKey, userId })
+        .where(eq(rubricAttempts.id, att.id))
+        .run();
+    }
+  }
 }
 
-export function findUserByLogin(emailOrUsername: string) {
+export async function findUserByLogin(emailOrUsername: string) {
   const normalized = emailOrUsername.trim().toLowerCase();
   return db
     .select()
@@ -101,14 +135,15 @@ export function findUserByLogin(emailOrUsername: string) {
     .get();
 }
 
-export function ensureDefaultAdminUser() {
+export async function ensureDefaultAdminUser() {
   const email = (process.env.JHQ_ADMIN_EMAIL || "admin@jhq.local").toLowerCase();
   const explicitEnvPassword = process.env.JHQ_ADMIN_PASSWORD?.trim();
   const password = explicitEnvPassword || "AdminQuest2026!";
-  const existing = db.select().from(users).where(eq(users.email, email)).get();
+  const existing = await db.select().from(users).where(eq(users.email, email)).get();
   if (existing) {
     if (explicitEnvPassword && !verifyPassword(explicitEnvPassword, existing.passwordHash)) {
-      db.update(users)
+      await db
+        .update(users)
         .set({
           passwordHash: hashPassword(explicitEnvPassword),
           updatedAt: new Date().toISOString(),
@@ -121,7 +156,8 @@ export function ensureDefaultAdminUser() {
 
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
-  db.insert(users)
+  await db
+    .insert(users)
     .values({
       id,
       email,

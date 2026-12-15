@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import type { TrueFalseCard, TrueFalseDeck } from "@/lib/rubrics-types";
+import { useRubricProgress } from "@/lib/use-rubric-progress";
 import { gaEvent } from "@/lib/gtag";
 
 interface Props {
@@ -31,6 +32,7 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 export function TrueFalseGameClient({ decks }: Props) {
+  const { progress, recordAnswer } = useRubricProgress();
   const [activeTitle, setActiveTitle] = useState<string | null>(null);
   const [cards, setCards] = useState<TrueFalseCard[]>([]);
   const [idx, setIdx] = useState(0);
@@ -44,9 +46,11 @@ export function TrueFalseGameClient({ decks }: Props) {
   const answered = choice !== null;
 
   const startDeck = (title: string, list: TrueFalseCard[]) => {
-    gaEvent("game_started", { game_mode: "true_false", pack_id: title, planned_questions: list.length });
+    const unseen = list.filter((c) => !progress.answeredIds.has(c.id));
+    const chosen = unseen.length > 0 ? unseen : list;
+    gaEvent("game_started", { game_mode: "true_false", pack_id: title, planned_questions: chosen.length });
     setActiveTitle(title);
-    setCards(shuffle(list));
+    setCards(shuffle(chosen));
     setIdx(0);
     setChoice(null);
     setScore(0);
@@ -64,15 +68,16 @@ export function TrueFalseGameClient({ decks }: Props) {
 
   const handleAnswer = (val: boolean) => {
     if (answered || !card) return;
+    const ok = val === card.isTrue;
     setChoice(val);
     gaEvent("question_answered", {
       game_mode: "true_false",
       pack_id: activeTitle,
       question_position: idx + 1,
-      is_correct: val === card.isTrue,
-      answer_result: val === card.isTrue ? "correct" : "wrong",
+      is_correct: ok,
+      answer_result: ok ? "correct" : "wrong",
     });
-    if (val === card.isTrue) {
+    if (ok) {
       setScore((s) => s + 1);
       setStreak((st) => {
         const next = st + 1;
@@ -82,6 +87,7 @@ export function TrueFalseGameClient({ decks }: Props) {
     } else {
       setStreak(0);
     }
+    recordAnswer("myths", card.id, ok);
   };
 
   const handleNext = () => {

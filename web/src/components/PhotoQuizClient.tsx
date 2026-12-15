@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import type { PhotoQuizPack } from "@/lib/photo-quizzes";
 import { gaEvent } from "@/lib/gtag";
+import { useRubricProgress } from "@/lib/use-rubric-progress";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 
@@ -26,6 +27,7 @@ interface PhotoQuizClientProps {
 }
 
 export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
+  const { progress, recordAnswer } = useRubricProgress();
   const [activePack, setActivePack] = useState<PhotoQuizPack | null>(null);
   const [questionIdx, setQuestionIdx] = useState(0);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
@@ -50,11 +52,21 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
   }, [activePack, question, finished, timerEnabled, selectedIdx, timeLeft]);
 
   const startPack = (pack: PhotoQuizPack) => {
-    // For large 30-50 photo archive packs, draw a fresh 15-photo round each time
-    const questions =
-      pack.questions.length > 20
-        ? [...pack.questions].sort(() => Math.random() - 0.5).slice(0, 15)
-        : pack.questions;
+    const unseen = pack.questions.filter((q) => !progress.answeredIds.has(q.id));
+    const pool = unseen.length > 0 ? unseen : pack.questions;
+    const picked =
+      pool.length > 20
+        ? [...pool].sort(() => Math.random() - 0.5).slice(0, 15)
+        : pool;
+    const questions = picked.map((q) => {
+      const indexed = q.options.map((text, i) => ({ text, ok: i === q.correctIndex }));
+      indexed.sort(() => Math.random() - 0.5);
+      return {
+        ...q,
+        options: indexed.map((x) => x.text),
+        correctIndex: indexed.findIndex((x) => x.ok),
+      };
+    });
     gaEvent("game_started", {
       game_mode: "photo_quiz",
       pack_id: pack.id.startsWith("photo-mix-") ? pack.title : pack.id,
@@ -71,7 +83,9 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
 
   const startRandomMix = (count = 10) => {
     const all = packs.flatMap((p) => p.questions);
-    const shuffled = [...all].sort(() => Math.random() - 0.5).slice(0, count);
+    const unseen = all.filter((q) => !progress.answeredIds.has(q.id));
+    const source = unseen.length >= count ? unseen : all;
+    const shuffled = [...source].sort(() => Math.random() - 0.5).slice(0, count);
     startPack({
       id: `photo-mix-${count}-${Date.now()}`,
       title: count >= 20 ? "Фото-марафон (20 случайных фото)" : "Случайный фото-микс (10 фото)",
@@ -86,17 +100,19 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
 
   const handleSelect = (idx: number) => {
     if (!question || answered) return;
+    const ok = idx === question.correctIndex;
     setSelectedIdx(idx);
     gaEvent("question_answered", {
       game_mode: "photo_quiz",
       pack_id: activePack?.title,
       question_position: questionIdx + 1,
-      is_correct: idx === question.correctIndex,
-      answer_result: idx === question.correctIndex ? "correct" : "wrong",
+      is_correct: ok,
+      answer_result: ok ? "correct" : "wrong",
     });
-    if (idx === question.correctIndex) {
+    if (ok) {
       setScore((s) => s + 1);
     }
+    recordAnswer("photo-quiz", question.id, ok);
   };
 
   const handleNext = () => {

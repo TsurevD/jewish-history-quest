@@ -26,8 +26,8 @@ export default async function LeaderboardPage({
   searchParams: Promise<{ mode?: string }>;
 }) {
   const { mode = "all" } = await searchParams;
-  const entries = getLeaderboard(mode);
-  const [{ count: totalPublishedCards }] = db
+  const entries = await getLeaderboard(mode);
+  const [{ count: totalPublishedCards }] = await db
     .select({ count: sql<number>`count(*)` })
     .from(persons)
     .where(eq(persons.publicationStatus, "published"))
@@ -79,8 +79,8 @@ export default async function LeaderboardPage({
                 <tr>
                   <th className="px-4 py-3">#</th>
                   <th className="px-4 py-3">Игрок</th>
+                  <th className="px-4 py-3">Отгадано вопросов</th>
                   <th className="px-4 py-3">Баллы</th>
-                  <th className="px-4 py-3">Игр</th>
                   <th className="px-4 py-3">Точность</th>
                   <th className="px-4 py-3">Карточек</th>
                 </tr>
@@ -99,10 +99,12 @@ export default async function LeaderboardPage({
                         @{row.username}
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-display text-base font-bold text-[var(--color-ink)]">
+                    <td className="px-4 py-3 font-display text-base font-bold text-emerald-800">
+                      {row.totalCorrect}
+                    </td>
+                    <td className="px-4 py-3 font-mono font-semibold text-[var(--color-ink)]">
                       {row.totalScore}
                     </td>
-                    <td className="px-4 py-3">{row.gamesCompleted}</td>
                     <td className="px-4 py-3 text-emerald-800">{row.accuracyPct}%</td>
                     <td className="px-4 py-3">{row.cardsCollected} / {totalPublishedCards}</td>
                   </tr>

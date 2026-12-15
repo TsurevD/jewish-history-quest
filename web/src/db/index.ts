@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import Database from "better-sqlite3";
-import { drizzle } from "drizzle-orm/better-sqlite3";
+import { createRequire } from "node:module";
+import type Database from "better-sqlite3";
+import { drizzle as drizzleD1, type DrizzleD1Database } from "drizzle-orm/d1";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import * as schema from "./schema";
 
 const WEB_ROOT = process.cwd().endsWith("web")
@@ -426,22 +428,68 @@ CREATE TABLE IF NOT EXISTS ai_usage_logs (
 );
 CREATE INDEX IF NOT EXISTS idx_ai_usage_created ON ai_usage_logs(created_at);
 CREATE INDEX IF NOT EXISTS idx_ai_usage_agent ON ai_usage_logs(agent_name);
+
+CREATE TABLE IF NOT EXISTS rubric_attempts (
+  id TEXT PRIMARY KEY,
+  owner_key TEXT NOT NULL,
+  user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
+  rubric_slug TEXT NOT NULL,
+  question_id TEXT NOT NULL,
+  is_correct INTEGER NOT NULL,
+  answered_at TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_rubric_attempt_unique ON rubric_attempts(owner_key, question_id);
+CREATE INDEX IF NOT EXISTS idx_rubric_attempt_user ON rubric_attempts(user_id);
 `;
 
 declare global {
   // eslint-disable-next-line no-var
   var __jhqSqlite: Database.Database | undefined;
+  // eslint-disable-next-line no-var
+  var __jhqLocalDb: DrizzleD1Database<typeof schema> | undefined;
 }
 
 export function getSqlite(): Database.Database {
   if (!globalThis.__jhqSqlite) {
     fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-    const sqlite = new Database(DB_PATH);
+    const req = createRequire(import.meta.url);
+    const BetterSqlite3 = req("better-sqlite3") as typeof Database;
+    const sqlite = new BetterSqlite3(DB_PATH);
     sqlite.exec(SCHEMA_SQL);
     globalThis.__jhqSqlite = sqlite;
   }
   return globalThis.__jhqSqlite;
 }
 
-export const db = drizzle(getSqlite(), { schema });
+export function getDb(): DrizzleD1Database<typeof schema> {
+  try {
+    const ctx = getCloudflareContext();
+    const d1 = (ctx?.env as { DB?: Parameters<typeof drizzleD1>[0] } | undefined)?.DB;
+    if (d1) {
+      return drizzleD1(d1, { schema });
+    }
+  } catch {
+    // Not inside a Cloudflare Workers request context — fall back to local SQLite.
+  }
+
+  if (!globalThis.__jhqLocalDb) {
+    const req = createRequire(import.meta.url);
+    const { drizzle: drizzleSqlite } = req("drizzle-orm/better-sqlite3") as {
+      drizzle: (client: Database.Database, config: { schema: typeof schema }) => unknown;
+    };
+    globalThis.__jhqLocalDb = drizzleSqlite(getSqlite(), { schema }) as DrizzleD1Database<typeof schema>;
+  }
+  return globalThis.__jhqLocalDb;
+}
+
+export const db: DrizzleD1Database<typeof schema> = new Proxy(
+  {} as DrizzleD1Database<typeof schema>,
+  {
+    get(_target, prop) {
+      const active = getDb();
+      const value = Reflect.get(active, prop, active);
+      return typeof value === "function" ? value.bind(active) : value;
+    },
+  }
+);
 export * from "./schema";

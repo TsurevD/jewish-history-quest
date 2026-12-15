@@ -21,8 +21,10 @@ import type {
   RubricQuizQuestion,
   RubricReferenceCard,
 } from "@/lib/rubrics-types";
+import { useRubricProgress } from "@/lib/use-rubric-progress";
 
 interface Props {
+  rubricSlug?: string;
   rubricTitle: string;
   referenceLabel: string;
   packs: RubricQuizPack[];
@@ -68,11 +70,13 @@ function prepareQuestions(questions: RubricQuizQuestion[]): ShuffledQuestion[] {
 }
 
 export function RubricQuizClient({
+  rubricSlug = "rubric",
   rubricTitle,
   referenceLabel,
   packs,
   cards,
 }: Props) {
+  const { progress, recordAnswer } = useRubricProgress();
   const [view, setView] = useState<"quizzes" | "reference">("quizzes");
   const [activeTag, setActiveTag] = useState<string>("Все");
 
@@ -107,15 +111,17 @@ export function RubricQuizClient({
     return () => clearInterval(id);
   }, [activePackTitle, finished, timerEnabled, answered]);
 
-  const startPack = (pack: RubricQuizPack) => {
+  const startPack = (pack: RubricQuizPack, includeAnswered = false) => {
+    const unseen = pack.questions.filter((q) => !progress.answeredIds.has(q.id));
+    const list = !includeAnswered && unseen.length > 0 ? unseen : pack.questions;
     gaEvent("game_started", {
       game_mode: "rubric_quiz",
       rubric: rubricTitle,
       pack_id: pack.title,
-      planned_questions: pack.questions.length,
+      planned_questions: list.length,
     });
     setActivePackTitle(pack.title);
-    setActiveQuestions(prepareQuestions(pack.questions));
+    setActiveQuestions(prepareQuestions(list));
     setTimerSeconds(pack.timerSeconds);
     setQuestionIdx(0);
     setSelectedIdx(null);
@@ -126,7 +132,9 @@ export function RubricQuizClient({
 
   const startRandomBlitz = () => {
     const all = packs.flatMap((p) => p.questions);
-    const picked = shuffleArray(all).slice(0, Math.min(10, all.length));
+    const unseen = all.filter((q) => !progress.answeredIds.has(q.id));
+    const source = unseen.length > 0 ? unseen : all;
+    const picked = shuffleArray(source).slice(0, Math.min(10, source.length));
     gaEvent("game_started", {
       game_mode: "rubric_quiz",
       rubric: rubricTitle,
@@ -145,18 +153,20 @@ export function RubricQuizClient({
 
   const handleSelect = (idx: number) => {
     if (answered || !question) return;
+    const ok = idx === question.correctIndex;
     setSelectedIdx(idx);
     gaEvent("question_answered", {
       game_mode: "rubric_quiz",
       rubric: rubricTitle,
       pack_id: activePackTitle,
       question_position: questionIdx + 1,
-      is_correct: idx === question.correctIndex,
-      answer_result: idx === question.correctIndex ? "correct" : "wrong",
+      is_correct: ok,
+      answer_result: ok ? "correct" : "wrong",
     });
-    if (idx === question.correctIndex) {
+    if (ok) {
       setScore((s) => s + 1);
     }
+    recordAnswer(rubricSlug, question.id, ok);
   };
 
   const handleNext = () => {
@@ -358,7 +368,48 @@ export function RubricQuizClient({
 
   // Lobby: Switch between Quiz Packs & Reference Cards
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
+      {/* Player Rating & Zero-Repeat Banner */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-warm)] bg-white/90 px-4 py-3 text-xs shadow-2xs sm:px-5">
+        {progress.isAuthenticated ? (
+          <>
+            <div className="flex flex-wrap items-center gap-2 text-[var(--color-ink)]">
+              <Trophy className="h-4 w-4 text-[var(--color-brass-dark)]" />
+              <span>
+                <strong>{progress.displayName}</strong> · Отгадано всего:{" "}
+                <strong className="text-emerald-700">{progress.totalCorrect}</strong>
+                {progress.rank ? (
+                  <>
+                    {" "}
+                    · Место в рейтинге:{" "}
+                    <strong className="text-[var(--color-brass-dark)]">#{progress.rank}</strong>
+                  </>
+                ) : null}
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="text-[var(--color-ink-muted)]">Пройденные вопросы не повторяются</span>
+              <Link href="/leaderboard" className="font-semibold text-[var(--color-brass-dark)] hover:underline">
+                Рейтинг →
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="text-[var(--color-ink-muted)]">
+              <strong className="text-[var(--color-ink)]">Вопросы не повторяются.</strong>{" "}
+              Хотите участвовать в общем рейтинге по отгаданным вопросам?
+            </div>
+            <Link
+              href="/profile"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-ink)] px-3.5 py-1.5 font-semibold text-white hover:bg-[var(--color-brass-dark)]"
+            >
+              Войти через Google / Кабинет →
+            </Link>
+          </>
+        )}
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] p-4 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -412,42 +463,54 @@ export function RubricQuizClient({
 
       {view === "quizzes" ? (
         <div className="grid gap-5 md:grid-cols-3">
-          {packs.map((pack, idx) => (
-            <div
-              key={pack.id}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--color-border-warm)] bg-white/85 p-6 shadow-[var(--shadow-card)] transition-transform hover:-translate-y-0.5"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-brass-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-brass-dark)]">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    {pack.badge}
-                  </span>
-                  <span className="font-mono text-xs text-[var(--color-ink-muted)]">
-                    Раунд {idx + 1}
-                  </span>
-                </div>
-                <h2 className="mt-4 font-display text-xl font-bold text-[var(--color-ink)]">
-                  {pack.title}
-                </h2>
-                <p className="mt-1 text-xs font-semibold text-[var(--color-brass-dark)]">
-                  {pack.subtitle}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-                  {pack.description}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => startPack(pack)}
-                className="btn-tactile mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-ink)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
+          {packs.map((pack, idx) => {
+            const unseenCount = pack.questions.filter((q) => !progress.answeredIds.has(q.id)).length;
+            const allDone = unseenCount === 0;
+            return (
+              <div
+                key={pack.id}
+                className="flex flex-col justify-between rounded-2xl border border-[var(--color-border-warm)] bg-white/85 p-6 shadow-[var(--shadow-card)] transition-transform hover:-translate-y-0.5"
               >
-                <Play className="h-4 w-4" />
-                Начать раунд
-              </button>
-            </div>
-          ))}
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-brass-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-brass-dark)]">
+                      <Sparkles className="h-3.5 w-3.5" />
+                      {pack.badge}
+                    </span>
+                    <span className="font-mono text-xs text-[var(--color-ink-muted)]">
+                      {allDone
+                        ? "Пройдено ✓"
+                        : unseenCount < pack.questions.length
+                          ? `Новых: ${unseenCount}/${pack.questions.length}`
+                          : `Раунд ${idx + 1}`}
+                    </span>
+                  </div>
+                  <h2 className="mt-4 font-display text-xl font-bold text-[var(--color-ink)]">
+                    {pack.title}
+                  </h2>
+                  <p className="mt-1 text-xs font-semibold text-[var(--color-brass-dark)]">
+                    {pack.subtitle}
+                  </p>
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                    {pack.description}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => startPack(pack, allDone)}
+                  className="btn-tactile mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-ink)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
+                >
+                  <Play className="h-4 w-4" />
+                  {allDone
+                    ? "Пройти заново (тренировка)"
+                    : unseenCount < pack.questions.length
+                      ? `Продолжить (${unseenCount} новых)`
+                      : "Начать раунд"}
+                </button>
+              </div>
+            );
+          })}
         </div>
       ) : (
         <div className="space-y-5">
