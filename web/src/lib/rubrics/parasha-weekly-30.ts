@@ -365,22 +365,143 @@ export const VAYIGASH_30_QUESTIONS: RubricQuizQuestion[] = [
 ];
 
 /**
- * Returns the featured 30-question weekly Parasha quiz pack.
- * Right now serves the full 30-question Vayigash pack (and automatically adapts title/date weekly).
+ * Maps each of the 30 Vayigash questions to one of the 10 custom cartoon storybook illustrations.
  */
-export function getWeeklyParasha30Pack(current: WeeklyParashaInfo): RubricQuizPack {
-  const isVayigash = current.nameRu === "Ваигаш";
-  return {
+const VAYIGASH_IMAGE_BY_ID: Record<string, string> = {
+  "vg-01": "/media/parasha/vayigash/01-judah-pleads.webp",
+  "vg-02": "/media/parasha/vayigash/01-judah-pleads.webp",
+  "vg-03": "/media/parasha/vayigash/01-judah-pleads.webp",
+  "vg-04": "/media/parasha/vayigash/02-joseph-reveals.webp",
+  "vg-05": "/media/parasha/vayigash/02-joseph-reveals.webp",
+  "vg-06": "/media/parasha/vayigash/02-joseph-reveals.webp",
+  "vg-07": "/media/parasha/vayigash/02-joseph-reveals.webp",
+  "vg-08": "/media/parasha/vayigash/09-joseph-granaries.webp",
+  "vg-09": "/media/parasha/vayigash/02-joseph-reveals.webp",
+  "vg-10": "/media/parasha/vayigash/02-joseph-reveals.webp",
+  "vg-11": "/media/parasha/vayigash/03-wagons-jacob.webp",
+  "vg-12": "/media/parasha/vayigash/03-wagons-jacob.webp",
+  "vg-13": "/media/parasha/vayigash/03-wagons-jacob.webp",
+  "vg-14": "/media/parasha/vayigash/04-serach-harp.webp",
+  "vg-15": "/media/parasha/vayigash/06-beersheva-night.webp",
+  "vg-16": "/media/parasha/vayigash/06-beersheva-night.webp",
+  "vg-17": "/media/parasha/vayigash/06-beersheva-night.webp",
+  "vg-18": "/media/parasha/vayigash/07-yeshiva-goshen.webp",
+  "vg-19": "/media/parasha/vayigash/05-goshen-reunion.webp",
+  "vg-20": "/media/parasha/vayigash/07-yeshiva-goshen.webp",
+  "vg-21": "/media/parasha/vayigash/07-yeshiva-goshen.webp",
+  "vg-22": "/media/parasha/vayigash/08-jacob-blesses-pharaoh.webp",
+  "vg-23": "/media/parasha/vayigash/08-jacob-blesses-pharaoh.webp",
+  "vg-24": "/media/parasha/vayigash/08-jacob-blesses-pharaoh.webp",
+  "vg-25": "/media/parasha/vayigash/09-joseph-granaries.webp",
+  "vg-26": "/media/parasha/vayigash/09-joseph-granaries.webp",
+  "vg-27": "/media/parasha/vayigash/04-serach-harp.webp",
+  "vg-28": "/media/parasha/vayigash/01-judah-pleads.webp",
+  "vg-29": "/media/parasha/vayigash/10-two-sticks-haftarah.webp",
+  "vg-30": "/media/parasha/vayigash/10-two-sticks-haftarah.webp",
+};
+
+const ILLUSTRATED_VAYIGASH: RubricQuizQuestion[] = VAYIGASH_30_QUESTIONS.map((q) => ({
+  ...q,
+  imageSrc: VAYIGASH_IMAGE_BY_ID[q.id] ?? "/media/parasha/vayigash/01-judah-pleads.webp",
+  imageAlt: "Иллюстрация к недельной главе Торы",
+}));
+
+export const VAYIGASH_REFERENCE_CARDS = [
+  {
+    id: "vg-ref-1",
+    title: "Йегуда подходит к Йосефу («Ваигаш»)",
+    subtitle: "Берешит 44:18–34 · Раши и Берешит Раба",
+    tag: "Сюжет и Раши",
+    summary: "Йегуда смело встаёт на защиту младшего брата Биньямина и предлагает себя в рабство, полностью исправляя свой поступок 22-летней давности.",
+    fact: "Раши отмечает, что «ваигаш» включает три готовности сразу: к решительной защите, к мирной просьбе и к молитве.",
+  },
+  {
+    id: "vg-ref-2",
+    title: "«Я — Йосеф! Жив ли ещё мой отец?»",
+    subtitle: "Берешит 45:1–15 · Урок достоинства",
+    tag: "Сюжет и Раши",
+    summary: "Йосеф удаляет всех египтян из зала, чтобы не стыдить братьев при посторонних, и объясняет, что Всевышний послал его вперёд ради сохранения жизни.",
+    fact: "По Раши, Йосеф и Биньямин плакали на шее друг у друга о будущих святынях — Храме в Иерусалиме и Скинии в Шило.",
+  },
+  {
+    id: "vg-ref-3",
+    title: "Тайный знак повозок («Агалот»)",
+    subtitle: "Берешит 45:27 · Комментарий Раши",
+    tag: "Комментарий Раши",
+    summary: "Увидев присланные Йосефом повозки («агалот»), Яаков сразу поверил сыновьям: это был намёк на последнюю главу Торы («Эгла аруфа»), которую они учили вместе перед разлукой.",
+    fact: "Йосеф показал отцу, что за 22 года в Египте не забыл учение отчего дома.",
+  },
+  {
+    id: "vg-ref-4",
+    title: "Арфа Серах бат Ашер",
+    subtitle: "Мидраш Сефер ха-Яшар",
+    tag: "Мидраш",
+    summary: "Чтобы сердце престарелого Яакова не остановилось от внезапного известия, его внучка Серах мягко напела ему весть о живом Йосефе под звуки арфы.",
+    fact: "По Мидрашу, за эту чуткость Яаков благословил Серах необычайным долголетием — она дожила до самого Исхода из Египта.",
+  },
+  {
+    id: "vg-ref-5",
+    title: "Иешива в Гошене и «Шма Исраэль»",
+    subtitle: "Берешит 46:28–29 · Комментарий Раши",
+    tag: "Комментарий Раши",
+    summary: "Перед переездом в Египет Яаков отправил Йегуду вперёд основать дом учения (иешиву) в земле Гошен, а в момент объятия с Йосефом произнёс «Шма Исраэль».",
+    fact: "В момент встречи Яаков благословил фараона, чтобы воды Нила поднимались к его ногам — и семилетний голод закончился досрочно.",
+  },
+  {
+    id: "vg-ref-6",
+    title: "Афтара главы: два жезла Йехезкеля",
+    subtitle: "Йехезкель 37:15–28 · Единство народа",
+    tag: "Афтара",
+    summary: "Пророк Йехезкель соединяет «дерево Йегуды» и «дерево Йосефа» в один единый ствол — образ вечного примирения и целостности народа Израиля.",
+    fact: "Глава Ваигаш и её Афтара учат, что единство братьев сильнее любых испытаний.",
+  },
+];
+
+/**
+ * Returns ONLY the current weekly Parasha's 30-question quiz packs (full 30 + 3 focused 10-question rounds).
+ */
+export function getWeeklyParashaPacks(current: WeeklyParashaInfo): RubricQuizPack[] {
+  const name = current.nameRu;
+  const full30: RubricQuizPack = {
     id: `weekly-parasha-30-${current.index}`,
-    title: isVayigash
-      ? `Квиз недели: глава «${current.nameRu}» (${current.nameHe}) — 30 вопросов`
-      : `Спецквиз по главе «Ваигаш» (Тора, Раши и Мидраш) — 30 вопросов`,
-    subtitle: `30 вопросов · Тора, Раши, Мидраш и Афтара · Обновляется каждую неделю`,
-    badge: isVayigash ? "Глава этой недели · 30 вопросов" : "30 вопросов по главе",
-    description: isVayigash
-      ? `Подробный еженедельный квиз целиком по текущей главе Торы «${current.nameRu}» (Берешит 44:18–47:27): сюжет, знаменитые комментарии Раши, притчи Мидраша и Афтара.`
-      : "Глубокий 30-вопросный разбор главы Ваигаш по Торе, комментариям Раши и Мидрашу.",
+    title: `Полный квиз главы «${name}» (все 30 вопросов)`,
+    subtitle: `30 вопросов с иллюстрациями · Тора, Раши, Мидраш и Афтара`,
+    badge: "Глава этой недели · 30",
+    description: `Все 30 иллюстрированных вопросов по недельной главе «${name}» (${current.nameHe}) — от речи Йегуды и комментариев Раши до Мидрашей и Афтары.`,
     timerSeconds: 35,
-    questions: VAYIGASH_30_QUESTIONS,
+    questions: ILLUSTRATED_VAYIGASH,
   };
+
+  const part1: RubricQuizPack = {
+    id: `weekly-parasha-part1-${current.index}`,
+    title: `Сюжет главы «${name}»`,
+    subtitle: "10 вопросов с иллюстрациями · Текст Торы",
+    badge: "Раунд 1 · Тора",
+    description: "Речь Йегуды, открытие Йосефа братьям, переезд 70 душ в Гошен, встреча с фараоном и мудрое управление Египтом.",
+    timerSeconds: 35,
+    questions: ILLUSTRATED_VAYIGASH.slice(0, 10),
+  };
+
+  const part2: RubricQuizPack = {
+    id: `weekly-parasha-part2-${current.index}`,
+    title: `Комментарии Раши к главе «${name}»`,
+    subtitle: "10 вопросов с иллюстрациями · Глубина текста",
+    badge: "Раунд 2 · Раши",
+    description: "Тайный код повозок «агалот», иешива в Гошене, чтение «Шма», 70-я душа Йохевед и благословение Нила.",
+    timerSeconds: 35,
+    questions: ILLUSTRATED_VAYIGASH.slice(10, 20),
+  };
+
+  const part3: RubricQuizPack = {
+    id: `weekly-parasha-part3-${current.index}`,
+    title: `Мидраши, Талмуд и Афтара «${name}»`,
+    subtitle: "10 вопросов с иллюстрациями · Притчи и пророчество",
+    badge: "Раунд 3 · Мидраш",
+    description: "Арфа Серах бат Ашер, пять одежд Биньямина, десять имён его сыновей и пророчество Йехезкеля о двух жезлах.",
+    timerSeconds: 35,
+    questions: ILLUSTRATED_VAYIGASH.slice(20, 30),
+  };
+
+  return [full30, part1, part2, part3];
 }
+

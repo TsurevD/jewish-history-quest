@@ -2,32 +2,30 @@ import type { Metadata } from "next";
 import { BookOpen, ScrollText, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { RubricQuizClient } from "@/components/RubricQuizClient";
+import { getCurrentWeeklyParasha } from "@/lib/rubrics/parasha";
 import {
-  getCurrentWeeklyParasha,
-  PARASHA_CARDS,
-  PARASHA_QUIZZES,
-} from "@/lib/rubrics/parasha";
-import { getWeeklyParasha30Pack } from "@/lib/rubrics/parasha-weekly-30";
+  getWeeklyParashaPacks,
+  VAYIGASH_REFERENCE_CARDS,
+} from "@/lib/rubrics/parasha-weekly-30";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Недельная глава Торы: квизы с комментариями Раши и Мидраша — Jewish History Quest",
+  title: "Недельная глава Торы: 30 вопросов с Раши, Мидрашем и иллюстрациями — Jewish History Quest",
   description:
-    "Текущая недельная глава Торы (Парашат ха-Шавуа), комментарии Раши, великие Мидраши и 50 вопросов в 5 квизах по Пятикнижию.",
+    "Еженедельный иллюстрированный квиз на 30 вопросов целиком по текущей недельной главе Торы (Парашат ха-Шавуа) с комментариями Раши, Мидрашами и Афтарой.",
 };
 
 export default function ParashaPage() {
   const current = getCurrentWeeklyParasha();
-  const weekly30Pack = getWeeklyParasha30Pack(current);
-  const allParashaPacks = [weekly30Pack, ...PARASHA_QUIZZES];
+  const weeklyPacks = getWeeklyParashaPacks(current);
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
       <PageHeader
-        eyebrow={`Недельная глава Торы · ${current.hebrewDateRu}`}
-        title="Недельная глава, Раши и Мидраш"
-        description="Узнайте, какую главу Торы читают на этой неделе, познакомьтесь с классическими комментариями Раши и притчами Мидраша и пройдите 50 вопросов в 5 тематических квизах."
+        eyebrow={`Недельная глава Торы · ${current.hebrewDateRu} · Обновляется каждую неделю`}
+        title={`Глава недели: ${current.nameRu} (${current.nameHe})`}
+        description="30 иллюстрированных вопросов целиком по текущей недельной главе Торы: сюжет, знаменитые комментарии Раши, притчи Мидраша и Афтара."
       />
 
       {/* Live This Week's Parasha Card */}
@@ -80,10 +78,10 @@ export default function ParashaPage() {
 
       <RubricQuizClient
         rubricSlug="parasha"
-        rubricTitle="Недельная глава, Раши и Мидраш"
-        referenceLabel="Справочник по Торе, Раши и Мидрашу"
-        packs={allParashaPacks}
-        cards={PARASHA_CARDS}
+        rubricTitle={`Глава «${current.nameRu}»`}
+        referenceLabel="Главные идеи, Раши и Мидраш"
+        packs={weeklyPacks}
+        cards={VAYIGASH_REFERENCE_CARDS}
       />
     </div>
   );

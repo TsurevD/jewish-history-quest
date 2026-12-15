@@ -38,6 +38,8 @@ interface ShuffledQuestion {
   correctIndex: number;
   difficulty: RubricQuizQuestion["difficulty"];
   explanation: string;
+  imageSrc?: string;
+  imageAlt?: string;
 }
 
 const LETTERS = ["A", "B", "C", "D"];
@@ -65,6 +67,8 @@ function prepareQuestions(questions: RubricQuizQuestion[]): ShuffledQuestion[] {
       correctIndex: shuffled.findIndex((x) => x.isCorrect),
       difficulty: q.difficulty,
       explanation: q.explanation,
+      imageSrc: q.imageSrc,
+      imageAlt: q.imageAlt,
     };
   });
 }
@@ -297,7 +301,17 @@ export function RubricQuizClient({
             <span>Сложность: {question.difficulty}</span>
           </div>
 
-          <h2 className="mt-3 font-display text-xl font-bold leading-snug text-[var(--color-ink)] sm:text-2xl">
+          {question.imageSrc && (
+            <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--color-border-warm)] bg-[#141b29] shadow-sm">
+              <img
+                src={question.imageSrc}
+                alt={question.imageAlt ?? "Иллюстрация к вопросу"}
+                className="mx-auto max-h-[340px] w-full object-cover"
+              />
+            </div>
+          )}
+
+          <h2 className="mt-4 font-display text-xl font-bold leading-snug text-[var(--color-ink)] sm:text-2xl">
             {question.prompt}
           </h2>
 

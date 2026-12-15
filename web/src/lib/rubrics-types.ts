@@ -6,6 +6,8 @@ export interface RubricQuizQuestion {
   difficulty: "Лёгкий" | "Средний" | "Сложный";
   explanation: string;
   source?: string;
+  imageSrc?: string;
+  imageAlt?: string;
 }
 
 export interface RubricQuizPack {
