@@ -69,8 +69,10 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Спецрубрики",
     items: [
-      { href: "/rubrics", label: "Все 8 рубрик и конкурсов", icon: LayoutGrid, hint: "Фото, клезмеры и 6×50 вопросов" },
-      { href: "/cuisine", label: "Кухня и традиции", icon: UtensilsCrossed, hint: "Блюда и гастро-квиз" },
+      { href: "/rubrics", label: "Все 10 рубрик и конкурсов", icon: LayoutGrid, hint: "956 вопросов · 8×50 + фото + клезмеры" },
+      { href: "/parasha", label: "Недельная глава (Раши и Мидраш)", icon: BookOpen, hint: "Глава недели + 50 вопросов" },
+      { href: "/israel", label: "Израиль, Иудея и Самария, народы", icon: Compass, hint: "Сионизм, самаритяне, друзы · 50" },
+      { href: "/cuisine", label: "Кухня и традиции", icon: UtensilsCrossed, hint: "Блюда и 50 вопросов" },
       { href: "/words", label: "Современный иврит и идиш", icon: Languages, hint: "28 слов и 5 квизов" },
       { href: "/cinema", label: "Кино и театр", icon: Clapperboard, hint: "Фильмы и анимация" },
       { href: "/myths", label: "Правда или миф", icon: HelpCircle, hint: "40 карточек «Верю / не верю»" },

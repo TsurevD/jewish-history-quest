@@ -5,22 +5,26 @@ import {
   Calendar,
   Camera,
   Clapperboard,
+  Flag,
   HelpCircle,
   Languages,
   Lightbulb,
   Music,
+  ScrollText,
   UtensilsCrossed,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { ALL_RUBRICS } from "@/lib/rubrics";
 
 export const metadata: Metadata = {
-  title: "Спецрубрики и конкурсы: фото, клезмеры, кухня, иврит, кино, мифы — Jewish History Quest",
+  title: "Спецрубрики и конкурсы: недельная глава, Израиль, фото, клезмеры — Jewish History Quest",
   description:
-    "Восемь тематических рубрик и конкурсов: фото-конкурс (460 фото), клезмерский музыкальный конкурс (96 вопросов), а также по 50 вопросов в рубриках кухня, современный иврит, кино, правда или миф, календарь и изобретения.",
+    "Десять тематических рубрик и конкурсов: недельная глава Торы с Раши и Мидрашами, Израиль, Иудея и Самария, самаритяне и друзы, фото-конкурс (460 фото), клезмерский конкурс (96 вопросов) и 6 рубрик по 50 вопросов.",
 };
 
 const ICON_BY_SLUG = {
+  parasha: ScrollText,
+  israel: Flag,
   "photo-contest": Camera,
   "klezmer-contest": Music,
   cuisine: UtensilsCrossed,
@@ -35,9 +39,9 @@ export default function RubricsHubPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
       <PageHeader
-        eyebrow="8 спецрубрик и конкурсов · 856 вопросов"
+        eyebrow="10 спецрубрик и конкурсов · 956 вопросов"
         title="Спецрубрики и новые форматы"
-        description="Фото-конкурс (460 фото), клезмерский музыкальный конкурс (96 вопросов), а также 6 тематических рубрик по 50 вопросов в каждой: кухня, современный иврит и идиш, кино и театр, «Правда или миф», календарь праздников и великие изобретения."
+        description="Недельная глава Торы (Раши и Мидраш), Израиль, сионизм, Иудея и Самария, самаритяне и друзы, фото-конкурс (460 фото), клезмерский конкурс (96 вопросов), кухня, современный иврит, кино, «Правда или миф», календарь и изобретения."
       />
 
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">

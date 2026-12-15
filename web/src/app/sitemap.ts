@@ -20,6 +20,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/klezmer",
     "/klezmer/quiz",
     "/rubrics",
+    "/parasha",
+    "/israel",
     "/cuisine",
     "/words",
     "/cinema",

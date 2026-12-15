@@ -5,7 +5,7 @@ from pathlib import Path
 
 DIR = Path(__file__).resolve().parents[2] / "web" / "src" / "lib" / "rubrics"
 
-for fname in ("cuisine.ts", "words.ts", "cinema.ts", "calendar.ts", "inventions.ts"):
+for fname in ("cuisine.ts", "words.ts", "cinema.ts", "calendar.ts", "inventions.ts", "parasha.ts", "israel.ts"):
     text = (DIR / fname).read_text(encoding="utf-8")
     blocks = re.findall(
         r'id:\s*"([^"]+)"[\s\S]*?prompt:\s*"([^"]+)"[\s\S]*?options:\s*\[([^\]]+)\][\s\S]*?correctIndex:\s*(\d+)',

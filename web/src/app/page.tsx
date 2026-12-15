@@ -11,6 +11,7 @@ import {
   Landmark,
   Map as MapIcon,
   Music,
+  ScrollText,
   Search,
   ShieldCheck,
   Sparkles,
@@ -27,6 +28,7 @@ import {
 import { PersonVisual } from "@/components/PersonVisual";
 import { QuickQuizTeaser } from "@/components/QuickQuizTeaser";
 import { ALL_RUBRICS } from "@/lib/rubrics";
+import { getCurrentWeeklyParasha } from "@/lib/rubrics/parasha";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +68,7 @@ export default async function HomePage() {
   const facets = await getCatalogFacets(all);
   const riddleCount = await getPublishedRiddleCount();
   const featured = await getFeaturedPersonOfDay(all);
+  const weeklyParasha = getCurrentWeeklyParasha();
 
   const portraitHighlights = all.filter((p) => p.visual !== null).slice(0, 8);
   const heroMiniPortraits = portraitHighlights
@@ -250,6 +253,63 @@ export default async function HomePage() {
               </Link>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Weekly Torah Portion (Parashat HaShavua) Live Spotlight */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="overflow-hidden rounded-3xl border border-[var(--color-brass)]/45 bg-gradient-to-br from-[#faf5ea] via-[#f6eedb] to-[#efe3c6] p-5 shadow-[var(--shadow-card)] sm:p-7">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-ink)] px-3 py-1 text-amber-200">
+                  <ScrollText className="h-3.5 w-3.5" />
+                  Сегодня · Недельная глава Торы
+                </span>
+                <span className="rounded-full border border-[var(--color-border-warm)] bg-white/85 px-3 py-1 font-mono text-[var(--color-ink-muted)]">
+                  {weeklyParasha.hebrewDateRu} · Книга {weeklyParasha.bookRu}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2 className="font-display text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
+                  Глава недели: {weeklyParasha.nameRu}
+                </h2>
+                <span className="font-display text-xl font-bold text-[var(--color-brass-dark)]" dir="rtl">
+                  {weeklyParasha.nameHe}
+                </span>
+                <span className="text-sm font-medium text-[var(--color-ink-muted)]">
+                  {weeklyParasha.meaning}
+                </span>
+              </div>
+
+              <p className="max-w-3xl text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                {weeklyParasha.summary}
+              </p>
+
+              <p className="max-w-3xl rounded-2xl border border-[var(--color-border-warm)] bg-white/80 px-4 py-2.5 text-xs leading-relaxed text-[var(--color-ink)]">
+                <strong className="text-[var(--color-brass-dark)]">Раши:</strong>{" "}
+                {weeklyParasha.rashiHighlight}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col">
+              <Link
+                href="/parasha"
+                className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--color-ink)] px-5 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)]"
+              >
+                <BookOpen className="h-4 w-4 text-amber-300" />
+                Квиз по недельной главе (50)
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/israel"
+                className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--color-border-warm)] bg-white/90 px-5 py-2.5 text-xs font-semibold text-[var(--color-ink)] hover:bg-[var(--color-brass-soft)]"
+              >
+                Израиль, Иудея и Самария, народы →
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -658,7 +718,7 @@ export default async function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-[var(--color-brass-dark)]">
-              8 спецрубрик и конкурсов · по 50 вопросов
+              10 спецрубрик и конкурсов · 956 вопросов
             </div>
             <h2 className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)] sm:text-3xl">
               Спецрубрики и «Правда или миф»

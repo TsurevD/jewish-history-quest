@@ -2,6 +2,26 @@ import type { RubricSummary } from "@/lib/rubrics-types";
 
 export const ALL_RUBRICS: RubricSummary[] = [
   {
+    slug: "parasha",
+    href: "/parasha",
+    title: "Недельная глава Торы: Раши и Мидраш",
+    shortTitle: "Недельная глава",
+    tagline: "Глава этой недели, комментарии Раши и притчи Мидраша",
+    description: "Автоматический календарь недельной главы Торы (Парашат ха-Шавуа), справочник по Пятикнижию и 5 квизов (50 вопросов).",
+    statsLabel: "5 книг · 50 вопросов",
+    accent: "from-amber-500/20 to-indigo-500/10",
+  },
+  {
+    slug: "israel",
+    href: "/israel",
+    title: "Израиль, Иудея и Самария, народы страны",
+    shortTitle: "Израиль и народы",
+    tagline: "Сионизм, поселения Иудеи и Самарии, самаритяне, друзы",
+    description: "История сионизма, Хеврон, Шило и Гуш-Эцион, самаритяне горы Гризим, друзы Кармеля и Галилеи, черкесы, бедуины и бахаи.",
+    statsLabel: "12 глав · 50 вопросов",
+    accent: "from-sky-500/20 to-blue-500/10",
+  },
+  {
     slug: "photo-contest",
     href: "/photo-quiz",
     title: "Фото-конкурс по еврейской истории",

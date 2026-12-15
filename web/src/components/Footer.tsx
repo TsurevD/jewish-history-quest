@@ -30,9 +30,11 @@ const LINK_GROUPS = [
   {
     title: "Спецрубрики",
     links: [
-      { href: "/rubrics", label: "Все 6 рубрик" },
+      { href: "/rubrics", label: "Все 10 рубрик и конкурсов" },
+      { href: "/parasha", label: "Недельная глава (Раши и Мидраш)" },
+      { href: "/israel", label: "Израиль, Иудея и Самария, народы" },
       { href: "/cuisine", label: "Еврейская кухня" },
-      { href: "/words", label: "Идиш и иврит" },
+      { href: "/words", label: "Современный иврит и идиш" },
       { href: "/cinema", label: "Кино и театр" },
       { href: "/myths", label: "Правда или миф" },
       { href: "/calendar", label: "Календарь и праздники" },
