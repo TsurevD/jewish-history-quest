@@ -1,4 +1,5 @@
 import { KLEZMER_EXTRA_QUIZ_PACKS } from "@/lib/klezmer-extra-quizzes";
+import { KLEZMER_BATCH5_QUIZ_PACKS } from "@/lib/klezmer-batch5-quizzes";
 
 export type KlezmerQuizQuestion = {
   id: string;
@@ -811,4 +812,5 @@ export const KLEZMER_BASE_QUIZ_PACKS: KlezmerQuizPack[] = [
 export const KLEZMER_QUIZ_PACKS: KlezmerQuizPack[] = [
   ...KLEZMER_BASE_QUIZ_PACKS,
   ...KLEZMER_EXTRA_QUIZ_PACKS,
+  ...KLEZMER_BATCH5_QUIZ_PACKS,
 ];

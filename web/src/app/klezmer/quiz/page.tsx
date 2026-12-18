@@ -8,7 +8,7 @@ import { KLEZMER_TRACKS } from "@/lib/klezmer-data";
 export const metadata: Metadata = {
   title: "Музыкальные квизы по клезмеру — Jewish History Quest",
   description:
-    "12 отдельных музыкальных квизов по клезмеру (96 вопросов) и генератор случайного аудио-раунда на базе 94 очищенных архивных записей.",
+    "20 тематических музыкальных квизов (296 вопросов) и генератор случайного аудио-раунда на базе 294 очищенных архивных записей.",
 };
 
 export default function KlezmerQuizPage() {
@@ -20,7 +20,7 @@ export default function KlezmerQuizPage() {
         icon={Headphones}
         eyebrow="Музыкальные раунды"
         title="Квизы по клезмерской музыке"
-        description="Двенадцать тематических раундов плюс бесконечный генератор случайного музыкального раунда на базе 94 очищенных архивных записей 1911–2023 годов."
+        description={`${KLEZMER_QUIZ_PACKS.length} тематических раундов плюс генератор случайного музыкального раунда на базе ${KLEZMER_TRACKS.length} очищенных архивных записей.`}
         stats={[
           { value: KLEZMER_QUIZ_PACKS.length, label: "отдельных квизов" },
           { value: totalQuestions, label: "вопросов" },

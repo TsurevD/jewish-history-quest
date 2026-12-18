@@ -1,5 +1,6 @@
 import { KLEZMER_EXTRA_TRACKS } from "@/lib/klezmer-extra-tracks";
 import { KLEZMER_BATCH4_TRACKS } from "@/lib/klezmer-batch4-tracks";
+import { KLEZMER_BATCH5_TRACKS } from "@/lib/klezmer-batch5-tracks";
 
 export type KlezmerTrack = {
   id: string;
@@ -246,6 +247,7 @@ export const KLEZMER_TRACKS: KlezmerTrack[] = [
   ...KLEZMER_BASE_TRACKS,
   ...KLEZMER_EXTRA_TRACKS,
   ...KLEZMER_BATCH4_TRACKS,
+  ...KLEZMER_BATCH5_TRACKS,
 ];
 
 export const KLEZMER_HISTORY_SECTIONS = [
