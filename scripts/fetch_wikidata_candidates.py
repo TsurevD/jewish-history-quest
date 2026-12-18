@@ -47,7 +47,9 @@ SPARQL_SLICES = [
     ("nobel_eth", "?item wdt:P172 wd:Q7325 ; wdt:P8024 ?authId . BIND(\"nobel\" AS ?authKind)"),
     ("jwa_all", "?item wdt:P6909 ?authId . BIND(\"jwa\" AS ?authKind)"),
     ("yivo_all", "?item wdt:P10202 ?authId . BIND(\"yivo\" AS ?authKind)"),
-    ("loc_eth", "?item wdt:P172 wd:Q7325 ; wdt:P244 ?authId . BIND(\"loc\" AS ?authKind)"),
+    ("gnd_eth", "?item wdt:P172 wd:Q7325 ; wdt:P227 ?authId . BIND(\"gnd\" AS ?authKind)"),
+    ("gnd_rel", "?item wdt:P140 wd:Q9268 ; wdt:P227 ?authId . BIND(\"gnd\" AS ?authKind)"),
+    ("bnf_eth", "?item wdt:P172 wd:Q7325 ; wdt:P268 ?authId . BIND(\"bnf\" AS ?authKind)"),
 ]
 
 SPARQL_TEMPLATE = """
@@ -55,7 +57,7 @@ SELECT DISTINCT
   ?item ?itemLabel ?itemLabelEn ?itemDescription
   ?genderLabel ?birthDate ?deathDate
   ?birthPlaceLabel ?countryLabel ?occLabel
-  ?authKind ?authId ?sitelinks
+  ?image ?authKind ?authId ?sitelinks
 WHERE {{
   {slice_clause}
   ?item wdt:P31 wd:Q5 ;
@@ -68,6 +70,7 @@ WHERE {{
   OPTIONAL {{ ?item wdt:P19 ?birthPlace . }}
   OPTIONAL {{ ?item wdt:P27 ?country . }}
   OPTIONAL {{ ?item wdt:P106 ?occ . }}
+  OPTIONAL {{ ?item wdt:P18 ?image . }}
 
   SERVICE wikibase:label {{
     bd:serviceParam wikibase:language "ru,en" .
@@ -212,6 +215,7 @@ def main() -> int:
                     "countries": set(),
                     "occupations": set(),
                     "external_ids": {},
+                    "image_url": "",
                     "sitelinks": int(row.get("sitelinks", {}).get("value", 0)),
                 }
                 by_qid[qid] = rec
@@ -220,6 +224,8 @@ def main() -> int:
                     seen_norms.add(re.sub(r"\s+", " ", norm(name_en)))
 
             rec = by_qid[qid]
+            if row.get("image", {}).get("value") and not rec["image_url"]:
+                rec["image_url"] = row["image"]["value"]
             if row.get("countryLabel", {}).get("value"):
                 rec["countries"].add(row["countryLabel"]["value"])
             if row.get("occLabel", {}).get("value"):
