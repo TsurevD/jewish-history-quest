@@ -1,8 +1,8 @@
 {
   "schema_version": "1.2",
   "target_scale": "3000-5000",
-  "total_verified_persons": 1300,
-  "total_quiz_riddles": 3900,
+  "total_verified_persons": 1400,
+  "total_quiz_riddles": 4200,
   "batches": [
     "batch_01",
     "batch_02",
@@ -16,7 +16,8 @@
     "batch_10",
     "batch_11",
     "batch_12",
-    "batch_13"
+    "batch_13",
+    "batch_14"
   ],
   "entries": [
     {
@@ -21197,6 +21198,1609 @@
       "death_year": 2016,
       "era": "XX век",
       "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1301",
+      "batch": "batch_14",
+      "full_name": "Йосеф Дов Соловейчик",
+      "normalized_names": [
+        "joseph b soloveitchik",
+        "joseph ber soloveitchik",
+        "the rav",
+        "yosef dov soloveitchik",
+        "йосеф дов соловейчик"
+      ],
+      "birth_year": 1903,
+      "death_year": 1993,
+      "era": "XX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1302",
+      "batch": "batch_14",
+      "full_name": "Авраам Джошуа Хешель",
+      "normalized_names": [
+        "abraham heschel",
+        "abraham joshua heschel",
+        "avraham yehoshua heschel",
+        "авраам джошуа хешель"
+      ],
+      "birth_year": 1907,
+      "death_year": 1972,
+      "era": "XX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1303",
+      "batch": "batch_14",
+      "full_name": "Шаул Либерман",
+      "normalized_names": [
+        "hagrash",
+        "saul lieberman",
+        "shaul lieberman",
+        "шаул либерман"
+      ],
+      "birth_year": 1898,
+      "death_year": 1983,
+      "era": "XX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1304",
+      "batch": "batch_14",
+      "full_name": "Акива Эгер",
+      "normalized_names": [
+        "akiba eger",
+        "akiva eger",
+        "akiva eiger",
+        "akiva ginz",
+        "акива эгер"
+      ],
+      "birth_year": 1761,
+      "death_year": 1837,
+      "era": "XIX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1305",
+      "batch": "batch_14",
+      "full_name": "Моисей Софер",
+      "normalized_names": [
+        "hatam sofer",
+        "moses sofer",
+        "moshe schreiber",
+        "моисей софер",
+        "хатам софер"
+      ],
+      "birth_year": 1762,
+      "death_year": 1839,
+      "era": "XIX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1306",
+      "batch": "batch_14",
+      "full_name": "Авраам Данциг",
+      "normalized_names": [
+        "abraham danzig",
+        "avraham danzig",
+        "chayei adam",
+        "авраам данциг"
+      ],
+      "birth_year": 1748,
+      "death_year": 1820,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1307",
+      "batch": "batch_14",
+      "full_name": "Хаим из Воложина",
+      "normalized_names": [
+        "chaim volozhiner",
+        "hayyim ben isaac of volozhin",
+        "hayyim of volozhin",
+        "хаим воложинер",
+        "хаим из воложина"
+      ],
+      "birth_year": 1749,
+      "death_year": 1821,
+      "era": "XIX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1308",
+      "batch": "batch_14",
+      "full_name": "Исраэль Салантер",
+      "normalized_names": [
+        "israel ben zeev wolf lipkin",
+        "israel salanter",
+        "yisrael salanter",
+        "исраэль липкин",
+        "исраэль салантер"
+      ],
+      "birth_year": 1809,
+      "death_year": 1883,
+      "era": "XIX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1309",
+      "batch": "batch_14",
+      "full_name": "Ицхак Меир Альтер",
+      "normalized_names": [
+        "chiddushei harim",
+        "isaac meir alter",
+        "yitzchak meir alter",
+        "ицхак меир альтер",
+        "хидушей ха рим"
+      ],
+      "birth_year": 1799,
+      "death_year": 1866,
+      "era": "XIX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1310",
+      "batch": "batch_14",
+      "full_name": "Менахем Мендель из Коцка",
+      "normalized_names": [
+        "kotzker rebbe",
+        "menachem mendel morgenstern",
+        "menachem mendel of kotzk",
+        "коцкий ребе",
+        "менахем мендель из коцка"
+      ],
+      "birth_year": 1787,
+      "death_year": 1859,
+      "era": "XIX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1311",
+      "batch": "batch_14",
+      "full_name": "Исраэль из Ружина",
+      "normalized_names": [
+        "israel friedman of ruzhin",
+        "ruzhiner rebbe",
+        "yisrael friedman",
+        "исраэль из ружина",
+        "ружинский ребе"
+      ],
+      "birth_year": 1796,
+      "death_year": 1850,
+      "era": "XIX век",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1312",
+      "batch": "batch_14",
+      "full_name": "Эльханан Вассерман",
+      "normalized_names": [
+        "el anan vaserman",
+        "elchanan wasserman",
+        "elchonon bunim wasserman",
+        "эльханан вассерман"
+      ],
+      "birth_year": 1874,
+      "death_year": 1941,
+      "era": "XX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1313",
+      "batch": "batch_14",
+      "full_name": "Исраэль Меир Каган",
+      "normalized_names": [
+        "chofetz chaim",
+        "hafets hayim",
+        "israel meir kagan",
+        "исраэль меир каган",
+        "хафец хаим"
+      ],
+      "birth_year": 1839,
+      "death_year": 1933,
+      "era": "XIX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1314",
+      "batch": "batch_14",
+      "full_name": "Бернард Маламуд",
+      "normalized_names": [
+        "b malamud",
+        "bernard malamud",
+        "бернард маламуд"
+      ],
+      "birth_year": 1914,
+      "death_year": 1986,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1315",
+      "batch": "batch_14",
+      "full_name": "Артур Бёрнс",
+      "normalized_names": [
+        "arthur burnzeig",
+        "arthur f burns",
+        "arthur frank burns",
+        "артур бёрнс"
+      ],
+      "birth_year": 1904,
+      "death_year": 1987,
+      "era": "XX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1316",
+      "batch": "batch_14",
+      "full_name": "Боб Кейн",
+      "normalized_names": [
+        "bob kane",
+        "robert kahn",
+        "боб кейн",
+        "роберт кан"
+      ],
+      "birth_year": 1915,
+      "death_year": 1998,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1317",
+      "batch": "batch_14",
+      "full_name": "Рут Лиллиан Киршштейн",
+      "normalized_names": [
+        "ruth l kirschstein",
+        "ruth lillian kirschstein",
+        "рут киршштейн",
+        "рут лиллиан киршштейн"
+      ],
+      "birth_year": 1926,
+      "death_year": 2009,
+      "era": "XX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1318",
+      "batch": "batch_14",
+      "full_name": "Эдит Штайн",
+      "normalized_names": [
+        "edith stein",
+        "teresa benedicta of the cross",
+        "тереза бенедикта креста",
+        "эдит штайн"
+      ],
+      "birth_year": 1891,
+      "death_year": 1942,
+      "era": "XX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1319",
+      "batch": "batch_14",
+      "full_name": "Ида Рубинштейн",
+      "normalized_names": [
+        "ida lvovna rubinstein",
+        "ida rubinstein",
+        "ида львовна рубинштейн",
+        "ида рубинштейн"
+      ],
+      "birth_year": 1883,
+      "death_year": 1960,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1320",
+      "batch": "batch_14",
+      "full_name": "Майя Михайловна Плисецкая",
+      "normalized_names": [
+        "maia plisetskaia",
+        "maya plisetskaya",
+        "майя михайловна плисецкая",
+        "майя плисецкая"
+      ],
+      "birth_year": 1925,
+      "death_year": 2015,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1321",
+      "batch": "batch_14",
+      "full_name": "Лев Семёнович Выготский",
+      "normalized_names": [
+        "lev semyonovich vygotsky",
+        "lev simkhovich vygodsky",
+        "lev vygotsky",
+        "лев семёнович выготский",
+        "лев симхович выгодский"
+      ],
+      "birth_year": 1896,
+      "death_year": 1934,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1322",
+      "batch": "batch_14",
+      "full_name": "Александр Романович Лурия",
+      "normalized_names": [
+        "aleksandr luriia",
+        "alexander luria",
+        "alexander romanovich luria",
+        "александр романович лурия"
+      ],
+      "birth_year": 1902,
+      "death_year": 1977,
+      "era": "XX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1323",
+      "batch": "batch_14",
+      "full_name": "Роман Осипович Якобсон",
+      "normalized_names": [
+        "roman iosel berovich yakobson",
+        "roman jakobson",
+        "roman osipovich jakobson",
+        "роман осипович якобсон"
+      ],
+      "birth_year": 1896,
+      "death_year": 1982,
+      "era": "XX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1324",
+      "batch": "batch_14",
+      "full_name": "Сергей Леонидович Рубинштейн",
+      "normalized_names": [
+        "sergei rubinshtein",
+        "sergei rubinstein",
+        "sergey leonidovich rubinstein",
+        "сергей леонидович рубинштейн"
+      ],
+      "birth_year": 1889,
+      "death_year": 1960,
+      "era": "XX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1325",
+      "batch": "batch_14",
+      "full_name": "Александр Наумович Фрумкин",
+      "normalized_names": [
+        "aleksandr frumkin",
+        "alexander frumkin",
+        "alexander naumovich frumkin",
+        "александр наумович фрумкин"
+      ],
+      "birth_year": 1895,
+      "death_year": 1976,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1326",
+      "batch": "batch_14",
+      "full_name": "Израиль Моисеевич Гельфанд",
+      "normalized_names": [
+        "israel gelfand",
+        "israel moiseevich gelfand",
+        "izrail gelfand",
+        "израиль моисеевич гельфанд"
+      ],
+      "birth_year": 1913,
+      "death_year": 2009,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1327",
+      "batch": "batch_14",
+      "full_name": "Марк Григорьевич Крейн",
+      "normalized_names": [
+        "mark grigorievich krein",
+        "mark grigorovich krein",
+        "mark krein",
+        "марк григорьевич крейн"
+      ],
+      "birth_year": 1907,
+      "death_year": 1989,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1328",
+      "batch": "batch_14",
+      "full_name": "Сергей Натанович Бернштейн",
+      "normalized_names": [
+        "sergei bernstein",
+        "sergei natanovich bernstein",
+        "serguei bernstein",
+        "сергей натанович бернштейн"
+      ],
+      "birth_year": 1880,
+      "death_year": 1968,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1329",
+      "batch": "batch_14",
+      "full_name": "Яков Григорьевич Синай",
+      "normalized_names": [
+        "ya g sinai",
+        "yakov grigorevich sinai",
+        "yakov sinai",
+        "яков григорьевич синай"
+      ],
+      "birth_year": 1935,
+      "death_year": "жив",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1330",
+      "batch": "batch_14",
+      "full_name": "Абрам Самойлович Безикович",
+      "normalized_names": [
+        "a s besicovitch",
+        "abram besicovitch",
+        "abram samoilovitch besicovitch",
+        "абрам самойлович безикович"
+      ],
+      "birth_year": 1891,
+      "death_year": 1970,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1331",
+      "batch": "batch_14",
+      "full_name": "Владимир Игоревич Арнольд",
+      "normalized_names": [
+        "v i arnold",
+        "vladimir arnold",
+        "vladimir igorevich arnold",
+        "владимир игоревич арнольд"
+      ],
+      "birth_year": 1937,
+      "death_year": 2010,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1332",
+      "batch": "batch_14",
+      "full_name": "Исаак Моисеевич Яглом",
+      "normalized_names": [
+        "i m yaglom",
+        "isaak moiseevich yaglom",
+        "isaak yaglom",
+        "исаак моисеевич яглом"
+      ],
+      "birth_year": 1921,
+      "death_year": 1988,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1333",
+      "batch": "batch_14",
+      "full_name": "Евгений Борисович Дынкин",
+      "normalized_names": [
+        "e b dynkin",
+        "eugene dynkin",
+        "evgenii borisovich dynkin",
+        "евгений борисович дынкин"
+      ],
+      "birth_year": 1924,
+      "death_year": 2014,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1334",
+      "batch": "batch_14",
+      "full_name": "Феликс Александрович Березин",
+      "normalized_names": [
+        "f a berezin",
+        "felix alexandrovich berezin",
+        "felix berezin",
+        "феликс александрович березин"
+      ],
+      "birth_year": 1931,
+      "death_year": 1980,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1335",
+      "batch": "batch_14",
+      "full_name": "Борис Моисеевич Левитан",
+      "normalized_names": [
+        "b m levitan",
+        "boris levitan",
+        "boris moiseevich levitan",
+        "борис моисеевич левитан"
+      ],
+      "birth_year": 1914,
+      "death_year": 2004,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1336",
+      "batch": "batch_14",
+      "full_name": "Владимир Гершонович Дринфельд",
+      "normalized_names": [
+        "v g drinfeld",
+        "vladimir drinfeld",
+        "vladimir gershonovich drinfeld",
+        "владимир гершонович дринфельд"
+      ],
+      "birth_year": 1954,
+      "death_year": "жив",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1337",
+      "batch": "batch_14",
+      "full_name": "Ефим Исаакович Зельманов",
+      "normalized_names": [
+        "e i zelmanov",
+        "efim isaakovich zelmanov",
+        "efim zelmanov",
+        "ефим исаакович зельманов"
+      ],
+      "birth_year": 1955,
+      "death_year": "жив",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1338",
+      "batch": "batch_14",
+      "full_name": "Давид Аронович Каждан",
+      "normalized_names": [
+        "david aronovich kazhdan",
+        "david kazhdan",
+        "dmitry kazhdan",
+        "давид аронович каждан"
+      ],
+      "birth_year": 1946,
+      "death_year": "жив",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1339",
+      "batch": "batch_14",
+      "full_name": "Иосиф Наумович Бернштейн",
+      "normalized_names": [
+        "iosif naumovich bernstein",
+        "joseph bernstein",
+        "joseph n bernstein",
+        "иосиф наумович бернштейн"
+      ],
+      "birth_year": 1945,
+      "death_year": "жив",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1340",
+      "batch": "batch_14",
+      "full_name": "Сергей Донатович Довлатов",
+      "normalized_names": [
+        "sergei donatovich dovlatov",
+        "sergei donatovich mechik",
+        "sergei dovlatov",
+        "сергей донатович довлатов"
+      ],
+      "birth_year": 1941,
+      "death_year": 1990,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1341",
+      "batch": "batch_14",
+      "full_name": "Леонид Захарович Трауберг",
+      "normalized_names": [
+        "leonid trauberg",
+        "leonid zakharovich trauberg",
+        "леонид захарович трауберг"
+      ],
+      "birth_year": 1902,
+      "death_year": 1990,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1342",
+      "batch": "batch_14",
+      "full_name": "Сергей Иосифович Юткевич",
+      "normalized_names": [
+        "sergei iosifovich yutkevich",
+        "sergei yutkevich",
+        "сергей иосифович юткевич"
+      ],
+      "birth_year": 1904,
+      "death_year": 1985,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1343",
+      "batch": "batch_14",
+      "full_name": "Юлий Яковлевич Райзман",
+      "normalized_names": [
+        "yuli raizman",
+        "yuli yakovlevich raizman",
+        "юлий яковлевич райзман"
+      ],
+      "birth_year": 1903,
+      "death_year": 1994,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1344",
+      "batch": "batch_14",
+      "full_name": "Александр Григорьевич Зархи",
+      "normalized_names": [
+        "aleksandr zarkhi",
+        "alexander zarkhi",
+        "александр гецелевич зархи",
+        "александр григорьевич зархи"
+      ],
+      "birth_year": 1908,
+      "death_year": 1997,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1345",
+      "batch": "batch_14",
+      "full_name": "Роман Лазаревич Кармен",
+      "normalized_names": [
+        "roman karmen",
+        "roman lazarevich karmen",
+        "роман корнман",
+        "роман лазаревич кармен"
+      ],
+      "birth_year": 1906,
+      "death_year": 1978,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1346",
+      "batch": "batch_14",
+      "full_name": "Татьяна Михайловна Лиознова",
+      "normalized_names": [
+        "tatiana lioznova",
+        "tatyana lioznova",
+        "татьяна михайловна лиознова"
+      ],
+      "birth_year": 1924,
+      "death_year": 2011,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1347",
+      "batch": "batch_14",
+      "full_name": "Элина Авраамовна Быстрицкая",
+      "normalized_names": [
+        "elina avraamovna bystritskaya",
+        "elina bystritskaya",
+        "элина авраамовна быстрицкая"
+      ],
+      "birth_year": 1928,
+      "death_year": 2019,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1348",
+      "batch": "batch_14",
+      "full_name": "Аркадий Исаакович Райкин",
+      "normalized_names": [
+        "arkadiy raikin",
+        "arkady raikin",
+        "аркадий исаакович райкин"
+      ],
+      "birth_year": 1911,
+      "death_year": 1987,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1349",
+      "batch": "batch_14",
+      "full_name": "Михаил Михайлович Жванецкий",
+      "normalized_names": [
+        "mikhail mikhaylovich zhvanetsky",
+        "mikhail zhvanetsky",
+        "михаил михайлович жванецкий"
+      ],
+      "birth_year": 1934,
+      "death_year": 2020,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1350",
+      "batch": "batch_14",
+      "full_name": "Андрей Александрович Миронов",
+      "normalized_names": [
+        "andrei mironov",
+        "andrey mironov",
+        "андрей александрович менакер",
+        "андрей александрович миронов"
+      ],
+      "birth_year": 1941,
+      "death_year": 1987,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1351",
+      "batch": "batch_14",
+      "full_name": "Александр Аркадьевич Галич",
+      "normalized_names": [
+        "alexander galich",
+        "александр аркадьевич галич",
+        "александр аркадьевич гинзбург"
+      ],
+      "birth_year": 1918,
+      "death_year": 1977,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1352",
+      "batch": "batch_14",
+      "full_name": "Григорий Израилевич Горин",
+      "normalized_names": [
+        "grigoriy gorin",
+        "grigory gorin",
+        "григорий израилевич горин",
+        "григорий израилевич офштейн"
+      ],
+      "birth_year": 1940,
+      "death_year": 2000,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1353",
+      "batch": "batch_14",
+      "full_name": "Марк Анатольевич Захаров",
+      "normalized_names": [
+        "mark anatolyevich zakharov",
+        "mark zakharov",
+        "марк анатольевич захаров"
+      ],
+      "birth_year": 1933,
+      "death_year": 2019,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1354",
+      "batch": "batch_14",
+      "full_name": "Зиновий Ефимович Гердт",
+      "normalized_names": [
+        "zinoviy gerdt",
+        "zinovy gerdt",
+        "залман афроимович храпинович",
+        "зиновий ефимович гердт"
+      ],
+      "birth_year": 1916,
+      "death_year": 1996,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1355",
+      "batch": "batch_14",
+      "full_name": "Валентин Иосифович Гафт",
+      "normalized_names": [
+        "valentin gaft",
+        "valentin iosifovich gaft",
+        "валентин иосифович гафт"
+      ],
+      "birth_year": 1935,
+      "death_year": 2020,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1356",
+      "batch": "batch_14",
+      "full_name": "Семён Львович Фарада",
+      "normalized_names": [
+        "semen farada",
+        "semyon farada",
+        "семён львович фарада",
+        "семён львович фердман"
+      ],
+      "birth_year": 1933,
+      "death_year": 2009,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1357",
+      "batch": "batch_14",
+      "full_name": "Ефим Захарович Копелян",
+      "normalized_names": [
+        "efim kopelyan",
+        "yefim kopelyan",
+        "ефим захарович копелян"
+      ],
+      "birth_year": 1912,
+      "death_year": 1975,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1358",
+      "batch": "batch_14",
+      "full_name": "Игорь Владимирович Кваша",
+      "normalized_names": [
+        "igor kvasha",
+        "igor vladimirovich kvasha",
+        "игорь владимирович кваша"
+      ],
+      "birth_year": 1933,
+      "death_year": 2012,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1359",
+      "batch": "batch_14",
+      "full_name": "Александр Анатольевич Ширвиндт",
+      "normalized_names": [
+        "aleksandr shirvindt",
+        "alexander shirvindt",
+        "александр анатольевич ширвиндт"
+      ],
+      "birth_year": 1934,
+      "death_year": 2024,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1360",
+      "batch": "batch_14",
+      "full_name": "Леонид Семёнович Каневский",
+      "normalized_names": [
+        "leonid kanevsky",
+        "leonid semyonovich kanevsky",
+        "леонид семёнович каневский"
+      ],
+      "birth_year": 1939,
+      "death_year": "н. в.",
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1361",
+      "batch": "batch_14",
+      "full_name": "Нора Галь",
+      "normalized_names": [
+        "eleonora halperina",
+        "nora gal",
+        "нора галь",
+        "элеонора яковлевна гальперина"
+      ],
+      "birth_year": 1912,
+      "death_year": 1991,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1362",
+      "batch": "batch_14",
+      "full_name": "Агния Львовна Барто",
+      "normalized_names": [
+        "agnia barto",
+        "agnia volova",
+        "агния львовна барто",
+        "агния львовна волова"
+      ],
+      "birth_year": 1901,
+      "death_year": 1981,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1363",
+      "batch": "batch_14",
+      "full_name": "Лиля Юрьевна Брик",
+      "normalized_names": [
+        "lili kagan",
+        "lilya brik",
+        "лиля уриевна каган",
+        "лиля юрьевна брик"
+      ],
+      "birth_year": 1891,
+      "death_year": 1978,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1364",
+      "batch": "batch_14",
+      "full_name": "Дина Ильинична Рубина",
+      "normalized_names": [
+        "dina rubina",
+        "дина ильинична рубина",
+        "дина рубина"
+      ],
+      "birth_year": 1953,
+      "death_year": "жива",
+      "era": "XXI век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1365",
+      "batch": "batch_14",
+      "full_name": "Людмила Евгеньевна Улицкая",
+      "normalized_names": [
+        "lyudmila ulitskaya",
+        "людмила евгеньевна улицкая",
+        "людмила улицкая"
+      ],
+      "birth_year": 1943,
+      "death_year": "жива",
+      "era": "XXI век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1366",
+      "batch": "batch_14",
+      "full_name": "Эммануил Гедеонович Виторган",
+      "normalized_names": [
+        "emmanuil vitorgan",
+        "эммануил виторган",
+        "эммануил гедеонович виторган"
+      ],
+      "birth_year": 1939,
+      "death_year": "жив",
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1367",
+      "batch": "batch_14",
+      "full_name": "Вениамин Борисович Смехов",
+      "normalized_names": [
+        "veniamin smekhov",
+        "вениамин борисович смехов",
+        "вениамин смехов"
+      ],
+      "birth_year": 1940,
+      "death_year": "жив",
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1368",
+      "batch": "batch_14",
+      "full_name": "Клара Борисовна Новикова",
+      "normalized_names": [
+        "klara gertser",
+        "klara novikova",
+        "клара борисовна герцер",
+        "клара борисовна новикова"
+      ],
+      "birth_year": 1946,
+      "death_year": "жива",
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1369",
+      "batch": "batch_14",
+      "full_name": "Лион Моисеевич Измайлов",
+      "normalized_names": [
+        "lion izmaylov",
+        "lion polyak",
+        "лион моисеевич измайлов",
+        "лион моисеевич поляк"
+      ],
+      "birth_year": 1940,
+      "death_year": "жив",
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1370",
+      "batch": "batch_14",
+      "full_name": "Александр Моисеевич Городницкий",
+      "normalized_names": [
+        "alexander gorodnitsky",
+        "александр городницкий",
+        "александр моисеевич городницкий"
+      ],
+      "birth_year": 1933,
+      "death_year": "жив",
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1371",
+      "batch": "batch_14",
+      "full_name": "Борис Абрамович Березовский",
+      "normalized_names": [
+        "boris berezovsky",
+        "борис абрамович березовский",
+        "борис березовский"
+      ],
+      "birth_year": 1946,
+      "death_year": 2013,
+      "era": "XX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1372",
+      "batch": "batch_14",
+      "full_name": "Михаил Борисович Ходорковский",
+      "normalized_names": [
+        "mikhail khodorkovsky",
+        "михаил борисович ходорковский",
+        "михаил ходорковский"
+      ],
+      "birth_year": 1963,
+      "death_year": "жив",
+      "era": "XXI век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1373",
+      "batch": "batch_14",
+      "full_name": "Леонид Борисович Невзлин",
+      "normalized_names": [
+        "leonid nevzlin",
+        "леонид борисович невзлин",
+        "леонид невзлин"
+      ],
+      "birth_year": 1959,
+      "death_year": "жив",
+      "era": "XXI век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1374",
+      "batch": "batch_14",
+      "full_name": "Владимир Александрович Гусинский",
+      "normalized_names": [
+        "vladimir gusinsky",
+        "владимир александрович гусинский",
+        "владимир гусинский"
+      ],
+      "birth_year": 1952,
+      "death_year": "жив",
+      "era": "XXI век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1375",
+      "batch": "batch_14",
+      "full_name": "Пётр Олегович Авен",
+      "normalized_names": [
+        "petr aven",
+        "pyotr aven",
+        "пётр авен",
+        "пётр олегович авен"
+      ],
+      "birth_year": 1955,
+      "death_year": "жив",
+      "era": "XXI век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1376",
+      "batch": "batch_14",
+      "full_name": "Михаил Маратович Фридман",
+      "normalized_names": [
+        "mikhail fridman",
+        "михаил маратович фридман",
+        "михаил фридман"
+      ],
+      "birth_year": 1964,
+      "death_year": "жив",
+      "era": "XXI век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1377",
+      "batch": "batch_14",
+      "full_name": "Аркадий Юрьевич Волож",
+      "normalized_names": [
+        "arkady volozh",
+        "аркадий волож",
+        "аркадий юрьевич волож"
+      ],
+      "birth_year": 1964,
+      "death_year": "жив",
+      "era": "XXI век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1378",
+      "batch": "batch_14",
+      "full_name": "Илья Валентинович Сегалович",
+      "normalized_names": [
+        "ilya segalovich",
+        "илья валентинович сегалович",
+        "илья сегалович"
+      ],
+      "birth_year": 1964,
+      "death_year": 2013,
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1379",
+      "batch": "batch_14",
+      "full_name": "Евгений Львович Шварц",
+      "normalized_names": [
+        "evgeny schwartz",
+        "yevgeny shvarts",
+        "евгений львович шварц",
+        "евгений шварц"
+      ],
+      "birth_year": 1896,
+      "death_year": 1958,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1380",
+      "batch": "batch_14",
+      "full_name": "Вениамин Александрович Каверин",
+      "normalized_names": [
+        "veniamin kaverin",
+        "veniamin zilber",
+        "вениамин абелевич зильбер",
+        "вениамин александрович каверин"
+      ],
+      "birth_year": 1902,
+      "death_year": 1989,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1381",
+      "batch": "batch_14",
+      "full_name": "Самуил Яковлевич Маршак",
+      "normalized_names": [
+        "samuil marshak",
+        "samuil yakovlevich marshak",
+        "с я маршак",
+        "самуил маршак",
+        "самуил яковлевич маршак"
+      ],
+      "birth_year": 1887,
+      "death_year": 1964,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1382",
+      "batch": "batch_14",
+      "full_name": "Эдуард Георгиевич Багрицкий",
+      "normalized_names": [
+        "eduard bagritsky",
+        "eduard godelevich dzyubin",
+        "эдуард багрицкий",
+        "эдуард георгиевич багрицкий",
+        "эдуард годелевич дзюбин"
+      ],
+      "birth_year": 1895,
+      "death_year": 1934,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1383",
+      "batch": "batch_14",
+      "full_name": "Юлиан Семёнович Семёнов",
+      "normalized_names": [
+        "yulian semyonov",
+        "yulian semyonovich semyonov",
+        "юлиан семёнов",
+        "юлиан семёнович ляндрес",
+        "юлиан семёнович семёнов"
+      ],
+      "birth_year": 1931,
+      "death_year": 1993,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1384",
+      "batch": "batch_14",
+      "full_name": "Аркадий Натанович Стругацкий",
+      "normalized_names": [
+        "arkady natanovich strugatsky",
+        "arkady strugatsky",
+        "аркадий натанович стругацкий",
+        "аркадий стругацкий",
+        "с ярославцев"
+      ],
+      "birth_year": 1925,
+      "death_year": 1991,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1385",
+      "batch": "batch_14",
+      "full_name": "Борис Натанович Стругацкий",
+      "normalized_names": [
+        "boris natanovich strugatsky",
+        "boris strugatsky",
+        "борис натанович стругацкий",
+        "борис стругацкий",
+        "с витицкий"
+      ],
+      "birth_year": 1933,
+      "death_year": 2012,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1386",
+      "batch": "batch_14",
+      "full_name": "Анатолий Наумович Рыбаков",
+      "normalized_names": [
+        "anatoly naumovich rybakov",
+        "anatoly rybakov",
+        "анатолий наумович аронов",
+        "анатолий наумович рыбаков",
+        "анатолий рыбаков"
+      ],
+      "birth_year": 1911,
+      "death_year": 1998,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1387",
+      "batch": "batch_14",
+      "full_name": "Григорий Яковлевич Бакланов",
+      "normalized_names": [
+        "grigory baklanov",
+        "grigory yakovlevich baklanov",
+        "григорий бакланов",
+        "григорий яковлевич бакланов",
+        "григорий яковлевич фридман"
+      ],
+      "birth_year": 1923,
+      "death_year": 2009,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1388",
+      "batch": "batch_14",
+      "full_name": "Юрий Валентинович Трифонов",
+      "normalized_names": [
+        "yury trifonov",
+        "yury valentinovich trifonov",
+        "ю в трифонов",
+        "юрий валентинович трифонов",
+        "юрий трифонов"
+      ],
+      "birth_year": 1925,
+      "death_year": 1981,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1389",
+      "batch": "batch_14",
+      "full_name": "Эммануил Генрихович Казакевич",
+      "normalized_names": [
+        "emmanuil genrikhovich kazakevich",
+        "emmanuil kazakevich",
+        "э г казакевич",
+        "эммануил генрихович казакевич",
+        "эммануил казакевич"
+      ],
+      "birth_year": 1913,
+      "death_year": 1962,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1390",
+      "batch": "batch_14",
+      "full_name": "Борис Абрамович Слуцкий",
+      "normalized_names": [
+        "boris abramovich slutsky",
+        "boris slutsky",
+        "б а слуцкий",
+        "борис абрамович слуцкий",
+        "борис слуцкий"
+      ],
+      "birth_year": 1919,
+      "death_year": 1986,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1391",
+      "batch": "batch_14",
+      "full_name": "Давид Самойлович Самойлов",
+      "normalized_names": [
+        "david samoylov",
+        "david samuilovich kaufman",
+        "давид самойлов",
+        "давид самойлович самойлов",
+        "давид самуилович кауфман"
+      ],
+      "birth_year": 1920,
+      "death_year": 1990,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1392",
+      "batch": "batch_14",
+      "full_name": "Илья Григорьевич Эренбург",
+      "normalized_names": [
+        "ilya ehrenburg",
+        "ilya grigoryevich ehrenburg",
+        "и г эренбург",
+        "илья григорьевич эренбург",
+        "илья эренбург"
+      ],
+      "birth_year": 1891,
+      "death_year": 1967,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1393",
+      "batch": "batch_14",
+      "full_name": "Ян Абрамович Френкель",
+      "normalized_names": [
+        "yan abramovich frenkel",
+        "yan frenkel",
+        "я а френкель",
+        "ян абрамович френкель",
+        "ян френкель"
+      ],
+      "birth_year": 1920,
+      "death_year": 1989,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1394",
+      "batch": "batch_14",
+      "full_name": "Оскар Борисович Фельцман",
+      "normalized_names": [
+        "oscar feltsman",
+        "oskar borisovich feltsman",
+        "о б фельцман",
+        "оскар борисович фельцман",
+        "оскар фельцман"
+      ],
+      "birth_year": 1921,
+      "death_year": 2013,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1395",
+      "batch": "batch_14",
+      "full_name": "Илья Арнольдович Ильф",
+      "normalized_names": [
+        "ilya arnoldovich fainzilberg",
+        "ilya ilf",
+        "иехиел лейб арьевич файнзильберг",
+        "илья арнольдович ильф",
+        "илья ильф"
+      ],
+      "birth_year": 1897,
+      "death_year": 1937,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1396",
+      "batch": "batch_14",
+      "full_name": "Михаил Аркадьевич Светлов",
+      "normalized_names": [
+        "mikhail arkadyevich sheinkman",
+        "mikhail svetlov",
+        "михаил аркадьевич светлов",
+        "михаил аронович шейнкман",
+        "михаил светлов"
+      ],
+      "birth_year": 1903,
+      "death_year": 1964,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1397",
+      "batch": "batch_14",
+      "full_name": "Павел Григорьевич Антокольский",
+      "normalized_names": [
+        "pavel antokolsky",
+        "pavel grigoryevich antokolsky",
+        "п г антокольский",
+        "павел антокольский",
+        "павел григорьевич антокольский"
+      ],
+      "birth_year": 1896,
+      "death_year": 1978,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1398",
+      "batch": "batch_14",
+      "full_name": "Марк Самойлович Лисянский",
+      "normalized_names": [
+        "mark lisyansky",
+        "mark samoilovich lisyansky",
+        "марк лисянский",
+        "марк самойлович лисянский",
+        "шмая самуилович лисянский"
+      ],
+      "birth_year": 1913,
+      "death_year": 1993,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1399",
+      "batch": "batch_14",
+      "full_name": "Матвей Исаакович Блантер",
+      "normalized_names": [
+        "matvey blanter",
+        "matvey isaakovich blanter",
+        "м и блантер",
+        "матвей блантер",
+        "матвей исаакович блантер"
+      ],
+      "birth_year": 1903,
+      "death_year": 1990,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1400",
+      "batch": "batch_14",
+      "full_name": "Исаак Осипович Дунаевский",
+      "normalized_names": [
+        "isaak dunayevsky",
+        "isaak osipovich dunayevsky",
+        "исаак дунаевский",
+        "исаак осипович дунаевский",
+        "ицхок бер дунаевский"
+      ],
+      "birth_year": 1900,
+      "death_year": 1955,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
       "verification_status": "Подтверждено"
     }
   ]
