@@ -1,8 +1,8 @@
 {
   "schema_version": "1.2",
   "target_scale": "3000-5000",
-  "total_verified_persons": 1700,
-  "total_quiz_riddles": 5100,
+  "total_verified_persons": 1800,
+  "total_quiz_riddles": 5400,
   "batches": [
     "batch_01",
     "batch_02",
@@ -20,7 +20,8 @@
     "batch_14",
     "batch_15",
     "batch_16",
-    "batch_17"
+    "batch_17",
+    "batch_18"
   ],
   "entries": [
     {
@@ -27505,6 +27506,1562 @@
       "death_year": 2016,
       "era": "XX век",
       "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1701",
+      "batch": "batch_18",
+      "full_name": "Элиэзер бен Йосе ха-Глили",
+      "normalized_names": [
+        "eliezer ben jose ha gelili",
+        "eliezer ben yose ha gelili",
+        "рабби элиэзер бен йосе ха глили",
+        "элиэзер бен йосе ха глили"
+      ],
+      "birth_year": "II в. н. э.",
+      "death_year": "II в. н. э.",
+      "era": "Древний мир",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1702",
+      "batch": "batch_18",
+      "full_name": "Нахум Иш Гамзо",
+      "normalized_names": [
+        "nahum ish gamzu",
+        "nahum of gimzo",
+        "нахум из гимзо",
+        "нахум иш гамзо"
+      ],
+      "birth_year": "I в. н. э.",
+      "death_year": "II в. н. э.",
+      "era": "Древний мир",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1703",
+      "batch": "batch_18",
+      "full_name": "Палтой Гаон",
+      "normalized_names": [
+        "paltoi ben abaye",
+        "paltoi gaon",
+        "палтой бар абайе",
+        "палтой гаон"
+      ],
+      "birth_year": "ок. 800",
+      "death_year": 858,
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1704",
+      "batch": "batch_18",
+      "full_name": "Коэн Цедек бен Йосеф",
+      "normalized_names": [
+        "kohen tzedek ben joseph",
+        "kohen zedek ii",
+        "коэн цедек ii",
+        "коэн цедек бен йосеф"
+      ],
+      "birth_year": "IX в.",
+      "death_year": 935,
+      "era": "Средние века",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1705",
+      "batch": "batch_18",
+      "full_name": "Симон Кайяра",
+      "normalized_names": [
+        "simeon kayyara",
+        "simon kayyara",
+        "симон кайяра",
+        "шимон кайяра"
+      ],
+      "birth_year": "IX в.",
+      "death_year": "IX в.",
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1706",
+      "batch": "batch_18",
+      "full_name": "Шмарья бен Эльханан",
+      "normalized_names": [
+        "shemariah ben elhanan",
+        "shemaryah ben elhanan",
+        "шемарья бен эльханан",
+        "шмарья бен эльханан"
+      ],
+      "birth_year": "X в.",
+      "death_year": 1011,
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1707",
+      "batch": "batch_18",
+      "full_name": "Менаше ибн Ибрахим аль-Каззаз",
+      "normalized_names": [
+        "manasseh ben abraham ibn al qazzaz",
+        "menashe ibn ibrahim al qazzaz",
+        "менаше бен авраам аль каззаз",
+        "менаше ибн ибрахим аль каззаз"
+      ],
+      "birth_year": "X в.",
+      "death_year": "конец X в.",
+      "era": "Средние века",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1708",
+      "batch": "batch_18",
+      "full_name": "Авраам бен Хисдай",
+      "normalized_names": [
+        "abraham ben samuel ha levi ibn hasdai",
+        "abraham ibn hasdai",
+        "авраам бен хисдай",
+        "авраам ибн хисдай"
+      ],
+      "birth_year": "конец XII в.",
+      "death_year": "середина XIII в.",
+      "era": "Средние века",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1709",
+      "batch": "batch_18",
+      "full_name": "Бахья бен Ашер",
+      "normalized_names": [
+        "bahya ben asher",
+        "bahya ben asher ibn halawa",
+        "rabbenu bahya",
+        "бахья бен ашер"
+      ],
+      "birth_year": 1255,
+      "death_year": 1340,
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1710",
+      "batch": "batch_18",
+      "full_name": "Мешуллам бен Яаков из Люнеля",
+      "normalized_names": [
+        "meshullam ben jacob of lunel",
+        "meshullam of lunel",
+        "мешуллам бен яаков из люнеля",
+        "мешуллам из люнеля"
+      ],
+      "birth_year": "XII в.",
+      "death_year": 1170,
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1711",
+      "batch": "batch_18",
+      "full_name": "Авраам бен Натан ха-Ярхи",
+      "normalized_names": [
+        "abraham ben nathan ha yarhi",
+        "abraham ben nathan of lunel",
+        "авраам бен натан из люнеля",
+        "авраам бен натан ха ярхи"
+      ],
+      "birth_year": 1155,
+      "death_year": 1215,
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1712",
+      "batch": "batch_18",
+      "full_name": "Самуэль бен Иехуда из Марселя",
+      "normalized_names": [
+        "miles of marseilles",
+        "samuel ben judah of marseille",
+        "самуэль бен иехуда из марселя",
+        "шмуэль бен иехуда из марселя"
+      ],
+      "birth_year": 1294,
+      "death_year": "до 1360",
+      "era": "Средние века",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1713",
+      "batch": "batch_18",
+      "full_name": "Яаков бен Йекар",
+      "normalized_names": [
+        "jacob ben yakar",
+        "yaakov ben yakar",
+        "рабейну яаков бен йекар",
+        "яаков бен йекар"
+      ],
+      "birth_year": 990,
+      "death_year": 1064,
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1714",
+      "batch": "batch_18",
+      "full_name": "Элиэзер бен Йоэль ха-Леви",
+      "normalized_names": [
+        "eliezer ben joel ha levi",
+        "raavyah",
+        "раавья",
+        "элиэзер бен йоэль ха леви"
+      ],
+      "birth_year": 1140,
+      "death_year": 1225,
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1715",
+      "batch": "batch_18",
+      "full_name": "Йосеф Тов Элем",
+      "normalized_names": [
+        "joseph ben samuel bonfils",
+        "joseph bonfils",
+        "joseph tov elem",
+        "йосеф тов элем"
+      ],
+      "birth_year": "XI в.",
+      "death_year": "середина XI в.",
+      "era": "Средние века",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1716",
+      "batch": "batch_18",
+      "full_name": "Авраам бен Азриэль",
+      "normalized_names": [
+        "abraham ben azriel",
+        "abraham ben azriel of bohemia",
+        "авраам бен азриэль",
+        "авраам из богемии"
+      ],
+      "birth_year": "XIII в.",
+      "death_year": "XIII в.",
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1717",
+      "batch": "batch_18",
+      "full_name": "Амитай бен Шефатия",
+      "normalized_names": [
+        "amittai ben shephatiah",
+        "amittai of oria",
+        "амитай бен шефатия",
+        "амитай из ории"
+      ],
+      "birth_year": "IX в.",
+      "death_year": "начало X в.",
+      "era": "Средние века",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1718",
+      "batch": "batch_18",
+      "full_name": "Менахем бен Шломо",
+      "normalized_names": [
+        "menahem ben solomon",
+        "menahem ben solomon ben isaac",
+        "менахем бен шломо",
+        "менахем бен шломо бен ицхак"
+      ],
+      "birth_year": "XII в.",
+      "death_year": "XII в.",
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1719",
+      "batch": "batch_18",
+      "full_name": "Исайя из Трани",
+      "normalized_names": [
+        "isaiah ben mali di trani",
+        "isaiah di trani",
+        "rid",
+        "исайя из трани"
+      ],
+      "birth_year": 1180,
+      "death_year": 1250,
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1720",
+      "batch": "batch_18",
+      "full_name": "Давид бен Амрам аль-Адени",
+      "normalized_names": [
+        "david al adani",
+        "david ben amram al adeni",
+        "давид аль адени",
+        "давид бен амрам аль адени"
+      ],
+      "birth_year": "XIII в.",
+      "death_year": "XIV в.",
+      "era": "Средние века",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1721",
+      "batch": "batch_18",
+      "full_name": "Иммануэль Абоаб",
+      "normalized_names": [
+        "immanuel aboab",
+        "manoel aboab",
+        "иммануэль абоаб",
+        "иммануэль бен авраам абоаб"
+      ],
+      "birth_year": "ок. 1555",
+      "death_year": 1628,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1722",
+      "batch": "batch_18",
+      "full_name": "Авраам Уске",
+      "normalized_names": [
+        "abraham usque",
+        "duarte pinel",
+        "duarte pinhel",
+        "авраам уске",
+        "дуарте пиньел"
+      ],
+      "birth_year": "XVI в.",
+      "death_year": "после 1558",
+      "era": "Раннее Новое время",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1723",
+      "batch": "batch_18",
+      "full_name": "Якоб Сараваль",
+      "normalized_names": [
+        "jacob raphael saraval",
+        "jacob saraval",
+        "якоб рафаэль сараваль",
+        "якоб сараваль"
+      ],
+      "birth_year": "ок. 1707",
+      "death_year": 1782,
+      "era": "Раннее Новое время",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1724",
+      "batch": "batch_18",
+      "full_name": "Ханна Норса",
+      "normalized_names": [
+        "anna norsa",
+        "hannah norsa",
+        "ханна норса"
+      ],
+      "birth_year": "ок. 1712",
+      "death_year": 1784,
+      "era": "Раннее Новое время",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1725",
+      "batch": "batch_18",
+      "full_name": "Овадья Сфорно",
+      "normalized_names": [
+        "obadiah ben jacob sforno",
+        "obadiah sforno",
+        "овадья бен яков сфорно",
+        "овадья сфорно"
+      ],
+      "birth_year": "ок. 1475",
+      "death_year": 1550,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1726",
+      "batch": "batch_18",
+      "full_name": "Саул Леви Мортейра",
+      "normalized_names": [
+        "saul levi morteira",
+        "saul levi mortera",
+        "саул леви мортейра",
+        "саул леви мортера"
+      ],
+      "birth_year": "ок. 1596",
+      "death_year": 1660,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1727",
+      "batch": "batch_18",
+      "full_name": "Саадья Лонго",
+      "normalized_names": [
+        "saadia ben abraham longo",
+        "saadiah longo",
+        "саадья бен авраам лонго",
+        "саадья лонго"
+      ],
+      "birth_year": "ок. 1520",
+      "death_year": "ок. 1600",
+      "era": "Раннее Новое время",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1728",
+      "batch": "batch_18",
+      "full_name": "Иосиф Трани",
+      "normalized_names": [
+        "joseph ben moses di trani",
+        "maharit",
+        "иосиф трани",
+        "йосеф ди трани",
+        "махарит"
+      ],
+      "birth_year": 1568,
+      "death_year": 1639,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1729",
+      "batch": "batch_18",
+      "full_name": "Якоб Лумброзо",
+      "normalized_names": [
+        "jacob lumbrozo",
+        "john lumbrozo",
+        "якоб лумброзо"
+      ],
+      "birth_year": "ок. 1608",
+      "death_year": 1666,
+      "era": "Раннее Новое время",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1730",
+      "batch": "batch_18",
+      "full_name": "Аарон Харт",
+      "normalized_names": [
+        "aaron hart",
+        "aaron uri phoebus hart",
+        "uri phoebus hart",
+        "аарон харт"
+      ],
+      "birth_year": 1670,
+      "death_year": 1756,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1731",
+      "batch": "batch_18",
+      "full_name": "Якоб Исраэль Бельмонте",
+      "normalized_names": [
+        "diego nunes belmonte",
+        "diogo nunes belmonte",
+        "jacob israel belmonte",
+        "якоб исраэль бельмонте"
+      ],
+      "birth_year": 1570,
+      "death_year": 1629,
+      "era": "Раннее Новое время",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1732",
+      "batch": "batch_18",
+      "full_name": "Мозес Линдо",
+      "normalized_names": [
+        "moses lindo",
+        "мозес линдо"
+      ],
+      "birth_year": 1712,
+      "death_year": 1774,
+      "era": "Раннее Новое время",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1733",
+      "batch": "batch_18",
+      "full_name": "Цви-Гирш Ашкенази",
+      "normalized_names": [
+        "hakham zevi",
+        "tzvi ashkenazi",
+        "zevi hirsch ben jacob ashkenazi",
+        "хахам цви",
+        "цви гирш ашкенази"
+      ],
+      "birth_year": 1656,
+      "death_year": 1718,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1734",
+      "batch": "batch_18",
+      "full_name": "Исайя Горовиц",
+      "normalized_names": [
+        "isaiah ben abraham ha levi horowitz",
+        "shelah hakadosh",
+        "исайя горовиц",
+        "йешаягу горовиц",
+        "шла"
+      ],
+      "birth_year": "ок. 1555",
+      "death_year": 1630,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1735",
+      "batch": "batch_18",
+      "full_name": "Эфраим Лунчиц",
+      "normalized_names": [
+        "kli yakar",
+        "solomon ephraim ben aaron luntshitz",
+        "кли якар",
+        "шломо эфраим из ленчицы",
+        "эфраим лунчиц"
+      ],
+      "birth_year": 1550,
+      "death_year": 1619,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1736",
+      "batch": "batch_18",
+      "full_name": "Эльханан Кирхан",
+      "normalized_names": [
+        "elchanan hendel kirchhan",
+        "elhanan henle kirchhahn",
+        "эльханан гендель кирхан",
+        "эльханан кирхан"
+      ],
+      "birth_year": "ок. 1666",
+      "death_year": 1757,
+      "era": "Раннее Новое время",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1737",
+      "batch": "batch_18",
+      "full_name": "Дов Бер из Межерича",
+      "normalized_names": [
+        "dov ber of mezeritch",
+        "maggid of mezeritch",
+        "дов бер из межерича",
+        "магид из межерича"
+      ],
+      "birth_year": "ок. 1704",
+      "death_year": 1772,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1738",
+      "batch": "batch_18",
+      "full_name": "Йоэль Сиркис",
+      "normalized_names": [
+        "bach",
+        "joel ben samuel sirkis",
+        "бах",
+        "йоэль бен шмуэль сиркис",
+        "йоэль сиркис"
+      ],
+      "birth_year": 1561,
+      "death_year": 1640,
+      "era": "Раннее Новое время",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1739",
+      "batch": "batch_18",
+      "full_name": "Натан Ганновер",
+      "normalized_names": [
+        "nathan hannover",
+        "nathan nata ben moses hannover",
+        "натан ганновер",
+        "натан ната ганновер"
+      ],
+      "birth_year": "ок. 1610",
+      "death_year": 1683,
+      "era": "Раннее Новое время",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1740",
+      "batch": "batch_18",
+      "full_name": "Саул Валь",
+      "normalized_names": [
+        "saul ben judah katzenellenbogen",
+        "saul wahl",
+        "саул валь",
+        "саул каценелленбоген"
+      ],
+      "birth_year": "ок. 1541",
+      "death_year": "ок. 1617",
+      "era": "Раннее Новое время",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1741",
+      "batch": "batch_18",
+      "full_name": "Зигмунд Габриэль",
+      "normalized_names": [
+        "siegmund gabriel",
+        "sigmund gabriel",
+        "зигмунд габриэль"
+      ],
+      "birth_year": 1851,
+      "death_year": 1924,
+      "era": "XIX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1742",
+      "batch": "batch_18",
+      "full_name": "Рихард Либрейх",
+      "normalized_names": [
+        "richard liebreich",
+        "рихард либрайх",
+        "рихард либрейх"
+      ],
+      "birth_year": 1830,
+      "death_year": 1917,
+      "era": "XIX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1743",
+      "batch": "batch_18",
+      "full_name": "Левин Гольдшмидт",
+      "normalized_names": [
+        "levin goldschmidt",
+        "левин гольдшмидт",
+        "левин гольдшмит"
+      ],
+      "birth_year": 1829,
+      "death_year": 1897,
+      "era": "XIX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1744",
+      "batch": "batch_18",
+      "full_name": "Мориц Бенедикт",
+      "normalized_names": [
+        "moritz benedikt",
+        "moriz benedikt",
+        "мориц бенедикт"
+      ],
+      "birth_year": 1835,
+      "death_year": 1920,
+      "era": "XIX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1745",
+      "batch": "batch_18",
+      "full_name": "Игнац Колиш",
+      "normalized_names": [
+        "ignatz kolisch",
+        "ignaz von kolisch",
+        "kolisch ign c",
+        "игнац колиш"
+      ],
+      "birth_year": 1837,
+      "death_year": 1889,
+      "era": "XIX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1746",
+      "batch": "batch_18",
+      "full_name": "Альфред Наке",
+      "normalized_names": [
+        "alfred joseph naquet",
+        "alfred naquet",
+        "альфред наке"
+      ],
+      "birth_year": 1834,
+      "death_year": 1916,
+      "era": "XIX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1747",
+      "batch": "batch_18",
+      "full_name": "Саломон Рейнах",
+      "normalized_names": [
+        "salomon reinach",
+        "саломон рейнах",
+        "саломон ренак"
+      ],
+      "birth_year": 1858,
+      "death_year": 1932,
+      "era": "XIX век",
+      "primary_category": "Философия и гуманитарные науки",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1748",
+      "batch": "batch_18",
+      "full_name": "Артур Шустер",
+      "normalized_names": [
+        "arthur schuster",
+        "franz arthur friedrich schuster",
+        "sir arthur schuster",
+        "артур шустер"
+      ],
+      "birth_year": 1851,
+      "death_year": 1934,
+      "era": "XIX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1749",
+      "batch": "batch_18",
+      "full_name": "Феликс Семон",
+      "normalized_names": [
+        "felix semon",
+        "sir felix semon",
+        "феликс земон",
+        "феликс семон"
+      ],
+      "birth_year": 1849,
+      "death_year": 1921,
+      "era": "XIX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1750",
+      "batch": "batch_18",
+      "full_name": "Самуэль Монтегю",
+      "normalized_names": [
+        "baron swaythling",
+        "montagu samuel",
+        "samuel montagu",
+        "самуэль монтегю",
+        "сэмюэл монтегю"
+      ],
+      "birth_year": 1832,
+      "death_year": 1911,
+      "era": "XIX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1751",
+      "batch": "batch_18",
+      "full_name": "Леопольдо Франкетти",
+      "normalized_names": [
+        "leopoldo franchetti",
+        "леопольдо франкетти"
+      ],
+      "birth_year": 1847,
+      "death_year": 1917,
+      "era": "XIX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1752",
+      "batch": "batch_18",
+      "full_name": "Акилле Лориа",
+      "normalized_names": [
+        "achille loria",
+        "акилле лориа"
+      ],
+      "birth_year": 1857,
+      "death_year": 1943,
+      "era": "XIX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1753",
+      "batch": "batch_18",
+      "full_name": "Леопольд Станислав Кроненберг",
+      "normalized_names": [
+        "leopold kronenberg",
+        "leopold stanis aw kronenberg",
+        "леопольд кроненберг",
+        "леопольд станислав кроненберг"
+      ],
+      "birth_year": 1812,
+      "death_year": 1878,
+      "era": "XIX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1754",
+      "batch": "batch_18",
+      "full_name": "Самуэль Дикштейн",
+      "normalized_names": [
+        "samuel dickstein",
+        "самуил дикштейн",
+        "самуэль дикштейн"
+      ],
+      "birth_year": 1851,
+      "death_year": 1939,
+      "era": "XIX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1755",
+      "batch": "batch_18",
+      "full_name": "Эдвин Зелигман",
+      "normalized_names": [
+        "edwin r a seligman",
+        "edwin robert anderson seligman",
+        "эдвин зелигман",
+        "эдвин роберт андерсон зелигман"
+      ],
+      "birth_year": 1861,
+      "death_year": 1939,
+      "era": "XIX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1756",
+      "batch": "batch_18",
+      "full_name": "Натан Штраус",
+      "normalized_names": [
+        "nathan straus",
+        "натан страус",
+        "натан штраус"
+      ],
+      "birth_year": 1848,
+      "death_year": 1931,
+      "era": "XIX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1757",
+      "batch": "batch_18",
+      "full_name": "Элиас Коэн-паша",
+      "normalized_names": [
+        "elias cohen pasha",
+        "elias pasha",
+        "i lyas kohen pa a",
+        "элиас коэн паша",
+        "элиас паша"
+      ],
+      "birth_year": 1844,
+      "death_year": "неизвестен (после 1906)",
+      "era": "XIX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1758",
+      "batch": "batch_18",
+      "full_name": "Давид Фреско",
+      "normalized_names": [
+        "david fresco",
+        "давид фреско"
+      ],
+      "birth_year": 1853,
+      "death_year": 1933,
+      "era": "XIX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1759",
+      "batch": "batch_18",
+      "full_name": "Макс Мандельштам",
+      "normalized_names": [
+        "max emanuel mandelstamm",
+        "max mandelstamm",
+        "макс емельянович мандельштам",
+        "макс мандельштам"
+      ],
+      "birth_year": 1839,
+      "death_year": 1912,
+      "era": "XIX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1760",
+      "batch": "batch_18",
+      "full_name": "Евзель Гинцбург",
+      "normalized_names": [
+        "baron joseph von g nzburg",
+        "evzel gunzburg",
+        "joseph gunzburg",
+        "евзель гаврилович гинцбург",
+        "евзель гинцбург"
+      ],
+      "birth_year": 1812,
+      "death_year": 1878,
+      "era": "XIX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1761",
+      "batch": "batch_18",
+      "full_name": "Исаак Кикоин",
+      "normalized_names": [
+        "isaak kikoin",
+        "исаак кикоин",
+        "исаак константинович кикоин",
+        "исаак кушелевич кикоин"
+      ],
+      "birth_year": 1908,
+      "death_year": 1984,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1762",
+      "batch": "batch_18",
+      "full_name": "Владимир Векслер",
+      "normalized_names": [
+        "vladimir veksler",
+        "владимир векслер",
+        "владимир иосифович векслер"
+      ],
+      "birth_year": 1907,
+      "death_year": 1966,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1763",
+      "batch": "batch_18",
+      "full_name": "Яков Френкель",
+      "normalized_names": [
+        "yakov frenkel",
+        "яков ильич френкель",
+        "яков френкель"
+      ],
+      "birth_year": 1894,
+      "death_year": 1952,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1764",
+      "batch": "batch_18",
+      "full_name": "Иосиф Шкловский",
+      "normalized_names": [
+        "iosif shklovsky",
+        "иосиф самуилович шкловский",
+        "иосиф шкловский"
+      ],
+      "birth_year": 1916,
+      "death_year": 1985,
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1765",
+      "batch": "batch_18",
+      "full_name": "Блюма Зейгарник",
+      "normalized_names": [
+        "bluma zeigarnik",
+        "блюма вульфовна зейгарник",
+        "блюма зейгарник",
+        "женя блюма герштейн"
+      ],
+      "birth_year": 1900,
+      "death_year": 1988,
+      "era": "XX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1766",
+      "batch": "batch_18",
+      "full_name": "Иосиф Кассирский",
+      "normalized_names": [
+        "iosif kassirsky",
+        "иосиф абрамович кассирский",
+        "иосиф кассирский"
+      ],
+      "birth_year": 1898,
+      "death_year": 1971,
+      "era": "XX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1767",
+      "batch": "batch_18",
+      "full_name": "Александр Гурвич",
+      "normalized_names": [
+        "alexander gurwitsch",
+        "александр гаврилович гурвич",
+        "александр гурвич"
+      ],
+      "birth_year": 1874,
+      "death_year": 1954,
+      "era": "XX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1768",
+      "batch": "batch_18",
+      "full_name": "Юрий Тынянов",
+      "normalized_names": [
+        "yuri tynyanov",
+        "юрий насонович тынянов",
+        "юрий николаевич тынянов",
+        "юрий тынянов"
+      ],
+      "birth_year": 1894,
+      "death_year": 1943,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1769",
+      "batch": "batch_18",
+      "full_name": "Юлиан Тувим",
+      "normalized_names": [
+        "julian tuwim",
+        "юлиан тувим"
+      ],
+      "birth_year": 1894,
+      "death_year": 1953,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1770",
+      "batch": "batch_18",
+      "full_name": "Лев Кассиль",
+      "normalized_names": [
+        "lev kassil",
+        "лев абрамович кассиль",
+        "лев кассиль"
+      ],
+      "birth_year": 1905,
+      "death_year": 1970,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1771",
+      "batch": "batch_18",
+      "full_name": "Леонид Коган",
+      "normalized_names": [
+        "leonid kogan",
+        "леонид борисович коган",
+        "леонид коган"
+      ],
+      "birth_year": 1924,
+      "death_year": 1982,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1772",
+      "batch": "batch_18",
+      "full_name": "Моисей Вайнберг",
+      "normalized_names": [
+        "mieczys aw weinberg",
+        "мечислав вайнберг",
+        "моисей вайнберг",
+        "моисей самуилович вайнберг"
+      ],
+      "birth_year": 1919,
+      "death_year": 1996,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1773",
+      "batch": "batch_18",
+      "full_name": "Владислав Шпильман",
+      "normalized_names": [
+        "w adys aw szpilman",
+        "владислав шпильман"
+      ],
+      "birth_year": 1911,
+      "death_year": 2000,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1774",
+      "batch": "batch_18",
+      "full_name": "Марк Донской",
+      "normalized_names": [
+        "mark donskoy",
+        "марк донской",
+        "марк семёнович донской",
+        "мордух самсонович донской"
+      ],
+      "birth_year": 1901,
+      "death_year": 1981,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1775",
+      "batch": "batch_18",
+      "full_name": "Леонид Шварцман",
+      "normalized_names": [
+        "leonid shvartsman",
+        "израиль аронович шварцман",
+        "леонид аронович шварцман",
+        "леонид шварцман"
+      ],
+      "birth_year": 1920,
+      "death_year": 2022,
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1776",
+      "batch": "batch_18",
+      "full_name": "Моисей Гинзбург",
+      "normalized_names": [
+        "moisei ginzburg",
+        "моисей гинзбург",
+        "моисей яковлевич гинзбург"
+      ],
+      "birth_year": 1892,
+      "death_year": 1946,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1777",
+      "batch": "batch_18",
+      "full_name": "Иосиф Лангбард",
+      "normalized_names": [
+        "iosif langbard",
+        "иосиф гиршевич лангбард",
+        "иосиф григорьевич лангбард",
+        "иосиф лангбард"
+      ],
+      "birth_year": 1882,
+      "death_year": 1951,
+      "era": "XX век",
+      "primary_category": "Культура и искусство",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1778",
+      "batch": "batch_18",
+      "full_name": "Ефим Геллер",
+      "normalized_names": [
+        "efim geller",
+        "ефим геллер",
+        "ефим петрович геллер",
+        "хаим перисович геллер"
+      ],
+      "birth_year": 1925,
+      "death_year": 1998,
+      "era": "XX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1779",
+      "batch": "batch_18",
+      "full_name": "Лев Полугаевский",
+      "normalized_names": [
+        "lev polugaevsky",
+        "лев абрамович полугаевский",
+        "лев полугаевский"
+      ],
+      "birth_year": 1934,
+      "death_year": 1995,
+      "era": "XX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1780",
+      "batch": "batch_18",
+      "full_name": "Валентин Манкин",
+      "normalized_names": [
+        "valentin mankin",
+        "валентин григорьевич манкин",
+        "валентин манкин",
+        "валентин шенбрейт"
+      ],
+      "birth_year": 1938,
+      "death_year": 2014,
+      "era": "XX век",
+      "primary_category": "Необычные и неожиданные категории",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1781",
+      "batch": "batch_18",
+      "full_name": "Йошуа Бенджио",
+      "normalized_names": [
+        "yoshua bengio",
+        "йошуа бенджио"
+      ],
+      "birth_year": 1964,
+      "death_year": "ныне жив",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1782",
+      "batch": "batch_18",
+      "full_name": "Сарит Краус",
+      "normalized_names": [
+        "sarit kraus",
+        "сарит краус"
+      ],
+      "birth_year": 1960,
+      "death_year": "ныне жива",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1783",
+      "batch": "batch_18",
+      "full_name": "Авив Регев",
+      "normalized_names": [
+        "aviv regev",
+        "авив регев"
+      ],
+      "birth_year": 1971,
+      "death_year": "ныне жива",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1784",
+      "batch": "batch_18",
+      "full_name": "Мануэль Блюм",
+      "normalized_names": [
+        "manuel blum",
+        "мануэль блюм"
+      ],
+      "birth_year": 1938,
+      "death_year": "ныне жив",
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1785",
+      "batch": "batch_18",
+      "full_name": "Ленора Блюм",
+      "normalized_names": [
+        "lenore blum",
+        "lenore carol epstein",
+        "ленора блюм",
+        "ленора эпштейн"
+      ],
+      "birth_year": 1942,
+      "death_year": "ныне жива",
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1786",
+      "batch": "batch_18",
+      "full_name": "Эва Тардош",
+      "normalized_names": [
+        "eva tardos",
+        "va tardos",
+        "эва тардош"
+      ],
+      "birth_year": 1957,
+      "death_year": "ныне жива",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1787",
+      "batch": "batch_18",
+      "full_name": "Ричард Аксель",
+      "normalized_names": [
+        "richard axel",
+        "ричард аксель"
+      ],
+      "birth_year": 1946,
+      "death_year": "ныне жив",
+      "era": "XXI век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1788",
+      "batch": "batch_18",
+      "full_name": "Джозеф Голдстайн",
+      "normalized_names": [
+        "joseph l goldstein",
+        "joseph leonard goldstein",
+        "джозеф голдстайн",
+        "джозеф леонард голдстайн"
+      ],
+      "birth_year": 1940,
+      "death_year": "ныне жив",
+      "era": "XX век",
+      "primary_category": "Медицина",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1789",
+      "batch": "batch_18",
+      "full_name": "Бонни Басслер",
+      "normalized_names": [
+        "bonnie bassler",
+        "bonnie lynn bassler",
+        "бонни басслер"
+      ],
+      "birth_year": 1962,
+      "death_year": "ныне жива",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1790",
+      "batch": "batch_18",
+      "full_name": "Джессика Меир",
+      "normalized_names": [
+        "jessica meir",
+        "jessica ulrika meir",
+        "джессика меир"
+      ],
+      "birth_year": 1977,
+      "death_year": "ныне жива",
+      "era": "XXI век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1791",
+      "batch": "batch_18",
+      "full_name": "Дэвид Вольф",
+      "normalized_names": [
+        "david alexander wolf",
+        "david wolf",
+        "дэвид вольф"
+      ],
+      "birth_year": 1956,
+      "death_year": "ныне жив",
+      "era": "XX век",
+      "primary_category": "Наука",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1792",
+      "batch": "batch_18",
+      "full_name": "Филипп Сэндс",
+      "normalized_names": [
+        "philippe joseph sands",
+        "philippe sands",
+        "филипп сэндс"
+      ],
+      "birth_year": 1960,
+      "death_year": "ныне жив",
+      "era": "XXI век",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1793",
+      "batch": "batch_18",
+      "full_name": "Дорит Бейниш",
+      "normalized_names": [
+        "dorit beinisch",
+        "дорит бейниш",
+        "дорит бейниш элия"
+      ],
+      "birth_year": 1942,
+      "death_year": "ныне жива",
+      "era": "XXI век",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1794",
+      "batch": "batch_18",
+      "full_name": "Стивен Брайер",
+      "normalized_names": [
+        "stephen breyer",
+        "stephen gerald breyer",
+        "стивен брайер"
+      ],
+      "birth_year": 1938,
+      "death_year": "ныне жив",
+      "era": "XX век",
+      "primary_category": "История и политика",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1795",
+      "batch": "batch_18",
+      "full_name": "Эрик Маскин",
+      "normalized_names": [
+        "eric maskin",
+        "eric stark maskin",
+        "эрик маскин",
+        "эрик старк маскин"
+      ],
+      "birth_year": 1950,
+      "death_year": "ныне жив",
+      "era": "XXI век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1796",
+      "batch": "batch_18",
+      "full_name": "Стэнли Фишер",
+      "normalized_names": [
+        "stanley fischer",
+        "стэнли фишер"
+      ],
+      "birth_year": 1943,
+      "death_year": 2025,
+      "era": "XX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1797",
+      "batch": "batch_18",
+      "full_name": "Гэри Беккер",
+      "normalized_names": [
+        "gary becker",
+        "gary stanley becker",
+        "гэри беккер",
+        "гэри стэнли беккер"
+      ],
+      "birth_year": 1930,
+      "death_year": 2014,
+      "era": "XX век",
+      "primary_category": "Экономика и бизнес",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1798",
+      "batch": "batch_18",
+      "full_name": "Майк Ли",
+      "normalized_names": [
+        "mike leigh",
+        "mike leigh obe",
+        "майк ли"
+      ],
+      "birth_year": 1943,
+      "death_year": "ныне жив",
+      "era": "XX век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1799",
+      "batch": "batch_18",
+      "full_name": "Дамиан Сифрон",
+      "normalized_names": [
+        "dami n szifron",
+        "дамиан сифрон",
+        "дамиан шифрон"
+      ],
+      "birth_year": 1975,
+      "death_year": "ныне жив",
+      "era": "XXI век",
+      "primary_category": "Киноиндустрия",
+      "verification_status": "Подтверждено"
+    },
+    {
+      "id": "JCWC-1800",
+      "batch": "batch_18",
+      "full_name": "Питер Сингер",
+      "normalized_names": [
+        "peter albert david singer",
+        "peter singer",
+        "питер сингер"
+      ],
+      "birth_year": 1946,
+      "death_year": "ныне жив",
+      "era": "XX век",
+      "primary_category": "Философия и гуманитарные науки",
       "verification_status": "Подтверждено"
     }
   ]
