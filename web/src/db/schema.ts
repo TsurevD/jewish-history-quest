@@ -1,4 +1,5 @@
-import { sqliteTable, text, integer, real, uniqueIndex, index } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
+import { sqliteTable, text, integer, real, uniqueIndex, index, check, primaryKey } from "drizzle-orm/sqlite-core";
 
 // ============================================================================
 // LAYER 1: RESEARCH CORE (Verified Historical Personalities)
@@ -175,8 +176,10 @@ export const users = sqliteTable(
     username: text("username").notNull(),
     displayName: text("display_name").notNull(),
     passwordHash: text("password_hash").notNull(),
-    role: text("role").notNull().default("player"), // player | host | editor | admin
+    role: text("role").notNull().default("player"), // player | host | editor | moderator | fact_checker | content_admin | admin | super_admin
     preferredLocale: text("preferred_locale").notNull().default("ru"),
+    status: text("status").notNull().default("active"), // active | suspended
+    lastActiveAt: text("last_active_at"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },
@@ -219,12 +222,14 @@ export const gameSessions = sqliteTable(
     totalQuestions: integer("total_questions").notNull(),
     status: text("status").notNull().default("active"), // active | completed | abandoned
     startedAt: text("started_at").notNull(),
+    lastActivityAt: text("last_activity_at"),
     completedAt: text("completed_at"),
   },
   (table) => [
     index("idx_game_sessions_user").on(table.userId),
     index("idx_game_sessions_guest").on(table.guestToken),
     index("idx_game_sessions_mode_score").on(table.mode, table.score),
+    index("idx_game_sessions_mode_status").on(table.mode, table.status),
   ]
 );
 
@@ -356,13 +361,22 @@ export const contentAuditLogs = sqliteTable(
   {
     id: text("id").primaryKey(),
     actor: text("actor").notNull(),
-    action: text("action").notNull(), // import_draft | publish | reject | archive | backup
+    actorUserId: text("actor_user_id"),
+    action: text("action").notNull(), // import_draft | publish | reject | archive | backup | role_change | ...
     entityType: text("entity_type").notNull(),
     entityId: text("entity_id").notNull(),
     summary: text("summary").notNull(),
+    beforeJson: text("before_json"),
+    afterJson: text("after_json"),
+    metadataJson: text("metadata_json").notNull().default("{}"),
     createdAt: text("created_at").notNull(),
   },
-  (table) => [index("idx_audit_created_at").on(table.createdAt)]
+  (table) => [
+    index("idx_audit_created_at").on(table.createdAt),
+    index("idx_audit_entity").on(table.entityType, table.entityId),
+    index("idx_audit_actor").on(table.actor),
+    index("idx_audit_action").on(table.action),
+  ]
 );
 
 // ============================================================================
@@ -543,5 +557,570 @@ export const rubricAttempts = sqliteTable(
   (table) => [
     uniqueIndex("idx_rubric_attempt_unique").on(table.ownerKey, table.questionId),
     index("idx_rubric_attempt_user").on(table.userId),
+  ]
+);
+
+// ============================================================================
+// JHQ GAME FACTORY (PR 1B Persistence — strictly additive, SQLite + D1)
+// Mirrors web/drizzle/0001_game_factory_tables.sql verbatim.
+// ============================================================================
+export const gameGeneratorRegistry = sqliteTable(
+  "game_generator_registry",
+  {
+    generatorId: text("generator_id").primaryKey(),
+    format: text("format").notNull(),
+    name: text("name").notNull(),
+    version: text("version").notNull(),
+    status: text("status").notNull().default("experimental"), // active | disabled | experimental
+    orchestratorAgent: text("orchestrator_agent").notNull().default("quest"),
+    agentTasksJson: text("agent_tasks_json").notNull().default("[]"),
+    deterministic: integer("deterministic").notNull().default(1),
+    requiresSolver: integer("requires_solver").notNull().default(0),
+    inputSchemaJson: text("input_schema_json").notNull().default("{}"),
+    outputSchemaJson: text("output_schema_json").notNull().default("{}"),
+    configJson: text("config_json").notNull().default("{}"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    index("idx_gf_reg_format").on(table.format),
+    index("idx_gf_reg_status").on(table.status),
+    check("chk_gf_reg_status", sql`${table.status} IN ('active', 'disabled', 'experimental')`),
+    check(
+      "chk_gf_reg_orch_agent",
+      sql`${table.orchestratorAgent} IN ('research', 'quest', 'website', 'visual', 'analytics')`
+    ),
+    check("chk_gf_reg_det", sql`${table.deterministic} IN (0, 1)`),
+    check("chk_gf_reg_solver", sql`${table.requiresSolver} IN (0, 1)`),
+  ]
+);
+
+export const gameGenerationRuns = sqliteTable(
+  "game_generation_runs",
+  {
+    runId: text("run_id").primaryKey(),
+    idempotencyKey: text("idempotency_key"),
+    requestFingerprint: text("request_fingerprint"),
+    requestedBy: text("requested_by").notNull(),
+    format: text("format").notNull(),
+    theme: text("theme").notNull(),
+    language: text("language").notNull().default("ru"),
+    difficulty: integer("difficulty").notNull().default(3),
+    requestedCount: integer("requested_count").notNull().default(1),
+    status: text("status").notNull().default("queued"), // queued | running | completed | failed | cancelled
+    generatorId: text("generator_id")
+      .notNull()
+      .references(() => gameGeneratorRegistry.generatorId, { onDelete: "restrict" }),
+    generatorVersion: text("generator_version").notNull(),
+    modelId: text("model_id").references(() => aiModels.modelId, { onDelete: "set null" }),
+    runtime: text("runtime").notNull().default("local_cpu"),
+    seed: text("seed").notNull(),
+    inputSnapshotJson: text("input_snapshot_json").notNull().default("{}"),
+    startedAt: text("started_at").notNull(),
+    finishedAt: text("finished_at"),
+    errorCode: text("error_code"),
+    errorMessage: text("error_message"),
+  },
+  (table) => [
+    index("idx_gf_runs_status").on(table.status),
+    index("idx_gf_runs_format_status").on(table.format, table.status),
+    index("idx_gf_runs_started_at").on(table.startedAt),
+    uniqueIndex("uq_gf_runs_idempotency")
+      .on(table.idempotencyKey)
+      .where(sql`${table.idempotencyKey} IS NOT NULL`),
+    check("chk_gf_runs_lang", sql`${table.language} IN ('ru', 'he', 'en')`),
+    check("chk_gf_runs_diff", sql`${table.difficulty} BETWEEN 1 AND 5`),
+    check("chk_gf_runs_count", sql`${table.requestedCount} BETWEEN 1 AND 10`),
+    check(
+      "chk_gf_runs_status",
+      sql`${table.status} IN ('queued', 'running', 'completed', 'failed', 'cancelled')`
+    ),
+    check(
+      "chk_gf_runs_runtime",
+      sql`${table.runtime} IN ('static_adapter', 'local_cpu', 'kaggle_batch', 'colab_batch', 'hf_provider', 'paid_api')`
+    ),
+  ]
+);
+
+export const gameGenerationCandidates = sqliteTable(
+  "game_generation_candidates",
+  {
+    candidateId: text("candidate_id").primaryKey(),
+    runId: text("run_id")
+      .notNull()
+      .references(() => gameGenerationRuns.runId, { onDelete: "cascade" }),
+    gameId: text("game_id").notNull(),
+    version: integer("version").notNull().default(1),
+    format: text("format").notNull(),
+    title: text("title").notNull(),
+    contentJson: text("content_json").notNull(),
+    answerKeyJson: text("answer_key_json").notNull(), // SERVER-ONLY: never expose in list/client queries
+    provenanceJson: text("provenance_json").notNull().default("{}"),
+    qualityScore: real("quality_score").notNull().default(0),
+    editorialStatus: text("editorial_status").notNull().default("generated"), // generated | validating | needs_revision | rejected | approved
+    reviewNote: text("review_note"),
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: text("reviewed_at"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    index("idx_gf_cand_run").on(table.runId),
+    index("idx_gf_cand_format_status").on(table.format, table.editorialStatus),
+    uniqueIndex("uq_gf_cand_game_version").on(table.gameId, table.version),
+    uniqueIndex("uq_gf_cand_run_candidate").on(table.runId, table.candidateId),
+    check("chk_gf_cand_ver", sql`${table.version} >= 1`),
+    check(
+      "chk_gf_cand_status",
+      sql`${table.editorialStatus} IN ('generated', 'validating', 'needs_revision', 'rejected', 'approved')`
+    ),
+  ]
+);
+
+export const gameValidationResults = sqliteTable(
+  "game_validation_results",
+  {
+    validationId: text("validation_id").primaryKey(),
+    candidateId: text("candidate_id")
+      .notNull()
+      .references(() => gameGenerationCandidates.candidateId, { onDelete: "cascade" }),
+    validatorName: text("validator_name").notNull(),
+    validatorVersion: text("validator_version").notNull(),
+    status: text("status").notNull(), // passed | failed | warning
+    score: real("score").notNull().default(0),
+    resultsJson: text("results_json").notNull().default("[]"),
+    blockingErrorsJson: text("blocking_errors_json").notNull().default("[]"),
+    warningsJson: text("warnings_json").notNull().default("[]"),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [
+    index("idx_gf_val_cand_created").on(table.candidateId, table.createdAt),
+    index("idx_gf_val_status").on(table.status),
+    check("chk_gf_val_status", sql`${table.status} IN ('passed', 'failed', 'warning')`),
+  ]
+);
+
+export const gamePublications = sqliteTable(
+  "game_publications",
+  {
+    publicationId: text("publication_id").primaryKey(),
+    idempotencyKey: text("idempotency_key"),
+    requestFingerprint: text("request_fingerprint"),
+    candidateId: text("candidate_id")
+      .notNull()
+      .references(() => gameGenerationCandidates.candidateId, { onDelete: "restrict" }),
+    gameId: text("game_id").notNull(),
+    publishedVersion: integer("published_version").notNull(),
+    status: text("status").notNull().default("draft"), // draft | published | archived | unpublished
+    publishedBy: text("published_by").notNull(),
+    publishedAt: text("published_at").notNull(),
+    unpublishedAt: text("unpublished_at"),
+    rollbackToPublicationId: text("rollback_to_publication_id"),
+  },
+  (table) => [
+    index("idx_gf_pub_game_status").on(table.gameId, table.status),
+    index("idx_gf_pub_candidate").on(table.candidateId),
+    uniqueIndex("uq_gf_pub_active_game")
+      .on(table.gameId)
+      .where(sql`${table.status} = 'published'`),
+    uniqueIndex("uq_gf_pub_idempotency")
+      .on(table.idempotencyKey)
+      .where(sql`${table.idempotencyKey} IS NOT NULL`),
+    check("chk_gf_pub_ver", sql`${table.publishedVersion} >= 1`),
+    check(
+      "chk_gf_pub_status",
+      sql`${table.status} IN ('draft', 'published', 'archived', 'unpublished')`
+    ),
+  ]
+);
+
+// ============================================================================
+// AUDIO ASSETS RIGHTS & PROVENANCE (Migration 0002 — Klezmer / Music Quiz gate)
+// ============================================================================
+export const audioAssets = sqliteTable(
+  "audio_assets",
+  {
+    assetId: text("asset_id").primaryKey(),
+    title: text("title").notNull(),
+    filePath: text("file_path").notNull(),
+    durationSec: real("duration_sec"),
+    rightsHolder: text("rights_holder").notNull(),
+    licenseSlug: text("license_slug").notNull(),
+    commercialUseAllowed: integer("commercial_use_allowed"), // 1 | 0 | null
+    reproductionAllowed: integer("reproduction_allowed").notNull().default(0), // 1 | 0
+    territoryRestrictions: text("territory_restrictions"),
+    sourceUrl: text("source_url"),
+    provenanceNotes: text("provenance_notes"),
+    verificationStatus: text("verification_status").notNull().default("needs_review"),
+    publicationStatus: text("publication_status").notNull().default("draft"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    index("idx_audio_assets_license").on(table.licenseSlug),
+    index("idx_audio_assets_verification").on(table.verificationStatus),
+    index("idx_audio_assets_publication").on(table.publicationStatus),
+    check(
+      "chk_audio_commercial",
+      sql`${table.commercialUseAllowed} IS NULL OR ${table.commercialUseAllowed} IN (0, 1)`
+    ),
+    check("chk_audio_repro", sql`${table.reproductionAllowed} IN (0, 1)`),
+    check(
+      "chk_audio_ver_status",
+      sql`${table.verificationStatus} IN ('verified', 'editorial_reviewed', 'needs_review', 'restricted', 'rejected')`
+    ),
+    check(
+      "chk_audio_pub_status",
+      sql`${table.publicationStatus} IN ('draft', 'published', 'archived', 'unpublished')`
+    ),
+  ]
+);
+
+// ============================================================================
+// ADMIN COMMAND CENTER — RBAC & GRANULAR PERMISSIONS (Migration 0003)
+// ============================================================================
+export const adminRoles = sqliteTable("admin_roles", {
+  roleSlug: text("role_slug").primaryKey(),
+  displayName: text("display_name").notNull(),
+  description: text("description").notNull(),
+  isSystem: integer("is_system").notNull().default(1),
+  createdAt: text("created_at").notNull(),
+});
+
+export const adminPermissions = sqliteTable("admin_permissions", {
+  permissionSlug: text("permission_slug").primaryKey(),
+  module: text("module").notNull(),
+  description: text("description").notNull(),
+});
+
+export const adminRolePermissions = sqliteTable(
+  "admin_role_permissions",
+  {
+    roleSlug: text("role_slug")
+      .notNull()
+      .references(() => adminRoles.roleSlug, { onDelete: "cascade" }),
+    permissionSlug: text("permission_slug")
+      .notNull()
+      .references(() => adminPermissions.permissionSlug, { onDelete: "cascade" }),
+  },
+  (table) => [primaryKey({ columns: [table.roleSlug, table.permissionSlug] })]
+);
+
+export const adminUserRoles = sqliteTable(
+  "admin_user_roles",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    roleSlug: text("role_slug")
+      .notNull()
+      .references(() => adminRoles.roleSlug, { onDelete: "cascade" }),
+    assignedBy: text("assigned_by"),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_admin_user_roles_pair").on(table.userId, table.roleSlug),
+    index("idx_admin_user_roles_user").on(table.userId),
+    index("idx_admin_user_roles_role").on(table.roleSlug),
+  ]
+);
+
+// ============================================================================
+// EXECUTIVE ANALYTICS DAILY ROLLUPS & PSEUDONYMOUS ACTIVITY (Migration 0004)
+// ============================================================================
+export const analyticsDailyRollups = sqliteTable(
+  "analytics_daily_rollups",
+  {
+    dayUtc: text("day_utc").notNull(),
+    metricKey: text("metric_key").notNull(),
+    dimension: text("dimension").notNull().default(""),
+    valueNum: real("value_num").notNull().default(0),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.dayUtc, table.metricKey, table.dimension] }),
+    index("idx_adr_metric_day").on(table.metricKey, table.dayUtc),
+  ]
+);
+
+export const analyticsDailyActivity = sqliteTable(
+  "analytics_daily_activity",
+  {
+    dayUtc: text("day_utc").notNull(),
+    actorKey: text("actor_key").notNull(),
+    actorType: text("actor_type").notNull(), // user | guest | visitor
+    isNewUser: integer("is_new_user").notNull().default(0),
+    sessionsStarted: integer("sessions_started").notNull().default(0),
+    sessionsCompleted: integer("sessions_completed").notNull().default(0),
+    answersCount: integer("answers_count").notNull().default(0),
+    correctCount: integer("correct_count").notNull().default(0),
+    firstSeenAt: text("first_seen_at").notNull(),
+    lastSeenAt: text("last_seen_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.dayUtc, table.actorKey] }),
+    index("idx_ada_type_day").on(table.actorType, table.dayUtc),
+    index("idx_ada_actor_day").on(table.actorKey, table.dayUtc),
+  ]
+);
+
+// ============================================================================
+// USER PREFERENCES — MY DAILY QUEST PR 8A FOUNDATION (Migration 0005)
+// ============================================================================
+export const userPreferences = sqliteTable(
+  "user_preferences",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    preferredFormatsJson: text("preferred_formats_json").notNull().default("[]"),
+    preferredEpochsJson: text("preferred_epochs_json").notNull().default("[]"),
+    preferredCategoriesJson: text("preferred_categories_json").notNull().default("[]"),
+    preferredTopicsJson: text("preferred_topics_json").notNull().default("[]"),
+    dailyTaskVolume: integer("daily_task_volume").notNull().default(10),
+    difficultyPreference: integer("difficulty_preference"),
+    preferredLanguage: text("preferred_language").notNull().default("ru"),
+    frequency: text("frequency").notNull().default("daily"),
+    customDaysJson: text("custom_days_json").notNull().default("[]"),
+    deliveryTimeUtc: text("delivery_time_utc"),
+    timezone: text("timezone").notNull().default("UTC"),
+    repeatMode: text("repeat_mode").notNull().default("no_repeats"),
+    notificationChannelsJson: text("notification_channels_json").notNull().default("[]"),
+    subscriptionStatus: text("subscription_status").notNull().default("not_configured"),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    index("idx_user_pref_status").on(table.subscriptionStatus),
+    check(
+      "chk_user_pref_frequency",
+      sql`${table.frequency} IN ('daily', 'weekdays', 'weekends', '3x_week', 'weekly', 'custom')`
+    ),
+  ]
+);
+
+// ============================================================================
+// MODERATION & HISTORICAL FACT CHECKING (Migration 0007 — PR 7)
+// ============================================================================
+export const contentReports = sqliteTable(
+  "content_reports",
+  {
+    id: text("id").primaryKey(),
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id").notNull(),
+    reason: text("reason").notNull(),
+    message: text("message").notNull(),
+    reporterUserId: text("reporter_user_id").references(() => users.id, { onDelete: "set null" }),
+    status: text("status").notNull().default("open"),
+    resolutionNote: text("resolution_note"),
+    resolvedByUserId: text("resolved_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    resolvedAt: text("resolved_at"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    index("idx_content_reports_status_created").on(table.status, table.createdAt),
+    index("idx_content_reports_entity").on(table.entityType, table.entityId),
+  ]
+);
+
+export const moderationReviews = sqliteTable(
+  "moderation_reviews",
+  {
+    id: text("id").primaryKey(),
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id").notNull(),
+    reviewerUserId: text("reviewer_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    reviewerName: text("reviewer_name").notNull(),
+    decision: text("decision").notNull(),
+    comment: text("comment"),
+    reviewDurationMs: integer("review_duration_ms"),
+    errorsDetectedCount: integer("errors_detected_count").notNull().default(0),
+    isPostPublication: integer("is_post_publication").notNull().default(0),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [
+    index("idx_mod_reviews_entity").on(table.entityType, table.entityId, table.createdAt),
+    index("idx_mod_reviews_reviewer").on(table.reviewerUserId, table.createdAt),
+  ]
+);
+
+export const historicalSources = sqliteTable(
+  "historical_sources",
+  {
+    id: text("id").primaryKey(),
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id").notNull(),
+    sourceType: text("source_type").notNull().default("archive"),
+    citation: text("citation").notNull(),
+    url: text("url"),
+    verificationStatus: text("verification_status").notNull().default("pending"),
+    aiConfidenceNote: text("ai_confidence_note"),
+    addedByUserId: text("added_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    verifiedByUserId: text("verified_by_user_id").references(() => users.id, { onDelete: "set null" }),
+    verifiedByName: text("verified_by_name"),
+    verifiedAt: text("verified_at"),
+    notes: text("notes"),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [
+    index("idx_hist_sources_entity").on(table.entityType, table.entityId),
+    index("idx_hist_sources_status").on(table.verificationStatus, table.updatedAt),
+  ]
+);
+
+// ============================================================================
+// PERSONAL GAME DIRECTOR, EXCLUSIONS & CAMPAIGN DRAFTS (Migration 0008 — PR 8B/8C)
+// ============================================================================
+export const dailyQuestPackages = sqliteTable(
+  "daily_quest_packages",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    dayUtc: text("day_utc").notNull(),
+    status: text("status").notNull().default("generated"),
+    configSnapshotJson: text("config_snapshot_json").notNull().default("{}"),
+    itemsJson: text("items_json").notNull().default("[]"),
+    serverAnswerKeyJson: text("server_answer_key_json").notNull().default("{}"),
+    answersJson: text("answers_json").notNull().default("{}"),
+    totalTasks: integer("total_tasks").notNull().default(0),
+    completedCount: integer("completed_count").notNull().default(0),
+    correctCount: integer("correct_count").notNull().default(0),
+    shortfallCount: integer("shortfall_count").notNull().default(0),
+    shortfallReason: text("shortfall_reason"),
+    createdAt: text("created_at").notNull(),
+    openedAt: text("opened_at"),
+    completedAt: text("completed_at"),
+  },
+  (table) => [
+    uniqueIndex("uq_dq_pkg_user_day").on(table.userId, table.dayUtc),
+    index("idx_dq_pkg_day_status").on(table.dayUtc, table.status),
+    index("idx_dq_pkg_user_created").on(table.userId, table.createdAt),
+  ]
+);
+
+export const dailyQuestDeliveryLogs = sqliteTable(
+  "daily_quest_delivery_logs",
+  {
+    id: text("id").primaryKey(),
+    packageId: text("package_id").references(() => dailyQuestPackages.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    channel: text("channel").notNull(),
+    status: text("status").notNull(),
+    detail: text("detail"),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [index("idx_dq_delivery_user").on(table.userId, table.createdAt)]
+);
+
+export const dailyChallengeExclusions = sqliteTable(
+  "daily_challenge_exclusions",
+  {
+    id: text("id").primaryKey(),
+    entityType: text("entity_type").notNull(),
+    entityId: text("entity_id").notNull(),
+    reason: text("reason").notNull(),
+    excludedByUserId: text("excluded_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    isActive: integer("is_active").notNull().default(1),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [uniqueIndex("uq_dq_excl_entity").on(table.entityType, table.entityId)]
+);
+
+export const notificationDrafts = sqliteTable(
+  "notification_drafts",
+  {
+    id: text("id").primaryKey(),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    campaignType: text("campaign_type").notNull(),
+    channel: text("channel").notNull().default("in_app"),
+    targetSegment: text("target_segment"),
+    targetFormat: text("target_format"),
+    targetLanguage: text("target_language"),
+    targetKnowledgeLevel: text("target_knowledge_level"),
+    targetInterest: text("target_interest"),
+    estimatedAudienceCount: integer("estimated_audience_count"),
+    status: text("status").notNull().default("draft"),
+    respectsConsent: integer("respects_consent").notNull().default(1),
+    autoSendEnabled: integer("auto_send_enabled").notNull().default(0),
+    createdByUserId: text("created_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [index("idx_notif_drafts_status").on(table.status, table.updatedAt)]
+);
+
+// ============================================================================
+// SAVED REPORTS & SYSTEM HEALTH EVENTS (Migration 0009 — PR 9)
+// ============================================================================
+export const savedReportConfigs = sqliteTable(
+  "saved_report_configs",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    reportType: text("report_type").notNull(),
+    exportFormat: text("export_format").notNull().default("csv"),
+    filtersJson: text("filters_json").notNull().default("{}"),
+    createdByUserId: text("created_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: text("created_at").notNull(),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [index("idx_saved_reports_type").on(table.reportType, table.updatedAt)]
+);
+
+export const systemHealthEvents = sqliteTable(
+  "system_health_events",
+  {
+    id: text("id").primaryKey(),
+    component: text("component").notNull(),
+    severity: text("severity").notNull().default("info"),
+    code: text("code").notNull(),
+    summary: text("summary").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [
+    index("idx_sys_health_comp_created").on(table.component, table.createdAt),
+    index("idx_sys_health_severity").on(table.severity, table.createdAt),
+  ]
+);
+
+// ============================================================================
+// NORMALIZED DAILY QUEST ANSWERS (Migration 0011 — M5 Atomic Grading)
+// ============================================================================
+export const dailyQuestAnswers = sqliteTable(
+  "daily_quest_answers",
+  {
+    id: text("id").primaryKey(),
+    packageId: text("package_id")
+      .notNull()
+      .references(() => dailyQuestPackages.id, { onDelete: "cascade" }),
+    taskId: text("task_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    riddleId: text("riddle_id").notNull(),
+    personId: text("person_id"),
+    selectedIndex: integer("selected_index").notNull(),
+    serverIsCorrect: integer("server_is_correct", { mode: "boolean" }).notNull(),
+    answeredAt: text("answered_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_dq_ans_pkg_task").on(table.packageId, table.taskId),
+    index("idx_dq_ans_user_answered").on(table.userId, table.answeredAt),
+    index("idx_dq_ans_riddle_user").on(table.riddleId, table.userId),
   ]
 );

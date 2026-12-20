@@ -440,7 +440,564 @@ CREATE TABLE IF NOT EXISTS rubric_attempts (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_rubric_attempt_unique ON rubric_attempts(owner_key, question_id);
 CREATE INDEX IF NOT EXISTS idx_rubric_attempt_user ON rubric_attempts(user_id);
+
+CREATE TABLE IF NOT EXISTS game_generator_registry (
+  generator_id TEXT PRIMARY KEY,
+  format TEXT NOT NULL,
+  name TEXT NOT NULL,
+  version TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'experimental' CHECK (
+    status IN ('active', 'disabled', 'experimental')
+  ),
+  orchestrator_agent TEXT NOT NULL DEFAULT 'quest' CHECK (
+    orchestrator_agent IN ('research', 'quest', 'website', 'visual', 'analytics')
+  ),
+  agent_tasks_json TEXT NOT NULL DEFAULT '[]',
+  deterministic INTEGER NOT NULL DEFAULT 1 CHECK (deterministic IN (0, 1)),
+  requires_solver INTEGER NOT NULL DEFAULT 0 CHECK (requires_solver IN (0, 1)),
+  input_schema_json TEXT NOT NULL DEFAULT '{}',
+  output_schema_json TEXT NOT NULL DEFAULT '{}',
+  config_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_gf_reg_format ON game_generator_registry(format);
+CREATE INDEX IF NOT EXISTS idx_gf_reg_status ON game_generator_registry(status);
+
+CREATE TABLE IF NOT EXISTS game_generation_runs (
+  run_id TEXT PRIMARY KEY,
+  idempotency_key TEXT,
+  request_fingerprint TEXT,
+  requested_by TEXT NOT NULL,
+  format TEXT NOT NULL,
+  theme TEXT NOT NULL,
+  language TEXT NOT NULL DEFAULT 'ru' CHECK (language IN ('ru', 'he', 'en')),
+  difficulty INTEGER NOT NULL DEFAULT 3 CHECK (difficulty BETWEEN 1 AND 5),
+  requested_count INTEGER NOT NULL DEFAULT 1 CHECK (requested_count BETWEEN 1 AND 10),
+  status TEXT NOT NULL DEFAULT 'queued' CHECK (
+    status IN ('queued', 'running', 'completed', 'failed', 'cancelled')
+  ),
+  generator_id TEXT NOT NULL REFERENCES game_generator_registry(generator_id) ON DELETE RESTRICT,
+  generator_version TEXT NOT NULL,
+  model_id TEXT REFERENCES ai_models(model_id) ON DELETE SET NULL,
+  runtime TEXT NOT NULL DEFAULT 'local_cpu' CHECK (
+    runtime IN ('static_adapter', 'local_cpu', 'kaggle_batch', 'colab_batch', 'hf_provider', 'paid_api')
+  ),
+  seed TEXT NOT NULL,
+  input_snapshot_json TEXT NOT NULL DEFAULT '{}',
+  started_at TEXT NOT NULL,
+  finished_at TEXT,
+  error_code TEXT,
+  error_message TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_gf_runs_status ON game_generation_runs(status);
+CREATE INDEX IF NOT EXISTS idx_gf_runs_format_status ON game_generation_runs(format, status);
+CREATE INDEX IF NOT EXISTS idx_gf_runs_started_at ON game_generation_runs(started_at);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_gf_runs_idempotency
+  ON game_generation_runs(idempotency_key)
+  WHERE idempotency_key IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS game_generation_candidates (
+  candidate_id TEXT PRIMARY KEY,
+  run_id TEXT NOT NULL REFERENCES game_generation_runs(run_id) ON DELETE CASCADE,
+  game_id TEXT NOT NULL,
+  version INTEGER NOT NULL DEFAULT 1 CHECK (version >= 1),
+  format TEXT NOT NULL,
+  title TEXT NOT NULL,
+  content_json TEXT NOT NULL,
+  answer_key_json TEXT NOT NULL,
+  provenance_json TEXT NOT NULL DEFAULT '{}',
+  quality_score REAL NOT NULL DEFAULT 0,
+  editorial_status TEXT NOT NULL DEFAULT 'generated' CHECK (
+    editorial_status IN ('generated', 'validating', 'needs_revision', 'rejected', 'approved')
+  ),
+  review_note TEXT,
+  reviewed_by TEXT,
+  reviewed_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_gf_cand_run ON game_generation_candidates(run_id);
+CREATE INDEX IF NOT EXISTS idx_gf_cand_format_status ON game_generation_candidates(format, editorial_status);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_gf_cand_game_version
+  ON game_generation_candidates(game_id, version);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_gf_cand_run_candidate
+  ON game_generation_candidates(run_id, candidate_id);
+
+CREATE TABLE IF NOT EXISTS game_validation_results (
+  validation_id TEXT PRIMARY KEY,
+  candidate_id TEXT NOT NULL REFERENCES game_generation_candidates(candidate_id) ON DELETE CASCADE,
+  validator_name TEXT NOT NULL,
+  validator_version TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('passed', 'failed', 'warning')),
+  score REAL NOT NULL DEFAULT 0,
+  results_json TEXT NOT NULL DEFAULT '[]',
+  blocking_errors_json TEXT NOT NULL DEFAULT '[]',
+  warnings_json TEXT NOT NULL DEFAULT '[]',
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_gf_val_cand_created
+  ON game_validation_results(candidate_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_gf_val_status ON game_validation_results(status);
+
+CREATE TABLE IF NOT EXISTS game_publications (
+  publication_id TEXT PRIMARY KEY,
+  idempotency_key TEXT,
+  request_fingerprint TEXT,
+  candidate_id TEXT NOT NULL REFERENCES game_generation_candidates(candidate_id) ON DELETE RESTRICT,
+  game_id TEXT NOT NULL,
+  published_version INTEGER NOT NULL CHECK (published_version >= 1),
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (
+    status IN ('draft', 'published', 'archived', 'unpublished')
+  ),
+  published_by TEXT NOT NULL,
+  published_at TEXT NOT NULL,
+  unpublished_at TEXT,
+  rollback_to_publication_id TEXT REFERENCES game_publications(publication_id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_gf_pub_game_status ON game_publications(game_id, status);
+CREATE INDEX IF NOT EXISTS idx_gf_pub_candidate ON game_publications(candidate_id);
+
+CREATE TABLE IF NOT EXISTS audio_assets (
+  asset_id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  file_path TEXT NOT NULL,
+  duration_sec REAL CHECK (duration_sec IS NULL OR duration_sec >= 0),
+  rights_holder TEXT NOT NULL,
+  license_slug TEXT NOT NULL,
+  commercial_use_allowed INTEGER CHECK (commercial_use_allowed IS NULL OR commercial_use_allowed IN (0, 1)),
+  reproduction_allowed INTEGER NOT NULL DEFAULT 0 CHECK (reproduction_allowed IN (0, 1)),
+  territory_restrictions TEXT,
+  source_url TEXT,
+  provenance_notes TEXT,
+  verification_status TEXT NOT NULL DEFAULT 'needs_review' CHECK (
+    verification_status IN ('verified', 'editorial_reviewed', 'needs_review', 'restricted', 'rejected')
+  ),
+  publication_status TEXT NOT NULL DEFAULT 'draft' CHECK (
+    publication_status IN ('draft', 'published', 'archived', 'unpublished')
+  ),
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audio_assets_license ON audio_assets(license_slug);
+CREATE INDEX IF NOT EXISTS idx_audio_assets_verification ON audio_assets(verification_status);
+CREATE INDEX IF NOT EXISTS idx_audio_assets_publication ON audio_assets(publication_status);
 `;
+
+function ensureGameFactoryAdditiveSchema(sqlite: Database.Database): void {
+  const ensureCol = (table: string, col: string, ddl: string) => {
+    const cols = sqlite.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+    if (!cols.some((c) => c.name === col)) {
+      sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+    }
+  };
+  ensureCol("game_generator_registry", "orchestrator_agent", "orchestrator_agent TEXT NOT NULL DEFAULT 'quest'");
+  ensureCol("game_generator_registry", "agent_tasks_json", "agent_tasks_json TEXT NOT NULL DEFAULT '[]'");
+  ensureCol("game_generator_registry", "deterministic", "deterministic INTEGER NOT NULL DEFAULT 1");
+  ensureCol("game_generator_registry", "requires_solver", "requires_solver INTEGER NOT NULL DEFAULT 0");
+  ensureCol("game_generation_runs", "idempotency_key", "idempotency_key TEXT");
+  ensureCol("game_generation_runs", "request_fingerprint", "request_fingerprint TEXT");
+  ensureCol("game_generation_candidates", "reviewed_at", "reviewed_at TEXT");
+  ensureCol("game_publications", "idempotency_key", "idempotency_key TEXT");
+  ensureCol("game_publications", "request_fingerprint", "request_fingerprint TEXT");
+
+  sqlite.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_gf_runs_idempotency
+      ON game_generation_runs(idempotency_key)
+      WHERE idempotency_key IS NOT NULL;
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_gf_pub_active_game
+      ON game_publications(game_id)
+      WHERE status = 'published';
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_gf_pub_idempotency
+      ON game_publications(idempotency_key)
+      WHERE idempotency_key IS NOT NULL;
+  `);
+}
+
+function ensureAdminFoundationAdditiveSchema(sqlite: Database.Database): void {
+  const ensureCol = (table: string, col: string, ddl: string) => {
+    const cols = sqlite.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+    if (!cols.some((c) => c.name === col)) {
+      sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+    }
+  };
+
+  ensureCol("users", "status", "status TEXT NOT NULL DEFAULT 'active'");
+  ensureCol("users", "last_active_at", "last_active_at TEXT");
+  ensureCol("content_audit_logs", "actor_user_id", "actor_user_id TEXT");
+  ensureCol("content_audit_logs", "before_json", "before_json TEXT");
+  ensureCol("content_audit_logs", "after_json", "after_json TEXT");
+  ensureCol("content_audit_logs", "metadata_json", "metadata_json TEXT NOT NULL DEFAULT '{}'");
+
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS admin_roles (
+      role_slug TEXT PRIMARY KEY,
+      display_name TEXT NOT NULL,
+      description TEXT NOT NULL,
+      is_system INTEGER NOT NULL DEFAULT 1 CHECK (is_system IN (0, 1)),
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS admin_permissions (
+      permission_slug TEXT PRIMARY KEY,
+      module TEXT NOT NULL,
+      description TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS admin_role_permissions (
+      role_slug TEXT NOT NULL REFERENCES admin_roles(role_slug) ON DELETE CASCADE,
+      permission_slug TEXT NOT NULL REFERENCES admin_permissions(permission_slug) ON DELETE CASCADE,
+      PRIMARY KEY (role_slug, permission_slug)
+    );
+    CREATE TABLE IF NOT EXISTS admin_user_roles (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      role_slug TEXT NOT NULL REFERENCES admin_roles(role_slug) ON DELETE CASCADE,
+      assigned_by TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_admin_user_roles_pair
+      ON admin_user_roles(user_id, role_slug);
+    CREATE INDEX IF NOT EXISTS idx_admin_user_roles_user
+      ON admin_user_roles(user_id);
+    CREATE INDEX IF NOT EXISTS idx_admin_user_roles_role
+      ON admin_user_roles(role_slug);
+    CREATE INDEX IF NOT EXISTS idx_audit_entity
+      ON content_audit_logs(entity_type, entity_id);
+    CREATE INDEX IF NOT EXISTS idx_audit_actor
+      ON content_audit_logs(actor);
+    CREATE INDEX IF NOT EXISTS idx_audit_action
+      ON content_audit_logs(action);
+  `);
+}
+
+function ensureAnalyticsRollupAdditiveSchema(sqlite: Database.Database): void {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS analytics_daily_rollups (
+      day_utc TEXT NOT NULL,
+      metric_key TEXT NOT NULL,
+      dimension TEXT NOT NULL DEFAULT '',
+      value_num REAL NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (day_utc, metric_key, dimension)
+    );
+    CREATE INDEX IF NOT EXISTS idx_adr_metric_day
+      ON analytics_daily_rollups(metric_key, day_utc);
+
+    CREATE TABLE IF NOT EXISTS analytics_daily_activity (
+      day_utc TEXT NOT NULL,
+      actor_key TEXT NOT NULL,
+      actor_type TEXT NOT NULL CHECK (actor_type IN ('user', 'guest', 'visitor')),
+      is_new_user INTEGER NOT NULL DEFAULT 0 CHECK (is_new_user IN (0, 1)),
+      sessions_started INTEGER NOT NULL DEFAULT 0,
+      sessions_completed INTEGER NOT NULL DEFAULT 0,
+      answers_count INTEGER NOT NULL DEFAULT 0,
+      correct_count INTEGER NOT NULL DEFAULT 0,
+      first_seen_at TEXT NOT NULL,
+      last_seen_at TEXT NOT NULL,
+      PRIMARY KEY (day_utc, actor_key)
+    );
+    CREATE INDEX IF NOT EXISTS idx_ada_type_day
+      ON analytics_daily_activity(actor_type, day_utc);
+    CREATE INDEX IF NOT EXISTS idx_ada_actor_day
+      ON analytics_daily_activity(actor_key, day_utc);
+
+    CREATE INDEX IF NOT EXISTS idx_game_sessions_started_at
+      ON game_sessions(started_at);
+    CREATE INDEX IF NOT EXISTS idx_game_sessions_status_started
+      ON game_sessions(status, started_at);
+    CREATE INDEX IF NOT EXISTS idx_game_answers_answered_at
+      ON game_answers(answered_at);
+    CREATE INDEX IF NOT EXISTS idx_users_created_at
+      ON users(created_at);
+    CREATE INDEX IF NOT EXISTS idx_analytics_name_created
+      ON analytics_events(event_name, created_at);
+    CREATE INDEX IF NOT EXISTS idx_persons_ver_pub
+      ON persons(verification_status, publication_status);
+  `);
+}
+
+function ensureUserPreferencesAdditiveSchema(sqlite: Database.Database): void {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS user_preferences (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      preferred_formats_json TEXT NOT NULL DEFAULT '[]',
+      preferred_epochs_json TEXT NOT NULL DEFAULT '[]',
+      preferred_categories_json TEXT NOT NULL DEFAULT '[]',
+      preferred_topics_json TEXT NOT NULL DEFAULT '[]',
+      daily_task_volume INTEGER NOT NULL DEFAULT 10 CHECK (daily_task_volume IN (5, 10, 15, 20)),
+      difficulty_preference INTEGER CHECK (difficulty_preference IS NULL OR difficulty_preference BETWEEN 1 AND 5),
+      preferred_language TEXT NOT NULL DEFAULT 'ru' CHECK (preferred_language IN ('ru', 'en', 'he')),
+      frequency TEXT NOT NULL DEFAULT 'daily' CHECK (frequency IN ('daily', 'weekdays', 'weekends', '3x_week', 'weekly', 'custom')),
+      delivery_time_utc TEXT,
+      timezone TEXT NOT NULL DEFAULT 'UTC',
+      repeat_mode TEXT NOT NULL DEFAULT 'no_repeats' CHECK (repeat_mode IN ('no_repeats', 'allow_review', 'spaced_repetition')),
+      notification_channels_json TEXT NOT NULL DEFAULT '[]',
+      subscription_status TEXT NOT NULL DEFAULT 'not_configured' CHECK (subscription_status IN ('not_configured', 'active', 'paused', 'cancelled')),
+      updated_at TEXT NOT NULL
+    );
+  `);
+
+  // Forward-upgrade existing local SQLite tables created with pre-0010 CHECK constraint
+  const ddlRow = sqlite
+    .prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'user_preferences'`)
+    .get() as { sql?: string } | undefined;
+  if (ddlRow?.sql && !ddlRow.sql.includes("'3x_week'")) {
+    sqlite.exec(`
+      CREATE TABLE IF NOT EXISTS user_preferences_v2 (
+        user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        preferred_formats_json TEXT NOT NULL DEFAULT '[]',
+        preferred_epochs_json TEXT NOT NULL DEFAULT '[]',
+        preferred_categories_json TEXT NOT NULL DEFAULT '[]',
+        preferred_topics_json TEXT NOT NULL DEFAULT '[]',
+        daily_task_volume INTEGER NOT NULL DEFAULT 10 CHECK (daily_task_volume IN (5, 10, 15, 20)),
+        difficulty_preference INTEGER CHECK (difficulty_preference IS NULL OR difficulty_preference BETWEEN 1 AND 5),
+        preferred_language TEXT NOT NULL DEFAULT 'ru' CHECK (preferred_language IN ('ru', 'en', 'he')),
+        frequency TEXT NOT NULL DEFAULT 'daily' CHECK (frequency IN ('daily', 'weekdays', 'weekends', '3x_week', 'weekly', 'custom')),
+        delivery_time_utc TEXT,
+        timezone TEXT NOT NULL DEFAULT 'UTC',
+        repeat_mode TEXT NOT NULL DEFAULT 'no_repeats' CHECK (repeat_mode IN ('no_repeats', 'allow_review', 'spaced_repetition')),
+        notification_channels_json TEXT NOT NULL DEFAULT '[]',
+        subscription_status TEXT NOT NULL DEFAULT 'not_configured' CHECK (subscription_status IN ('not_configured', 'active', 'paused', 'cancelled')),
+        updated_at TEXT NOT NULL
+      );
+      INSERT INTO user_preferences_v2 (
+        user_id, preferred_formats_json, preferred_epochs_json, preferred_categories_json,
+        preferred_topics_json, daily_task_volume, difficulty_preference, preferred_language,
+        frequency, delivery_time_utc, timezone, repeat_mode, notification_channels_json,
+        subscription_status, updated_at
+      )
+      SELECT
+        user_id, preferred_formats_json, preferred_epochs_json, preferred_categories_json,
+        preferred_topics_json, daily_task_volume, difficulty_preference, preferred_language,
+        frequency, delivery_time_utc, timezone, repeat_mode, notification_channels_json,
+        subscription_status, updated_at
+      FROM user_preferences;
+      DROP TABLE user_preferences;
+      ALTER TABLE user_preferences_v2 RENAME TO user_preferences;
+    `);
+  }
+
+  sqlite.exec(`
+    CREATE INDEX IF NOT EXISTS idx_user_pref_status
+      ON user_preferences(subscription_status);
+    CREATE INDEX IF NOT EXISTS idx_game_answers_person_id
+      ON game_answers(person_id);
+    CREATE INDEX IF NOT EXISTS idx_game_answers_session_correct
+      ON game_answers(session_id, is_correct);
+    CREATE INDEX IF NOT EXISTS idx_game_sessions_user_started
+      ON game_sessions(user_id, started_at);
+    CREATE INDEX IF NOT EXISTS idx_user_collection_user_id
+      ON user_collection(user_id);
+  `);
+}
+
+function ensureGameAnalyticsAdditiveSchema(sqlite: Database.Database): void {
+  const cols = sqlite.prepare(`PRAGMA table_info(game_sessions)`).all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === "last_activity_at")) {
+    sqlite.exec(`ALTER TABLE game_sessions ADD COLUMN last_activity_at TEXT`);
+  }
+  sqlite.exec(`
+    CREATE INDEX IF NOT EXISTS idx_game_sessions_mode_status
+      ON game_sessions(mode, status);
+    CREATE INDEX IF NOT EXISTS idx_rubric_attempt_slug
+      ON rubric_attempts(rubric_slug, is_correct);
+    CREATE INDEX IF NOT EXISTS idx_game_answers_qid
+      ON game_answers(question_id, is_correct);
+    CREATE INDEX IF NOT EXISTS idx_analytics_mode_event
+      ON analytics_events(mode, event_name, created_at);
+  `);
+}
+
+function ensureModerationFactcheckAdditiveSchema(sqlite: Database.Database): void {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS content_reports (
+      id TEXT PRIMARY KEY,
+      entity_type TEXT NOT NULL,
+      entity_id TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      message TEXT NOT NULL,
+      reporter_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      status TEXT NOT NULL DEFAULT 'open',
+      resolution_note TEXT,
+      resolved_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      resolved_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_content_reports_status_created
+      ON content_reports(status, created_at);
+    CREATE INDEX IF NOT EXISTS idx_content_reports_entity
+      ON content_reports(entity_type, entity_id);
+
+    CREATE TABLE IF NOT EXISTS moderation_reviews (
+      id TEXT PRIMARY KEY,
+      entity_type TEXT NOT NULL,
+      entity_id TEXT NOT NULL,
+      reviewer_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+      reviewer_name TEXT NOT NULL,
+      decision TEXT NOT NULL,
+      comment TEXT,
+      review_duration_ms INTEGER,
+      errors_detected_count INTEGER NOT NULL DEFAULT 0,
+      is_post_publication INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_mod_reviews_entity
+      ON moderation_reviews(entity_type, entity_id, created_at);
+    CREATE INDEX IF NOT EXISTS idx_mod_reviews_reviewer
+      ON moderation_reviews(reviewer_user_id, created_at);
+
+    CREATE TABLE IF NOT EXISTS historical_sources (
+      id TEXT PRIMARY KEY,
+      entity_type TEXT NOT NULL,
+      entity_id TEXT NOT NULL,
+      source_type TEXT NOT NULL DEFAULT 'archive',
+      citation TEXT NOT NULL,
+      url TEXT,
+      verification_status TEXT NOT NULL DEFAULT 'pending',
+      ai_confidence_note TEXT,
+      added_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      verified_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      verified_by_name TEXT,
+      verified_at TEXT,
+      notes TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_hist_sources_entity
+      ON historical_sources(entity_type, entity_id);
+    CREATE INDEX IF NOT EXISTS idx_hist_sources_status
+      ON historical_sources(verification_status, updated_at);
+  `);
+}
+
+function ensureDailyQuestAdditiveSchema(sqlite: Database.Database): void {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS daily_quest_packages (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      day_utc TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'generated',
+      config_snapshot_json TEXT NOT NULL DEFAULT '{}',
+      items_json TEXT NOT NULL DEFAULT '[]',
+      server_answer_key_json TEXT NOT NULL DEFAULT '{}',
+      answers_json TEXT NOT NULL DEFAULT '{}',
+      total_tasks INTEGER NOT NULL DEFAULT 0,
+      completed_count INTEGER NOT NULL DEFAULT 0,
+      correct_count INTEGER NOT NULL DEFAULT 0,
+      shortfall_count INTEGER NOT NULL DEFAULT 0,
+      shortfall_reason TEXT,
+      created_at TEXT NOT NULL,
+      opened_at TEXT,
+      completed_at TEXT,
+      UNIQUE(user_id, day_utc)
+    );
+    CREATE INDEX IF NOT EXISTS idx_dq_pkg_day_status
+      ON daily_quest_packages(day_utc, status);
+    CREATE INDEX IF NOT EXISTS idx_dq_pkg_user_created
+      ON daily_quest_packages(user_id, created_at);
+
+    CREATE TABLE IF NOT EXISTS daily_quest_delivery_logs (
+      id TEXT PRIMARY KEY,
+      package_id TEXT REFERENCES daily_quest_packages(id) ON DELETE CASCADE,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      channel TEXT NOT NULL,
+      status TEXT NOT NULL,
+      detail TEXT,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_dq_delivery_user
+      ON daily_quest_delivery_logs(user_id, created_at);
+
+    CREATE TABLE IF NOT EXISTS daily_challenge_exclusions (
+      id TEXT PRIMARY KEY,
+      entity_type TEXT NOT NULL,
+      entity_id TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      excluded_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_dq_excl_entity
+      ON daily_challenge_exclusions(entity_type, entity_id);
+
+    CREATE TABLE IF NOT EXISTS notification_drafts (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL,
+      campaign_type TEXT NOT NULL,
+      channel TEXT NOT NULL DEFAULT 'in_app',
+      target_segment TEXT,
+      target_format TEXT,
+      target_language TEXT,
+      target_knowledge_level TEXT,
+      target_interest TEXT,
+      estimated_audience_count INTEGER,
+      status TEXT NOT NULL DEFAULT 'draft',
+      respects_consent INTEGER NOT NULL DEFAULT 1,
+      auto_send_enabled INTEGER NOT NULL DEFAULT 0,
+      created_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_notif_drafts_status
+      ON notification_drafts(status, updated_at);
+  `);
+}
+
+function ensureReportsSystemHealthAdditiveSchema(sqlite: Database.Database): void {
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS saved_report_configs (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      report_type TEXT NOT NULL,
+      export_format TEXT NOT NULL DEFAULT 'csv',
+      filters_json TEXT NOT NULL DEFAULT '{}',
+      created_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_saved_reports_type
+      ON saved_report_configs(report_type, updated_at);
+
+    CREATE TABLE IF NOT EXISTS system_health_events (
+      id TEXT PRIMARY KEY,
+      component TEXT NOT NULL,
+      severity TEXT NOT NULL DEFAULT 'info',
+      code TEXT NOT NULL,
+      summary TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_sys_health_comp_created
+      ON system_health_events(component, created_at);
+    CREATE INDEX IF NOT EXISTS idx_sys_health_severity
+      ON system_health_events(severity, created_at);
+  `);
+}
+
+function ensureDailyQuestAnswersAdditiveSchema(sqlite: Database.Database): void {
+  const cols = sqlite.prepare(`PRAGMA table_info(user_preferences)`).all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === "custom_days_json")) {
+    sqlite.exec(`ALTER TABLE user_preferences ADD COLUMN custom_days_json TEXT NOT NULL DEFAULT '[]'`);
+  }
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS daily_quest_answers (
+      id TEXT PRIMARY KEY,
+      package_id TEXT NOT NULL REFERENCES daily_quest_packages(id) ON DELETE CASCADE,
+      task_id TEXT NOT NULL,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      riddle_id TEXT NOT NULL,
+      person_id TEXT,
+      selected_index INTEGER NOT NULL CHECK (selected_index >= 0),
+      server_is_correct INTEGER NOT NULL CHECK (server_is_correct IN (0, 1)),
+      answered_at TEXT NOT NULL,
+      UNIQUE(package_id, task_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_dq_ans_user_answered
+      ON daily_quest_answers(user_id, answered_at);
+    CREATE INDEX IF NOT EXISTS idx_dq_ans_riddle_user
+      ON daily_quest_answers(riddle_id, user_id);
+  `);
+}
 
 declare global {
   // eslint-disable-next-line no-var
@@ -456,20 +1013,34 @@ export function getSqlite(): Database.Database {
     const BetterSqlite3 = req("better-sqlite3") as typeof Database;
     const sqlite = new BetterSqlite3(DB_PATH);
     sqlite.exec(SCHEMA_SQL);
+    ensureGameFactoryAdditiveSchema(sqlite);
+    ensureAdminFoundationAdditiveSchema(sqlite);
+    ensureAnalyticsRollupAdditiveSchema(sqlite);
+    ensureUserPreferencesAdditiveSchema(sqlite);
+    ensureGameAnalyticsAdditiveSchema(sqlite);
+    ensureModerationFactcheckAdditiveSchema(sqlite);
+    ensureDailyQuestAdditiveSchema(sqlite);
+    ensureReportsSystemHealthAdditiveSchema(sqlite);
+    ensureDailyQuestAnswersAdditiveSchema(sqlite);
     globalThis.__jhqSqlite = sqlite;
   }
   return globalThis.__jhqSqlite;
 }
 
 export function getDb(): DrizzleD1Database<typeof schema> {
-  try {
-    const ctx = getCloudflareContext();
-    const d1 = (ctx?.env as { DB?: Parameters<typeof drizzleD1>[0] } | undefined)?.DB;
-    if (d1) {
-      return drizzleD1(d1, { schema });
+  const forceLocalSqlite =
+    process.env.NODE_ENV !== "production" && process.env.JHQ_FORCE_SQLITE === "1";
+
+  if (!forceLocalSqlite) {
+    try {
+      const ctx = getCloudflareContext();
+      const d1 = (ctx?.env as { DB?: Parameters<typeof drizzleD1>[0] } | undefined)?.DB;
+      if (d1) {
+        return drizzleD1(d1, { schema });
+      }
+    } catch {
+      // Not inside a Cloudflare Workers request context — fall back to local SQLite.
     }
-  } catch {
-    // Not inside a Cloudflare Workers request context — fall back to local SQLite.
   }
 
   if (!globalThis.__jhqLocalDb) {
