@@ -11,12 +11,12 @@ export async function GET(
     return NextResponse.json({ error: "Invalid person ID format" }, { status: 400 });
   }
 
-  const data = getPublishedPersonById(id);
+  const data = await getPublishedPersonById(id);
   if (!data) {
     return NextResponse.json({ error: "Person not found" }, { status: 404 });
   }
 
-  trackEvent({
+  await trackEvent({
     eventName: "person_viewed",
     personId: id,
     metadata: { era: data.person.era, category: data.person.primaryCategory },

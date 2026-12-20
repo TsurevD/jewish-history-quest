@@ -26,9 +26,9 @@ const CRITERIA: Array<{ code: string; text: string }> = [
   },
 ];
 
-export default function AboutJcwcPage() {
-  const personCount = getAllPublishedPersons().length;
-  const riddleCount = getPublishedRiddleCount();
+export default async function AboutJcwcPage() {
+  const personCount = (await getAllPublishedPersons()).length;
+  const riddleCount = await getPublishedRiddleCount();
   const fmt = (n: number) => n.toLocaleString("ru-RU");
 
   return (

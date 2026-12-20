@@ -87,7 +87,12 @@ export function useRubricProgress() {
   }, []);
 
   const recordAnswer = useCallback(
-    (rubricSlug: string, questionId: string, isCorrect: boolean) => {
+    (
+      rubricSlug: string,
+      questionId: string,
+      isCorrectOptimistic: boolean,
+      submission?: { selectedIndex?: number; selectedBoolean?: boolean }
+    ) => {
       setState((prev) => {
         const already = prev.answeredIds.has(questionId);
         const nextSet = new Set(prev.answeredIds);
@@ -97,14 +102,31 @@ export function useRubricProgress() {
           ...prev,
           answeredIds: nextSet,
           totalAnswered: already ? prev.totalAnswered : prev.totalAnswered + 1,
-          totalCorrect: !already && isCorrect ? prev.totalCorrect + 1 : prev.totalCorrect,
+          totalCorrect:
+            !already && isCorrectOptimistic ? prev.totalCorrect + 1 : prev.totalCorrect,
         };
       });
+
+      if (
+        submission?.selectedIndex === undefined &&
+        submission?.selectedBoolean === undefined
+      ) {
+        return;
+      }
 
       fetch("/api/rubrics/answer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rubricSlug, questionId, isCorrect }),
+        body: JSON.stringify({
+          rubricSlug,
+          questionId,
+          ...(submission.selectedIndex !== undefined
+            ? { selectedIndex: submission.selectedIndex }
+            : {}),
+          ...(submission.selectedBoolean !== undefined
+            ? { selectedBoolean: submission.selectedBoolean }
+            : {}),
+        }),
       })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {

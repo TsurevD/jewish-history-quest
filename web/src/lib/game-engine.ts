@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import {
   db,
   gameAnswers,
@@ -12,6 +12,9 @@ import {
 } from "@/db";
 import { trackEvent } from "@/lib/analytics";
 import { getReadyVisualsMap } from "@/lib/media";
+import { ttlCache } from "@/lib/ttl-cache";
+
+const GAME_CACHE_TTL_MS = 15 * 60 * 1000;
 
 export type GameMode =
   | "classic"
@@ -33,7 +36,7 @@ export interface StartGameConfig {
   dailyDate?: string; // optional YYYY-MM-DD override for deterministic testing
 }
 
-interface ServerQuestionBase {
+export interface ServerQuestionBase {
   questionId: string;
   kind: "choice" | "detective" | "timeline" | "pilot_quest";
   personId: string | null;
@@ -311,41 +314,73 @@ function isMentionedInTexts(candidateName: string, loweredText: string): boolean
   return false;
 }
 
-function loadPublishedDistractorsByPerson(): Map<string, string[]> {
-  const rows = db
-    .select({
-      personId: riddles.personId,
-      optionsJson: riddles.optionsJson,
-      correctAnswer: riddles.correctAnswer,
-    })
-    .from(riddles)
-    .where(eq(riddles.publicationStatus, "published"))
-    .all();
+async function loadPublishedPersonsRows() {
+  return ttlCache("game:persons", GAME_CACHE_TTL_MS, async () => {
+    return db
+      .select({
+        person: persons,
+        meta: personGameMetadata,
+      })
+      .from(persons)
+      .innerJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
+      .where(eq(persons.publicationStatus, "published"))
+      .orderBy(asc(persons.id))
+      .all();
+  });
+}
 
-  const map = new Map<string, Set<string>>();
-  for (const row of rows) {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(row.optionsJson);
-    } catch {
-      continue;
-    }
-    if (!Array.isArray(parsed)) continue;
-    let bucket = map.get(row.personId);
-    if (!bucket) {
-      bucket = new Set<string>();
-      map.set(row.personId, bucket);
-    }
-    const targetLower = row.correctAnswer.trim().toLowerCase();
-    for (const opt of parsed) {
-      if (typeof opt !== "string") continue;
-      const trimmed = opt.trim();
-      if (!trimmed || trimmed.toLowerCase() === targetLower) continue;
-      bucket.add(trimmed);
-    }
-  }
+async function loadPublishedRiddlesIndex() {
+  return ttlCache("game:riddles-index", GAME_CACHE_TTL_MS, async () => {
+    return db
+      .select({
+        riddleId: riddles.riddleId,
+        personId: riddles.personId,
+        difficulty: riddles.difficulty,
+      })
+      .from(riddles)
+      .where(eq(riddles.publicationStatus, "published"))
+      .orderBy(asc(riddles.riddleId))
+      .all();
+  });
+}
 
-  return new Map([...map.entries()].map(([pid, set]) => [pid, [...set]]));
+async function loadPublishedDistractorsByPerson(): Promise<Map<string, string[]>> {
+  return ttlCache("game:distractors", GAME_CACHE_TTL_MS, async () => {
+    const rows = await db
+      .select({
+        personId: riddles.personId,
+        optionsJson: riddles.optionsJson,
+        correctAnswer: riddles.correctAnswer,
+      })
+      .from(riddles)
+      .where(eq(riddles.publicationStatus, "published"))
+      .all();
+
+    const map = new Map<string, Set<string>>();
+    for (const row of rows) {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(row.optionsJson);
+      } catch {
+        continue;
+      }
+      if (!Array.isArray(parsed)) continue;
+      let bucket = map.get(row.personId);
+      if (!bucket) {
+        bucket = new Set<string>();
+        map.set(row.personId, bucket);
+      }
+      const targetLower = row.correctAnswer.trim().toLowerCase();
+      for (const opt of parsed) {
+        if (typeof opt !== "string") continue;
+        const trimmed = opt.trim();
+        if (!trimmed || trimmed.toLowerCase() === targetLower) continue;
+        bucket.add(trimmed);
+      }
+    }
+
+    return new Map([...map.entries()].map(([pid, set]) => [pid, [...set]]));
+  });
 }
 
 function buildCuratedPersonOptions<
@@ -447,24 +482,15 @@ export function sanitizeQuestionForClient(
 export const BLITZ_MAX_LIVES = 3;
 export const BLITZ_TIME_LIMIT_SEC = 20;
 
-export function createGameSession(params: {
+export async function createGameSession(params: {
   config: StartGameConfig;
   userId: string | null;
   guestToken: string | null;
 }) {
   const { config, userId, guestToken } = params;
-  const { byPersonId } = getReadyVisualsMap();
+  const { byPersonId } = await getReadyVisualsMap();
 
-  const allPersonsRows = db
-    .select({
-      person: persons,
-      meta: personGameMetadata,
-    })
-    .from(persons)
-    .innerJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
-    .where(eq(persons.publicationStatus, "published"))
-    .orderBy(asc(persons.id))
-    .all();
+  const allPersonsRows = await loadPublishedPersonsRows();
 
   const personById = new Map(allPersonsRows.map((r) => [r.person.id, r]));
 
@@ -481,13 +507,9 @@ export function createGameSession(params: {
 
   if (config.mode === "classic" || config.mode === "blitz") {
     const isBlitz = config.mode === "blitz";
-    const allRiddles = db
-      .select()
-      .from(riddles)
-      .where(eq(riddles.publicationStatus, "published"))
-      .all();
+    const allRiddleRefs = await loadPublishedRiddlesIndex();
 
-    let pool = allRiddles.filter((r) => {
+    let pool = allRiddleRefs.filter((r) => {
       const pRow = personById.get(r.personId);
       if (!pRow) return false;
       if (config.era && config.era !== "all" && pRow.person.era !== config.era) return false;
@@ -497,7 +519,7 @@ export function createGameSession(params: {
       return true;
     });
 
-    if (pool.length === 0) pool = allRiddles;
+    if (pool.length === 0) pool = allRiddleRefs;
     const defaultCount = isBlitz ? 15 : 10;
     const maxCap = isBlitz ? 25 : 20;
     const targetCount = Math.min(config.count ?? defaultCount, maxCap);
@@ -514,7 +536,17 @@ export function createGameSession(params: {
         extraRiddles.push(r);
       }
     }
-    const selected = [...uniqueByPerson, ...extraRiddles].slice(0, targetCount);
+    const selectedIds = [...uniqueByPerson, ...extraRiddles]
+      .slice(0, targetCount)
+      .map((r) => r.riddleId);
+    const fetchedRows =
+      selectedIds.length > 0
+        ? await db.select().from(riddles).where(inArray(riddles.riddleId, selectedIds)).all()
+        : [];
+    const rowById = new Map(fetchedRows.map((row) => [row.riddleId, row]));
+    const selected = selectedIds
+      .map((rid) => rowById.get(rid))
+      .filter((row): row is NonNullable<typeof row> => Boolean(row));
     questions = selected.map((r) => {
       const pRow = personById.get(r.personId);
       return {
@@ -543,26 +575,35 @@ export function createGameSession(params: {
     const rng = createSeededRng(`jhq-daily-v1:${dailyDateKey}`);
     const sShuffle = <T>(arr: T[]) => seededShuffle(arr, rng);
 
-    const allRiddles = db
-      .select()
-      .from(riddles)
-      .where(eq(riddles.publicationStatus, "published"))
-      .orderBy(asc(riddles.riddleId))
-      .all();
+    const allRiddleRefs = await loadPublishedRiddlesIndex();
 
-    const distractorsByPersonId = loadPublishedDistractorsByPerson();
+    const distractorsByPersonId = await loadPublishedDistractorsByPerson();
     const allRegions = [...new Set(allPersonsRows.map((r) => r.meta.geoMacroRegion))].sort();
     const usedPersonIds = new Set<string>();
 
     // 1-3: 3 Classic riddles from distinct eras
-    const shuffledRiddles = sShuffle(allRiddles);
+    const shuffledRiddleRefs = sShuffle(allRiddleRefs);
     const usedEras = new Set<string>();
-    for (const r of shuffledRiddles) {
-      const pRow = personById.get(r.personId);
-      if (!pRow || usedPersonIds.has(r.personId)) continue;
+    const pickedRiddleIds: string[] = [];
+    for (const ref of shuffledRiddleRefs) {
+      const pRow = personById.get(ref.personId);
+      if (!pRow || usedPersonIds.has(ref.personId)) continue;
       if (usedEras.size < 3 && usedEras.has(pRow.person.era)) continue;
       usedEras.add(pRow.person.era);
-      usedPersonIds.add(r.personId);
+      usedPersonIds.add(ref.personId);
+      pickedRiddleIds.push(ref.riddleId);
+      if (pickedRiddleIds.length === 3) break;
+    }
+    const fetchedDailyRows =
+      pickedRiddleIds.length > 0
+        ? await db.select().from(riddles).where(inArray(riddles.riddleId, pickedRiddleIds)).all()
+        : [];
+    const dailyRowById = new Map(fetchedDailyRows.map((row) => [row.riddleId, row]));
+    for (const rid of pickedRiddleIds) {
+      const r = dailyRowById.get(rid);
+      if (!r) continue;
+      const pRow = personById.get(r.personId);
+      if (!pRow) continue;
       questions.push({
         questionId: `DLY-${dailyDateKey}-${r.riddleId}`,
         kind: "choice",
@@ -579,7 +620,6 @@ export function createGameSession(params: {
         littleKnownFact: pRow.person.littleKnownFact,
         maxPoints: 100,
       });
-      if (questions.length === 3) break;
     }
 
     const remainingPersons = sShuffle(
@@ -726,7 +766,7 @@ export function createGameSession(params: {
     let pool = allPersonsRows.filter(filterPerson);
     if (pool.length < 4) pool = allPersonsRows;
     const selected = shuffle(pool).slice(0, Math.min(config.count ?? 5, 10));
-    const distractorsByPersonId = loadPublishedDistractorsByPerson();
+    const distractorsByPersonId = await loadPublishedDistractorsByPerson();
 
     questions = selected.map((target) => {
       const clues: string[] = JSON.parse(target.meta.detectiveCluesJson || "[]");
@@ -760,7 +800,7 @@ export function createGameSession(params: {
     let pool = allPersonsRows.filter(filterPerson);
     if (pool.length < 4) pool = allPersonsRows;
     const selected = shuffle(pool).slice(0, Math.min(config.count ?? 8, 12));
-    const distractorsByPersonId = loadPublishedDistractorsByPerson();
+    const distractorsByPersonId = await loadPublishedDistractorsByPerson();
 
     questions = selected.map((target) => {
       const { options, correctOptionIndex } = buildCuratedPersonOptions(
@@ -868,7 +908,7 @@ export function createGameSession(params: {
       });
     }
   } else if (config.mode === "pilot_quest") {
-    const allQuests = db
+    const allQuests = await db
       .select()
       .from(quests)
       .where(eq(quests.publicationStatus, "published"))
@@ -918,7 +958,7 @@ export function createGameSession(params: {
   let dailyAlreadyCompleted = false;
   if (config.mode === "daily" && dailyDateKey && (userId || guestToken)) {
     const priorDaily = userId
-      ? db
+      ? await db
           .select({ configJson: gameSessions.configJson })
           .from(gameSessions)
           .where(
@@ -929,7 +969,7 @@ export function createGameSession(params: {
             )
           )
           .all()
-      : db
+      : await db
           .select({ configJson: gameSessions.configJson })
           .from(gameSessions)
           .where(
@@ -951,7 +991,8 @@ export function createGameSession(params: {
     });
   }
 
-  db.insert(gameSessions)
+  await db
+    .insert(gameSessions)
     .values({
       id: sessionId,
       userId,
@@ -969,7 +1010,7 @@ export function createGameSession(params: {
     })
     .run();
 
-  trackEvent({
+  await trackEvent({
     eventName: "game_started",
     userId,
     guestToken,
@@ -1000,7 +1041,7 @@ export function createGameSession(params: {
   };
 }
 
-export function submitGameAnswer(params: {
+export async function submitGameAnswer(params: {
   sessionId: string;
   questionIndex: number;
   selectedOptionIndex?: number;
@@ -1011,7 +1052,7 @@ export function submitGameAnswer(params: {
   userId: string | null;
   guestToken: string | null;
 }) {
-  const session = db
+  const session = await db
     .select()
     .from(gameSessions)
     .where(eq(gameSessions.id, params.sessionId))
@@ -1032,6 +1073,8 @@ export function submitGameAnswer(params: {
     if (!params.guestToken || params.guestToken !== session.guestToken) {
       throw new Error("SESSION_FORBIDDEN");
     }
+  } else {
+    throw new Error("SESSION_FORBIDDEN");
   }
 
   if (session.status !== "active") {
@@ -1112,7 +1155,7 @@ export function submitGameAnswer(params: {
           speedBonus = Math.round(remainingRatio * 30);
         }
         // Compute current consecutive streak from previous answers in this blitz session
-        const prevAnswers = db
+        const prevAnswers = await db
           .select({ isCorrect: gameAnswers.isCorrect })
           .from(gameAnswers)
           .where(eq(gameAnswers.sessionId, session.id))
@@ -1141,7 +1184,8 @@ export function submitGameAnswer(params: {
   const outOfLives = session.mode === "blitz" && (livesRemaining ?? 1) <= 0;
   const isCompleted = nextIndex >= session.totalQuestions || outOfLives;
 
-  db.insert(gameAnswers)
+  await db
+    .insert(gameAnswers)
     .values({
       id: crypto.randomUUID(),
       sessionId: session.id,
@@ -1161,12 +1205,14 @@ export function submitGameAnswer(params: {
     })
     .run();
 
-  db.update(gameSessions)
+  await db
+    .update(gameSessions)
     .set({
       currentIndex: nextIndex,
       score: newScore,
       correctCount: newCorrectCount,
       status: isCompleted ? "completed" : "active",
+      lastActivityAt: now,
       completedAt: isCompleted ? now : null,
     })
     .where(eq(gameSessions.id, session.id))
@@ -1191,7 +1237,7 @@ export function submitGameAnswer(params: {
           : null;
 
   if (isCorrect && q.personId && ownerKey) {
-    const existing = db
+    const existing = await db
       .select()
       .from(userCollection)
       .where(
@@ -1204,7 +1250,8 @@ export function submitGameAnswer(params: {
 
     const rarity = q.cardRarity ?? "Классическая";
     if (!existing) {
-      db.insert(userCollection)
+      await db
+        .insert(userCollection)
         .values({
           id: crypto.randomUUID(),
           ownerKey,
@@ -1217,7 +1264,7 @@ export function submitGameAnswer(params: {
         })
         .run();
 
-      trackEvent({
+      await trackEvent({
         eventName: "card_unlocked",
         userId: params.userId ?? session.userId,
         guestToken: params.guestToken ?? session.guestToken,
@@ -1236,7 +1283,7 @@ export function submitGameAnswer(params: {
     }
   }
 
-  trackEvent({
+  await trackEvent({
     eventName: "riddle_answered",
     userId: params.userId ?? session.userId,
     guestToken: params.guestToken ?? session.guestToken,
@@ -1247,7 +1294,7 @@ export function submitGameAnswer(params: {
   });
 
   if (isCompleted) {
-    trackEvent({
+    await trackEvent({
       eventName: "game_completed",
       userId: params.userId ?? session.userId,
       guestToken: params.guestToken ?? session.guestToken,

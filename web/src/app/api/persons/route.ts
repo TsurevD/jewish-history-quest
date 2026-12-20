@@ -53,16 +53,26 @@ export async function GET(request: Request) {
     sort: parsed.data.sort,
   };
 
+  const cacheHeaders = {
+    "Cache-Control": "public, max-age=60, s-maxage=600, stale-while-revalidate=3600",
+  };
+
   if (parsed.data.limit !== undefined) {
-    return NextResponse.json(queryCatalogPage(filters, parsed.data.offset ?? 0, parsed.data.limit));
+    return NextResponse.json(
+      await queryCatalogPage(filters, parsed.data.offset ?? 0, parsed.data.limit),
+      { headers: cacheHeaders }
+    );
   }
 
-  const all = getAllPublishedPersons();
-  const items = listPublishedPersons(filters, all);
+  const all = await getAllPublishedPersons();
+  const items = await listPublishedPersons(filters, all);
 
-  return NextResponse.json({
-    total: items.length,
-    facets: getCatalogFacets(all),
-    items,
-  });
+  return NextResponse.json(
+    {
+      total: items.length,
+      facets: await getCatalogFacets(all),
+      items,
+    },
+    { headers: cacheHeaders }
+  );
 }

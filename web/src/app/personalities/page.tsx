@@ -40,9 +40,9 @@ function parseFilters(sp: SP): CatalogFilters {
 
 export default async function PersonalitiesPage({ searchParams }: { searchParams: Promise<SP> }) {
   const filters = parseFilters(await searchParams);
-  const all = getAllPublishedPersons();
-  const facets = getCatalogFacets(all);
-  const firstPage = queryCatalogPage(
+  const all = await getAllPublishedPersons();
+  const facets = await getCatalogFacets(all);
+  const firstPage = await queryCatalogPage(
     {
       q: filters.q,
       era: filters.era,

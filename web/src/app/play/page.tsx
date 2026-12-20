@@ -14,6 +14,12 @@ const ALLOWED_MODES = new Set([
   "who_among_them",
   "geo",
   "pilot_quest",
+  "word_search",
+  "cryptic_crossword",
+  "investigation",
+  "rebus",
+  "satire",
+  "truth_or_satire",
 ]);
 
 export default async function PlayPage({
@@ -22,7 +28,7 @@ export default async function PlayPage({
   searchParams: Promise<{ mode?: string; category?: string }>;
 }) {
   const params = await searchParams;
-  const pilotQuests = db
+  const pilotQuests = await db
     .select({
       questId: quests.questId,
       questNumber: quests.questNumber,
@@ -44,7 +50,13 @@ export default async function PlayPage({
           | "timeline"
           | "who_among_them"
           | "geo"
-          | "pilot_quest")
+          | "pilot_quest"
+          | "word_search"
+          | "cryptic_crossword"
+          | "investigation"
+          | "rebus"
+          | "satire"
+          | "truth_or_satire")
       : "classic";
 
   return (

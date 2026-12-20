@@ -1,4 +1,4 @@
-import { Compass, Landmark, Sparkles } from "lucide-react";
+﻿import { Compass, Landmark, Sparkles } from "lucide-react";
 import type { CardVisual } from "@/lib/ui-tokens";
 
 interface PersonVisualProps {
@@ -21,38 +21,38 @@ const ERA_ACCENT: Record<string, string> = {
 };
 
 const ERA_BACKDROP: Record<string, string> = {
-  "Древний мир": "/api/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
-  "Средние века": "/api/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
-  "Раннее Новое время": "/api/media/derived/webp/environments/JQV-ENV-0009_tablet_768w.webp",
-  "XIX век": "/api/media/derived/webp/environments/JQV-ENV-0005_tablet_768w.webp",
-  "XX век": "/api/media/derived/webp/environments/JQV-ENV-0006_tablet_768w.webp",
-  "XXI век": "/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0004_tablet_768w.webp",
+  "Древний мир": "/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
+  "Средние века": "/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
+  "Раннее Новое время": "/media/derived/webp/environments/JQV-ENV-0009_tablet_768w.webp",
+  "XIX век": "/media/derived/webp/environments/JQV-ENV-0005_tablet_768w.webp",
+  "XX век": "/media/derived/webp/environments/JQV-ENV-0006_tablet_768w.webp",
+  "XXI век": "/media/derived/webp/mystery_backgrounds/JQV-MYS-0004_tablet_768w.webp",
 };
 
 function pickContextualBackdrop(era: string, category: string): string {
   const cat = category.toLowerCase();
   if (cat.includes("медицин") || cat.includes("биолог")) {
     return era === "Древний мир" || era === "Средние века"
-      ? "/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0001_tablet_768w.webp"
-      : "/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0005_tablet_768w.webp";
+      ? "/media/derived/webp/quiz_illustrations/JQV-QIZ-0001_tablet_768w.webp"
+      : "/media/derived/webp/quiz_illustrations/JQV-QIZ-0005_tablet_768w.webp";
   }
   if (cat.includes("музык") || cat.includes("искусств") || cat.includes("культур") || cat.includes("кино")) {
     return era === "Раннее Новое время" || era === "XIX век"
-      ? "/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0004_tablet_768w.webp"
-      : "/api/media/derived/webp/environments/JQV-ENV-0007_tablet_768w.webp";
+      ? "/media/derived/webp/quiz_illustrations/JQV-QIZ-0004_tablet_768w.webp"
+      : "/media/derived/webp/environments/JQV-ENV-0007_tablet_768w.webp";
   }
   if (cat.includes("философ") || cat.includes("лит") || cat.includes("религ") || cat.includes("мысл")) {
-    return "/api/media/derived/webp/illustrations/JQV-ILL-0004_tablet_768w.webp";
+    return "/media/derived/webp/illustrations/JQV-ILL-0004_tablet_768w.webp";
   }
   if (cat.includes("математ") || cat.includes("физик") || cat.includes("астроном") || cat.includes("наук")) {
     if (era === "Древний мир" || era === "Средние века" || era === "Раннее Новое время") {
-      return "/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp";
+      return "/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp";
     }
     if (era === "XX век") {
-      return "/api/media/derived/webp/illustrations/JQV-ILL-0003_tablet_768w.webp";
+      return "/media/derived/webp/illustrations/JQV-ILL-0003_tablet_768w.webp";
     }
   }
-  return ERA_BACKDROP[era] ?? "/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp";
+  return ERA_BACKDROP[era] ?? "/media/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp";
 }
 
 function getInitials(name: string): string {

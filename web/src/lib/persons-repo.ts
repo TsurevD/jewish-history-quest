@@ -1,7 +1,10 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { db, persons, personGameMetadata, riddles } from "@/db";
 import { getReadyVisualsMap, ResolvedVisual } from "@/lib/media";
+import { ttlCache } from "@/lib/ttl-cache";
 import type { CardVisual, CatalogItem } from "@/lib/ui-tokens";
+
+const CATALOG_CACHE_TTL_MS = 15 * 60 * 1000;
 
 export type { CardVisual, CatalogItem } from "@/lib/ui-tokens";
 
@@ -117,13 +120,13 @@ export function toCatalogItem(p: PersonListItem): CatalogItem {
 }
 
 /** Filter + sort + slice the published catalog (shared by the page and /api/persons). */
-export function queryCatalogPage(
+export async function queryCatalogPage(
   filters: PersonFilterParams,
   offset = 0,
   limit = CATALOG_PAGE_SIZE,
   source?: PersonListItem[]
-): { total: number; offset: number; items: CatalogItem[] } {
-  const list = listPublishedPersons(filters, source);
+): Promise<{ total: number; offset: number; items: CatalogItem[] }> {
+  const list = await listPublishedPersons(filters, source);
   const start = Math.max(0, Math.floor(offset));
   const size = Math.max(1, Math.min(120, Math.floor(limit)));
   return {
@@ -133,51 +136,53 @@ export function queryCatalogPage(
   };
 }
 
-export function getAllPublishedPersons(): PersonListItem[] {
-  const { byPersonId } = getReadyVisualsMap();
+export async function getAllPublishedPersons(): Promise<PersonListItem[]> {
+  return ttlCache("persons:all", CATALOG_CACHE_TTL_MS, async () => {
+    const { byPersonId } = await getReadyVisualsMap();
 
-  const rows = db
-    .select({
-      person: persons,
-      meta: personGameMetadata,
-    })
-    .from(persons)
-    .leftJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
-    .where(eq(persons.publicationStatus, "published"))
-    .orderBy(asc(personGameMetadata.eraSortYear), asc(persons.fullName))
-    .all();
+    const rows = await db
+      .select({
+        person: persons,
+        meta: personGameMetadata,
+      })
+      .from(persons)
+      .leftJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
+      .where(eq(persons.publicationStatus, "published"))
+      .orderBy(asc(personGameMetadata.eraSortYear), asc(persons.fullName))
+      .all();
 
-  return rows.map(({ person, meta }) => ({
-    id: person.id,
-    fullName: person.fullName,
-    alternativeNames: JSON.parse(person.alternativeNamesJson || "[]"),
-    birthYear: person.birthYear,
-    deathYear: person.deathYear,
-    lifespan: meta?.lifespan ?? `${person.birthYear}–${person.deathYear}`,
-    birthPlace: person.birthPlace,
-    countryRegion: person.countryRegion,
-    countrySummary: meta?.countrySummary ?? person.countryRegion,
-    geoMacroRegion: meta?.geoMacroRegion ?? person.countryRegion,
-    era: person.era,
-    eraSortYear: meta?.eraSortYear ?? 0,
-    profession: person.profession,
-    primaryCategory: person.primaryCategory,
-    mainAchievement: person.mainAchievement,
-    littleKnownFact: person.littleKnownFact,
-    quizDifficulty: person.quizDifficulty,
-    verificationStatus: person.verificationStatus,
-    confidenceLevel: person.confidenceLevel,
-    cardRarity: meta?.cardRarity ?? "Классическая",
-    cardTagline: meta?.cardTagline ?? person.mainAchievement.slice(0, 120),
-    visual: byPersonId.get(person.id) ?? null,
-  }));
+    return rows.map(({ person, meta }) => ({
+      id: person.id,
+      fullName: person.fullName,
+      alternativeNames: JSON.parse(person.alternativeNamesJson || "[]"),
+      birthYear: person.birthYear,
+      deathYear: person.deathYear,
+      lifespan: meta?.lifespan ?? `${person.birthYear}–${person.deathYear}`,
+      birthPlace: person.birthPlace,
+      countryRegion: person.countryRegion,
+      countrySummary: meta?.countrySummary ?? person.countryRegion,
+      geoMacroRegion: meta?.geoMacroRegion ?? person.countryRegion,
+      era: person.era,
+      eraSortYear: meta?.eraSortYear ?? 0,
+      profession: person.profession,
+      primaryCategory: person.primaryCategory,
+      mainAchievement: person.mainAchievement,
+      littleKnownFact: person.littleKnownFact,
+      quizDifficulty: person.quizDifficulty,
+      verificationStatus: person.verificationStatus,
+      confidenceLevel: person.confidenceLevel,
+      cardRarity: meta?.cardRarity ?? "Классическая",
+      cardTagline: meta?.cardTagline ?? person.mainAchievement.slice(0, 120),
+      visual: byPersonId.get(person.id) ?? null,
+    }));
+  });
 }
 
-export function listPublishedPersons(
+export async function listPublishedPersons(
   filters: PersonFilterParams = {},
   source?: PersonListItem[]
-): PersonListItem[] {
-  let list = source ? [...source] : getAllPublishedPersons();
+): Promise<PersonListItem[]> {
+  let list = source ? [...source] : await getAllPublishedPersons();
 
   if (filters.q && filters.q.trim()) {
     const needle = filters.q.trim().toLowerCase();
@@ -248,15 +253,15 @@ export function listPublishedPersons(
   return list;
 }
 
-export function getPublishedPersonById(id: string): {
+export async function getPublishedPersonById(id: string): Promise<{
   person: PersonDetail;
   related: PersonListItem[];
   prevPerson: { id: string; fullName: string; era: string } | null;
   nextPerson: { id: string; fullName: string; era: string } | null;
-} | null {
-  const { byPersonId } = getReadyVisualsMap();
+} | null> {
+  const { byPersonId } = await getReadyVisualsMap();
 
-  const row = db
+  const row = await db
     .select({
       person: persons,
       meta: personGameMetadata,
@@ -270,7 +275,7 @@ export function getPublishedPersonById(id: string): {
     return null;
   }
 
-  const riddleRows = db
+  const riddleRows = await db
     .select({ id: riddles.riddleId })
     .from(riddles)
     .where(eq(riddles.personId, id))
@@ -312,7 +317,7 @@ export function getPublishedPersonById(id: string): {
     visual: byPersonId.get(p.id) ?? null,
   };
 
-  const orderedAll = getAllPublishedPersons();
+  const orderedAll = await getAllPublishedPersons();
   const currentIdx = orderedAll.findIndex((item) => item.id === id);
   const prevItem = currentIdx > 0 ? orderedAll[currentIdx - 1] : null;
   const nextItem =
@@ -347,8 +352,8 @@ export function getPublishedPersonById(id: string): {
   };
 }
 
-export function getFeaturedPersonOfDay(all?: PersonListItem[]): PersonListItem | null {
-  const list = all ?? getAllPublishedPersons();
+export async function getFeaturedPersonOfDay(all?: PersonListItem[]): Promise<PersonListItem | null> {
+  const list = all ?? (await getAllPublishedPersons());
   if (list.length === 0) return null;
   const withPortrait = list.filter((p) => p.visual !== null);
   const pool = withPortrait.length > 0 ? withPortrait : list;
@@ -356,8 +361,8 @@ export function getFeaturedPersonOfDay(all?: PersonListItem[]): PersonListItem |
   return pool[daySeed % pool.length];
 }
 
-export function getCatalogFacets(all?: PersonListItem[]) {
-  const list = all ?? getAllPublishedPersons();
+export async function getCatalogFacets(all?: PersonListItem[]) {
+  const list = all ?? (await getAllPublishedPersons());
   const byEra = Object.fromEntries(ERA_ORDER.map((e) => [e, 0]));
   const byCategory = Object.fromEntries(CATEGORY_LIST.map((c) => [c, 0]));
   const byRarity = Object.fromEntries(RARITY_ORDER.map((r) => [r, 0]));
@@ -379,12 +384,13 @@ export function getCatalogFacets(all?: PersonListItem[]) {
   };
 }
 
-export function getPublishedRiddleCount(): number {
-  const rows = db
-    .select({ id: riddles.riddleId })
-    .from(riddles)
-    .where(eq(riddles.publicationStatus, "published"))
-    .orderBy(desc(riddles.riddleId))
-    .all();
-  return rows.length;
+export async function getPublishedRiddleCount(): Promise<number> {
+  return ttlCache("riddles:count", CATALOG_CACHE_TTL_MS, async () => {
+    const [row] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(riddles)
+      .where(eq(riddles.publicationStatus, "published"))
+      .all();
+    return Number(row?.count ?? 0);
+  });
 }

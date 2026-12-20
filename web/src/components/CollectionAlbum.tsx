@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -46,48 +46,48 @@ const RARITY_GLOW: Record<string, string> = {
 };
 
 const ERA_BACKDROP: Record<string, string> = {
-  "Древний мир": "/api/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
-  "Средние века": "/api/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
-  "Раннее Новое время": "/api/media/derived/webp/environments/JQV-ENV-0009_tablet_768w.webp",
-  "XIX век": "/api/media/derived/webp/environments/JQV-ENV-0005_tablet_768w.webp",
-  "XX век": "/api/media/derived/webp/environments/JQV-ENV-0006_tablet_768w.webp",
-  "XXI век": "/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0004_tablet_768w.webp",
+  "Древний мир": "/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
+  "Средние века": "/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
+  "Раннее Новое время": "/media/derived/webp/environments/JQV-ENV-0009_tablet_768w.webp",
+  "XIX век": "/media/derived/webp/environments/JQV-ENV-0005_tablet_768w.webp",
+  "XX век": "/media/derived/webp/environments/JQV-ENV-0006_tablet_768w.webp",
+  "XXI век": "/media/derived/webp/mystery_backgrounds/JQV-MYS-0004_tablet_768w.webp",
 };
 
 function getLockedBackdrop(era: string, category: string): string {
   const cat = category.toLowerCase();
   if (cat.includes("медицин") || cat.includes("биолог")) {
     return era === "Древний мир" || era === "Средние века"
-      ? "/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0001_tablet_768w.webp"
-      : "/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0005_tablet_768w.webp";
+      ? "/media/derived/webp/quiz_illustrations/JQV-QIZ-0001_tablet_768w.webp"
+      : "/media/derived/webp/quiz_illustrations/JQV-QIZ-0005_tablet_768w.webp";
   }
   if (cat.includes("музык") || cat.includes("искусств") || cat.includes("культур") || cat.includes("кино")) {
-    return "/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0004_tablet_768w.webp";
+    return "/media/derived/webp/quiz_illustrations/JQV-QIZ-0004_tablet_768w.webp";
   }
   if (cat.includes("философ") || cat.includes("лит") || cat.includes("религ") || cat.includes("мысл")) {
-    return "/api/media/derived/webp/illustrations/JQV-ILL-0004_tablet_768w.webp";
+    return "/media/derived/webp/illustrations/JQV-ILL-0004_tablet_768w.webp";
   }
   if (cat.includes("математ") || cat.includes("физик") || cat.includes("астроном") || cat.includes("наук")) {
     return era === "XX век" || era === "XXI век"
-      ? "/api/media/derived/webp/illustrations/JQV-ILL-0003_tablet_768w.webp"
-      : "/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp";
+      ? "/media/derived/webp/illustrations/JQV-ILL-0003_tablet_768w.webp"
+      : "/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp";
   }
-  return ERA_BACKDROP[era] ?? "/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp";
+  return ERA_BACKDROP[era] ?? "/media/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp";
 }
 
 const SHOWCASE_CARDS = [
   {
-    src: "/api/media/derived/webp/character_cards/JQV-CRD-0006_card_600x840.webp",
+    src: "/media/derived/webp/character_cards/JQV-CRD-0006_card_600x840.webp",
     alt: "Шмуэль ха-Нагид",
     cls: "-rotate-6 translate-y-2 hidden sm:block",
   },
   {
-    src: "/api/media/derived/webp/character_cards/JQV-CRD-0005_card_600x840.webp",
+    src: "/media/derived/webp/character_cards/JQV-CRD-0005_card_600x840.webp",
     alt: "Мария Профетисса",
     cls: "z-10 ring-2 ring-amber-300/80 shadow-2xl",
   },
   {
-    src: "/api/media/derived/webp/character_cards/JQV-CRD-0010_card_600x840.webp",
+    src: "/media/derived/webp/character_cards/JQV-CRD-0010_card_600x840.webp",
     alt: "Самуэль Паллаче",
     cls: "rotate-6 translate-y-2",
   },
@@ -154,7 +154,7 @@ export function CollectionAlbum({ entries: compactEntries, eras, categories, rar
         {/* Top Collector Banner with Fanned Real Character Cards */}
         <div className="relative overflow-hidden bg-[#0c1726] px-5 py-6 text-white sm:px-7">
           <img
-            src="/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp"
+            src="/media/derived/webp/environments/JQV-ENV-0007_tablet_768w.webp"
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-luminosity"

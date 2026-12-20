@@ -5,7 +5,7 @@
   --color-parchment-deep: #efe9dd;
   --color-surface: #ffffff;
   --color-ink: #0f1d30;
-  --color-ink-muted: #526277;
+  --color-ink-muted: #46566b;
   --color-brass: #c08a2b;
   --color-brass-dark: #966819;
   --color-brass-soft: #fcf5e6;
@@ -133,6 +133,7 @@ h2.font-display {
 
 p {
   text-wrap: pretty;
+  line-height: 1.55;
 }
 
 /* Soft dotted archival grid used behind page headers */

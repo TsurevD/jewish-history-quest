@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { gaEvent } from "@/lib/gtag";
 import {
@@ -81,6 +81,8 @@ export function RubricQuizClient({
   cards,
 }: Props) {
   const { progress, recordAnswer } = useRubricProgress();
+  const isSinglePack = packs.length === 1;
+  const quizTopRef = useRef<HTMLDivElement | null>(null);
   const [view, setView] = useState<"quizzes" | "reference">("quizzes");
   const [activeTag, setActiveTag] = useState<string>("Все");
 
@@ -132,6 +134,9 @@ export function RubricQuizClient({
     setScore(0);
     setFinished(false);
     setTimeLeft(pack.timerSeconds);
+    requestAnimationFrame(() => {
+      quizTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const startRandomBlitz = () => {
@@ -153,6 +158,9 @@ export function RubricQuizClient({
     setScore(0);
     setFinished(false);
     setTimeLeft(30);
+    requestAnimationFrame(() => {
+      quizTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   const handleSelect = (idx: number) => {
@@ -170,7 +178,7 @@ export function RubricQuizClient({
     if (ok) {
       setScore((s) => s + 1);
     }
-    recordAnswer(rubricSlug, question.id, ok);
+    recordAnswer(rubricSlug, question.id, ok, { selectedIndex: idx });
   };
 
   const handleNext = () => {
@@ -230,20 +238,31 @@ export function RubricQuizClient({
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <button
-            type="button"
-            onClick={startRandomBlitz}
-            className="btn-tactile inline-flex items-center gap-2 rounded-xl bg-[var(--color-ink)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
-          >
-            <RotateCcw className="h-4 w-4" />
-            Ещё один блиц
-          </button>
+          {isSinglePack && packs[0] ? (
+            <button
+              type="button"
+              onClick={() => startPack(packs[0], true)}
+              className="btn-tactile inline-flex items-center gap-2 rounded-xl bg-[var(--color-ink)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Пройти квиз ещё раз
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={startRandomBlitz}
+              className="btn-tactile inline-flex items-center gap-2 rounded-xl bg-[var(--color-ink)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Ещё один блиц
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setActivePackTitle(null)}
             className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--color-border-warm)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-brass-soft)]"
           >
-            К раундам и справочнику
+            {isSinglePack ? "К квизу и справочнику" : "К раундам и справочнику"}
           </button>
         </div>
       </div>
@@ -253,7 +272,7 @@ export function RubricQuizClient({
   // Active Quiz Question Screen
   if (activePackTitle && question) {
     return (
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div ref={quizTopRef} className="mx-auto max-w-3xl scroll-mt-20 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -338,12 +357,12 @@ export function RubricQuizClient({
                   type="button"
                   disabled={answered}
                   onClick={() => handleSelect(idx)}
-                  className={`flex items-start gap-3 rounded-xl border p-4 text-left text-sm font-medium transition-all ${cls}`}
+                  className={`flex items-start gap-3 rounded-xl border p-4 text-left text-[15px] font-medium transition-all ${cls}`}
                 >
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[var(--color-parchment)] font-mono text-xs font-bold text-[var(--color-ink)] ring-1 ring-[var(--color-border-warm)]">
                     {LETTERS[idx]}
                   </span>
-                  <span className="flex-1 leading-snug">{opt}</span>
+                  <span className="flex-1 leading-[1.45]">{opt}</span>
                   {answered && isCorrect && <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />}
                   {answered && isSelected && !isCorrect && <XCircle className="h-5 w-5 shrink-0 text-red-500" />}
                 </button>
@@ -360,7 +379,7 @@ export function RubricQuizClient({
                     ? "Время вышло"
                     : "Историческая справка"}
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+              <p className="mt-1.5 max-w-[65ch] text-[15px] leading-[1.6] text-[var(--color-ink)]/90">
                 {question.explanation}
               </p>
               <div className="mt-4 flex justify-end">
@@ -436,7 +455,7 @@ export function RubricQuizClient({
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Квиз-раунды ({packs.length})
+            {isSinglePack ? "Квиз" : `Квиз-раунды (${packs.length})`}
           </button>
           <button
             type="button"
@@ -453,14 +472,16 @@ export function RubricQuizClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={startRandomBlitz}
-            className="btn-tactile inline-flex items-center gap-2 rounded-xl bg-[var(--color-brass)] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)]"
-          >
-            <Shuffle className="h-3.5 w-3.5" />
-            Случайный блиц (10 вопросов)
-          </button>
+          {!isSinglePack && (
+            <button
+              type="button"
+              onClick={startRandomBlitz}
+              className="btn-tactile inline-flex items-center gap-2 rounded-xl bg-[var(--color-brass)] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)]"
+            >
+              <Shuffle className="h-3.5 w-3.5" />
+              Случайный блиц (10 вопросов)
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setTimerEnabled((v) => !v)}
@@ -476,7 +497,7 @@ export function RubricQuizClient({
       </div>
 
       {view === "quizzes" ? (
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className={isSinglePack ? "mx-auto max-w-2xl" : "grid gap-5 md:grid-cols-3"}>
           {packs.map((pack, idx) => {
             const unseenCount = pack.questions.filter((q) => !progress.answeredIds.has(q.id)).length;
             const allDone = unseenCount === 0;
@@ -496,7 +517,9 @@ export function RubricQuizClient({
                         ? "Пройдено ✓"
                         : unseenCount < pack.questions.length
                           ? `Новых: ${unseenCount}/${pack.questions.length}`
-                          : `Раунд ${idx + 1}`}
+                          : isSinglePack
+                            ? `${pack.questions.length} вопросов`
+                            : `Раунд ${idx + 1}`}
                     </span>
                   </div>
                   <h2 className="mt-4 font-display text-xl font-bold text-[var(--color-ink)]">
@@ -520,7 +543,9 @@ export function RubricQuizClient({
                     ? "Пройти заново (тренировка)"
                     : unseenCount < pack.questions.length
                       ? `Продолжить (${unseenCount} новых)`
-                      : "Начать раунд"}
+                      : isSinglePack
+                        ? "Начать квиз"
+                        : "Начать раунд"}
                 </button>
               </div>
             );
@@ -582,7 +607,7 @@ export function RubricQuizClient({
           className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-warm)] bg-white/80 px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-brass-soft)]"
         >
           <ArrowLeft className="h-4 w-4 text-[var(--color-brass-dark)]" />
-          Все 6 спецрубрик
+          Все спецрубрики и игры
         </Link>
       </div>
     </div>

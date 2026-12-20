@@ -1,6 +1,6 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db, gameAnswers, gameSessions, persons, userCollection } from "@/db";
-import { CATEGORY_LIST, ERA_ORDER, RARITY_ORDER } from "@/lib/persons-repo";
+import { CATEGORY_LIST, ERA_ORDER, RARITY_ORDER, getAllPublishedPersons } from "@/lib/persons-repo";
 
 export type AchievementTier = "bronze" | "silver" | "gold" | "legend";
 
@@ -167,22 +167,13 @@ function buildAchievement(
   };
 }
 
-export function getPlayerCabinetSummary(params: {
+export async function getPlayerCabinetSummary(params: {
   userId?: string | null;
   guestToken?: string | null;
-}): PlayerCabinetSummary {
+}): Promise<PlayerCabinetSummary> {
   const { userId, guestToken } = params;
 
-  const publishedPersons = db
-    .select({
-      id: persons.id,
-      fullName: persons.fullName,
-      era: persons.era,
-      primaryCategory: persons.primaryCategory,
-    })
-    .from(persons)
-    .where(eq(persons.publicationStatus, "published"))
-    .all();
+  const publishedPersons = await getAllPublishedPersons();
 
   const personMap = new Map(publishedPersons.map((p) => [p.id, p]));
   const totalByEra = new Map<string, number>();
@@ -191,14 +182,14 @@ export function getPlayerCabinetSummary(params: {
   }
 
   const sessions = userId
-    ? db
+    ? await db
         .select()
         .from(gameSessions)
         .where(eq(gameSessions.userId, userId))
         .orderBy(desc(gameSessions.startedAt))
         .all()
     : guestToken
-      ? db
+      ? await db
           .select()
           .from(gameSessions)
           .where(eq(gameSessions.guestToken, guestToken))
@@ -213,7 +204,7 @@ export function getPlayerCabinetSummary(params: {
       : null;
 
   const cards = ownerKey
-    ? db
+    ? await db
         .select()
         .from(userCollection)
         .where(eq(userCollection.ownerKey, ownerKey))
@@ -252,7 +243,7 @@ export function getPlayerCabinetSummary(params: {
 
   // Fetch all answers across player's sessions via JOIN (no 200-session truncation)
   const answers = userId
-    ? db
+    ? await db
         .select({
           sessionId: gameAnswers.sessionId,
           questionId: gameAnswers.questionId,
@@ -266,7 +257,7 @@ export function getPlayerCabinetSummary(params: {
         .orderBy(asc(gameAnswers.answeredAt), asc(gameAnswers.questionIndex))
         .all()
     : guestToken
-      ? db
+      ? await db
           .select({
             sessionId: gameAnswers.sessionId,
             questionId: gameAnswers.questionId,

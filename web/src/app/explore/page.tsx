@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { ArrowRight, Compass, Clock, Layers, Sparkles, Map as MapIcon } from "lucide-react";
 import {
@@ -30,17 +30,17 @@ const ERA_ACCENT: Record<string, string> = {
 };
 
 const ERA_ARTWORK: Record<string, string> = {
-  "Древний мир": "/api/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
-  "Средние века": "/api/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
-  "Раннее Новое время": "/api/media/derived/webp/environments/JQV-ENV-0009_tablet_768w.webp",
-  "XIX век": "/api/media/derived/webp/environments/JQV-ENV-0005_tablet_768w.webp",
-  "XX век": "/api/media/derived/webp/environments/JQV-ENV-0006_tablet_768w.webp",
-  "XXI век": "/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0004_tablet_768w.webp",
+  "Древний мир": "/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
+  "Средние века": "/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
+  "Раннее Новое время": "/media/derived/webp/environments/JQV-ENV-0009_tablet_768w.webp",
+  "XIX век": "/media/derived/webp/environments/JQV-ENV-0005_tablet_768w.webp",
+  "XX век": "/media/derived/webp/environments/JQV-ENV-0006_tablet_768w.webp",
+  "XXI век": "/media/derived/webp/mystery_backgrounds/JQV-MYS-0004_tablet_768w.webp",
 };
 
-export default function ExplorePage() {
-  const all = getAllPublishedPersons();
-  const facets = getCatalogFacets(all);
+export default async function ExplorePage() {
+  const all = await getAllPublishedPersons();
+  const facets = await getCatalogFacets(all);
 
   const archivalGems = all
     .filter((p) => p.cardRarity === "Архивная редкость")

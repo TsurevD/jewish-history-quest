@@ -7,8 +7,8 @@ import { PageHeader } from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
-export default function MapPage() {
-  const all = getAllPublishedPersons();
+export default async function MapPage() {
+  const all = await getAllPublishedPersons();
   // Ship only marker/search/dossier fields to the client (keeps /map phone-friendly).
   const mapItems: MapPersonItem[] = all.map((p) => {
     const geo = resolveGeoPoint(p.birthPlace, p.countryRegion);

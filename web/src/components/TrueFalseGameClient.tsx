@@ -87,7 +87,7 @@ export function TrueFalseGameClient({ decks }: Props) {
     } else {
       setStreak(0);
     }
-    recordAnswer("myths", card.id, ok);
+    recordAnswer("myths", card.id, ok, { selectedBoolean: val });
   };
 
   const handleNext = () => {

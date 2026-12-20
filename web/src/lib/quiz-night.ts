@@ -75,12 +75,12 @@ export function teamCookieName(code: string) {
   return `jhq_qn_team_${code.toUpperCase()}`;
 }
 
-export function createQuizNightRoom(params: {
+export async function createQuizNightRoom(params: {
   packId: string;
   title?: string;
   hostUserId: string | null;
 }) {
-  const pack = db
+  const pack = await db
     .select()
     .from(quizNightPacks)
     .where(eq(quizNightPacks.quizId, params.packId))
@@ -92,7 +92,7 @@ export function createQuizNightRoom(params: {
 
   let code = generateRoomCode();
   while (
-    db.select({ code: quizNightRooms.code }).from(quizNightRooms).where(eq(quizNightRooms.code, code)).get()
+    await db.select({ code: quizNightRooms.code }).from(quizNightRooms).where(eq(quizNightRooms.code, code)).get()
   ) {
     code = generateRoomCode();
   }
@@ -102,7 +102,8 @@ export function createQuizNightRoom(params: {
   const payload: QuizNightPackPayload = JSON.parse(pack.payloadJson);
   const firstTimer = payload.rounds[0]?.timer_seconds ?? 45;
 
-  db.insert(quizNightRooms)
+  await db
+    .insert(quizNightRooms)
     .values({
       code,
       packId: pack.quizId,
@@ -121,7 +122,7 @@ export function createQuizNightRoom(params: {
     })
     .run();
 
-  trackEvent({
+  await trackEvent({
     eventName: "quiz_night_room_created",
     userId: params.hostUserId,
     metadata: { code, packId: pack.quizId },
@@ -144,13 +145,13 @@ export function verifyHostAccess(
   return false;
 }
 
-export function getRoomSnapshot(params: {
+export async function getRoomSnapshot(params: {
   code: string;
   isHost: boolean;
   teamTokenCookie: string | null;
 }) {
   const code = params.code.toUpperCase();
-  const room = db
+  const room = await db
     .select()
     .from(quizNightRooms)
     .where(eq(quizNightRooms.code, code))
@@ -158,7 +159,7 @@ export function getRoomSnapshot(params: {
 
   if (!room) return null;
 
-  const packRow = db
+  const packRow = await db
     .select()
     .from(quizNightPacks)
     .where(eq(quizNightPacks.quizId, room.packId))
@@ -169,7 +170,7 @@ export function getRoomSnapshot(params: {
   const round = pack.rounds[room.currentRoundIndex] ?? pack.rounds[0];
   const question = round?.questions[room.currentQuestionIndex] ?? round?.questions[0];
 
-  const teams = db
+  const teams = await db
     .select({
       id: quizNightTeams.id,
       name: quizNightTeams.name,
@@ -200,7 +201,7 @@ export function getRoomSnapshot(params: {
     : undefined;
 
   const submissions = question
-    ? db
+    ? await db
         .select()
         .from(quizNightSubmissions)
         .where(

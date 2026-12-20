@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+﻿import { eq } from "drizzle-orm";
 import { Sparkles } from "lucide-react";
 import { db, userCollection } from "@/db";
 import { getRequestIdentity } from "@/lib/identity";
@@ -19,13 +19,13 @@ function indexIn(table: string[], value: string): number {
 
 export default async function CollectionPage() {
   const identity = await getRequestIdentity();
-  const all = getAllPublishedPersons();
-  const { cardByPersonId } = getReadyVisualsMap();
+  const all = await getAllPublishedPersons();
+  const { cardByPersonId } = await getReadyVisualsMap();
 
   const unlockedMap = new Map<string, { unlockedAt: string; unlockedVia: string }>();
 
   if (identity.ownerKey) {
-    const ownedRows = db
+    const ownedRows = await db
       .select()
       .from(userCollection)
       .where(eq(userCollection.ownerKey, identity.ownerKey))
@@ -89,7 +89,7 @@ export default async function CollectionPage() {
         eyebrow="Альбом достижений"
         title="Коллекция карточек"
         description="Каждый верный ответ открывает карточку исторической личности. Соберите все четыре уровня редкости — вплоть до Архивной."
-        backdropSrc="/api/media/derived/webp/illustrations/JQV-ILL-0004_tablet_768w.webp"
+        backdropSrc="/media/derived/webp/illustrations/JQV-ILL-0004_tablet_768w.webp"
         stats={[{ value: `${unlockedCount}/${entries.length}`, label: "открыто" }]}
       />
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">

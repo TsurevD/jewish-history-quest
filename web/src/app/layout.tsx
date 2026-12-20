@@ -4,6 +4,7 @@ import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { AnalyticsConsentBeacon } from "@/components/AnalyticsConsentBeacon";
 
 const inter = Inter({
   subsets: ["cyrillic", "latin"],
@@ -20,7 +21,7 @@ const lora = Lora({
 export const metadata: Metadata = {
   title: "Jewish History Quest — Верифицированная история и интерактивные квесты",
   description:
-    "Образовательная игровая платформа о подтверждённом вкладе еврейских исторических личностей в мировую цивилизацию: 100+ биографий, 300+ загадок, карта и Quiz Night.",
+    "Образовательная игровая платформа о подтверждённом вкладе еврейских исторических личностей в мировую цивилизацию: 1 200+ биографий, 3 600+ загадок, карта, спецрубрики и Quiz Night.",
 };
 
 export const viewport: Viewport = {
@@ -42,6 +43,7 @@ export default function RootLayout({
         <main id="main-content" className="flex-1">{children}</main>
         <Footer />
         <GoogleAnalytics />
+        <AnalyticsConsentBeacon />
       </body>
     </html>
   );

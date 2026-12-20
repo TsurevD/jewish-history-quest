@@ -9,6 +9,7 @@ import {
   userCollection,
 } from "@/db";
 import { trackEvent } from "@/lib/analytics";
+import { ttlCache } from "@/lib/ttl-cache";
 import {
   WHEEL_DOUBLE_BASE,
   WHEEL_DOUBLE_MAX_GAIN,
@@ -192,52 +193,54 @@ interface WheelCandidate {
   hint: WheelHint;
 }
 
-export function listWheelCandidates(): WheelCandidate[] {
-  const rows = db
-    .select({
-      id: persons.id,
-      fullName: persons.fullName,
-      era: persons.era,
-      profession: persons.profession,
-      primaryCategory: persons.primaryCategory,
-      birthYear: persons.birthYear,
-      deathYear: persons.deathYear,
-      mainAchievement: persons.mainAchievement,
-      verificationStatus: persons.verificationStatus,
-      publicationStatus: persons.publicationStatus,
-      cardRarity: personGameMetadata.cardRarity,
-    })
-    .from(persons)
-    .leftJoin(personGameMetadata, eq(personGameMetadata.personId, persons.id))
-    .where(
-      and(
-        eq(persons.publicationStatus, "published"),
-        eq(persons.verificationStatus, "Подтверждено")
+export async function listWheelCandidates(): Promise<WheelCandidate[]> {
+  return ttlCache("wheel:candidates", 15 * 60 * 1000, async () => {
+    const rows = await db
+      .select({
+        id: persons.id,
+        fullName: persons.fullName,
+        era: persons.era,
+        profession: persons.profession,
+        primaryCategory: persons.primaryCategory,
+        birthYear: persons.birthYear,
+        deathYear: persons.deathYear,
+        mainAchievement: persons.mainAchievement,
+        verificationStatus: persons.verificationStatus,
+        publicationStatus: persons.publicationStatus,
+        cardRarity: personGameMetadata.cardRarity,
+      })
+      .from(persons)
+      .leftJoin(personGameMetadata, eq(personGameMetadata.personId, persons.id))
+      .where(
+        and(
+          eq(persons.publicationStatus, "published"),
+          eq(persons.verificationStatus, "Подтверждено")
+        )
       )
-    )
-    .all();
+      .all();
 
-  const out: WheelCandidate[] = [];
-  for (const r of rows) {
-    const answer = extractWord(r.fullName, r.era);
-    if (!answer) continue;
-    const death = (r.deathYear ?? "").trim();
-    const lifespan = death && death !== "—" ? `${r.birthYear} — ${death}` : `род. ${r.birthYear}`;
-    out.push({
-      personId: r.id,
-      fullName: r.fullName,
-      answer,
-      cardRarity: r.cardRarity ?? "Классическая",
-      hint: {
-        profession: maskAnswerInText(r.profession, answer),
-        era: r.era,
-        lifespan,
-        category: r.primaryCategory,
-        achievement: maskAnswerInText(r.mainAchievement, answer),
-      },
-    });
-  }
-  return out;
+    const out: WheelCandidate[] = [];
+    for (const r of rows) {
+      const answer = extractWord(r.fullName, r.era);
+      if (!answer) continue;
+      const death = (r.deathYear ?? "").trim();
+      const lifespan = death && death !== "—" ? `${r.birthYear} — ${death}` : `род. ${r.birthYear}`;
+      out.push({
+        personId: r.id,
+        fullName: r.fullName,
+        answer,
+        cardRarity: r.cardRarity ?? "Классическая",
+        hint: {
+          profession: maskAnswerInText(r.profession, answer),
+          era: r.era,
+          lifespan,
+          category: r.primaryCategory,
+          achievement: maskAnswerInText(r.mainAchievement, answer),
+        },
+      });
+    }
+    return out;
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -253,13 +256,15 @@ function pickRandom<T>(arr: T[], count: number): T[] {
   return copy.slice(0, count);
 }
 
-function loadOwnedSession(sessionId: string, userId: string | null, guestToken: string | null) {
-  const session = db.select().from(gameSessions).where(eq(gameSessions.id, sessionId)).get();
+async function loadOwnedSession(sessionId: string, userId: string | null, guestToken: string | null) {
+  const session = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId)).get();
   if (!session || session.mode !== WHEEL_MODE) throw new Error("SESSION_NOT_FOUND");
   if (session.userId) {
     if (!userId || userId !== session.userId) throw new Error("SESSION_FORBIDDEN");
   } else if (session.guestToken) {
     if (!guestToken || guestToken !== session.guestToken) throw new Error("SESSION_FORBIDDEN");
+  } else {
+    throw new Error("SESSION_FORBIDDEN");
   }
   const state = JSON.parse(session.questionPayloadJson) as WheelState;
   if (!state || state.version !== 1 || !Array.isArray(state.rounds)) {
@@ -316,13 +321,13 @@ function toClientState(
 // Public API
 // ---------------------------------------------------------------------------
 
-export function createWheelGame(params: {
+export async function createWheelGame(params: {
   userId: string | null;
   guestToken: string | null;
   rounds?: number;
 }) {
   const roundsCount = Math.max(1, Math.min(5, params.rounds ?? WHEEL_ROUNDS_PER_GAME));
-  const candidates = listWheelCandidates();
+  const candidates = await listWheelCandidates();
   // Avoid two rounds with the same word.
   const seen = new Set<string>();
   const unique = pickRandom(candidates, candidates.length).filter((c) => {
@@ -373,9 +378,9 @@ export function createWheelGame(params: {
     startedAt: now,
     completedAt: null,
   };
-  db.insert(gameSessions).values(session).run();
+  await db.insert(gameSessions).values(session).run();
 
-  trackEvent({
+  await trackEvent({
     eventName: "game_started",
     userId: params.userId,
     guestToken: params.guestToken,
@@ -387,12 +392,12 @@ export function createWheelGame(params: {
   return toClientState(session, state);
 }
 
-export function getWheelGame(params: {
+export async function getWheelGame(params: {
   sessionId: string;
   userId: string | null;
   guestToken: string | null;
 }) {
-  const { session, state } = loadOwnedSession(params.sessionId, params.userId, params.guestToken);
+  const { session, state } = await loadOwnedSession(params.sessionId, params.userId, params.guestToken);
   return toClientState(session, state);
 }
 
@@ -403,15 +408,15 @@ export type WheelAction =
   | { type: "word"; word: string }
   | { type: "next" };
 
-export function applyWheelAction(params: {
+export async function applyWheelAction(params: {
   sessionId: string;
   userId: string | null;
   guestToken: string | null;
   action: WheelAction;
   /** Test-only hook: force the spin outcome. Never wired to the HTTP API. */
   forceSectorIndex?: number;
-}): { state: WheelClientState; events: WheelActionEvent[] } {
-  const { session, state } = loadOwnedSession(params.sessionId, params.userId, params.guestToken);
+}): Promise<{ state: WheelClientState; events: WheelActionEvent[] }> {
+  const { session, state } = await loadOwnedSession(params.sessionId, params.userId, params.guestToken);
   if (session.status !== "active") throw new Error("SESSION_NOT_ACTIVE");
 
   const roundIdx = session.currentIndex;
@@ -438,7 +443,7 @@ export function applyWheelAction(params: {
     return count;
   };
 
-  const finishRound = (won: boolean, solvedBy: "letters" | "word" | null) => {
+  const finishRound = async (won: boolean, solvedBy: "letters" | "word" | null) => {
     round.status = won ? "won" : "lost";
     round.solvedBy = won ? solvedBy : null;
     if (won) {
@@ -460,7 +465,8 @@ export function applyWheelAction(params: {
       currentIndex = state.rounds.length;
     }
 
-    db.insert(gameAnswers)
+    await db
+      .insert(gameAnswers)
       .values({
         id: crypto.randomUUID(),
         sessionId: session.id,
@@ -487,13 +493,14 @@ export function applyWheelAction(params: {
         ? `guest:${session.guestToken}`
         : null;
     if (won && ownerKey) {
-      const existing = db
+      const existing = await db
         .select()
         .from(userCollection)
         .where(and(eq(userCollection.ownerKey, ownerKey), eq(userCollection.personId, round.personId)))
         .get();
       if (!existing) {
-        db.insert(userCollection)
+        await db
+          .insert(userCollection)
           .values({
             id: crypto.randomUUID(),
             ownerKey,
@@ -505,7 +512,7 @@ export function applyWheelAction(params: {
             unlockedAt: now,
           })
           .run();
-        trackEvent({
+        await trackEvent({
           eventName: "card_unlocked",
           userId: session.userId,
           guestToken: session.guestToken,
@@ -555,9 +562,9 @@ export function applyWheelAction(params: {
     }
   };
 
-  const loseLife = () => {
+  const loseLife = async () => {
     round.lives = Math.max(0, round.lives - 1);
-    if (round.lives <= 0) finishRound(false, null);
+    if (round.lives <= 0) await finishRound(false, null);
   };
 
   const allOpened = () => round.opened.every(Boolean);
@@ -584,7 +591,7 @@ export function applyWheelAction(params: {
         events.push({ type: "zero" });
         state.pendingSector = null;
         state.phase = "spin";
-        loseLife();
+        await loseLife();
       } else if (sector.kind === "plus") {
         state.pendingSector = sectorIndex;
         state.phase = "plus";
@@ -618,12 +625,12 @@ export function applyWheelAction(params: {
           round.roundScore += points;
         }
         events.push({ type: "letter_hit", letter, count, points });
-        if (allOpened()) finishRound(true, "letters");
+        if (allOpened()) await finishRound(true, "letters");
       } else {
         round.guessedLetters = round.guessedLetters.filter((l) => l !== letter);
         round.wrongLetters.push(letter);
         events.push({ type: "letter_miss", letter });
-        loseLife();
+        await loseLife();
       }
       break;
     }
@@ -639,7 +646,7 @@ export function applyWheelAction(params: {
       state.pendingSector = null;
       state.phase = "spin";
       events.push({ type: "plus_opened", letter, count });
-      if (allOpened()) finishRound(true, "letters");
+      if (allOpened()) await finishRound(true, "letters");
       break;
     }
     case "word": {
@@ -652,12 +659,12 @@ export function applyWheelAction(params: {
         round.roundScore += points;
         round.opened = round.opened.map(() => true);
         events.push({ type: "word_correct", points, count: hidden });
-        finishRound(true, "word");
+        await finishRound(true, "word");
       } else {
         events.push({ type: "word_wrong" });
         round.roundScore = 0;
         round.lives = 0;
-        finishRound(false, null);
+        await finishRound(false, null);
       }
       break;
     }
@@ -674,7 +681,8 @@ export function applyWheelAction(params: {
       throw new Error("INVALID_ACTION");
   }
 
-  db.update(gameSessions)
+  await db
+    .update(gameSessions)
     .set({
       questionPayloadJson: JSON.stringify(state),
       currentIndex,

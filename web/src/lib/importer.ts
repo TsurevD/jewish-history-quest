@@ -531,7 +531,12 @@ export function importCoreDatasets(options?: {
         .run();
     }
 
-    const VERIFIED_QUIZ_NIGHT_IDS = new Set(["QUIZ_NIGHT_01", "QUIZ_NIGHT_02"]);
+    const VERIFIED_QUIZ_NIGHT_IDS = new Set([
+      "QUIZ_NIGHT_01",
+      "QUIZ_NIGHT_02",
+      "QUIZ_NIGHT_KLEZMER",
+      "QUIZ_NIGHT_CUISINE",
+    ]);
     for (const rawQuizNight of rawQuizNights) {
       const canPublishPack =
         publishVerified && VERIFIED_QUIZ_NIGHT_IDS.has(rawQuizNight.quiz_id);

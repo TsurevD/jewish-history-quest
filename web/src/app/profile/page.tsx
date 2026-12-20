@@ -61,21 +61,22 @@ const TIER_STYLES: Record<
 
 export default async function ProfilePage() {
   const identity = await getRequestIdentity();
-  const fullLeaderboard = getLeaderboard("all");
+  const fullLeaderboard = await getLeaderboard("all");
   const leaderboard = fullLeaderboard.slice(0, 10);
 
   if (!identity.user) {
     const guestSessions = identity.guestToken
-      ? db
-          .select()
-          .from(gameSessions)
-          .where(eq(gameSessions.guestToken, identity.guestToken))
-          .all()
-          .filter((s) => s.status === "completed" || s.currentIndex > 0)
+      ? (
+          await db
+            .select()
+            .from(gameSessions)
+            .where(eq(gameSessions.guestToken, identity.guestToken))
+            .all()
+        ).filter((s) => s.status === "completed" || s.currentIndex > 0)
       : [];
 
     const guestSummary = identity.guestToken
-      ? getPlayerCabinetSummary({ guestToken: identity.guestToken })
+      ? await getPlayerCabinetSummary({ guestToken: identity.guestToken })
       : null;
 
     const hasGuestProgress =
@@ -174,10 +175,10 @@ export default async function ProfilePage() {
   }
 
   const user = identity.user;
-  const cabinet = getPlayerCabinetSummary({ userId: user.id });
+  const cabinet = await getPlayerCabinetSummary({ userId: user.id });
   const myRankEntry = fullLeaderboard.find((e) => e.userId === user.id) ?? null;
 
-  const sessions = db
+  const sessions = await db
     .select()
     .from(gameSessions)
     .where(eq(gameSessions.userId, user.id))
@@ -347,6 +348,28 @@ export default async function ProfilePage() {
           </div>
         </Link>
       </div>
+
+      {/* My Daily Quest entry card (PR 8A) */}
+      <Link
+        href="/daily-quest"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--color-brass)]/40 bg-gradient-to-r from-[var(--color-ink)] to-[#1a2f4a] p-5 text-white shadow-sm transition hover:opacity-95"
+      >
+        <div className="space-y-1">
+          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[#e4be6e]">
+            <Calendar className="h-3.5 w-3.5" />
+            Мой дневной квест
+          </div>
+          <div className="font-display text-xl font-bold">
+            Настройте персональную ежедневную программу
+          </div>
+          <p className="text-xs text-slate-300">
+            Выберите любимые форматы, 5–20 заданий в день, исторические эпохи, сложность и расписание.
+          </p>
+        </div>
+        <span className="rounded-xl bg-[var(--color-brass)] px-4 py-2 text-xs font-bold text-[var(--color-ink)]">
+          Настроить →
+        </span>
+      </Link>
 
       {/* Achievements Showcase */}
       <div className="rounded-3xl border border-[var(--color-border-warm)] bg-white p-6 shadow-sm">

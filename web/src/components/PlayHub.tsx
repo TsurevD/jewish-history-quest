@@ -1,9 +1,15 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { SoundToggleButton } from "@/components/SoundToggleButton";
+import { TafzoretGame } from "@/components/TafzoretGame";
+import { TashbetzHigayonGame } from "@/components/TashbetzHigayonGame";
+import { DetectiveInvestigationGame } from "@/components/DetectiveInvestigationGame";
+import { RebusGame } from "@/components/RebusGame";
+import { DocumentarySatireGame } from "@/components/DocumentarySatireGame";
+import { TruthOrSatireGame } from "@/components/TruthOrSatireGame";
 import {
   playCardUnlockSound,
   playClickSound,
@@ -24,14 +30,20 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
+  FileSearch,
   Flame,
   Gamepad2,
+  Grid3X3,
   Heart,
   HelpCircle,
+  Images,
   Keyboard,
   Lightbulb,
   MapPin,
+  Newspaper,
+  Puzzle,
   RotateCcw,
+  Scale,
   Search,
   SlidersHorizontal,
   Sparkles,
@@ -51,7 +63,13 @@ type GameMode =
   | "timeline"
   | "who_among_them"
   | "geo"
-  | "pilot_quest";
+  | "pilot_quest"
+  | "word_search"
+  | "cryptic_crossword"
+  | "investigation"
+  | "rebus"
+  | "satire"
+  | "truth_or_satire";
 
 interface ClientQuestion {
   index: number;
@@ -131,46 +149,103 @@ interface PlayHubProps {
   initialCategory?: string;
 }
 
+function splitQuizExplanation(raw: string): { short: string; extra: string | null } {
+  const text = (raw || "").trim();
+  if (!text) return { short: "", extra: null };
+
+  // Keep the immediate post-answer explanation concise and readable;
+  // full archival proof & citations move inside the collapsible "Подробнее" block.
+  const tailMatch = text.match(/\s*(Подтверждение происхождения[\s\S]*|Источник:[\s\S]*)$/);
+  const mainBody = tailMatch ? text.slice(0, tailMatch.index).trim() : text;
+  const tail = tailMatch ? tailMatch[1].trim() : null;
+
+  const achMatch = mainBody.match(/Главное достижение:\s*([\s\S]+)$/);
+  let short = achMatch ? achMatch[1].trim() : mainBody;
+
+  if (short.length > 220) {
+    const firstSentenceEnd = short.search(/[.!?](?:\s|$)/);
+    if (firstSentenceEnd >= 60 && firstSentenceEnd <= 230) {
+      short = short.slice(0, firstSentenceEnd + 1).trim();
+    } else {
+      const cut = short.lastIndexOf(" ", 210);
+      short = `${short.slice(0, cut > 80 ? cut : 210).trim()}…`;
+    }
+  }
+
+  const hasMore = Boolean(tail) || short !== text;
+  return { short, extra: hasMore ? text : null };
+}
+
 const MODE_ACCENT: Record<GameMode, { color: string; tint: string; img: string }> = {
   classic: {
     color: "#c08a2b",
     tint: "rgba(192,138,43,0.12)",
-    img: "/api/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp",
+    img: "/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp",
   },
   blitz: {
     color: "#dc4c3e",
     tint: "rgba(220,76,62,0.14)",
-    img: "/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0002_tablet_768w.webp",
+    img: "/media/derived/webp/mystery_backgrounds/JQV-MYS-0002_tablet_768w.webp",
   },
   daily: {
     color: "#1f8a65",
     tint: "rgba(31,138,101,0.14)",
-    img: "/api/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
+    img: "/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
   },
   detective: {
     color: "#4f6fd1",
     tint: "rgba(79,111,209,0.12)",
-    img: "/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0003_tablet_768w.webp",
+    img: "/media/derived/webp/mystery_backgrounds/JQV-MYS-0003_tablet_768w.webp",
   },
   pilot_quest: {
     color: "#9a5cc7",
     tint: "rgba(154,92,199,0.12)",
-    img: "/api/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
+    img: "/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
   },
   timeline: {
     color: "#2f8f83",
     tint: "rgba(47,143,131,0.12)",
-    img: "/api/media/derived/webp/illustrations/JQV-ILL-0001_tablet_768w.webp",
+    img: "/media/derived/webp/illustrations/JQV-ILL-0001_tablet_768w.webp",
   },
   who_among_them: {
     color: "#c9485f",
     tint: "rgba(201,72,95,0.12)",
-    img: "/api/media/derived/webp/environments/JQV-ENV-0003_tablet_768w.webp",
+    img: "/media/derived/webp/environments/JQV-ENV-0003_tablet_768w.webp",
   },
   geo: {
     color: "#3d8bd6",
     tint: "rgba(61,139,214,0.12)",
-    img: "/api/media/derived/webp/maps/JQV-MAP-0001_tablet_768w.webp",
+    img: "/media/derived/webp/maps/JQV-MAP-0001_tablet_768w.webp",
+  },
+  word_search: {
+    color: "#b4781f",
+    tint: "rgba(180,120,31,0.14)",
+    img: "/media/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp",
+  },
+  cryptic_crossword: {
+    color: "#6d48b8",
+    tint: "rgba(109,72,184,0.14)",
+    img: "/media/derived/webp/mystery_backgrounds/JQV-MYS-0004_tablet_768w.webp",
+  },
+  investigation: {
+    color: "#8b3a2b",
+    tint: "rgba(139,58,43,0.14)",
+    img: "/media/derived/webp/environments/JQV-ENV-0004_tablet_768w.webp",
+  },
+  rebus: {
+    color: "#227a6e",
+    tint: "rgba(34,122,110,0.14)",
+    img: "/media/derived/webp/quiz_illustrations/JQV-QIZ-0001_tablet_768w.webp",
+  },
+  satire: {
+    color: "#9e472a",
+    tint: "rgba(158,71,42,0.14)",
+    img: "/media/derived/webp/quiz_illustrations/JQV-QIZ-0002_tablet_768w.webp",
+  },
+  truth_or_satire: {
+    color: "#2d6a8e",
+    tint: "rgba(45,106,142,0.14)",
+    img: "/media/derived/webp/quiz_illustrations/JQV-QIZ-0004_tablet_768w.webp",
   },
 };
 
@@ -246,6 +321,54 @@ const MODES: Array<{
     rounds: "8 раундов · ~3 мин",
     icon: MapPin,
   },
+  {
+    id: "word_search",
+    title: "Поиск слов",
+    tag: "Новинка · русский и иврит",
+    subtitle: "Найдите спрятанные имена учёных, творцов и первооткрывателей в таблице букв.",
+    rounds: "3 сетки · 8–10 слов",
+    icon: Grid3X3,
+  },
+  {
+    id: "cryptic_crossword",
+    title: "Логический кроссворд",
+    tag: "Новинка · логика и слова",
+    subtitle: "Разгадайте ответы по непрямым определениям, шарадам и игре слов.",
+    rounds: "3 кроссворда · русский и иврит",
+    icon: Puzzle,
+  },
+  {
+    id: "investigation",
+    title: "Детективное расследование",
+    tag: "Новинка · Архивное дело",
+    subtitle: "Изучайте улики, архивные документы, фотографии и показания свидетелей, чтобы вынести вердикт.",
+    rounds: "3 дела · досье и улики",
+    icon: FileSearch,
+  },
+  {
+    id: "rebus",
+    title: "Исторические ребусы",
+    tag: "Новинка · Картинки и символы",
+    subtitle: "Расшифровывайте имена учёных, философов и их открытия по картинкам, запятым и заменам букв.",
+    rounds: "10 ребусов · 2 тематики",
+    icon: Images,
+  },
+  {
+    id: "satire",
+    title: "Документальная сатира и шаржи",
+    tag: "Новинка · Фельетоны",
+    subtitle: "Угадайте выдающуюся личность по дружескому редакционному шаржу и реальному историческому курьёзу.",
+    rounds: "10 шаржей · 3 рубрики",
+    icon: Newspaper,
+  },
+  {
+    id: "truth_or_satire",
+    title: "Правда или сатира?",
+    tag: "Новинка · Фактчекинг",
+    subtitle: "Отличите подлинный исторический абсурд и документальный курьёз от остроумной сатирической выдумки.",
+    rounds: "12 заметок · серия +20 б.",
+    icon: Scale,
+  },
 ];
 
 export function PlayHub({
@@ -256,6 +379,24 @@ export function PlayHub({
   initialCategory,
 }: PlayHubProps) {
   const [selectedMode, setSelectedMode] = useState<GameMode>(initialMode ?? "classic");
+  const [activePuzzle, setActivePuzzle] = useState<
+    | "word_search"
+    | "cryptic_crossword"
+    | "investigation"
+    | "rebus"
+    | "satire"
+    | "truth_or_satire"
+    | null
+  >(
+    initialMode === "word_search" ||
+      initialMode === "cryptic_crossword" ||
+      initialMode === "investigation" ||
+      initialMode === "rebus" ||
+      initialMode === "satire" ||
+      initialMode === "truth_or_satire"
+      ? initialMode
+      : null
+  );
   const [era, setEra] = useState("all");
   const [category, setCategory] = useState(initialCategory ?? "all");
   const [difficulty, setDifficulty] = useState("all");
@@ -293,6 +434,21 @@ export function PlayHub({
     quickDefaults?: boolean
   ) => {
     const modeToRun = overrideMode ?? selectedMode;
+    if (
+      modeToRun === "word_search" ||
+      modeToRun === "cryptic_crossword" ||
+      modeToRun === "investigation" ||
+      modeToRun === "rebus" ||
+      modeToRun === "satire" ||
+      modeToRun === "truth_or_satire"
+    ) {
+      playClickSound();
+      setActivePuzzle(modeToRun);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
     playClickSound();
     setLoading(true);
     setError(null);
@@ -762,6 +918,25 @@ export function PlayHub({
     );
   }
 
+  if (activePuzzle === "word_search") {
+    return <TafzoretGame onExit={() => setActivePuzzle(null)} />;
+  }
+  if (activePuzzle === "cryptic_crossword") {
+    return <TashbetzHigayonGame onExit={() => setActivePuzzle(null)} />;
+  }
+  if (activePuzzle === "investigation") {
+    return <DetectiveInvestigationGame onExit={() => setActivePuzzle(null)} />;
+  }
+  if (activePuzzle === "rebus") {
+    return <RebusGame onExit={() => setActivePuzzle(null)} />;
+  }
+  if (activePuzzle === "satire") {
+    return <DocumentarySatireGame onExit={() => setActivePuzzle(null)} />;
+  }
+  if (activePuzzle === "truth_or_satire") {
+    return <TruthOrSatireGame onExit={() => setActivePuzzle(null)} />;
+  }
+
   // ============================================================================
   // ACTIVE GAME STAGE
   // ============================================================================
@@ -1009,13 +1184,13 @@ export function PlayHub({
                     type="button"
                     disabled={Boolean(feedback) || loading}
                     onClick={() => submitChoice(idx)}
-                    className={`btn-tactile flex min-h-[50px] items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-left text-sm sm:p-4 sm:text-base ${btnStyle}`}
+                    className={`btn-tactile flex min-h-[52px] items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 text-left text-[15px] sm:p-4 sm:text-base ${btnStyle}`}
                   >
                     <div className="flex items-start gap-3">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-parchment)] font-mono text-xs font-bold text-[var(--color-ink)]">
                         {letter}
                       </span>
-                      <span className="pt-0.5 leading-snug">{opt}</span>
+                      <span className="pt-0.5 leading-[1.45]">{opt}</span>
                     </div>
                     {!feedback && (
                       <kbd className="hidden shrink-0 rounded border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/60 px-1.5 py-0.5 font-mono text-[11px] text-[var(--color-ink-muted)] sm:inline">
@@ -1179,27 +1354,52 @@ export function PlayHub({
                 )}
               </div>
 
-              <p className="mt-2 text-sm font-semibold text-[var(--color-ink)]">
-                Правильный ответ: {feedback.correctAnswer}
-              </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink)]/90">
-                {feedback.explanation}
-              </p>
+              {(() => {
+                const { short, extra } = splitQuizExplanation(feedback.explanation);
+                const hasDetails = Boolean(
+                  extra || feedback.littleKnownFact || feedback.originConfirmation
+                );
+                return (
+                  <>
+                    <p className="mt-2.5 text-[15px] font-semibold leading-snug text-[var(--color-ink)]">
+                      {feedback.correctAnswer}
+                    </p>
+                    {short && (
+                      <p className="mt-1.5 max-w-[65ch] text-[15px] leading-[1.6] text-[var(--color-ink)]/92">
+                        {short}
+                      </p>
+                    )}
 
-              {feedback.littleKnownFact && (
-                <div className="mt-3 rounded-xl bg-white/85 p-3 text-xs leading-relaxed text-[var(--color-ink-muted)]">
-                  <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-ink)]">
-                    <Lightbulb className="h-3.5 w-3.5 text-amber-600" /> Малоизвестный факт:
-                  </span>{" "}
-                  {feedback.littleKnownFact}
-                </div>
-              )}
-
-              {feedback.originConfirmation && (
-                <div className="mt-2 rounded-xl bg-white/85 p-3 text-xs leading-relaxed text-emerald-950">
-                  <strong>Подтверждение K1–K5:</strong> {feedback.originConfirmation}
-                </div>
-              )}
+                    {hasDetails && (
+                      <details className="group mt-3 rounded-xl border border-[var(--color-border-warm)]/80 bg-white/85">
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-[var(--color-brass-dark)] select-none hover:text-[var(--color-ink)]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Lightbulb className="h-3.5 w-3.5 text-amber-600" />
+                            Подробнее: факт и источник
+                          </span>
+                          <span className="font-mono text-[11px] transition-transform group-open:rotate-180">
+                            ▾
+                          </span>
+                        </summary>
+                        <div className="space-y-2.5 border-t border-[var(--color-border-warm)]/60 px-3.5 py-3 text-[13px] leading-[1.55] text-[var(--color-ink)]/85">
+                          {extra && <p>{extra}</p>}
+                          {feedback.littleKnownFact && (
+                            <p className="rounded-lg bg-[var(--color-parchment)]/80 p-2.5">
+                              <strong className="text-[var(--color-ink)]">Малоизвестный факт:</strong>{" "}
+                              {feedback.littleKnownFact}
+                            </p>
+                          )}
+                          {feedback.originConfirmation && (
+                            <p className="rounded-lg bg-emerald-50/80 p-2.5 text-emerald-950">
+                              <strong>Подтверждение K1–K5:</strong> {feedback.originConfirmation}
+                            </p>
+                          )}
+                        </div>
+                      </details>
+                    )}
+                  </>
+                );
+              })()}
 
               {feedback.unlockedCard?.isNew && (
                 <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-950">
@@ -1246,13 +1446,14 @@ export function PlayHub({
         icon={Gamepad2}
         eyebrow="Игровая арена · 1 200 личностей и 3 600 загадок"
         title="Выберите, как играть"
-        description="8 режимов — от классической викторины и «Блиц-выживания» до ежедневного испытания и детективных досье. Ответы проверяются сервером, каждая победа открывает карточки и достижения."
+        description={`${MODES.length} режимов — от классической викторины и «Блиц-выживания» до детективных досье, ребусов, сатиры и логических кроссвордов.`}
+        backdropSrc="/media/derived/webp/illustrations/JQV-ILL-0006_tablet_768w.webp"
       />
       <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8">
         {/* Compact 1-click quick start & Daily Challenge banner */}
         <div className="card-sheen relative overflow-hidden rounded-3xl bg-[#0c1726] p-5 text-white shadow-lg sm:p-6">
           <img
-            src="/api/media/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp"
+            src="/media/derived/webp/environments/JQV-ENV-0009_tablet_768w.webp"
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity"
@@ -1321,7 +1522,7 @@ export function PlayHub({
             Все игровые режимы
           </h2>
           <div className="flex items-center gap-2.5">
-            <span className="text-xs text-[var(--color-ink-muted)]">8 режимов</span>
+            <span className="text-xs text-[var(--color-ink-muted)]">{MODES.length} режимов</span>
             <SoundToggleButton />
           </div>
         </div>
@@ -1386,19 +1587,44 @@ export function PlayHub({
                       {m.subtitle}
                     </p>
                   </div>
-                  <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border-warm)]/50 pt-3">
-                    <span className="text-[11px] font-medium text-[var(--color-ink-muted)]">
-                      {m.rounds}
-                    </span>
+                  <div className="mt-4 flex flex-col gap-2.5 border-t border-[var(--color-border-warm)]/50 pt-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium text-[var(--color-ink-muted)]">
+                        {m.rounds}
+                      </span>
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                          active ? "text-white" : "border-[var(--color-border-warm)] text-transparent"
+                        }`}
+                        style={
+                          active ? { background: accent.color, borderColor: accent.color } : undefined
+                        }
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
                     <span
-                      className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${
-                        active ? "text-white" : "border-[var(--color-border-warm)] text-transparent"
-                      }`}
-                      style={
-                        active ? { background: accent.color, borderColor: accent.color } : undefined
-                      }
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedMode(m.id);
+                        startGame(m.id);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setSelectedMode(m.id);
+                          startGame(m.id);
+                        }
+                      }}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-90"
+                      style={{ background: accent.color }}
                     >
-                      <CheckCircle2 className="h-4 w-4" />
+                      <Gamepad2 className="h-3.5 w-3.5" />
+                      Начать квиз
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </div>
                 </div>
@@ -1430,7 +1656,14 @@ export function PlayHub({
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              {selectedMode !== "pilot_quest" && selectedMode !== "daily" && (
+              {selectedMode !== "pilot_quest" &&
+                selectedMode !== "daily" &&
+                selectedMode !== "word_search" &&
+                selectedMode !== "cryptic_crossword" &&
+                selectedMode !== "investigation" &&
+                selectedMode !== "rebus" &&
+                selectedMode !== "satire" &&
+                selectedMode !== "truth_or_satire" && (
                 <button
                   type="button"
                   onClick={() => setShowFilters((v) => !v)}
@@ -1456,17 +1689,10 @@ export function PlayHub({
                 type="button"
                 disabled={loading}
                 onClick={() => startGame()}
-                className="btn-tactile inline-flex h-11 items-center gap-2 rounded-full bg-[var(--color-ink)] px-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50 min-[360px]:px-4 sm:h-auto sm:px-6 sm:py-2.5"
+                className="btn-tactile inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[var(--color-ink)] px-4 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50 sm:h-auto sm:px-6 sm:py-2.5"
               >
-                <Gamepad2 className="hidden h-4 w-4 min-[360px]:block" />
-                {loading ? (
-                  "Готовим…"
-                ) : (
-                  <>
-                    <span className="sm:hidden">Играть</span>
-                    <span className="hidden sm:inline">Начать игру</span>
-                  </>
-                )}
+                <Gamepad2 className="h-4 w-4" />
+                {loading ? "Готовим…" : "Начать квиз"}
               </button>
             </div>
           </div>

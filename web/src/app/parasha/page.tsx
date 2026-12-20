@@ -23,9 +23,9 @@ export default function ParashaPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
       <PageHeader
-        eyebrow={`Недельная глава Торы · ${current.hebrewDateRu} · Обновляется каждую неделю`}
-        title={`Глава недели: ${current.nameRu} (${current.nameHe})`}
-        description="30 иллюстрированных вопросов целиком по текущей недельной главе Торы: сюжет, знаменитые комментарии Раши, притчи Мидраша и Афтара."
+        eyebrow={`Недельная глава Торы · ${current.hebrewDateRu}`}
+        title={`Глава недели: ${current.nameRu}`}
+        description="30 иллюстрированных вопросов по текущей недельной главе Торы: сюжет, комментарии Раши, Мидраш и Афтара."
       />
 
       {/* Live This Week's Parasha Card */}
@@ -40,13 +40,10 @@ export default function ParashaPage() {
           </span>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="font-display text-3xl font-bold text-white sm:text-4xl">
             {current.nameRu}
           </h2>
-          <span className="font-display text-2xl font-bold text-amber-300" dir="rtl">
-            {current.nameHe}
-          </span>
           <span className="text-sm font-medium text-slate-300">{current.meaning}</span>
         </div>
 

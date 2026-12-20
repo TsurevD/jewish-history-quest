@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+﻿import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 interface PageHeaderProps {
@@ -19,7 +19,7 @@ export function PageHeader({
   icon: Icon,
   actions,
   stats,
-  backdropSrc = "/api/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
+  backdropSrc = "/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
 }: PageHeaderProps) {
   return (
     <header className="relative overflow-hidden border-b border-[var(--color-border-warm)] bg-[var(--color-parchment)]">

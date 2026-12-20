@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { existsSync } from "node:fs";
-import path from "node:path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
@@ -26,7 +24,7 @@ export const dynamic = "force-dynamic";
 /** Share card (public/cards/<id>.png) is rendered by `scripts/build_site.py --cards-only`. */
 function shareCardPath(id: string): string | null {
   if (!/^JCWC-\d{4}$/.test(id)) return null;
-  return existsSync(path.join(process.cwd(), "public", "cards", `${id}.png`)) ? `/cards/${id}.png` : null;
+  return `/cards/${id}.png`;
 }
 
 export async function generateMetadata({
@@ -35,7 +33,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const result = getPublishedPersonById(id);
+  const result = await getPublishedPersonById(id);
   if (!result) return { title: "Личность не найдена" };
   const { person } = result;
   const origin = await getSiteOrigin();
@@ -61,7 +59,7 @@ export default async function PersonalityDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const result = getPublishedPersonById(id);
+  const result = await getPublishedPersonById(id);
 
   if (!result) {
     notFound();

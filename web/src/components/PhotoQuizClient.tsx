@@ -112,7 +112,7 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
     if (ok) {
       setScore((s) => s + 1);
     }
-    recordAnswer("photo-quiz", question.id, ok);
+    recordAnswer("photo-quiz", question.id, ok, { selectedIndex: idx });
   };
 
   const handleNext = () => {

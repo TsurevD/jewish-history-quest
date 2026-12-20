@@ -12,15 +12,21 @@ import {
   Clapperboard,
   Compass,
   Disc3,
+  FileSearch,
   Gamepad2,
+  Grid3X3,
   HelpCircle,
   Home,
+  Images,
   Languages,
   LayoutGrid,
   Lightbulb,
   Map as MapIcon,
   Menu,
   Music,
+  Newspaper,
+  Puzzle,
+  Scale,
   Search,
   ShieldCheck,
   Sparkles,
@@ -44,45 +50,31 @@ const PRIMARY_NAV: NavItem[] = [
   { href: "/wheel", label: "Поле чудес", icon: Disc3 },
 ];
 
-/** Full site map shown in the menu sheet (phones / tablets / small laptops). */
+/** Compact site map shown in the menu sheet (phones / tablets / small laptops). */
 const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Играть",
     items: [
-      { href: "/play", label: "Все режимы", icon: Gamepad2, hint: "Викторина, Блиц, Испытание дня" },
+      { href: "/play", label: "Все игровые режимы", icon: Gamepad2, hint: "Викторина, блиц, детектив" },
+      { href: "/crossword", label: "Кроссворд 15×15", icon: Grid3X3, hint: "23 слова и факты" },
       { href: "/wheel", label: "Поле чудес", icon: Disc3, hint: "Барабан и буквы" },
-      { href: "/myths", label: "Правда или миф", icon: HelpCircle, hint: "40 карточек «Верю / не верю»" },
-      { href: "/klezmer/quiz", label: "Клезмер-квизы", icon: Music, hint: "12 музыкальных раундов" },
-      { href: "/photo-quiz", label: "Фото-квиз", icon: Camera, hint: "Места, события, лица" },
+      { href: "/quiz-night", label: "Вечер квизов", icon: Trophy, hint: "Игра для компании" },
     ],
   },
   {
-    title: "Исследовать",
+    title: "Разделы",
     items: [
-      { href: "/explore", label: "Исследовать", icon: Compass, hint: "Эпохи и дисциплины" },
-      { href: "/personalities", label: "Личности", icon: Users, hint: "1200 досье" },
+      { href: "/rubrics", label: "Все рубрики и игры", icon: LayoutGrid, hint: "Кроссворды, фото, музыка, темы" },
+      { href: "/personalities", label: "Личности", icon: Users, hint: "1 200+ досье" },
       { href: "/map", label: "Карта мира", icon: MapIcon, hint: "Города и маршруты" },
-      { href: "/collection", label: "Коллекция", icon: Sparkles, hint: "Карточки личностей" },
-      { href: "/klezmer", label: "Клезмеры", icon: Music, hint: "Песни и история" },
-    ],
-  },
-  {
-    title: "Спецрубрики",
-    items: [
-      { href: "/rubrics", label: "Все 10 рубрик и конкурсов", icon: LayoutGrid, hint: "956 вопросов · 8×50 + фото + клезмеры" },
-      { href: "/parasha", label: "Недельная глава (Раши и Мидраш)", icon: BookOpen, hint: "Глава недели + 50 вопросов" },
-      { href: "/israel", label: "Израиль, Иудея и Самария, народы", icon: Compass, hint: "Сионизм, самаритяне, друзы · 50" },
-      { href: "/cuisine", label: "Кухня и традиции", icon: UtensilsCrossed, hint: "Блюда и 50 вопросов" },
-      { href: "/words", label: "Современный иврит и идиш", icon: Languages, hint: "28 слов и 5 квизов" },
-      { href: "/cinema", label: "Кино и театр", icon: Clapperboard, hint: "Фильмы и анимация" },
-      { href: "/myths", label: "Правда или миф", icon: HelpCircle, hint: "40 карточек «Верю / не верю»" },
-      { href: "/calendar", label: "Календарь и праздники", icon: Calendar, hint: "Годовой цикл и обычаи" },
-      { href: "/inventions", label: "Изобретено здесь", icon: Lightbulb, hint: "Прорывы и Нобелиаты" },
+      { href: "/collection", label: "Коллекция карт", icon: Sparkles, hint: "Редкие карточки" },
+      { href: "/explore", label: "Эпохи и темы", icon: Compass, hint: "6 исторических эпох" },
     ],
   },
   {
     title: "Аккаунт",
     items: [
+      { href: "/daily-quest", label: "Мой дневной квест", icon: Calendar, hint: "Персональная программа" },
       { href: "/profile", label: "Кабинет", icon: User, hint: "Профиль и достижения" },
       { href: "/leaderboard", label: "Лидеры", icon: BarChart3, hint: "Таблица рейтинга" },
       { href: "/admin", label: "Админ-панель", icon: ShieldCheck, hint: "Модерация" },
@@ -320,7 +312,7 @@ export function Navbar() {
                   <h2 className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brass-dark)]">
                     {group.title}
                   </h2>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {group.items.map((item) => {
                       const Icon = item.icon;
                       const active = isActive(item.href);
@@ -343,10 +335,10 @@ export function Navbar() {
                           >
                             <Icon className="h-4.5 w-4.5" />
                           </span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-semibold">{item.label}</span>
+                          <span className="min-w-0 leading-snug">
+                            <span className="block text-sm font-semibold">{item.label}</span>
                             {item.hint && (
-                              <span className={`block truncate text-[11px] ${active ? "text-white/70" : "text-[var(--color-ink-muted)]"}`}>
+                              <span className={`block text-[11px] ${active ? "text-white/75" : "text-[var(--color-ink-muted)]"}`}>
                                 {item.hint}
                               </span>
                             )}
