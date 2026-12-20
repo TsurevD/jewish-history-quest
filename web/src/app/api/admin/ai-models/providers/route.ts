@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { aiProviderConfigs, db } from "@/db";
-import { getRequestIdentity } from "@/lib/identity";
+import { requireAdminPermission } from "@/lib/admin-rbac";
 import { getAiModelLabOverview, writeAiAuditLog } from "@/lib/ai-models-service";
 
 const providerPatchSchema = z.object({
@@ -13,13 +13,14 @@ const providerPatchSchema = z.object({
 });
 
 export async function PATCH(req: Request) {
-  const identity = await getRequestIdentity();
-  if (!identity.user || identity.user.role !== "admin") {
-    return NextResponse.json(
-      { error: "Изменение провайдеров и лимитов оплаты доступно только администратору" },
-      { status: 403 }
-    );
-  }
+  const auth = await requireAdminPermission(req, "ai_models:providers", {
+    requireSameOrigin: true,
+    auditAction: "ai_provider_update_denied",
+    auditEntityType: "ai_provider",
+    auditEntityId: "providers",
+    errorMessage: "Изменение провайдеров и лимитов оплаты доступно только администратору",
+  });
+  if (!auth.ok) return auth.response;
 
   const parsed = providerPatchSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
@@ -27,7 +28,7 @@ export async function PATCH(req: Request) {
   }
 
   const { providerId, isEnabled, paidInferenceApproved, monthlyBudgetCapUsd } = parsed.data;
-  const existing = db
+  const existing = await db
     .select()
     .from(aiProviderConfigs)
     .where(eq(aiProviderConfigs.providerId, providerId))
@@ -36,7 +37,8 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Провайдер не найден" }, { status: 404 });
   }
 
-  db.update(aiProviderConfigs)
+  await db
+    .update(aiProviderConfigs)
     .set({
       isEnabled: isEnabled === undefined ? existing.isEnabled : isEnabled ? 1 : 0,
       paidInferenceApproved:
@@ -51,13 +53,13 @@ export async function PATCH(req: Request) {
     .where(eq(aiProviderConfigs.providerId, providerId))
     .run();
 
-  writeAiAuditLog(
-    identity.user.email,
+  await writeAiAuditLog(
+    auth.identity.user.email,
     "update_ai_provider",
     "ai_provider",
     providerId,
     `Provider ${providerId}: enabled=${isEnabled ?? existing.isEnabled}, paidApproved=${paidInferenceApproved ?? existing.paidInferenceApproved}, cap=$${monthlyBudgetCapUsd ?? existing.monthlyBudgetCapUsd}`
   );
 
-  return NextResponse.json({ ok: true, overview: getAiModelLabOverview() });
+  return NextResponse.json({ ok: true, overview: await getAiModelLabOverview() });
 }

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { aiModels, db } from "@/db";
-import { getRequestIdentity } from "@/lib/identity";
+import { requireAdminPermission } from "@/lib/admin-rbac";
 import {
   getAiModelLabOverview,
   upsertDiscoveredHfModel,
@@ -27,30 +27,37 @@ const discoverSchema = z.object({
   save: z.boolean().default(true),
 });
 
-export async function GET() {
-  const identity = await getRequestIdentity();
-  if (!identity.user || !["admin", "editor"].includes(identity.user.role)) {
-    return NextResponse.json({ error: "Требуются права редактора или администратора" }, { status: 403 });
-  }
-  return NextResponse.json(getAiModelLabOverview());
+export async function GET(req: Request) {
+  const auth = await requireAdminPermission(req, "ai_models:view", {
+    auditAction: "ai_models_read_denied",
+    auditEntityType: "ai_model",
+    auditEntityId: "registry",
+  });
+  if (!auth.ok) return auth.response;
+  return NextResponse.json(await getAiModelLabOverview());
 }
 
 export async function PATCH(req: Request) {
-  const identity = await getRequestIdentity();
-  if (!identity.user || !["admin", "editor"].includes(identity.user.role)) {
-    return NextResponse.json({ error: "Требуются права редактора или администратора" }, { status: 403 });
-  }
+  const auth = await requireAdminPermission(req, "ai_models:manage", {
+    requireSameOrigin: true,
+    auditAction: "ai_models_update_denied",
+    auditEntityType: "ai_model",
+    auditEntityId: "update",
+  });
+  if (!auth.ok) return auth.response;
+  const actorEmail = auth.identity.user.email;
   const parsed = patchSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Некорректные параметры", details: parsed.error.flatten() }, { status: 400 });
   }
   const { modelId, isEnabled, evaluationStatus, requiresHumanReview } = parsed.data;
-  const existing = db.select().from(aiModels).where(eq(aiModels.modelId, modelId)).get();
+  const existing = await db.select().from(aiModels).where(eq(aiModels.modelId, modelId)).get();
   if (!existing) {
     return NextResponse.json({ error: "Модель не найдена" }, { status: 404 });
   }
 
-  db.update(aiModels)
+  await db
+    .update(aiModels)
     .set({
       isEnabled: isEnabled === undefined ? existing.isEnabled : isEnabled ? 1 : 0,
       evaluationStatus: evaluationStatus ?? existing.evaluationStatus,
@@ -61,22 +68,26 @@ export async function PATCH(req: Request) {
     .where(eq(aiModels.modelId, modelId))
     .run();
 
-  writeAiAuditLog(
-    identity.user.email,
+  await writeAiAuditLog(
+    actorEmail,
     "update_ai_model",
     "ai_model",
     modelId,
     `Updated ${modelId} (enabled=${isEnabled ?? existing.isEnabled}, status=${evaluationStatus ?? existing.evaluationStatus})`
   );
 
-  return NextResponse.json({ ok: true, overview: getAiModelLabOverview() });
+  return NextResponse.json({ ok: true, overview: await getAiModelLabOverview() });
 }
 
 export async function POST(req: Request) {
-  const identity = await getRequestIdentity();
-  if (!identity.user || !["admin", "editor"].includes(identity.user.role)) {
-    return NextResponse.json({ error: "Требуются права редактора или администратора" }, { status: 403 });
-  }
+  const auth = await requireAdminPermission(req, "ai_models:manage", {
+    requireSameOrigin: true,
+    auditAction: "ai_models_discover_denied",
+    auditEntityType: "ai_model",
+    auditEntityId: "huggingface_hub",
+  });
+  if (!auth.ok) return auth.response;
+  const actorEmail = auth.identity.user.email;
   const parsed = discoverSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Некорректный запрос поиска", details: parsed.error.flatten() }, { status: 400 });
@@ -117,12 +128,12 @@ export async function POST(req: Request) {
     if (save) {
       for (const item of items) {
         if (!item?.id) continue;
-        const r = upsertDiscoveredHfModel(item);
+        const r = await upsertDiscoveredHfModel(item);
         if (r.inserted) inserted++;
         else updated++;
       }
-      writeAiAuditLog(
-        identity.user.email,
+      await writeAiAuditLog(
+        actorEmail,
         "discover_hf_models",
         "ai_model",
         "huggingface_hub",
@@ -135,7 +146,7 @@ export async function POST(req: Request) {
       count: items.length,
       inserted,
       updated,
-      overview: getAiModelLabOverview(),
+      overview: await getAiModelLabOverview(),
     });
   } catch (err) {
     return NextResponse.json(

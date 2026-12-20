@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getSiteOrigin } from "@/lib/site-url";
+import { shouldUseSecureCookie } from "@/lib/admin-rbac";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,7 @@ function getEnvVar(name: string): string | undefined {
   return process.env[name]?.trim();
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const clientId = getEnvVar("GOOGLE_CLIENT_ID");
   const origin = await getSiteOrigin();
 
@@ -43,6 +44,7 @@ export async function GET() {
   res.cookies.set("jhq_oauth_state", state, {
     httpOnly: true,
     sameSite: "lax",
+    secure: shouldUseSecureCookie(request),
     path: "/",
     maxAge: 60 * 10,
   });

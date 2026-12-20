@@ -10,6 +10,7 @@ import {
   quizNightSubmissions,
   quizNightTeams,
 } from "@/db";
+import { verifySameOriginRequest } from "@/lib/admin-rbac";
 import { sha256 } from "@/lib/identity";
 import { QuizNightPackPayload, teamCookieName } from "@/lib/quiz-night";
 
@@ -22,10 +23,14 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ code: string }> }
 ) {
+  const originCheck = verifySameOriginRequest(request);
+  if (!originCheck.ok) {
+    return NextResponse.json({ error: originCheck.reason }, { status: 403 });
+  }
   const { code } = await context.params;
   const upper = code.toUpperCase();
 
-  const room = db
+  const room = await db
     .select()
     .from(quizNightRooms)
     .where(eq(quizNightRooms.code, upper))
@@ -50,7 +55,7 @@ export async function POST(
     );
   }
 
-  const team = db
+  const team = await db
     .select()
     .from(quizNightTeams)
     .where(
@@ -77,7 +82,7 @@ export async function POST(
     return NextResponse.json({ error: "Введите текст ответа" }, { status: 400 });
   }
 
-  const packRow = db
+  const packRow = await db
     .select()
     .from(quizNightPacks)
     .where(eq(quizNightPacks.quizId, room.packId))
@@ -96,7 +101,8 @@ export async function POST(
   const betPoints = round.supports_bet_x2 ? parsed.data.betPoints ?? 0 : 0;
   const now = new Date().toISOString();
 
-  db.insert(quizNightSubmissions)
+  await db
+    .insert(quizNightSubmissions)
     .values({
       id: crypto.randomUUID(),
       roomCode: upper,

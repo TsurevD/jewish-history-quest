@@ -13,6 +13,7 @@ export interface RequestIdentity {
     username: string;
     displayName: string;
     role: string;
+    status?: string;
   } | null;
   guestToken: string | null;
   ownerKey: string | null;
@@ -30,22 +31,50 @@ export async function getRequestIdentity(): Promise<RequestIdentity> {
   if (sessionToken) {
     const tokenHash = sha256(sessionToken);
     const now = new Date().toISOString();
-    const row = db
-      .select({
-        userId: users.id,
-        email: users.email,
-        username: users.username,
-        displayName: users.displayName,
-        role: users.role,
-      })
-      .from(authSessions)
-      .innerJoin(users, eq(authSessions.userId, users.id))
-      .where(
-        and(eq(authSessions.tokenHash, tokenHash), gt(authSessions.expiresAt, now))
-      )
-      .get();
+    let row: {
+      userId: string;
+      email: string;
+      username: string;
+      displayName: string;
+      role: string;
+      status?: string | null;
+    } | undefined;
 
-    if (row) {
+    try {
+      row = await db
+        .select({
+          userId: users.id,
+          email: users.email,
+          username: users.username,
+          displayName: users.displayName,
+          role: users.role,
+          status: users.status,
+        })
+        .from(authSessions)
+        .innerJoin(users, eq(authSessions.userId, users.id))
+        .where(
+          and(eq(authSessions.tokenHash, tokenHash), gt(authSessions.expiresAt, now))
+        )
+        .get();
+    } catch {
+      // Pre-0003 schema compatibility: column `users.status` does not exist yet
+      row = await db
+        .select({
+          userId: users.id,
+          email: users.email,
+          username: users.username,
+          displayName: users.displayName,
+          role: users.role,
+        })
+        .from(authSessions)
+        .innerJoin(users, eq(authSessions.userId, users.id))
+        .where(
+          and(eq(authSessions.tokenHash, tokenHash), gt(authSessions.expiresAt, now))
+        )
+        .get();
+    }
+
+    if (row && row.status !== "suspended") {
       return {
         user: {
           id: row.userId,
@@ -53,6 +82,7 @@ export async function getRequestIdentity(): Promise<RequestIdentity> {
           username: row.username,
           displayName: row.displayName,
           role: row.role,
+          status: row.status ?? "active",
         },
         guestToken,
         ownerKey: `user:${row.userId}`,

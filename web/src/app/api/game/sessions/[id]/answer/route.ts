@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { verifySameOriginRequest } from "@/lib/admin-rbac";
 import { submitGameAnswer } from "@/lib/game-engine";
 import { getRequestIdentity } from "@/lib/identity";
 
@@ -16,6 +17,10 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const originCheck = verifySameOriginRequest(request);
+  if (!originCheck.ok) {
+    return NextResponse.json({ error: originCheck.reason }, { status: 403 });
+  }
   const { id } = await context.params;
   let body: unknown;
   try {
@@ -35,7 +40,7 @@ export async function POST(
   const identity = await getRequestIdentity();
 
   try {
-    const result = submitGameAnswer({
+    const result = await submitGameAnswer({
       sessionId: id,
       questionIndex: parsed.data.questionIndex,
       selectedOptionIndex: parsed.data.selectedOptionIndex,

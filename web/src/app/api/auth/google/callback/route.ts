@@ -11,6 +11,8 @@ import {
 } from "@/lib/auth";
 import { AUTH_COOKIE, GUEST_COOKIE } from "@/lib/identity";
 import { getSiteOrigin } from "@/lib/site-url";
+import { shouldUseSecureCookie } from "@/lib/admin-rbac";
+import { trackEvent } from "@/lib/analytics";
 
 export const dynamic = "force-dynamic";
 
@@ -77,6 +79,7 @@ export async function GET(request: Request) {
 
     const profile = (await userInfoRes.json()) as {
       email?: string;
+      email_verified?: boolean;
       name?: string;
       given_name?: string;
     };
@@ -85,10 +88,15 @@ export async function GET(request: Request) {
     if (!email) {
       return NextResponse.redirect(`${origin}/profile?oauth=no_email`);
     }
+    if (profile.email_verified !== true) {
+      return NextResponse.redirect(`${origin}/profile?oauth=email_unverified`);
+    }
 
     let user = await db.select().from(users).where(eq(users.email, email)).get();
+    let isNewUser = false;
 
     if (!user) {
+      isNewUser = true;
       const baseUsername = email
         .split("@")[0]
         .replace(/[^a-z0-9_]/gi, "_")
@@ -120,15 +128,24 @@ export async function GET(request: Request) {
     if (!user) {
       return NextResponse.redirect(`${origin}/profile?oauth=failed`);
     }
+    if (user.status === "suspended") {
+      return NextResponse.redirect(`${origin}/profile?oauth=suspended`);
+    }
 
     const guestToken = cookieStore.get(GUEST_COOKIE)?.value ?? null;
     await migrateGuestProgressToUser(guestToken, user.id);
 
     const session = await createAuthSession(user.id);
+    await trackEvent({
+      eventName: isNewUser ? "user_registered" : "user_logged_in",
+      userId: user.id,
+      metadata: { provider: "google" },
+    });
     const res = NextResponse.redirect(`${origin}/profile?welcome=google`);
     res.cookies.set(AUTH_COOKIE, session.token, {
       httpOnly: true,
       sameSite: "lax",
+      secure: shouldUseSecureCookie(request),
       path: "/",
       maxAge: 60 * 60 * 24 * 30,
     });

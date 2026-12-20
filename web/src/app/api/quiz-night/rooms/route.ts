@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { verifySameOriginRequest } from "@/lib/admin-rbac";
 import { createQuizNightRoom, hostCookieName } from "@/lib/quiz-night";
 import { getRequestIdentity } from "@/lib/identity";
 
@@ -9,6 +10,10 @@ const createRoomSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const originCheck = verifySameOriginRequest(request);
+  if (!originCheck.ok) {
+    return NextResponse.json({ error: originCheck.reason }, { status: 403 });
+  }
   let body: unknown = {};
   try {
     body = await request.json();

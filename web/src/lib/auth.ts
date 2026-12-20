@@ -45,6 +45,16 @@ export async function createAuthSession(userId: string): Promise<{
     })
     .run();
 
+  try {
+    await db
+      .update(users)
+      .set({ lastActiveAt: now.toISOString(), updatedAt: now.toISOString() })
+      .where(eq(users.id, userId))
+      .run();
+  } catch {
+    // Non-fatal if additive column is not present yet.
+  }
+
   return { token, expiresAt };
 }
 
@@ -138,7 +148,6 @@ export async function findUserByLogin(emailOrUsername: string) {
 export async function ensureDefaultAdminUser() {
   const email = (process.env.JHQ_ADMIN_EMAIL || "admin@jhq.local").toLowerCase();
   const explicitEnvPassword = process.env.JHQ_ADMIN_PASSWORD?.trim();
-  const password = explicitEnvPassword || "AdminQuest2026!";
   const existing = await db.select().from(users).where(eq(users.email, email)).get();
   if (existing) {
     if (explicitEnvPassword && !verifyPassword(explicitEnvPassword, existing.passwordHash)) {
@@ -154,6 +163,12 @@ export async function ensureDefaultAdminUser() {
     return existing;
   }
 
+  if (!explicitEnvPassword || explicitEnvPassword.length < 12) {
+    throw new Error(
+      "JHQ_ADMIN_PASSWORD env var (min 12 chars) is required to create the initial admin account; hardcoded fallback passwords are disabled."
+    );
+  }
+
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
   await db
@@ -163,9 +178,10 @@ export async function ensureDefaultAdminUser() {
       email,
       username: "admin",
       displayName: "Главный редактор JCWC",
-      passwordHash: hashPassword(password),
+      passwordHash: hashPassword(explicitEnvPassword),
       role: "admin",
       preferredLocale: "ru",
+      status: "active",
       createdAt: now,
       updatedAt: now,
     })

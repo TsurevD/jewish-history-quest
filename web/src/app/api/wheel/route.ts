@@ -1,20 +1,26 @@
 import { NextResponse } from "next/server";
+import { verifySameOriginRequest } from "@/lib/admin-rbac";
 import { createWheelGame } from "@/lib/wheel-game";
 import { generateGuestToken, getRequestIdentity, GUEST_COOKIE } from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(request: Request) {
+  const originCheck = verifySameOriginRequest(request);
+  if (!originCheck.ok) {
+    return NextResponse.json({ error: originCheck.reason }, { status: 403 });
+  }
   const identity = await getRequestIdentity();
   const guestToken = identity.user ? identity.guestToken : identity.guestToken ?? generateGuestToken();
 
   try {
-    const state = createWheelGame({ userId: identity.user?.id ?? null, guestToken });
+    const state = await createWheelGame({ userId: identity.user?.id ?? null, guestToken });
     const response = NextResponse.json(state, { status: 201 });
     if (!identity.user && !identity.guestToken && guestToken) {
       response.cookies.set(GUEST_COOKIE, guestToken, {
         httpOnly: true,
         sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
         path: "/",
         maxAge: 60 * 60 * 24 * 90,
       });

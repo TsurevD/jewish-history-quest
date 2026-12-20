@@ -9,6 +9,7 @@ import {
   quizNightSubmissions,
   quizNightTeams,
 } from "@/db";
+import { verifySameOriginRequest } from "@/lib/admin-rbac";
 import { getRequestIdentity } from "@/lib/identity";
 import {
   getRoomSnapshot,
@@ -28,7 +29,7 @@ export async function GET(
   const { searchParams } = new URL(request.url);
   const view = searchParams.get("view") ?? "auto";
 
-  const room = db
+  const room = await db
     .select()
     .from(quizNightRooms)
     .where(eq(quizNightRooms.code, upper))
@@ -46,7 +47,7 @@ export async function GET(
   const canHost = verifyHostAccess(room, hostCookie, identity.user);
   const isHost = view === "screen" || view === "team" ? false : canHost;
 
-  const snapshot = getRoomSnapshot({
+  const snapshot = await getRoomSnapshot({
     code: upper,
     isHost,
     teamTokenCookie: teamCookie,
@@ -99,10 +100,14 @@ export async function PATCH(
   request: Request,
   context: { params: Promise<{ code: string }> }
 ) {
+  const originCheck = verifySameOriginRequest(request);
+  if (!originCheck.ok) {
+    return NextResponse.json({ error: originCheck.reason }, { status: 403 });
+  }
   const { code } = await context.params;
   const upper = code.toUpperCase();
 
-  const room = db
+  const room = await db
     .select()
     .from(quizNightRooms)
     .where(eq(quizNightRooms.code, upper))
@@ -137,7 +142,7 @@ export async function PATCH(
     );
   }
 
-  const packRow = db
+  const packRow = await db
     .select()
     .from(quizNightPacks)
     .where(eq(quizNightPacks.quizId, room.packId))
@@ -151,7 +156,8 @@ export async function PATCH(
 
   if (act.action === "start") {
     const dur = pack.rounds[room.currentRoundIndex]?.timer_seconds ?? 45;
-    db.update(quizNightRooms)
+    await db
+      .update(quizNightRooms)
       .set({
         status: "live",
         timerDurationSec: dur,
@@ -173,7 +179,8 @@ export async function PATCH(
       }
     }
     const dur = pack.rounds[nextR]?.timer_seconds ?? 45;
-    db.update(quizNightRooms)
+    await db
+      .update(quizNightRooms)
       .set({
         status: "live",
         currentRoundIndex: nextR,
@@ -198,7 +205,8 @@ export async function PATCH(
       }
     }
     const dur = pack.rounds[prevR]?.timer_seconds ?? 45;
-    db.update(quizNightRooms)
+    await db
+      .update(quizNightRooms)
       .set({
         currentRoundIndex: prevR,
         currentQuestionIndex: prevQ,
@@ -213,7 +221,8 @@ export async function PATCH(
   } else if (act.action === "goto_round") {
     const safeRound = Math.min(act.roundIndex, pack.rounds.length - 1);
     const dur = pack.rounds[safeRound]?.timer_seconds ?? 45;
-    db.update(quizNightRooms)
+    await db
+      .update(quizNightRooms)
       .set({
         status: "live",
         currentRoundIndex: safeRound,
@@ -227,7 +236,8 @@ export async function PATCH(
       .where(eq(quizNightRooms.code, upper))
       .run();
   } else if (act.action === "toggle_reveal") {
-    db.update(quizNightRooms)
+    await db
+      .update(quizNightRooms)
       .set({
         revealedAnswer: !room.revealedAnswer,
         timerEndsAt: null,
@@ -239,7 +249,8 @@ export async function PATCH(
     const q =
       pack.rounds[room.currentRoundIndex]?.questions[room.currentQuestionIndex];
     const maxHints = q?.hints?.length ?? 1;
-    db.update(quizNightRooms)
+    await db
+      .update(quizNightRooms)
       .set({
         hintStepShown: Math.min(maxHints, Math.max(1, room.hintStepShown) + 1),
         updatedAt: now,
@@ -252,7 +263,8 @@ export async function PATCH(
       pack.rounds[room.currentRoundIndex]?.timer_seconds ??
       room.timerDurationSec;
     const endsAt = new Date(Date.now() + sec * 1000).toISOString();
-    db.update(quizNightRooms)
+    await db
+      .update(quizNightRooms)
       .set({
         status: "live",
         timerDurationSec: sec,
@@ -262,22 +274,24 @@ export async function PATCH(
       .where(eq(quizNightRooms.code, upper))
       .run();
   } else if (act.action === "stop_timer") {
-    db.update(quizNightRooms)
+    await db
+      .update(quizNightRooms)
       .set({ timerEndsAt: null, updatedAt: now })
       .where(eq(quizNightRooms.code, upper))
       .run();
   } else if (act.action === "finish") {
-    db.update(quizNightRooms)
+    await db
+      .update(quizNightRooms)
       .set({ status: "finished", timerEndsAt: null, updatedAt: now })
       .where(eq(quizNightRooms.code, upper))
       .run();
-    trackEvent({
+    await trackEvent({
       eventName: "quiz_night_completed",
       userId: identity.user?.id ?? null,
       metadata: { code: upper },
     });
   } else if (act.action === "grade_submission") {
-    const sub = db
+    const sub = await db
       .select()
       .from(quizNightSubmissions)
       .where(eq(quizNightSubmissions.id, act.submissionId))
@@ -297,18 +311,20 @@ export async function PATCH(
           : 0;
 
       const delta = newPoints - sub.pointsAwarded;
-      db.update(quizNightSubmissions)
+      await db
+        .update(quizNightSubmissions)
         .set({ isCorrect: act.isCorrect, pointsAwarded: newPoints })
         .where(eq(quizNightSubmissions.id, sub.id))
         .run();
 
-      const team = db
+      const team = await db
         .select()
         .from(quizNightTeams)
         .where(eq(quizNightTeams.id, sub.teamId))
         .get();
       if (team) {
-        db.update(quizNightTeams)
+        await db
+          .update(quizNightTeams)
           .set({ score: Math.max(0, team.score + delta) })
           .where(eq(quizNightTeams.id, team.id))
           .run();
@@ -320,12 +336,12 @@ export async function PATCH(
     if (curRound && curQ) {
       const targetFull = normalizeQuizAnswer(curQ.answer);
       const targetBase = normalizeQuizAnswer(curQ.answer.replace(/\([^)]*\)/g, ""));
-      const subs = db
+      const allRoomSubs = await db
         .select()
         .from(quizNightSubmissions)
         .where(eq(quizNightSubmissions.roomCode, upper))
-        .all()
-        .filter((s) => s.questionId === curQ.id);
+        .all();
+      const subs = allRoomSubs.filter((s) => s.questionId === curQ.id);
 
       const basePts = curRound.points_per_question ?? 1;
       for (const sub of subs) {
@@ -345,19 +361,21 @@ export async function PATCH(
             : 0;
         const delta = newPoints - sub.pointsAwarded;
 
-        db.update(quizNightSubmissions)
+        await db
+          .update(quizNightSubmissions)
           .set({ isCorrect, pointsAwarded: newPoints })
           .where(eq(quizNightSubmissions.id, sub.id))
           .run();
 
         if (delta !== 0) {
-          const team = db
+          const team = await db
             .select()
             .from(quizNightTeams)
             .where(eq(quizNightTeams.id, sub.teamId))
             .get();
           if (team) {
-            db.update(quizNightTeams)
+            await db
+              .update(quizNightTeams)
               .set({ score: Math.max(0, team.score + delta) })
               .where(eq(quizNightTeams.id, team.id))
               .run();
@@ -366,20 +384,21 @@ export async function PATCH(
       }
     }
   } else if (act.action === "adjust_team_score") {
-    const team = db
+    const team = await db
       .select()
       .from(quizNightTeams)
       .where(eq(quizNightTeams.id, act.teamId))
       .get();
     if (team && team.roomCode === upper) {
-      db.update(quizNightTeams)
+      await db
+        .update(quizNightTeams)
         .set({ score: Math.max(0, team.score + act.delta) })
         .where(eq(quizNightTeams.id, team.id))
         .run();
     }
   }
 
-  const snapshot = getRoomSnapshot({
+  const snapshot = await getRoomSnapshot({
     code: upper,
     isHost: true,
     teamTokenCookie: null,

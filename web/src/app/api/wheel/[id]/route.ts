@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { verifySameOriginRequest } from "@/lib/admin-rbac";
 import { applyWheelAction, getWheelGame } from "@/lib/wheel-game";
 import { getRequestIdentity } from "@/lib/identity";
 
@@ -25,7 +26,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   const identity = await getRequestIdentity();
   try {
     return NextResponse.json(
-      getWheelGame({ sessionId: id, userId: identity.user?.id ?? null, guestToken: identity.guestToken })
+      await getWheelGame({ sessionId: id, userId: identity.user?.id ?? null, guestToken: identity.guestToken })
     );
   } catch (err) {
     return errorResponse(err);
@@ -33,6 +34,10 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 }
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  const originCheck = verifySameOriginRequest(request);
+  if (!originCheck.ok) {
+    return NextResponse.json({ error: originCheck.reason }, { status: 403 });
+  }
   const { id } = await context.params;
   let body: unknown;
   try {
@@ -49,7 +54,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
   const identity = await getRequestIdentity();
   try {
-    const result = applyWheelAction({
+    const result = await applyWheelAction({
       sessionId: id,
       userId: identity.user?.id ?? null,
       guestToken: identity.guestToken,

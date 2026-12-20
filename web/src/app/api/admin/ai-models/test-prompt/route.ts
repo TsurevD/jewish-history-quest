@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { aiProviderConfigs, aiUsageLogs, db } from "@/db";
-import { getRequestIdentity } from "@/lib/identity";
+import { requireAdminPermission } from "@/lib/admin-rbac";
 import { runHeuristicPromptTest } from "@/lib/ai-models-service";
 
 const promptSchema = z.object({
@@ -14,10 +14,13 @@ const promptSchema = z.object({
 });
 
 export async function POST(req: Request) {
-  const identity = await getRequestIdentity();
-  if (!identity.user || !["admin", "editor"].includes(identity.user.role)) {
-    return NextResponse.json({ error: "Требуются права редактора или администратора" }, { status: 403 });
-  }
+  const auth = await requireAdminPermission(req, "ai_models:manage", {
+    requireSameOrigin: true,
+    auditAction: "ai_prompt_test_denied",
+    auditEntityType: "ai_model",
+    auditEntityId: "test-prompt",
+  });
+  if (!auth.ok) return auth.response;
 
   const parsed = promptSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
@@ -28,7 +31,8 @@ export async function POST(req: Request) {
 
   if (runtime === "heuristic_baseline") {
     const out = runHeuristicPromptTest(prompt);
-    db.insert(aiUsageLogs)
+    await db
+      .insert(aiUsageLogs)
       .values({
         id: `use-${crypto.randomUUID().slice(0, 12)}`,
         agentName: "admin_lab",
@@ -60,7 +64,7 @@ export async function POST(req: Request) {
       { status: 412 }
     );
   }
-  const prov = db
+  const prov = await db
     .select()
     .from(aiProviderConfigs)
     .where(eq(aiProviderConfigs.providerId, "hf_inference_providers"))
@@ -111,7 +115,8 @@ export async function POST(req: Request) {
       choices?: Array<{ message?: { content?: string } }>;
       usage?: { prompt_tokens?: number; completion_tokens?: number };
     };
-    db.insert(aiUsageLogs)
+    await db
+      .insert(aiUsageLogs)
       .values({
         id: `use-${crypto.randomUUID().slice(0, 12)}`,
         agentName: "admin_lab",

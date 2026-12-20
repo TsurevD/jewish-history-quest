@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { db, quizNightRooms, quizNightTeams } from "@/db";
+import { verifySameOriginRequest } from "@/lib/admin-rbac";
 import { sha256 } from "@/lib/identity";
 import { teamCookieName } from "@/lib/quiz-night";
 
@@ -15,10 +16,14 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ code: string }> }
 ) {
+  const originCheck = verifySameOriginRequest(request);
+  if (!originCheck.ok) {
+    return NextResponse.json({ error: originCheck.reason }, { status: 403 });
+  }
   const { code } = await context.params;
   const upper = code.toUpperCase();
 
-  const room = db
+  const room = await db
     .select()
     .from(quizNightRooms)
     .where(eq(quizNightRooms.code, upper))
@@ -44,7 +49,7 @@ export async function POST(
   }
 
   const name = parsed.data.teamName.trim();
-  const existing = db
+  const existing = await db
     .select()
     .from(quizNightTeams)
     .where(and(eq(quizNightTeams.roomCode, upper), eq(quizNightTeams.name, name)))
@@ -59,7 +64,8 @@ export async function POST(
 
   const joinToken = crypto.randomBytes(20).toString("hex");
   const teamId = crypto.randomUUID();
-  db.insert(quizNightTeams)
+  await db
+    .insert(quizNightTeams)
     .values({
       id: teamId,
       roomCode: upper,

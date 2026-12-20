@@ -7,6 +7,13 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { AUTH_COOKIE, getRequestIdentity } from "@/lib/identity";
+import { shouldUseSecureCookie, verifySameOriginRequest } from "@/lib/admin-rbac";
+import {
+  RATE_LIMIT_POLICIES,
+  checkRateLimit,
+  deriveRateLimitSubject,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
 import { trackEvent } from "@/lib/analytics";
 
 const loginSchema = z.object({
@@ -15,6 +22,14 @@ const loginSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const originCheck = verifySameOriginRequest(request);
+  if (!originCheck.ok) {
+    return NextResponse.json({ error: originCheck.reason }, { status: 403 });
+  }
+
+  const rl = checkRateLimit(RATE_LIMIT_POLICIES.authLogin, deriveRateLimitSubject(request));
+  if (!rl.allowed) return rateLimitExceededResponse(rl);
+
   let body: unknown;
   try {
     body = await request.json();
@@ -27,7 +42,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Введите логин и пароль" }, { status: 400 });
   }
 
-  const user = findUserByLogin(parsed.data.login);
+  const user = await findUserByLogin(parsed.data.login);
   if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
     return NextResponse.json(
       { error: "Неверный логин или пароль" },
@@ -35,11 +50,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const identity = await getRequestIdentity();
-  migrateGuestProgressToUser(identity.guestToken, user.id);
+  if (user.status === "suspended") {
+    return NextResponse.json(
+      { error: "Аккаунт временно заблокирован администратором" },
+      { status: 403 }
+    );
+  }
 
-  const session = createAuthSession(user.id);
-  trackEvent({ eventName: "user_logged_in", userId: user.id });
+  const identity = await getRequestIdentity();
+  await migrateGuestProgressToUser(identity.guestToken, user.id);
+
+  const session = await createAuthSession(user.id);
+  await trackEvent({ eventName: "user_logged_in", userId: user.id });
 
   const response = NextResponse.json({
     user: {
@@ -54,6 +76,7 @@ export async function POST(request: Request) {
   response.cookies.set(AUTH_COOKIE, session.token, {
     httpOnly: true,
     sameSite: "lax",
+    secure: shouldUseSecureCookie(request),
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });

@@ -74,12 +74,21 @@ export function getBackendSecretsStatus() {
   } catch {
     kaggleFile = false;
   }
+  let hostRamGb = 0;
+  let hostCpuCores = 1;
+  try {
+    hostRamGb = Math.round((os.totalmem() / 1024 ** 3) * 10) / 10;
+    hostCpuCores = Math.max(1, os.cpus().length);
+  } catch {
+    hostRamGb = 0;
+    hostCpuCores = 1;
+  }
   return {
     hfTokenConfigured: hfConfigured,
     kaggleConfigured: kaggleEnv || kaggleFile,
     envAllowsPaidInference: process.env.AI_ALLOW_PAID_INFERENCE === "1",
-    hostRamGb: Math.round((os.totalmem() / 1024 ** 3) * 10) / 10,
-    hostCpuCores: os.cpus().length,
+    hostRamGb,
+    hostCpuCores,
   };
 }
 
@@ -131,8 +140,8 @@ export function classifyLicenseSlug(raw: string | null | undefined): {
   };
 }
 
-export function getAiModelLabOverview() {
-  const rows = db
+export async function getAiModelLabOverview() {
+  const rows = await db
     .select()
     .from(aiModels)
     .orderBy(desc(aiModels.downloadsCount), aiModels.modelName)
@@ -175,20 +184,20 @@ export function getAiModelLabOverview() {
     lastCheckedAt: r.lastCheckedAt,
   }));
 
-  const routes = db.select().from(aiAgentRoutes).all();
-  const benchmarks = db
+  const routes = await db.select().from(aiAgentRoutes).all();
+  const benchmarkRows = await db
     .select()
     .from(aiBenchmarkRuns)
     .orderBy(desc(aiBenchmarkRuns.executedAt))
     .limit(50)
-    .all()
-    .map((b) => ({
-      ...b,
-      rawResults: safeJsonParse<Record<string, unknown>>(b.rawResultsJson, {}),
-    }));
-  const providers = db.select().from(aiProviderConfigs).all();
-  const jobs = db.select().from(aiJobs).orderBy(desc(aiJobs.updatedAt)).limit(30).all();
-  const usageLogs = db
+    .all();
+  const benchmarks = benchmarkRows.map((b) => ({
+    ...b,
+    rawResults: safeJsonParse<Record<string, unknown>>(b.rawResultsJson, {}),
+  }));
+  const providers = await db.select().from(aiProviderConfigs).all();
+  const jobs = await db.select().from(aiJobs).orderBy(desc(aiJobs.updatedAt)).limit(30).all();
+  const usageLogs = await db
     .select()
     .from(aiUsageLogs)
     .orderBy(desc(aiUsageLogs.createdAt))
@@ -209,8 +218,9 @@ export function getAiModelLabOverview() {
   };
 }
 
-export function writeAiAuditLog(actor: string, action: string, entityType: string, entityId: string, summary: string) {
-  db.insert(contentAuditLogs)
+export async function writeAiAuditLog(actor: string, action: string, entityType: string, entityId: string, summary: string) {
+  await db
+    .insert(contentAuditLogs)
     .values({
       id: crypto.randomUUID(),
       actor,
@@ -254,7 +264,7 @@ export function runHeuristicPromptTest(passage: string) {
   };
 }
 
-export function upsertDiscoveredHfModel(raw: {
+export async function upsertDiscoveredHfModel(raw: {
   id: string;
   pipeline_tag?: string;
   library_name?: string;
@@ -283,9 +293,10 @@ export function upsertDiscoveredHfModel(raw: {
   const langs = tags.map((t) => t.toLowerCase()).filter((t) => knownLangs.has(t));
   const licenseNotes = raw.gated ? `${note} [Gated repo: requires HF_TOKEN & license acceptance.]` : note;
 
-  const existing = db.select().from(aiModels).where(eq(aiModels.modelId, modelId)).get();
+  const existing = await db.select().from(aiModels).where(eq(aiModels.modelId, modelId)).get();
   if (existing) {
-    db.update(aiModels)
+    await db
+      .update(aiModels)
       .set({
         downloadsCount: raw.downloads ?? existing.downloadsCount,
         likesCount: raw.likes ?? existing.likesCount,
@@ -299,7 +310,8 @@ export function upsertDiscoveredHfModel(raw: {
     return { modelId, inserted: false };
   }
 
-  db.insert(aiModels)
+  await db
+    .insert(aiModels)
     .values({
       modelId,
       modelName: raw.id.split("/").pop() || raw.id,

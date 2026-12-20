@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { verifySameOriginRequest } from "@/lib/admin-rbac";
 import { createGameSession } from "@/lib/game-engine";
 import {
   generateGuestToken,
@@ -29,6 +30,10 @@ const createSessionSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const originCheck = verifySameOriginRequest(request);
+  if (!originCheck.ok) {
+    return NextResponse.json({ error: originCheck.reason }, { status: 403 });
+  }
   let body: unknown;
   try {
     body = await request.json();
@@ -50,7 +55,7 @@ export async function POST(request: Request) {
     : identity.guestToken ?? generateGuestToken();
 
   try {
-    const result = createGameSession({
+    const result = await createGameSession({
       config: parsed.data,
       userId: identity.user?.id ?? null,
       guestToken,
@@ -61,6 +66,7 @@ export async function POST(request: Request) {
       response.cookies.set(GUEST_COOKIE, guestToken, {
         httpOnly: true,
         sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
         path: "/",
         maxAge: 60 * 60 * 24 * 90,
       });
