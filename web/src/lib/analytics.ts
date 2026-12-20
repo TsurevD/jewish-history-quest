@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { db, analyticsEvents } from "@/db";
 
-export function trackEvent(params: {
+export async function trackEvent(params: {
   eventName: string;
   userId?: string | null;
   guestToken?: string | null;
@@ -11,7 +11,8 @@ export function trackEvent(params: {
   metadata?: Record<string, unknown>;
 }) {
   try {
-    db.insert(analyticsEvents)
+    await db
+      .insert(analyticsEvents)
       .values({
         id: crypto.randomUUID(),
         eventName: params.eventName,
