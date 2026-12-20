@@ -1,9 +1,9 @@
-import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { and, eq, inArray } from "drizzle-orm";
-import { contentAuditLogs, db, getSqlite, persons, riddles, visualAssets } from "@/db";
-import { getRequestIdentity } from "@/lib/identity";
+import { db, persons, riddles, visualAssets } from "@/db";
+import { requireAdminPermission, writeAuditLog } from "@/lib/admin-rbac";
+import { invalidateCatalogCaches } from "@/lib/ttl-cache";
 
 const statusSchema = z.object({
   entityType: z.enum(["person", "visual", "batch"]),
@@ -12,11 +12,6 @@ const statusSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const identity = await getRequestIdentity();
-  if (!identity.user || !["admin", "editor"].includes(identity.user.role)) {
-    return NextResponse.json({ error: "Требуются права администратора" }, { status: 403 });
-  }
-
   let body: unknown;
   try {
     body = await request.json();
@@ -29,16 +24,37 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid status payload" }, { status: 400 });
   }
 
-  const now = new Date().toISOString();
   const { entityType, entityId, publicationStatus } = parsed.data;
-  const actorEmail = identity.user.email;
+  const requiredPerm =
+    publicationStatus === "published" ? "content:publish" : "content:edit";
+
+  const auth = await requireAdminPermission(request, requiredPerm, {
+    requireSameOrigin: true,
+    auditAction:
+      publicationStatus === "published" ? "content_publish_denied" : "content_edit_denied",
+    auditEntityType: entityType,
+    auditEntityId: entityId,
+    errorMessage:
+      publicationStatus === "published"
+        ? "Публикация контента доступна только контент-администратору или администратору"
+        : "Недостаточно прав для изменения статуса контента",
+  });
+  if (!auth.ok) return auth.response;
+
+  const now = new Date().toISOString();
+  const actorEmail = auth.identity.user.email;
+  const actorUserId = auth.identity.user.id;
 
   if (entityType === "batch") {
     if (!/^batch_\d{2}$/.test(entityId)) {
       return NextResponse.json({ error: "Некорректный ID партии" }, { status: 400 });
     }
-    const batchPersons = db
-      .select({ id: persons.id, verificationStatus: persons.verificationStatus })
+    const batchPersons = await db
+      .select({
+        id: persons.id,
+        verificationStatus: persons.verificationStatus,
+        publicationStatus: persons.publicationStatus,
+      })
       .from(persons)
       .where(eq(persons.batchId, entityId))
       .all();
@@ -61,51 +77,59 @@ export async function POST(request: Request) {
       );
     }
 
-    const sqlite = getSqlite();
-    sqlite.transaction(() => {
-      if (publicationStatus === "published") {
-        db.update(persons)
-          .set({
-            publicationStatus: "published",
-            reviewedBy: actorEmail,
-            publishedAt: now,
-            updatedAt: now,
-          })
-          .where(
-            and(
-              eq(persons.batchId, entityId),
-              eq(persons.verificationStatus, "Подтверждено")
-            )
-          )
-          .run();
-      } else {
-        db.update(persons)
-          .set({
-            publicationStatus,
-            reviewedBy: actorEmail,
-            updatedAt: now,
-          })
-          .where(eq(persons.batchId, entityId))
-          .run();
-      }
-
-      db.update(riddles)
-        .set({ publicationStatus })
-        .where(inArray(riddles.personId, eligibleIds))
-        .run();
-
-      db.insert(contentAuditLogs)
-        .values({
-          id: crypto.randomUUID(),
-          actor: actorEmail,
-          action: publicationStatus === "published" ? "publish" : "status_change",
-          entityType: "batch",
-          entityId,
-          summary: `Batch ${entityId} (${eligibleIds.length} persons + linked riddles) set to ${publicationStatus} by ${actorEmail}`,
-          createdAt: now,
+    if (publicationStatus === "published") {
+      await db
+        .update(persons)
+        .set({
+          publicationStatus: "published",
+          reviewedBy: actorEmail,
+          publishedAt: now,
+          updatedAt: now,
         })
+        .where(
+          and(
+            eq(persons.batchId, entityId),
+            eq(persons.verificationStatus, "Подтверждено")
+          )
+        )
         .run();
-    })();
+    } else {
+      await db
+        .update(persons)
+        .set({
+          publicationStatus,
+          reviewedBy: actorEmail,
+          updatedAt: now,
+        })
+        .where(eq(persons.batchId, entityId))
+        .run();
+    }
+
+    await db
+      .update(riddles)
+      .set({ publicationStatus })
+      .where(inArray(riddles.personId, eligibleIds))
+      .run();
+
+    await writeAuditLog({
+      actor: actorEmail,
+      actorUserId,
+      action: publicationStatus === "published" ? "publish" : "status_change",
+      entityType: "batch",
+      entityId,
+      summary: `Batch ${entityId} (${eligibleIds.length} persons + linked riddles) set to ${publicationStatus} by ${actorEmail}`,
+      before: {
+        total: batchPersons.length,
+        statuses: batchPersons.reduce<Record<string, number>>((acc, p) => {
+          acc[p.publicationStatus] = (acc[p.publicationStatus] ?? 0) + 1;
+          return acc;
+        }, {}),
+      },
+      after: { publicationStatus, updatedCount: eligibleIds.length },
+      createdAt: now,
+    });
+
+    invalidateCatalogCaches();
 
     return NextResponse.json({
       ok: true,
@@ -115,8 +139,9 @@ export async function POST(request: Request) {
     });
   }
 
+  let beforeState: Record<string, unknown> = {};
   if (entityType === "person") {
-    const existing = db.select().from(persons).where(eq(persons.id, entityId)).get();
+    const existing = await db.select().from(persons).where(eq(persons.id, entityId)).get();
     if (!existing) {
       return NextResponse.json({ error: "Запись не найдена" }, { status: 404 });
     }
@@ -130,26 +155,30 @@ export async function POST(request: Request) {
       );
     }
 
-    const sqlite = getSqlite();
-    sqlite.transaction(() => {
-      db.update(persons)
-        .set({
-          publicationStatus,
-          reviewedBy: actorEmail,
-          publishedAt: publicationStatus === "published" ? now : existing.publishedAt,
-          updatedAt: now,
-        })
-        .where(eq(persons.id, entityId))
-        .run();
+    beforeState = {
+      publicationStatus: existing.publicationStatus,
+      verificationStatus: existing.verificationStatus,
+      reviewedBy: existing.reviewedBy,
+    };
 
-      // Keep person's riddles synchronized with person's publicationStatus
-      db.update(riddles)
-        .set({ publicationStatus })
-        .where(eq(riddles.personId, entityId))
-        .run();
-    })();
+    await db
+      .update(persons)
+      .set({
+        publicationStatus,
+        reviewedBy: actorEmail,
+        publishedAt: publicationStatus === "published" ? now : existing.publishedAt,
+        updatedAt: now,
+      })
+      .where(eq(persons.id, entityId))
+      .run();
+
+    await db
+      .update(riddles)
+      .set({ publicationStatus })
+      .where(eq(riddles.personId, entityId))
+      .run();
   } else {
-    const existing = db
+    const existing = await db
       .select()
       .from(visualAssets)
       .where(eq(visualAssets.assetId, entityId))
@@ -163,23 +192,33 @@ export async function POST(request: Request) {
         { status: 409 }
       );
     }
-    db.update(visualAssets)
+
+    beforeState = {
+      publicationStatus: existing.publicationStatus,
+      readinessStatus: existing.readinessStatus,
+      verificationStatus: existing.verificationStatus,
+    };
+
+    await db
+      .update(visualAssets)
       .set({ publicationStatus })
       .where(eq(visualAssets.assetId, entityId))
       .run();
   }
 
-  db.insert(contentAuditLogs)
-    .values({
-      id: crypto.randomUUID(),
-      actor: actorEmail,
-      action: publicationStatus === "published" ? "publish" : "status_change",
-      entityType,
-      entityId,
-      summary: `Status set to ${publicationStatus} by ${actorEmail}`,
-      createdAt: now,
-    })
-    .run();
+  await writeAuditLog({
+    actor: actorEmail,
+    actorUserId,
+    action: publicationStatus === "published" ? "publish" : "status_change",
+    entityType,
+    entityId,
+    summary: `Status set to ${publicationStatus} by ${actorEmail}`,
+    before: beforeState,
+    after: { publicationStatus, reviewedBy: actorEmail },
+    createdAt: now,
+  });
+
+  invalidateCatalogCaches();
 
   return NextResponse.json({ ok: true, entityId, publicationStatus });
 }
