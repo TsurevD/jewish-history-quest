@@ -1,10 +1,11 @@
 # JHQ — Final Master Completion Report
 
 **Project:** Jewish History Quest (JHQ) — `https://jewishquiz.gtags.link`  
-**Verification Date:** 2026-12-21  
+**Release Date:** 2026-12-21  
+**Production URL:** `https://jewishquiz.gtags.link` (Worker Version **`d9b6cd09-119a-4b67-af0f-15273dcc4376`**, startup `402 ms`)  
+**Production D1:** `jewish-history-quest-db` (`34b6d489-ea5e-422c-aa71-9a6d5bc285b4`, **`47` tables, `89` indexes, `0` FK errors**, `0` pending migrations)  
 **Staging URL:** `https://jewish-history-quest-staging.tsurevdan.workers.dev` (Version `1f661691-e56b-473a-a76f-1275f2721046`)  
-**Staging D1:** `jewish-history-quest-staging-db` (`e866bd76-57c9-4496-9d54-1e909ddc4d77`, `EEUR`)  
-**Production:** `https://jewishquiz.gtags.link` / `jewish-history-quest-db` (`34b6d489-ea5e-422c-aa71-9a6d5bc285b4`, **`57,094,144` bytes untouched**)
+**Staging D1:** `jewish-history-quest-staging-db` (`e866bd76-57c9-4496-9d54-1e909ddc4d77`, `47` tables, `88` indexes, `0` FK errors)
 
 ---
 
@@ -12,74 +13,74 @@
 
 | # | Dimension | Status | Verified Evidence (2026-12-21) |
 |---|---|---|---|
-| 1 | **Product Completion** | **DONE** *(within documented scope)* | All UX, My Daily Quest, Game Factory, Moderation, Fact-Checking, Crossword Studio, Reports, System Health, and Admin Command Center modules verified locally and **live on Cloudflare Workers + D1 staging**. Documented honest limits: RU-only corpus, 11 standalone formats, `music_quiz` rights-gated, `logic_csp` disabled, auto-send OFF. |
+| 1 | **Product Completion** | **DONE** *(within documented scope)* | All UX, My Daily Quest, Game Factory, Moderation, Fact-Checking, Crossword Studio, Reports, System Health, and Admin Command Center modules are **live on both staging and production**. Honest limits preserved: RU-only corpus, 11 standalone formats, `music_quiz` rights-gated, `logic_csp` disabled, auto-send OFF. |
 | 2 | **Local Engineering** | **DONE** | `tsc --noEmit` exit `0`; **93 / 93** isolated tests passed (`22/23` files); `next build` exit `0` (`41/41` pages); `opennextjs-cloudflare build` exit `0` (`2.05 MB` gz, `3,546` assets). |
-| 3 | **Workers Runtime** | **VERIFIED** | Live `workerd` startup **`250 ms`**; `GET /api/health` `200` (`pingMs=18`, `uptime=0`, zero secrets); `scryptSync`, `d1.batch()`, Drizzle D1, `import` dry-run/`503`, `backup` honest response, and `CSV` export all passed live. |
-| 4 | **Staging** | **LIVE** | `https://jewish-history-quest-staging.tsurevdan.workers.dev` deployed with isolated D1 (`47` tables, `88` indexes, `0` FK errors), **`55 / 55` live E2E tests passed**. |
-| 5 | **User Journey** | **PASS** | Local automated **and** live staging verified: registration/login/logout (`HttpOnly; SameSite=Lax; Secure`), Daily Quest (`3x_week`, `en`→RU fallback disclosure, unsupported format link honesty, `batch_99` verified-only filter, concurrent `Promise.all` atomicity `5/5`, single completion event per run, pause/resume/cancel), core classic session (`201`/`200`), and public content report (`201`). |
-| 6 | **Admin Journey** | **PASS** | Local automated **and** live staging verified: `16 / 16` Admin SSR pages `200`, `admin_roles=8` / `admin_permissions=30` seeded lazily, learner/moderator `403` denials logged (`audit_logs=20`), `/api/admin/system-health` `37/37` probed tables & all flags OFF, `import` dry-run/`503`, `backup` `executed: false`, CSV export w/ `no-store`, `nosniff`, UTF-8 BOM. |
-| 7 | **Security** | **PASS** *(app layer verified live; WAF edge pending)* | **45/45** mutating routes CSRF-protected, **25/25** `/api/admin/*` routes RBAC-guarded, live cross-origin `POST` blocked (`403`), live CSP has zero `*` and zero `'unsafe-eval'`, `HSTS`/`nosniff`/`SAMEORIGIN` active, `6` isolate-local rate-limited routes, `GF_SERVER_MODE_*`, `AI_ALLOW_PAID_INFERENCE`, and `externalAutoSendEnabled` all OFF. **Cloudflare WAF rules remain `UNCONFIGURED` (manual Dashboard step).** |
-| 8 | **Production Readiness** | **NOT READY** | Ready for final pre-prod steps only after: (a) manual Cloudflare Dashboard WAF rules (4 rules), (b) optional live browser OAuth/GA4 CSP check, (c) WSL/Linux CI production artifact build, (d) prod D1 Time Travel bookmark + confirmed `JHQ_ADMIN_PASSWORD`, and (e) separate explicit **production** approval. |
+| 3 | **Workers Runtime** | **VERIFIED** | Live `workerd` verified on both staging (`250 ms` startup) and production (`402 ms` startup, `pingMs=38-46`, zero errors). |
+| 4 | **Staging** | **LIVE** | `https://jewish-history-quest-staging.tsurevdan.workers.dev` — **`55 / 55` live E2E tests passed**. |
+| 5 | **User Journey** | **PASS** | Local automated + live staging (`55/55`) + live production non-destructive smoke tests (`21/21`, incl. `13/13` SSR `200`, Google OAuth `307` redirect w/ `Secure; HttpOnly` state cookie, `persons=4,012`, `riddles=12,036`). |
+| 6 | **Admin Journey** | **PASS** | Local automated + live staging (`16/16` Admin SSR `200`, `admin_roles=8`, `admin_permissions=30`, RBAC `403`, CSV BOM/no-store/nosniff, `backup`/`import` safety) + live prod unauth guards (`403,403,403,403`). |
+| 7 | **Security** | **PASS** *(app layer live; WAF Dashboard manual pending)* | **45/45** mutating routes CSRF-protected; **25/25** `/api/admin/*` RBAC-guarded; live prod CSP active (zero `*`, zero `'unsafe-eval'`), `HSTS`/`nosniff`/`SAMEORIGIN`/`Referrer-Policy` active; cross-origin `POST` blocked (`403`); `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` intact; `AI_ALLOW_PAID_INFERENCE`, `GF_SERVER_MODE_*`, and `externalAutoSendEnabled` all OFF. **Manual step left:** add the 4 Cloudflare WAF rate-limiting rules in Dashboard (`zone: read` token cannot create WAF rules). |
+| 8 | **Production Readiness** | **READY / LIVE** | Deployed cleanly with full backups (`51.1 MB` SQL export + Time Travel bookmark + previous Worker version rollback). Manual Dashboard follow-ups listed in §5. |
 
 ---
 
-## 2. Resources Created (Staging Only — Zero Production Changes)
+## 2. Production Release Verification (`https://jewishquiz.gtags.link`)
 
-- **D1 Database:** `jewish-history-quest-staging-db` (`e866bd76-57c9-4496-9d54-1e909ddc4d77`, `EEUR`, `0.90 MB`, `47` tables, `88` indexes, `0` FK errors)
-  - Pre-baseline bookmark: `00000001-00000000-00005148-70602c528c035f4c7e69612666c53820`
-  - Pre-migrations bookmark: `00000001-00000005-00005148-09f67acc25da2307d219fecc722d5257`
-- **Cloudflare Worker:** `jewish-history-quest-staging` (`https://jewish-history-quest-staging.tsurevdan.workers.dev`, Version `1f661691-e56b-473a-a76f-1275f2721046`)
-- **Staging Secret:** `JHQ_ADMIN_PASSWORD` (generated via CSPRNG and piped directly; never printed or stored in repo — rotate anytime via `wrangler secret put JHQ_ADMIN_PASSWORD --env staging`)
-- **Local Config Updated:** `web/wrangler.jsonc` (`env.staging` appended; every production line untouched)
-- **Synthetic Test Data (staging only):** `batch_99` (`JCWC-9901`..`JCWC-9911` verified published + `JCWC-9912` draft) and 3 synthetic test users (`staging-admin@jhq.local`, `staging-mod@jhq.local`, `staging-learner@jhq.local`).
+### 2.1 Rollback Targets Captured Pre-Release
+- **Previous Worker Version ID (instant rollback):** `bbaf775b-8e6d-4bd2-8799-b79a231f69df` (`2026-12-20T16:48:40Z`)
+- **Pre-migration D1 Time Travel Bookmark:** `000005a0-00000000-00005148-c3abc7bdaf195c9f46da144d5993f6d5`
+- **Pre-migration Local SQL Export Backup:** `prod-backup-pre0001-20261221.sql` (`51,080,275` bytes, in local scratch — NOT committed to Git)
 
----
+### 2.2 Production Database State (Post `0001`–`0011`)
+| Metric | Pre-Migration | Post-Migration |
+|---|---:|---:|
+| Tables (excl. internal) | `24` | **`47`** |
+| Explicit indexes | — | **`89`** |
+| Pending migrations | `11` (`0001`–`0011`) | **`0`** (`✅ No migrations to apply!`) |
+| `persons` (`4,000` `'Подтверждено'` + `12` `'verified'`) | `4,012` | **`4,012`** (100% preserved) |
+| `riddles` | `12,036` | **`12,036`** (100% preserved) |
+| `users` (`1` admin, `1` player) | `2` | **`2`** (100% preserved) |
+| `game_sessions` | `114` | **`114`** (100% preserved) |
+| `PRAGMA foreign_key_check` | `[]` (`0` errors) | **`[]` (`0` errors)** |
+| DB size | `57,110,528` B | `57,778,176` B |
 
-## 3. Verification Summary (Local + Live Staging)
-
-| Check | Result | Details |
-|---|---|---|
-| TypeScript (`tsc --noEmit`) | **PASS** | `0` errors |
-| Local isolated tests (`22 / 23` files) | **93 / 93 PASS** | `50/50` PR suite + `36/36` GF/unit + `7/7` word puzzles (`os.tmpdir()`) |
-| OpenNext Cloudflare build | **PASS** | `handler.mjs`: `13.60 MB` raw / `2.05 MB` gz; `importCoreDatasets=0`; `3,546` assets |
-| Migrations `0001`–`0011` (staging D1) | **11 / 11 PASS** | `47` tables, `88` indexes, `0` FK errors, `0` pending |
-| Live Staging E2E (`staging_smoke_test.mjs`) | **55 / 55 PASS** | Full detail in [JHQ_STAGING_TEST_RESULTS.md](file:///c:/Users/tsure/Desktop/My%20projects/%D0%95%D0%B2%D1%80%D0%B5%D0%B8%20%D0%BA%D0%B2%D0%B5%D1%81%D1%82/JHQ_STAGING_TEST_RESULTS.md) |
-| Production integrity | **CONFIRMED** | `jewish-history-quest-db` unchanged (`57,094,144` bytes); `https://jewishquiz.gtags.link/api/health` → `200` |
-
-### Key Real-World Discovery During Staging Verification
-- **Lazy RBAC Seeding Order:** On a brand-new empty D1 database, unauthenticated `GET /admin` stops in `layout.tsx` before `ensureAdminRbacSeeded()` runs. Promote `users.role='admin'` **first**, sign in as that admin and hit `/admin` or `/api/admin/system-health` (seeds `8` roles & `30` permissions automatically), and **only then** insert additive `admin_user_roles` rows (column `created_at`).
-
----
-
-## 4. Schema Count Reconciliation (`37` vs `39` vs `47`)
-- **`37`:** `EXPECTED_TABLES` runtime probe subset in `web/src/lib/reports-system-health-service.ts` (`37/37` verified live on staging).
-- **`39` (`59` idx):** Historical minimal-stub check in `JHQ_FINAL_RELEASE_READINESS_REPORT.md` (`16` stub tables + `23` migration tables).
-- **`47` (`88` idx):** Complete Drizzle schema (`schema.ts`) & **live staging D1** (`24` pre-0001 tables + `23` unique tables from `0001`–`0011`).
+### 2.3 Non-Destructive Live Production Smoke Tests (`21 / 21 PASS`)
+- `GET /api/health` → `HTTP 200`, `db.ok: true`, `pingMs=38-46`, `publishedPersons=4012`, `publishedRiddles=12036`, `Cache-Control: no-store`, zero secrets.
+- `CSP` active (`default-src 'self'`, zero `*`, zero `'unsafe-eval'`), `HSTS`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`.
+- **13 / 13 SSR routes `HTTP 200`:** `/`, `/play`, `/profile`, `/daily-quest`, `/crossword`, `/personalities`, `/map`, `/rubrics`, `/photo-quiz`, `/klezmer/quiz`, `/wheel`, `/leaderboard`, `/admin`.
+- `GET /api/auth/google` → `HTTP 307` → `https://accounts.google.com/o/oauth2/v2/auth?...` + `Secure; HttpOnly` state cookie.
+- Cross-origin CSRF `POST /api/auth/login` (`Origin: https://evil.example`) → `HTTP 403`.
+- Unauthenticated admin endpoints (`system-health`, `reports`, `backup`, `import`) → `403,403,403,403`.
+- Unauthenticated `GET /api/daily-quest/today` → `HTTP 401`.
+- Secrets intact: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (`JHQ_ADMIN_PASSWORD` optional on prod because the existing `admin` user is already present).
 
 ---
 
-## 5. Remaining Limitations & Residual Risks
-1. **Cloudflare WAF (Dashboard manual action):** 4 global rate-limiting rules (`JHQ_STAGING_DEPLOYMENT_RUNBOOK.md` §6) remain `UNCONFIGURED` (`wrangler` OAuth token has `zone: read` only).
-2. **CSP `'unsafe-inline'` (`K3`):** Present for Next.js hydration & Tailwind (`'unsafe-eval'` removed in production; zero `*` wildcard). Test Google OAuth & GA4 live in browser before future nonce migration.
-3. **RU-only verified historical corpus (`K6`):** EN/HE fallback to RU disclosed cleanly.
-4. **11 of 14 Daily Quest formats standalone-only (`K7`)**, `music_quiz` fail-closed pending `audio_assets` rights, `logic_csp` disabled, `externalAutoSendEnabled: false`.
-5. **Legacy `/crossword` (`M9`):** Client bundle exposes static puzzle answers until `GF_SERVER_MODE_CROSSWORD` rollout is authorized.
-6. **`quiz_night_klezmer.json` (`platform.test.ts:14`):** Intentionally untouched (`game-factory-e2e.test.ts:209` asserts validator blocks it).
-7. **No `triggers.crons` (`K9`)** for daily rollup refresh yet; measure staging D1 usage before adding.
-8. **Windows OpenNext build (`K5`):** Verified working on live `workerd` (`250 ms` startup, `55/55` PASS); still recommend building final production release on WSL / Linux CI (`.github/workflows/web-ci.yml`).
-9. **Non-idempotent `ALTER TABLE`** in `0003`, `0006`, `0011` (`L7`): always run via `wrangler d1 migrations apply`.
+## 3. Summary Across All Test Layers
+- **Local isolated tests (`22/23` files):** **`93 / 93` PASS** (`tsc --noEmit` exit `0`).
+- **OpenNext Cloudflare build (`1.21.0`, `Next 15.5.29`):** exit `0`, `handler.mjs` `13.60 MB` raw / `2.05 MB` gz (`2,466.70 KiB` total upload gz), `importCoreDatasets=0`, `3,546` assets.
+- **Staging live E2E (`jewish-history-quest-staging.tsurevdan.workers.dev`):** **`55 / 55` PASS** (full details in [JHQ_STAGING_TEST_RESULTS.md](file:///c:/Users/tsure/Desktop/My%20projects/%D0%95%D0%B2%D1%80%D0%B5%D0%B8%20%D0%BA%D0%B2%D0%B5%D1%81%D1%82/JHQ_STAGING_TEST_RESULTS.md)).
+- **Production live smoke (`jewishquiz.gtags.link`):** **`21 / 21` PASS** (zero test data written to prod).
 
 ---
 
-## 6. Production Launch Checklist (Requires Separate Explicit Approval)
-- [ ] Add the 4 Cloudflare WAF rate-limiting rules in Dashboard (`gtags.link` zone).
-- [ ] Optional: configure staging Google OAuth secrets & confirm OAuth + GA4 work in browser with zero CSP errors.
-- [ ] Build production artifact on WSL / Linux CI (`.github/workflows/web-ci.yml`).
-- [ ] Capture prod D1 Time Travel bookmark: `wrangler d1 time-travel info jewish-history-quest-db`.
-- [ ] Export backup SQL: `wrangler d1 export jewish-history-quest-db --remote --output=./prod-backup.sql`.
-- [ ] Confirm production `JHQ_ADMIN_PASSWORD` (≥12 chars) is set.
-- [ ] Confirm `AI_ALLOW_PAID_INFERENCE=0`, `GF_SERVER_MODE_*=0`, `externalAutoSendEnabled=false`.
-- [ ] Grant separate explicit **production** approval.
-- [ ] Apply `wrangler d1 migrations apply jewish-history-quest-db --remote` (`0001`–`0011`).
-- [ ] Deploy production Worker & run post-deploy smoke tests (`/api/health`, `/admin/system-health`, auth, Daily Quest, RBAC).
-- [ ] Rollback ready: `wrangler rollback` + D1 Time Travel restore to pre-migration bookmark.
+## 4. Known Honest Limitations & Documented Deferrals
+1. **RU-only verified corpus (`K6`):** EN/HE fallback to RU disclosed cleanly in UI & API.
+2. **11 of 14 Daily Quest formats standalone-only (`K7`)**, `music_quiz` fail-closed pending `audio_assets` rights, `logic_csp` disabled, `externalAutoSendEnabled: false`.
+3. **Legacy `/crossword` (`M9`):** Client bundle exposes static puzzle answers until `GF_SERVER_MODE_CROSSWORD` rollout is authorized.
+4. **CSP `'unsafe-inline'` (`K3`):** Required for Next.js hydration & Tailwind (`'unsafe-eval'` removed in prod; zero `*`).
+5. **`quiz_night_klezmer.json` (`platform.test.ts:14`):** Intentionally untouched (`game-factory-e2e.test.ts:209` asserts validator blocks it).
+6. **12 legacy prod `persons` rows** carry English `verification_status='verified'` (canonical `Подтверждено` covers all `4,000` batch entries).
+7. **No `triggers.crons` (`K9`)** for daily analytics rollups yet (rebuild manually in `/admin`).
+8. **Non-idempotent `ALTER TABLE`** in `0003`, `0006`, `0011` (always run via `wrangler d1 migrations apply`).
+9. **Build host (`K5`):** Verified live on both staging and production `workerd`; WSL/Linux CI recommended for future prod releases.
+
+---
+
+## 5. Final Manual Operator Actions (Cannot Be Automated via Current Wrangler Token)
+1. **Configure 4 Cloudflare WAF rate-limiting rules** in Dashboard → `gtags.link` → Security → WAF → Rate limiting rules (`JHQ_STAGING_DEPLOYMENT_RUNBOOK.md` §6). *(Current Wrangler OAuth token has `zone: read` only.)*
+2. **Sign in once with your existing prod `admin` account** (Google OAuth / password) and visit `/admin` and `/admin/system-health` to: (a) trigger `ensureAdminRbacSeeded()` (`8` roles, `30` perms) and verify `37 / 37` probed tables, and (b) confirm zero browser DevTools CSP warnings for Google OAuth and GA4.
+3. **Optional:** set `JHQ_ADMIN_PASSWORD` (≥12 chars) on prod via `wrangler secret put JHQ_ADMIN_PASSWORD --env=""` for secret parity, and push local `main` commits (`e574fb5` + final release docs commit) when ready.
+4. **Emergency rollback commands:**
+   - Worker: `cd web && npx wrangler rollback d9b6cd09-119a-4b67-af0f-15273dcc4376 --env=""` *(or `bbaf775b-8e6d-4bd2-8799-b79a231f69df`)*
+   - D1: `cd web && npx wrangler d1 time-travel restore jewish-history-quest-db --bookmark=000005a0-00000000-00005148-c3abc7bdaf195c9f46da144d5993f6d5`

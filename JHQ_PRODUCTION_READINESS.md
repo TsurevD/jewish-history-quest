@@ -1,23 +1,22 @@
 # JHQ — Production Readiness Assessment
 
-**Date:** 2026-12-20  
-**Decision:** **NOT READY** (Production untouched; staging gate pending)
+**Date:** 2026-12-21  
+**Decision:** **LIVE & OPERATIONAL** (`https://jewishquiz.gtags.link`, Version **`d9b6cd09-119a-4b67-af0f-15273dcc4376`**)
 
 ---
 
-## Mandatory Criteria Before Production Approval
+## Live Production Status
 
-| Criterion | Current State | Required for Production |
+| Criterion | State | Verified Evidence |
 |---|---|---|
-| Local code, RBAC, CSRF, CSP, atomic answers | **READY** | Verified (93/93 isolated tests, 12 commits) |
-| OpenNext Workers bundle | **BUILD READY** (`2.06 MB` gz) | Must run live on staging `workerd` + D1 first |
-| Dedicated staging D1 + live smoke tests | **PENDING** | Execute Gates 1–6 and verify zero log errors |
-| Production D1 Time Travel bookmark | **PENDING** | Capture `wrangler d1 time-travel info` before any prod migration |
-| Production `JHQ_ADMIN_PASSWORD` (≥12 chars) | **UNVERIFIED** | Confirm strong secret set in prod Worker |
-| Cloudflare WAF edge rate-limiting rules | **UNCONFIGURED** | Add rules manually in Cloudflare Dashboard (current OAuth token has `zone: read` only) |
-| Google OAuth & GA4 under live CSP | **PENDING** | Verify zero console CSP violations on staging |
-| `GF_SERVER_MODE_*`, `AI_ALLOW_PAID_INFERENCE`, auto-send | **OFF** | Keep OFF on initial production launch |
-| Prod migrations `0001`–`0011` | **NOT APPLIED** | Apply strictly via `wrangler d1 migrations apply` after separate explicit prod approval |
-| Rollback plan | **DOCUMENTED** | Worker `wrangler rollback` + D1 Time Travel restore (see `JHQ_STAGING_DEPLOYMENT_RUNBOOK.md`) |
-
-Production D1 (`jewish-history-quest-db` / `34b6d489-ea5e-422c-aa71-9a6d5bc285b4`) and `jewishquiz.gtags.link` have **NOT** been modified in any way.
+| Local code, RBAC, CSRF, CSP, atomic answers | **DONE** | `93/93` isolated tests, `45/45` CSRF, `25/25` `/api/admin/*` RBAC |
+| Staging Workers + D1 | **LIVE (`55/55` PASS)** | `https://jewish-history-quest-staging.tsurevdan.workers.dev` |
+| Production D1 Time Travel bookmark | **CAPTURED** | `000005a0-00000000-00005148-c3abc7bdaf195c9f46da144d5993f6d5` |
+| Production D1 SQL backup export | **SAVED** | `prod-backup-pre0001-20261221.sql` (`51,080,275` bytes, local scratch) |
+| Production migrations `0001`–`0011` | **APPLIED (`0` pending)** | `47` tables, `89` indexes, `0` FK errors; `4,012` persons / `12,036` riddles / `2` users / `114` sessions intact |
+| Production Worker deploy | **LIVE (`21/21` smoke PASS)** | Version `d9b6cd09-119a-4b67-af0f-15273dcc4376` (rollback: `bbaf775b-8e6d-4bd2-8799-b79a231f69df`) |
+| Security headers & OAuth redirect | **LIVE** | CSP (no `*`, no `'unsafe-eval'`), `HSTS`/`nosniff`/`SAMEORIGIN`, Google OAuth `307` w/ `Secure; HttpOnly` |
+| `GF_SERVER_MODE_*`, `AI_ALLOW_PAID_INFERENCE`, auto-send | **OFF** | Unset / `false` |
+| Cloudflare WAF edge rate-limiting rules | **MANUAL PENDING** | Add 4 rules in Dashboard (`zone: read` token lacks WAF write scope) |
+| Prod browser click-through (admin login, OAuth, GA4) | **MANUAL PENDING** | Sign in once on `/admin/system-health` to seed `8` roles / `30` perms and inspect DevTools CSP console |
+| Optional `JHQ_ADMIN_PASSWORD` secret on prod | **NOT SET** | Existing admin account preserved; optional via `wrangler secret put JHQ_ADMIN_PASSWORD --env=""` |
