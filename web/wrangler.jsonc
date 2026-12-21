@@ -33,5 +33,45 @@
       "enabled": true,
       "head_sampling_rate": 0.1
     }
+  },
+  "env": {
+    "staging": {
+      "name": "jewish-history-quest-staging",
+      "workers_dev": true,
+      "routes": [],
+      "assets": {
+        "directory": ".open-next/assets",
+        "binding": "ASSETS"
+      },
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "jewish-history-quest-staging"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "jewish-history-quest-staging-db",
+          "database_id": "e866bd76-57c9-4496-9d54-1e909ddc4d77",
+          "migrations_dir": "drizzle"
+        }
+      ],
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 0.1
+        }
+      },
+      "vars": {
+        "JHQ_ADMIN_EMAIL": "staging-admin@jhq.local",
+        "AI_ALLOW_PAID_INFERENCE": "0",
+        "GF_SERVER_MODE_CROSSWORD": "0",
+        "GF_SERVER_MODE_DETECTIVE": "0",
+        "GF_SERVER_MODE_SATIRE": "0"
+      }
+    }
   }
 }
