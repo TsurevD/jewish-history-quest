@@ -9,13 +9,13 @@ type DailyAdminData = Awaited<ReturnType<typeof getDailyChallengeAdminOverview>>
 
 const COPY = {
   ru: {
-    title: "Мой дневной квест — управление подписками (PR 8C)",
+    title: "Мой дневной квиз — управление подписками (PR 8C)",
     subtitle: "Аналитика подписок, спрос vs ёмкость проверенного контента, пакеты дня и исключения.",
     exclTitle: "Исключить контент из ежедневных пакетов",
     addBtn: "Исключить",
   },
   en: {
-    title: "My Daily Quest — Subscription Management (PR 8C)",
+    title: "My Daily Quiz — Subscription Management (PR 8C)",
     subtitle: "Subscription analytics, demand vs verified content capacity, daily packages, and exclusions.",
     exclTitle: "Exclude content from daily packages",
     addBtn: "Exclude",

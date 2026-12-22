@@ -1,4 +1,4 @@
--- Migration 0008: Personal Game Director, Daily Quest Packages, Exclusions & Campaign Drafts (PR 8B/8C)
+-- Migration 0008: Personal Game Director, Daily Quiz Packages, Exclusions & Campaign Drafts (PR 8B/8C)
 -- Additive Cloudflare D1-compatible migration. No BEGIN/COMMIT wrappers.
 -- Stores server-only answer keys separately from public task items.
 -- Notification drafts NEVER auto-send (`auto_send_enabled = 0`).

@@ -5,7 +5,7 @@ import { WheelOfFortuneGame } from "@/components/WheelOfFortuneGame";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Поле чудес — Jewish History Quest",
+  title: "Поле чудес — Jewish History Quiz",
   description:
     "Крутите барабан, называйте буквы и угадывайте фамилии выдающихся исторических личностей.",
 };

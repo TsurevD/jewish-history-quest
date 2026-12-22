@@ -1,6 +1,6 @@
 # JHQ — Final Staging Readiness Report
 
-**Project:** Jewish History Quest (JHQ) — `https://jewishquiz.gtags.link`  
+**Project:** Jewish History Quiz (JHQ) — `https://jewishquiz.gtags.link`  
 **Date:** 2026-12-21  
 **Branch / HEAD:** `main` at `5119a2f` *(staging changes ready for scoped local commit; no push)*  
 **Status:** **STAGING LIVE & VERIFIED** (`55 / 55` live E2E smoke tests passed on real Cloudflare Workers + D1; **production untouched**)

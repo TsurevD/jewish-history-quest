@@ -1,6 +1,6 @@
 // ============================================================================
 // JHQ ADMIN COMMAND CENTER — PR 8C: SUBSCRIPTION MANAGEMENT & CAMPAIGN DRAFTS
-// Connects My Daily Quest subscriptions (`user_preferences`), Personal Game
+// Connects My Daily Quiz subscriptions (`user_preferences`), Personal Game
 // Director packages (`daily_quest_packages`), PR 5 content capacity,
 // exclusions (`daily_challenge_exclusions`), and consent-safe notification
 // drafts (`notification_drafts`). ZERO automatic message sending!

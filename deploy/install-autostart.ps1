@@ -11,7 +11,7 @@
 param([switch]$Uninstall)
 
 $startup  = [Environment]::GetFolderPath('Startup')
-$lnkPath  = Join-Path $startup 'Jewish History Quest site.lnk'
+$lnkPath  = Join-Path $startup 'Jewish History Quiz site.lnk'
 $script   = Join-Path $PSScriptRoot 'site-host.ps1'
 $psExe    = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 
@@ -38,7 +38,7 @@ $lnk.TargetPath = $psExe
 $lnk.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$launcher`""
 $lnk.WorkingDirectory = $homeDir
 $lnk.WindowStyle = 7   # minimized
-$lnk.Description = 'Jewish History Quest: start :3000 server + Cloudflare tunnel and keep GitHub Pages redirect up to date'
+$lnk.Description = 'Jewish History Quiz: start :3000 server + Cloudflare tunnel and keep GitHub Pages redirect up to date'
 $lnk.Save()
 if ($lnk.Arguments.Contains('?')) { Write-Warning 'shortcut arguments contain non-ANSI characters; autostart may not work' }
 Write-Host "installed $lnkPath"

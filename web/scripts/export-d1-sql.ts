@@ -40,7 +40,7 @@ const schemaObjects = sqlite
   .all() as Array<{ type: string; name: string; sql: string }>;
 
 const schemaLines = [
-  "-- Generated D1 schema for Jewish History Quest",
+  "-- Generated D1 schema for Jewish History Quiz",
   "PRAGMA foreign_keys = OFF;",
   ...schemaObjects.map((o) => `${o.sql};`),
 ];

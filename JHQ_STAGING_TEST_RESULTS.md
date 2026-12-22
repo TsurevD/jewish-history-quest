@@ -27,7 +27,7 @@
 | Admin SSR (`16` routes) | **PASS** | `/admin`, `team`, `audit`, `users`, `intelligence`, `games`, `content`, `crossword-studio`, `moderation`, `fact-checking`, `daily-challenge`, `notifications`, `reports`, `system-health`, `game-factory`, `models` → all `HTTP 200` |
 | CSRF cross-origin block | **PASS** | `POST /api/auth/login` w/ `Origin: https://evil.example` → `HTTP 403` |
 | Auth (`scryptSync` + cookies) | **PASS** | Live register/login/logout on `workerd`; `HttpOnly; SameSite=Lax; Secure` verified |
-| My Daily Quest E2E (synthetic `batch_99`) | **PASS** | `PUT 3x_week + en + crossword` → `activate` → `items=5, shortfall=0, fallback=true` (zero key leak, zero draft `JCWC-9912`) → concurrent `Promise.all` answers (`completed=5/5`, `dq_answers=5`, `dq_unique=5`, exact `1` completion event per run) → `pause` → `resume` → `cancel` |
+| My Daily Quiz E2E (synthetic `batch_99`) | **PASS** | `PUT 3x_week + en + crossword` → `activate` → `items=5, shortfall=0, fallback=true` (zero key leak, zero draft `JCWC-9912`) → concurrent `Promise.all` answers (`completed=5/5`, `dq_answers=5`, `dq_unique=5`, exact `1` completion event per run) → `pause` → `resume` → `cancel` |
 | Core classic game session | **PASS** | `POST /api/game/sessions` `201` (zero answer leak) → `answer` `200` server-graded |
 | Public content report | **PASS** | `POST /api/content/report` `201` (`content_reported` recorded in D1) |
 | RBAC enforcement | **PASS** | Learner → `/api/admin/system-health` `403`; moderator publish → `403` |

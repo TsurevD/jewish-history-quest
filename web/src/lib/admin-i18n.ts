@@ -199,7 +199,7 @@ const RU: AdminDictionary = {
       description: "Исторические первоисточники и верификация отдельно от AI-оценки.",
     },
     "daily-challenge": {
-      label: "Мой дневной квест",
+      label: "Мой дневной квиз",
       description: "PR 8A (подписки), PR 8B (Personal Game Director), PR 8C (управление и аналитика).",
     },
     team: {
@@ -216,7 +216,7 @@ const RU: AdminDictionary = {
     },
     "system-health": {
       label: "Состояние системы",
-      description: "Живой пинг БД, квота D1, ошибки API/AI-задач и готовность Daily Quest.",
+      description: "Живой пинг БД, квота D1, ошибки API/AI-задач и готовность Daily Quiz.",
     },
     audit: {
       label: "Настройки и аудит",
@@ -226,7 +226,7 @@ const RU: AdminDictionary = {
   auth: {
     loginRequiredTitle: "Требуется вход в административный аккаунт",
     loginRequiredBody:
-      "Центр управления Jewish History Quest защищён гранулярной ролевой авторизацией (RBAC) на стороне сервера.",
+      "Центр управления Jewish History Quiz защищён гранулярной ролевой авторизацией (RBAC) на стороне сервера.",
     goToProfile: "Войти в профиль",
     forbiddenTitle: "Недостаточно прав доступа",
     forbiddenBodyPrefix: "Ваша роль (",
@@ -378,7 +378,7 @@ const EN: AdminDictionary = {
       description: "Historical sources and factual verification separate from AI confidence.",
     },
     "daily-challenge": {
-      label: "My Daily Quest",
+      label: "My Daily Quiz",
       description: "PR 8A (user subscriptions), PR 8B (Personal Game Director), PR 8C (admin).",
     },
     team: {
@@ -395,7 +395,7 @@ const EN: AdminDictionary = {
     },
     "system-health": {
       label: "System Health",
-      description: "Live DB ping, D1 quota monitoring, API/AI failures and Daily Quest readiness.",
+      description: "Live DB ping, D1 quota monitoring, API/AI failures and Daily Quiz readiness.",
     },
     audit: {
       label: "Settings & Audit Log",
@@ -405,7 +405,7 @@ const EN: AdminDictionary = {
   auth: {
     loginRequiredTitle: "Administrator sign-in required",
     loginRequiredBody:
-      "The Jewish History Quest Command Center is protected by backend-enforced granular RBAC.",
+      "The Jewish History Quiz Command Center is protected by backend-enforced granular RBAC.",
     goToProfile: "Go to Profile",
     forbiddenTitle: "Insufficient permissions",
     forbiddenBodyPrefix: "Your role (",

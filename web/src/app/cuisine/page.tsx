@@ -4,7 +4,7 @@ import { RubricQuizClient } from "@/components/RubricQuizClient";
 import { CUISINE_CARDS, CUISINE_QUIZZES } from "@/lib/rubrics/cuisine";
 
 export const metadata: Metadata = {
-  title: "Еврейская кухня и традиции: гид и гастро-квиз — Jewish History Quest",
+  title: "Еврейская кухня и традиции: гид и гастро-квиз — Jewish History Quiz",
   description:
     "Ашкеназская, сефардская и восточная кухня: хала, чолнт, гефилте фиш, форшмак, шакшука, сабих, джахнун и 3 тематических гастро-квиза.",
 };

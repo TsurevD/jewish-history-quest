@@ -349,7 +349,7 @@ export default async function ProfilePage() {
         </Link>
       </div>
 
-      {/* My Daily Quest entry card (PR 8A) */}
+      {/* My Daily Quiz entry card (PR 8A) */}
       <Link
         href="/daily-quest"
         className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--color-brass)]/40 bg-gradient-to-r from-[var(--color-ink)] to-[#1a2f4a] p-5 text-white shadow-sm transition hover:opacity-95"
@@ -357,7 +357,7 @@ export default async function ProfilePage() {
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[#e4be6e]">
             <Calendar className="h-3.5 w-3.5" />
-            Мой дневной квест
+            Мой дневной квиз
           </div>
           <div className="font-display text-xl font-bold">
             Настройте персональную ежедневную программу

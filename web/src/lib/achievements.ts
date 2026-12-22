@@ -76,7 +76,7 @@ export const MODE_LABELS: Record<string, string> = {
   timeline: "Машина времени",
   who_among_them: "Кто из них?",
   geo: "География открытий",
-  pilot_quest: "Сюжетные квесты",
+  pilot_quest: "Сюжетные квизы",
   wheel: "Поле чудес",
 };
 
@@ -115,7 +115,7 @@ const RANK_LADDER: Array<{ level: number; minXp: number; title: string; subtitle
     level: 6,
     minXp: 15000,
     title: "Архивариус цивилизации",
-    subtitle: "Высший исследовательский титул платформы Jewish History Quest",
+    subtitle: "Высший исследовательский титул платформы Jewish History Quiz",
   },
 ];
 
@@ -438,8 +438,8 @@ export async function getPlayerCabinetSummary(params: {
     ),
     buildAchievement(
       "quest_pilgrim",
-      "Стратег сюжетных квестов",
-      "Успешно разгадать 5 сюжетных исторических квестов",
+      "Стратег сюжетных квизов",
+      "Успешно разгадать 5 сюжетных исторических квизов",
       "silver",
       completedQuestsAnswers,
       5

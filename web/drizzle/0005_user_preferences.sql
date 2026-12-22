@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migration 0005: User Preferences Foundation (My Daily Quest PR 8A prep)
+-- Migration 0005: User Preferences Foundation (My Daily Quiz PR 8A prep)
 --                 + Indexed Learning & Profile Query Indexes (PR 3)
 -- Dialect: SQLite 3 / Cloudflare D1 (strictly additive)
 -- Zero destructive changes. Do NOT wrap in BEGIN/COMMIT — D1 wraps atomically.

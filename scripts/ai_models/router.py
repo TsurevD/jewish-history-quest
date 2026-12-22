@@ -1,4 +1,4 @@
-"""Cost-optimizing model router for the five Jewish History Quest agents.
+"""Cost-optimizing model router for the five Jewish History Quiz agents.
 
 Priority stack (Part 7 — Cost Optimization):
   1. Free local execution (CPU / local host)

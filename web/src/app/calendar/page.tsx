@@ -4,7 +4,7 @@ import { RubricQuizClient } from "@/components/RubricQuizClient";
 import { CALENDAR_CARDS, CALENDAR_QUIZZES } from "@/lib/rubrics/calendar";
 
 export const metadata: Metadata = {
-  title: "Еврейский календарь и праздники — Jewish History Quest",
+  title: "Еврейский календарь и праздники — Jewish History Quiz",
   description:
     "Рош ха-Шана, Йом-Кипур, Суккот, Ханука, Пурим, Песах, Шавуот, устройство лунно-солнечного календаря и предметы традиции + 3 квиза.",
 };

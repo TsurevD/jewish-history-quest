@@ -459,7 +459,7 @@ test("M2 + M5: Promise.all concurrent answers are atomic, idempotent, sync to le
     .all();
   assert.equal(r0Answers.length, 1);
 
-  // The other 4 fresh Daily Quest answers MUST be synced into game_answers under dqs-<pkgId>
+  // The other 4 fresh Daily Quiz answers MUST be synced into game_answers under dqs-<pkgId>
   const dqGameAnswers = await db
     .select()
     .from(gameAnswers)

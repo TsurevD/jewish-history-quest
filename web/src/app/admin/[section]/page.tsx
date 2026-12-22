@@ -108,12 +108,12 @@ const ROADMAP_DETAILS: Record<
   },
   "daily-challenge": {
     scopeRu: [
-      "PR 8A — My Daily Quest (пользовательский конструктор подписки: форматы, 5/10/15/20 задач, эпохи, темы, сложность, язык, частота, время, каналы, повторы, pause/resume/cancel)",
+      "PR 8A — My Daily Quiz (пользовательский конструктор подписки: форматы, 5/10/15/20 задач, эпохи, темы, сложность, язык, частота, время, каналы, повторы, pause/resume/cancel)",
       "PR 8B — Personal Game Director (персональная генерация только из опубликованного и верифицированного контента без дублей)",
       "PR 8C — Admin Subscription Management (счётчики подписок, интересы, выполнение, удержание, инспекция и спрос vs ёмкость контента)",
     ],
     scopeEn: [
-      "PR 8A — My Daily Quest user subscription builder (formats, 5/10/15/20 tasks, epochs, topics, difficulty, language, frequency, delivery time, channels, repetition, pause/resume/cancel)",
+      "PR 8A — My Daily Quiz user subscription builder (formats, 5/10/15/20 tasks, epochs, topics, difficulty, language, frequency, delivery time, channels, repetition, pause/resume/cancel)",
       "PR 8B — Personal Game Director (eligible published + verified content only, deduplicated packages & tasks)",
       "PR 8C — Admin Subscription Management (counts, interests, completion, retention, inspection, demand vs capacity)",
     ],
@@ -146,12 +146,12 @@ const ROADMAP_DETAILS: Record<
   "system-health": {
     scopeRu: [
       "Живой пинг БД (без 5-минутного кэша), мониторинг лимита чтений D1 и ошибок API",
-      "Статус AI-задач, ошибок генерации, валидации и готовности Daily Quest",
+      "Статус AI-задач, ошибок генерации, валидации и готовности Daily Quiz",
       "Без вывода ключей, токенов или чувствительных данных инфраструктуры",
     ],
     scopeEn: [
       "Live uncached DB ping, D1 daily read-quota monitoring and API error tracking",
-      "AI job failures, generation/validation errors and Daily Quest readiness",
+      "AI job failures, generation/validation errors and Daily Quiz readiness",
       "Zero API keys, tokens or sensitive infrastructure secrets exposed",
     ],
     reuses: ["ai_jobs", "ai_usage_logs", "game_generation_runs", "game_validation_results"],

@@ -1,4 +1,4 @@
-# Jewish History Quest — Open AI Model Ecosystem
+# Jewish History Quiz — Open AI Model Ecosystem
 
 Shared **AI Model Registry**, **Hugging Face & Kaggle Discovery**, **5-Agent Cost-Optimizing Router**, **Historical Benchmark Testing Lab**, and **RBAC Admin Dashboard (`/admin/models`)**.
 
