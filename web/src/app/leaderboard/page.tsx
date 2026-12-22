@@ -13,7 +13,7 @@ const MODE_TABS = [
   { id: "blitz", label: "Блиц-выживание" },
   { id: "daily", label: "Испытание дня" },
   { id: "detective", label: "Детектив" },
-  { id: "pilot_quest", label: "Квесты" },
+  { id: "pilot_quest", label: "Квизы" },
   { id: "timeline", label: "Хронология" },
   { id: "who_among_them", label: "Кто из них?" },
   { id: "geo", label: "География" },

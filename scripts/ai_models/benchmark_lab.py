@@ -1,6 +1,6 @@
 """Historical AI Model Testing Lab & Kaggle Batch Kernel Exporter.
 
-Evaluates candidate models on identical representative Jewish History Quest tasks:
+Evaluates candidate models on identical representative Jewish History Quiz tasks:
 - Correct identification of documented Jewish origin / identity
 - Accuracy of extracted dates (birth / death / key milestone)
 - Accuracy of source attribution

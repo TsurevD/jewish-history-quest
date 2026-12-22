@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Jewish Quest Visual Studio — Full batch_01 Archival Portrait Fetcher (remaining 81 persons).
+Jewish Quiz Visual Studio — Full batch_01 Archival Portrait Fetcher (remaining 81 persons).
 
 Strictly matches Wikipedia pageimages (English + Russian fallback) verified against
 Wikimedia Commons extmetadata free licenses (PD / CC0 / CC BY / CC BY-SA / USGov).
@@ -253,7 +253,7 @@ def main() -> int:
                         "source_or_model": "Google Colab — stabilityai/sd-turbo (planned)",
                         "generation_prompt": make_historical_ai_prompt(p),
                         "license": "AI-generated — project-owned (artistic historical reconstruction)",
-                        "author": "Jewish Quest Visual Studio (Colab AI Pipeline)",
+                        "author": "Jewish Quiz Visual Studio (Colab AI Pipeline)",
                         "source_url": None,
                         "is_ai_reconstruction": True,
                         "verification_status": "needs_generation",

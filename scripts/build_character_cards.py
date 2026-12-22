@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Jewish Quest Visual Studio — Collectible Character Cards Compositor (600x840).
+Jewish Quiz Visual Studio — Collectible Character Cards Compositor (600x840).
 
 Builds 22 museum-grade collectible character cards (JQV-CRD-0005..0026) for all
 20 pilot quests by reusing existing JQV-PRT-0001..0022 portraits, rembg cutouts,
@@ -496,7 +496,7 @@ def main() -> int:
                     if is_ai
                     else f"CC / Public domain composite — portrait: {prt['license']}; frame: MIT"
                 ),
-                "author": f"Jewish Quest Visual Studio; portrait: {prt['author'][:100]}",
+                "author": f"Jewish Quiz Visual Studio; portrait: {prt['author'][:100]}",
                 "source_url": prt.get("source_url"),
                 "is_ai_reconstruction": is_ai,
                 "verification_status": "verified_ai_reconstruction" if is_ai else "verified_archival",

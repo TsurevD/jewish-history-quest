@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Self-maintaining home hosting for Jewish History Quest (Windows, no admin rights needed).
+  Self-maintaining home hosting for Jewish History Quiz (Windows, no admin rights needed).
 
 .DESCRIPTION
   1. Makes sure the production Next.js server (web/.next-prod, port 3000) is up;

@@ -1,6 +1,6 @@
-# Деплой Jewish History Quest в интернет (Docker · VPS · Cloudflare)
+# Деплой Jewish History Quiz в интернет (Docker · VPS · Cloudflare)
 
-Платформа **Jewish History Quest** состоит из:
+Платформа **Jewish History Quiz** состоит из:
 1. **Полнофункционального веб-приложения** (`web/`: Next.js 15 App Router + серверная проверка ответов + Quiz Night Live + коллекция карточек + личный кабинет + админ-панель + SQLite WAL `jhq.db`).
 2. **Статического демо-бандла** (`app/`), автоматически публикуемого на **GitHub Pages** через `.github/workflows/pages.yml` при пуше в ветку `main`.
 
@@ -25,7 +25,7 @@
 
 1. Откройте [Cloudflare Zero Trust Dashboard](https://one.dash.cloudflare.com/) → **Networks → Tunnels → Create a tunnel** (`Cloudflared`).
 2. Скопируйте выданный токен туннеля (`eyJhIjoi...`).
-3. В вкладке **Public Hostname** туннеля укажите ваш домен (например, `quest.example.com`) и целевой сервис:
+3. В вкладке **Public Hostname** туннеля укажите ваш домен (например, `quiz.example.com`) и целевой сервис:
    - **Type**: `HTTP`
    - **URL**: `web:3000`
 4. На сервере клонируйте репозиторий, создайте `.env` и запустите стек:
@@ -45,7 +45,7 @@ chmod +x deploy/vps-deploy.sh
 
 Подходит для любого облачного VPS (Hetzner, DigitalOcean, Timeweb, Selectel, AWS Lightsail, Oracle Cloud) с публичным IPv4/IPv6 и открытыми портами `80` и `443`.
 
-1. Направьте `A`/`AAAA`-запись вашего домена (`quest.example.com`) на IP вашего VPS.
+1. Направьте `A`/`AAAA`-запись вашего домена (`quiz.example.com`) на IP вашего VPS.
    - Если используете проксирование Cloudflare (оранжевое облако), включите в Cloudflare **SSL/TLS → Overview → Full (strict)**.
 2. На VPS выполните:
 
@@ -54,7 +54,7 @@ git clone https://github.com/TsurevD/jewish-history-quest.git
 cd jewish-history-quest
 cp .env.example .env
 # Укажите ваш домен в .env:
-# JHQ_DOMAIN=quest.example.com
+# JHQ_DOMAIN=quiz.example.com
 chmod +x deploy/vps-deploy.sh
 ./deploy/vps-deploy.sh caddy
 ```
@@ -62,14 +62,14 @@ chmod +x deploy/vps-deploy.sh
 3. Проверьте статус здоровья платформы:
 
 ```bash
-curl -s https://quest.example.com/api/health | jq
+curl -s https://quiz.example.com/api/health | jq
 ```
 
 Ожидаемый ответ:
 ```json
 {
   "status": "ok",
-  "platform": "Jewish History Quest",
+  "platform": "Jewish History Quiz",
   "stats": {
     "publishedPersons": 1200,
     "publishedRiddles": 3600,

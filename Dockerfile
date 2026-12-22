@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # ==============================================================================
-# Jewish History Quest — Production Multi-Stage Dockerfile (Next.js 15 + SQLite)
+# Jewish History Quiz — Production Multi-Stage Dockerfile (Next.js 15 + SQLite)
 # ==============================================================================
 
 FROM node:22-bookworm-slim AS builder

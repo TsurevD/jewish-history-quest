@@ -15,5 +15,5 @@ if [ "${JHQ_AUTO_SEED:-1}" = "1" ]; then
   fi
 fi
 
-echo "[entrypoint] Starting Jewish History Quest on ${HOSTNAME:-0.0.0.0}:${PORT:-3000}..."
+echo "[entrypoint] Starting Jewish History Quiz on ${HOSTNAME:-0.0.0.0}:${PORT:-3000}..."
 exec ./node_modules/.bin/next start --hostname "${HOSTNAME:-0.0.0.0}" --port "${PORT:-3000}"

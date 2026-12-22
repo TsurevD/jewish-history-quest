@@ -215,7 +215,7 @@ export async function getGameAnalyticsOverview() {
     { format: "geo", source: "db_engine", availableUnits: pubPersons, publishedUnits: pubPersons, unitLabel: "dossiers" },
     { format: "blitz", source: "db_engine", availableUnits: pubRiddles, publishedUnits: pubRiddles, unitLabel: "riddles" },
     { format: "daily", source: "db_engine", availableUnits: Math.floor(pubRiddles / 7), publishedUnits: Math.floor(pubRiddles / 7), unitLabel: "daily sets" },
-    { format: "pilot_quest", source: "db_engine", availableUnits: totalQuests, publishedUnits: pubQuests, unitLabel: "quests" },
+    { format: "pilot_quest", source: "db_engine", availableUnits: totalQuests, publishedUnits: pubQuests, unitLabel: "quizzes" },
     { format: "wheel", source: "db_engine", availableUnits: pubPersons, publishedUnits: pubPersons, unitLabel: "dossiers" },
     { format: "quiz_night", source: "live_room", availableUnits: totalPacks, publishedUnits: pubPacks, unitLabel: "packs" },
     { format: "crossword", source: "static_puzzle", availableUnits: 1, publishedUnits: 1, unitLabel: `puzzle (${CLASSIC_CROSSWORD_PUZZLE.words.length}w)` },

@@ -134,7 +134,7 @@ const EXEC_COPY = {
       game_availability: "Доступность игр",
       moderation_backlog: "Очередь модерации",
       verification_coverage: "Верификация досье",
-      daily_capacity: "Ёмкость Daily Quest",
+      daily_capacity: "Ёмкость Daily Quiz",
     } as Record<HealthIndicatorData["id"], string>,
     healthDetails: {
       retention_no_mature_cohort: "Нет когорты возрастом ≥30 дней. Продолжайте сбор данных.",
@@ -143,7 +143,7 @@ const EXEC_COPY = {
       engagement_completion: "Доля завершённых сессий. Цель: ≥55%.",
       quality_status_mismatch: "Обнаружен рассинхрон verification_status («verified» вместо «Подтверждено»). Унифицируйте в PR 5.",
       quality_status_clean: "Все верифицированные записи используют единый статус.",
-      availability_published_core: "Опубликованные досье, загадки, квесты и пакеты Quiz Night.",
+      availability_published_core: "Опубликованные досье, загадки, квизы и пакеты Quiz Night.",
       backlog_clear: "Черновиков и ожидающих проверки записей нет.",
       backlog_pending: "Есть досье/визуалы в draft или reviewed — требуется модерация.",
       verification_coverage_total: "Доля досье со статусом исторической верификации.",
@@ -238,7 +238,7 @@ const EXEC_COPY = {
       game_availability: "Game Availability",
       moderation_backlog: "Moderation Backlog",
       verification_coverage: "Verification Coverage",
-      daily_capacity: "Daily Quest Capacity",
+      daily_capacity: "Daily Quiz Capacity",
     } as Record<HealthIndicatorData["id"], string>,
     healthDetails: {
       retention_no_mature_cohort: "No cohort ≥30 days old yet. Keep collecting daily activity.",

@@ -626,7 +626,7 @@ DEFAULT_ROUTES: list[dict[str, Any]] = [
     {"agent_name": "research", "task": "classification", "primary": "hf:MoritzLaurer/mDeBERTa-v3-base-mnli-xnli", "fallback": "hf:Qwen/Qwen3-4B", "runtime": "local_cpu", "notes": "Era/category triage; NEVER used as sole proof of Jewish origin."},
     {"agent_name": "research", "task": "information-extraction", "primary": "hf:Qwen/Qwen3-8B", "fallback": "hf:Qwen/Qwen3-4B", "runtime": "kaggle_batch", "notes": "Structured draft extraction with mandatory citations & human review."},
     {"agent_name": "research", "task": "summarization", "primary": "hf:Qwen/Qwen3-8B", "fallback": "hf:Qwen/Qwen3-4B", "runtime": "kaggle_batch", "notes": "Biographical summarization (100-200 words per METHODOLOGY.md)."},
-    # Quest Agent
+    # Quiz Agent
     {"agent_name": "quest", "task": "story-generation", "primary": "hf:Qwen/Qwen3-14B", "fallback": "hf:Qwen/Qwen3-8B", "runtime": "kaggle_batch", "notes": "Narrative intros grounded strictly in verified JSON facts."},
     {"agent_name": "quest", "task": "question-generation", "primary": "hf:Qwen/Qwen3-14B", "fallback": "hf:Qwen/Qwen3-8B", "runtime": "kaggle_batch", "notes": "Multiple-choice, progressive hints, and QUIZ NIGHT drafting."},
     {"agent_name": "quest", "task": "difficulty-adaptation", "primary": "hf:Qwen/Qwen3-8B", "fallback": "hf:Qwen/Qwen3-4B", "runtime": "kaggle_batch", "notes": "Adapt clues across Beginner -> Expert levels."},

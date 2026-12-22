@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Jewish Quest Visual Studio — Multi-Archive Open Visual Search & Ingestion Tool.
+Jewish Quiz Visual Studio — Multi-Archive Open Visual Search & Ingestion Tool.
 
 Searches multiple verified open museum, library, and archival APIs simultaneously:
   1. Cleveland Museum of Art Open Access API (CC0 1.0 Public Domain, no key)

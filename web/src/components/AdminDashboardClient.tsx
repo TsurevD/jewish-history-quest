@@ -234,7 +234,7 @@ export function AdminDashboardClient({
                 {initialData.content.totalPersons}
               </div>
               <div className="mt-1 text-xs text-[var(--color-ink-muted)]">
-                {initialData.content.totalRiddles} загадок · {initialData.content.totalQuests} квестов
+                {initialData.content.totalRiddles} загадок · {initialData.content.totalQuests} квизов
               </div>
             </div>
 
@@ -346,7 +346,7 @@ export function AdminDashboardClient({
               Очередь партий (Batches · ручная публикация)
             </h2>
             <p className="mt-0.5 text-xs text-[var(--color-ink-muted)]">
-              Новые партии от Research / Quest агентов импортируются строго в статус{" "}
+              Новые партии от Research / Quiz агентов импортируются строго в статус{" "}
               <code>draft</code> и публикуются вместе со связанными загадками только после
               подтверждения редактором.
             </p>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified CLI for the Jewish History Quest Open AI Model Ecosystem.
+"""Unified CLI for the Jewish History Quiz Open AI Model Ecosystem.
 
 Examples:
   python -m scripts.ai_models.cli seed
@@ -36,7 +36,7 @@ def _print_json(data: object) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Jewish History Quest — Open AI Model Ecosystem CLI")
+    parser = argparse.ArgumentParser(description="Jewish History Quiz — Open AI Model Ecosystem CLI")
     parser.add_argument("--db", help="Optional override path to SQLite DB (default: web/var/jhq.db)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 

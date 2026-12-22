@@ -45,7 +45,7 @@ services:
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:-}
 
   # Вариант B: VPS с собственным доменом и автоматическим HTTPS (Let's Encrypt / HTTP3)
-  # Запуск: JHQ_DOMAIN=quest.example.com docker compose --profile caddy up -d --build
+  # Запуск: JHQ_DOMAIN=quiz.example.com docker compose --profile caddy up -d --build
   caddy:
     image: caddy:2-alpine
     container_name: jhq-caddy

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Jewish History Quest visual asset registry and export 11-field catalog."""
+"""Validate Jewish History Quiz visual asset registry and export 11-field catalog."""
 from __future__ import annotations
 
 import argparse
@@ -97,11 +97,11 @@ def validate_assets(records: list[dict], check_files: bool = True) -> tuple[list
 
 def export_catalog_markdown(records: list[dict], out_path: Path) -> None:
     lines = [
-        "# Jewish History Quest — Реестр визуальных ассетов (11-польная спецификация)",
+        "# Jewish History Quiz — Реестр визуальных ассетов (11-польная спецификация)",
         "",
         f"Всего записей: **{len(records)}**",
         "",
-        "| # | Asset ID | Название | Связанный квест | Тип изображения | Источник / модель | Промпт генерации | Лицензия | Путь к файлу | Размер | Формат | Статус готовности |",
+        "| # | Asset ID | Название | Связанный квиз | Тип изображения | Источник / модель | Промпт генерации | Лицензия | Путь к файлу | Размер | Формат | Статус готовности |",
         "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for i, r in enumerate(records, 1):
@@ -121,7 +121,7 @@ def export_catalog_markdown(records: list[dict], out_path: Path) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate Jewish Quest visual asset registry.")
+    parser = argparse.ArgumentParser(description="Validate Jewish Quiz visual asset registry.")
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA_PATH)
     parser.add_argument("--export-md", type=Path, default=None)
     parser.add_argument("--skip-file-check", action="store_true")

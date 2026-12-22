@@ -401,7 +401,7 @@ test("PR 1 Admin i18n maintains RU/EN parity, defaults to RU, and is Hebrew RTL-
     assert.ok(ADMIN_DICTIONARIES.en.nav[item.id]?.label, `Missing EN label for ${item.id}`);
   }
 
-  // PR 8A-C My Daily Quest extension is registered in nav and live
+  // PR 8A-C My Daily Quiz extension is registered in nav and live
   const dailyItem = ADMIN_NAV_ITEMS.find((i) => i.id === "daily-challenge");
   assert.ok(dailyItem);
   assert.equal(dailyItem.status, "live");

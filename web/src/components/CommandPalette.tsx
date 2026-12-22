@@ -43,7 +43,7 @@ const QUICK_ACTIONS = [
   },
   {
     id: "act-play-quests",
-    label: "20 сюжетных исторических квестов",
+    label: "20 сюжетных исторических квизов",
     sub: "Мини-истории с источниками K1–K5",
     href: "/play?mode=pilot_quest",
     icon: Sparkles,

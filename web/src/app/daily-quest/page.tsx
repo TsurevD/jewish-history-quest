@@ -16,7 +16,7 @@ export default async function DailyQuestPage() {
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <Sparkles className="mx-auto h-10 w-10 text-[var(--color-brass)]" />
         <h1 className="mt-4 font-display text-3xl font-bold text-[var(--color-ink)]">
-          Мой дневной квест
+          Мой дневной квиз
         </h1>
         <p className="mt-2 text-sm text-[var(--color-ink-muted)]">
           Войдите в свой аккаунт JHQ, чтобы настроить персональную ежедневную программу по выбранным форматам, эпохам и уровню сложности.
