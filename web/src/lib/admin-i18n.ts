@@ -199,7 +199,7 @@ const RU: AdminDictionary = {
       description: "Исторические первоисточники и верификация отдельно от AI-оценки.",
     },
     "daily-challenge": {
-      label: "Мой дневной квест",
+      label: "Мой дневной квиз",
       description: "PR 8A (подписки), PR 8B (Personal Game Director), PR 8C (управление и аналитика).",
     },
     team: {

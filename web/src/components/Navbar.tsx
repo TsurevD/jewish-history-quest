@@ -74,7 +74,7 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Аккаунт",
     items: [
-      { href: "/daily-quest", label: "Мой дневной квест", icon: Calendar, hint: "Персональная программа" },
+      { href: "/daily-quest", label: "Мой дневной квиз", icon: Calendar, hint: "10 заданий в день" },
       { href: "/profile", label: "Кабинет", icon: User, hint: "Профиль и достижения" },
       { href: "/leaderboard", label: "Лидеры", icon: BarChart3, hint: "Таблица рейтинга" },
       { href: "/admin", label: "Админ-панель", icon: ShieldCheck, hint: "Модерация" },

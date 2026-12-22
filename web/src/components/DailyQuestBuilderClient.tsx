@@ -86,6 +86,14 @@ export function DailyQuestBuilderClient({
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
+    try {
+      window.localStorage.setItem(
+        "jhq_daily_quiz_formats_v1",
+        JSON.stringify(prefs.preferredFormats)
+      );
+    } catch {
+      // ignore
+    }
     const res = await fetch("/api/daily-quest/preferences", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -98,7 +106,7 @@ export function DailyQuestBuilderClient({
       return;
     }
     setPrefs(out);
-    setNotice({ kind: "ok", text: "Настройки «Моего дневного квеста» сохранены." });
+    setNotice({ kind: "ok", text: "Настройки «Моего дневного квиза» сохранены." });
   }
 
   async function transition(action: "activate" | "pause" | "resume" | "cancel") {
@@ -110,6 +118,14 @@ export function DailyQuestBuilderClient({
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
+      try {
+        window.localStorage.setItem(
+          "jhq_daily_quiz_formats_v1",
+          JSON.stringify(prefs.preferredFormats)
+        );
+      } catch {
+        // ignore
+      }
       const saveRes = await fetch("/api/daily-quest/preferences", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -149,10 +165,10 @@ export function DailyQuestBuilderClient({
             Личная программа обучения
           </div>
           <h1 className="mt-1 font-display text-3xl font-bold text-[var(--color-ink)]">
-            Мой дневной квест
+            Мой дневной квиз
           </h1>
           <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-            Соберите персональную ежедневную подборку только из опубликованных и исторически подтверждённых заданий.
+            Каждый день — 10 заданий. Выберите форматы, эпохи и сложность: сервер соберёт детерминированную подборку.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -198,6 +214,7 @@ export function DailyQuestBuilderClient({
                 <button
                   key={f.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() =>
                     setPrefs((p) => ({
                       ...p,

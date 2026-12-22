@@ -1124,3 +1124,55 @@ export const dailyQuestAnswers = sqliteTable(
     index("idx_dq_ans_riddle_user").on(table.riddleId, table.userId),
   ]
 );
+
+// ============================================================================
+// UNIFIED XP, MONTHLY WHEEL FINALE & ENTITLEMENTS (Migration 0012)
+// ============================================================================
+export const appSettings = sqliteTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
+export const monthlyWheelAttempts = sqliteTable(
+  "monthly_wheel_attempts",
+  {
+    id: text("id").primaryKey(),
+    ownerKey: text("owner_key").notNull(),
+    userId: text("user_id").references(() => users.id, { onDelete: "cascade" }),
+    guestToken: text("guest_token"),
+    yearMonth: text("year_month").notNull(),
+    sessionId: text("session_id"),
+    status: text("status").notNull().default("started"), // started | completed | won | lost
+    won: integer("won", { mode: "boolean" }).notNull().default(false),
+    prizeGranted: integer("prize_granted", { mode: "boolean" }).notNull().default(false),
+    bonusXp: integer("bonus_xp").notNull().default(0),
+    startedAt: text("started_at").notNull(),
+    completedAt: text("completed_at"),
+  },
+  (table) => [
+    uniqueIndex("uq_monthly_wheel_owner_month").on(table.ownerKey, table.yearMonth),
+    index("idx_monthly_wheel_user_month").on(table.userId, table.yearMonth),
+    index("idx_monthly_wheel_session").on(table.sessionId),
+  ]
+);
+
+export const userEntitlements = sqliteTable(
+  "user_entitlements",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(), // pro_month
+    source: text("source").notNull(), // monthly_wheel
+    yearMonth: text("year_month").notNull(),
+    status: text("status").notNull().default("granted"), // granted | redeemed | expired
+    grantedAt: text("granted_at").notNull(),
+    metadataJson: text("metadata_json").notNull().default("{}"),
+  },
+  (table) => [
+    uniqueIndex("uq_user_entitlement_month").on(table.userId, table.kind, table.yearMonth),
+    index("idx_user_entitlements_user").on(table.userId, table.status),
+  ]
+);

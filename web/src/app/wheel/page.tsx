@@ -1,6 +1,7 @@
 import { Disc3 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { WheelOfFortuneGame } from "@/components/WheelOfFortuneGame";
+import { MonthlyWheelBanner } from "@/components/MonthlyWheelBanner";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,9 @@ export default function WheelPage() {
         title="Поле чудес"
         description="Крутите барабан, называйте буквы и отгадывайте фамилии реальных исторических личностей. Все ответы проверяются на сервере."
       />
+      <div className="px-4 pt-6 sm:px-6">
+        <MonthlyWheelBanner />
+      </div>
       <WheelOfFortuneGame />
     </>
   );

@@ -13,8 +13,20 @@ export async function POST(request: Request) {
   const identity = await getRequestIdentity();
   const guestToken = identity.user ? identity.guestToken : identity.guestToken ?? generateGuestToken();
 
+  let monthlyHard = false;
   try {
-    const state = await createWheelGame({ userId: identity.user?.id ?? null, guestToken });
+    const body = (await request.json().catch(() => null)) as { monthlyHard?: boolean } | null;
+    monthlyHard = Boolean(body?.monthlyHard);
+  } catch {
+    monthlyHard = false;
+  }
+
+  try {
+    const state = await createWheelGame({
+      userId: identity.user?.id ?? null,
+      guestToken,
+      monthlyHard,
+    });
     const response = NextResponse.json(state, { status: 201 });
     if (!identity.user && !identity.guestToken && guestToken) {
       response.cookies.set(GUEST_COOKIE, guestToken, {

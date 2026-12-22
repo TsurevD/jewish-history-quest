@@ -313,6 +313,9 @@ const EXPECTED_TABLES = [
   "notification_drafts",
   "saved_report_configs",
   "system_health_events",
+  "app_settings",
+  "monthly_wheel_attempts",
+  "user_entitlements",
 ] as const;
 
 export async function getSystemHealthOverview() {

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import type { KlezmerQuizPack } from "@/lib/klezmer-quizzes";
 import { gaEvent } from "@/lib/gtag";
+import { useRubricProgress } from "@/lib/use-rubric-progress";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 
@@ -28,6 +29,7 @@ interface KlezmerQuizClientProps {
 }
 
 export function KlezmerQuizClient({ packs }: KlezmerQuizClientProps) {
+  const { recordAnswer } = useRubricProgress();
   const [activePack, setActivePack] = useState<KlezmerQuizPack | null>(null);
   const [questionIdx, setQuestionIdx] = useState(0);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
@@ -127,6 +129,7 @@ export function KlezmerQuizClient({ packs }: KlezmerQuizClientProps) {
     if (idx === question.correctIndex) {
       setScore((s) => s + 1);
     }
+    recordAnswer("klezmer", question.id, idx === question.correctIndex, { selectedIndex: idx });
   };
 
   const handleNext = () => {

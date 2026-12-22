@@ -326,7 +326,7 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   },
   {
     id: "daily-challenge",
-    label: "Мой дневной квест",
+    label: "Мой дневной квиз",
     href: "/admin/daily-challenge",
     group: "operations",
     requiredPermission: "daily:manage",

@@ -11,7 +11,11 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   const identity = await getRequestIdentity();
   if (!identity.user) {
-    return NextResponse.json({ error: "AUTH_REQUIRED" }, { status: 401 });
+    const { getDefaultDailyQuestPreferences } = await import("@/lib/daily-quest-prefs-service");
+    return NextResponse.json({
+      ...getDefaultDailyQuestPreferences("guest"),
+      guest: true,
+    });
   }
   const prefs = await getUserDailyQuestPreferences(identity.user.id);
   return NextResponse.json(prefs);

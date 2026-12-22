@@ -34,7 +34,7 @@ export function DailyQuestRunnerClient({
       setReason(out.reason ?? null);
       setSchedule(out.schedule ?? null);
       if (out.reason !== "NOT_SCHEDULED_TODAY") {
-        setErr("Сначала активируйте подписку ниже.");
+        setErr("Не удалось собрать сегодняшний квиз. Проверьте выбранные форматы.");
       }
       return;
     }
@@ -101,7 +101,7 @@ export function DailyQuestRunnerClient({
             Подборка на сегодня
           </div>
           <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
-            Активируйте программу ниже и нажмите кнопку, чтобы собрать сегодняшнюю подборку из подтверждённого контента.
+            Нажмите кнопку, чтобы собрать сегодняшние 10 заданий из выбранных форматов.
           </p>
         </div>
         <button
@@ -111,7 +111,7 @@ export function DailyQuestRunnerClient({
           className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-ink)] px-4 py-2 text-xs font-semibold text-white"
         >
           <Play className="h-3.5 w-3.5" />
-          Открыть сегодняшний квест
+          Открыть сегодняшний квиз
         </button>
         {err && <div className="w-full text-xs text-red-700">{err}</div>}
       </div>

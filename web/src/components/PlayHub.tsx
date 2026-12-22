@@ -275,7 +275,7 @@ const MODES: Array<{
   },
   {
     id: "daily",
-    title: "Испытание дня",
+    title: "Дневной квиз",
     tag: "Единый вызов дня",
     subtitle: "7 отборных раундов дня, одинаковых для всех игроков: загадки, география, детектив и хронология.",
     rounds: "7 раундов · обновляется раз в сутки",
@@ -464,6 +464,21 @@ export function PlayHub({
 
     try {
       const payload: Record<string, unknown> = { mode: modeToRun };
+      if (modeToRun === "daily") {
+        try {
+          const raw = window.localStorage.getItem("jhq_daily_quiz_formats_v1");
+          if (raw) payload.preferredFormats = JSON.parse(raw);
+          const prefRes = await fetch("/api/daily-quest/preferences", { cache: "no-store" });
+          if (prefRes.ok) {
+            const prefs = (await prefRes.json()) as { preferredFormats?: string[] };
+            if (Array.isArray(prefs.preferredFormats) && prefs.preferredFormats.length > 0) {
+              payload.preferredFormats = prefs.preferredFormats;
+            }
+          }
+        } catch {
+          // defaults apply on the server
+        }
+      }
       if (!quickDefaults) {
         if (modeToRun !== "pilot_quest" && modeToRun !== "daily") {
           if (era !== "all") payload.era = era;
@@ -821,7 +836,7 @@ export function PlayHub({
               {endedOutOfLives
                 ? "Марафон выживания завершён!"
                 : session.mode === "daily"
-                  ? "Испытание дня пройдено!"
+                  ? "Дневной квиз пройден!"
                   : "Партия завершена!"}
             </h2>
             <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
@@ -1481,7 +1496,7 @@ export function PlayHub({
                 className="btn-tactile inline-flex items-center justify-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-5 py-2.5 text-sm font-semibold text-emerald-100 backdrop-blur-xs hover:bg-emerald-500/35 disabled:opacity-50"
               >
                 <Calendar className="h-4 w-4 text-emerald-300" />
-                Испытание дня
+                Дневной квиз
               </button>
               <button
                 type="button"

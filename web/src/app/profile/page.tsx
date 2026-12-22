@@ -110,7 +110,7 @@ export default async function ProfilePage() {
                     Текущий гостевой прогресс · Уровень {guestSummary.rank.level}
                   </div>
                   <div className="font-display text-lg font-bold text-[var(--color-ink)]">
-                    {guestSummary.rank.title} ({guestSummary.rank.xp} XP)
+                    {guestSummary.rank.title} · {guestSummary.rank.xp} XP
                   </div>
                 </div>
               </div>
@@ -162,8 +162,9 @@ export default async function ProfilePage() {
                       {entry.displayName}
                     </span>
                   </div>
-                  <div className="font-semibold text-[var(--color-ink)]">
-                    {entry.totalScore} б.
+                  <div className="text-right">
+                    <div className="font-semibold text-[var(--color-ink)]">{entry.unifiedXp} XP</div>
+                    <div className="text-[11px] text-[var(--color-ink-muted)]">{entry.wisdomTitle}</div>
                   </div>
                 </div>
               ))}
@@ -249,7 +250,7 @@ export default async function ProfilePage() {
               className="btn-tactile inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
             >
               <Calendar className="h-3.5 w-3.5" />
-              Испытание дня
+              Дневной квиз
             </Link>
             <Link
               href="/play"
@@ -274,7 +275,7 @@ export default async function ProfilePage() {
                   {cabinet.rank.title}
                 </div>
                 <div className="text-xs text-[var(--color-ink-muted)]">
-                  {cabinet.rank.subtitle}
+                  Венец мудрости · {cabinet.rank.subtitle}
                 </div>
               </div>
             </div>
@@ -357,13 +358,13 @@ export default async function ProfilePage() {
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[#e4be6e]">
             <Calendar className="h-3.5 w-3.5" />
-            Мой дневной квест
+            Мой дневной квиз
           </div>
           <div className="font-display text-xl font-bold">
             Настройте персональную ежедневную программу
           </div>
           <p className="text-xs text-slate-300">
-            Выберите любимые форматы, 5–20 заданий в день, исторические эпохи, сложность и расписание.
+            10 заданий в день: выберите форматы, эпохи и сложность.
           </p>
         </div>
         <span className="rounded-xl bg-[var(--color-brass)] px-4 py-2 text-xs font-bold text-[var(--color-ink)]">
@@ -679,8 +680,11 @@ export default async function ProfilePage() {
                       </div>
                     </div>
                   </div>
-                  <div className="tabular-nums font-display text-base font-bold text-[var(--color-ink)]">
-                    {entry.totalScore}
+                  <div className="text-right">
+                    <div className="tabular-nums font-display text-base font-bold text-[var(--color-ink)]">
+                      {entry.unifiedXp} XP
+                    </div>
+                    <div className="text-[11px] text-[var(--color-ink-muted)]">{entry.wisdomTitle}</div>
                   </div>
                 </div>
               ))}
