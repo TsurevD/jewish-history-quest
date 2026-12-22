@@ -10,6 +10,7 @@ import {
 } from "@/db";
 import { trackEvent } from "@/lib/analytics";
 import { ttlCache } from "@/lib/ttl-cache";
+import { claimMonthlyWheelAttempt, finalizeMonthlyWheelAttempt } from "@/lib/monthly-wheel";
 import {
   WHEEL_DOUBLE_BASE,
   WHEEL_DOUBLE_MAX_GAIN,
@@ -191,10 +192,12 @@ interface WheelCandidate {
   answer: string;
   cardRarity: string;
   hint: WheelHint;
+  quizDifficulty: number;
 }
 
-export async function listWheelCandidates(): Promise<WheelCandidate[]> {
-  return ttlCache("wheel:candidates", 15 * 60 * 1000, async () => {
+export async function listWheelCandidates(minDifficulty = 1): Promise<WheelCandidate[]> {
+  const cacheKey = minDifficulty >= 4 ? "wheel:candidates:hard" : "wheel:candidates";
+  return ttlCache(cacheKey, 15 * 60 * 1000, async () => {
     const rows = await db
       .select({
         id: persons.id,
@@ -208,6 +211,7 @@ export async function listWheelCandidates(): Promise<WheelCandidate[]> {
         verificationStatus: persons.verificationStatus,
         publicationStatus: persons.publicationStatus,
         cardRarity: personGameMetadata.cardRarity,
+        quizDifficulty: persons.quizDifficulty,
       })
       .from(persons)
       .leftJoin(personGameMetadata, eq(personGameMetadata.personId, persons.id))
@@ -221,6 +225,7 @@ export async function listWheelCandidates(): Promise<WheelCandidate[]> {
 
     const out: WheelCandidate[] = [];
     for (const r of rows) {
+      if ((r.quizDifficulty ?? 1) < minDifficulty) continue;
       const answer = extractWord(r.fullName, r.era);
       if (!answer) continue;
       const death = (r.deathYear ?? "").trim();
@@ -230,6 +235,7 @@ export async function listWheelCandidates(): Promise<WheelCandidate[]> {
         fullName: r.fullName,
         answer,
         cardRarity: r.cardRarity ?? "Классическая",
+        quizDifficulty: r.quizDifficulty ?? 1,
         hint: {
           profession: maskAnswerInText(r.profession, answer),
           era: r.era,
@@ -325,9 +331,10 @@ export async function createWheelGame(params: {
   userId: string | null;
   guestToken: string | null;
   rounds?: number;
+  monthlyHard?: boolean;
 }) {
   const roundsCount = Math.max(1, Math.min(5, params.rounds ?? WHEEL_ROUNDS_PER_GAME));
-  const candidates = await listWheelCandidates();
+  const candidates = await listWheelCandidates(params.monthlyHard ? 4 : 1);
   // Avoid two rounds with the same word.
   const seen = new Set<string>();
   const unique = pickRandom(candidates, candidates.length).filter((c) => {
@@ -336,7 +343,7 @@ export async function createWheelGame(params: {
     return true;
   });
   const picked = unique.slice(0, roundsCount);
-  if (picked.length === 0) throw new Error("NO_WHEEL_CONTENT");
+  if (picked.length === 0) throw new Error(params.monthlyHard ? "NO_HARD_WHEEL_CONTENT" : "NO_WHEEL_CONTENT");
 
   const state: WheelState = {
     version: 1,
@@ -367,7 +374,12 @@ export async function createWheelGame(params: {
     userId: params.userId,
     guestToken: params.guestToken,
     mode: WHEEL_MODE,
-    configJson: JSON.stringify({ mode: WHEEL_MODE, rounds: picked.length }),
+    configJson: JSON.stringify({
+      mode: WHEEL_MODE,
+      rounds: picked.length,
+      monthlyHard: Boolean(params.monthlyHard),
+      minDifficulty: params.monthlyHard ? 4 : 1,
+    }),
     questionPayloadJson: JSON.stringify(state),
     currentIndex: 0,
     score: 0,
@@ -380,13 +392,26 @@ export async function createWheelGame(params: {
   };
   await db.insert(gameSessions).values(session).run();
 
+  if (params.monthlyHard) {
+    try {
+      await claimMonthlyWheelAttempt({
+        userId: params.userId,
+        guestToken: params.guestToken,
+        sessionId: id,
+      });
+    } catch (err) {
+      await db.delete(gameSessions).where(eq(gameSessions.id, id)).run();
+      throw err;
+    }
+  }
+
   await trackEvent({
     eventName: "game_started",
     userId: params.userId,
     guestToken: params.guestToken,
     sessionId: id,
     mode: WHEEL_MODE,
-    metadata: { rounds: picked.length },
+    metadata: { rounds: picked.length, monthlyHard: Boolean(params.monthlyHard) },
   });
 
   return toClientState(session, state);
@@ -429,6 +454,7 @@ export async function applyWheelAction(params: {
   let currentIndex = session.currentIndex;
   let status: "active" | "completed" = "active";
   let completedAt: string | null = null;
+  let gameFinished = false;
   const now = new Date().toISOString();
 
   const revealLetter = (letter: string): number => {
@@ -459,6 +485,7 @@ export async function applyWheelAction(params: {
     state.phase = isLast ? "finished" : "round_over";
     if (isLast) {
       status = "completed";
+      gameFinished = true;
       completedAt = now;
       // Mark every round as answered so leaderboard/profile accuracy
       // (correctCount / min(currentIndex, totalQuestions)) never exceeds 100 %.
@@ -693,6 +720,22 @@ export async function applyWheelAction(params: {
     })
     .where(eq(gameSessions.id, session.id))
     .run();
+
+  if (gameFinished) {
+    try {
+      const cfg = JSON.parse(session.configJson) as { monthlyHard?: boolean };
+      if (cfg.monthlyHard) {
+        await finalizeMonthlyWheelAttempt({
+          sessionId: session.id,
+          userId: session.userId,
+          roundsWon: correctCount,
+          totalRounds: state.rounds.length,
+        });
+      }
+    } catch {
+      // Prize recording must not break the completed game response.
+    }
+  }
 
   return {
     state: toClientState(

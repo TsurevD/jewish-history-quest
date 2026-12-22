@@ -220,7 +220,12 @@ export async function getOrCreateDailyPackageDetailed(
     return { kind: "ok", package: await toPublicPackage(existing, true) };
   }
 
-  if (!options?.allowInactiveForPreview && prefs.subscriptionStatus !== "active") {
+  // Core 10-task daily quiz is available to every signed-in player.
+  // Subscription still controls notification delivery, not access to today's mix.
+  if (
+    !options?.allowInactiveForPreview &&
+    prefs.subscriptionStatus === "paused"
+  ) {
     return { kind: "inactive", package: null, reason: "SUBSCRIPTION_NOT_ACTIVE" };
   }
 
@@ -234,7 +239,7 @@ export async function getOrCreateDailyPackageDetailed(
     };
   }
 
-  const target = prefs.dailyTaskVolume;
+  const target = prefs.dailyTaskVolume || 10;
   const sevenDaysAgo = new Date(now.getTime() - 7 * 86400 * 1000).toISOString();
 
   // Separate supported vs unsupported requested formats honestly (M1)

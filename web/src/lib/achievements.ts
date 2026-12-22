@@ -1,6 +1,8 @@
 import { asc, desc, eq } from "drizzle-orm";
 import { db, gameAnswers, gameSessions, persons, userCollection } from "@/db";
 import { CATEGORY_LIST, ERA_ORDER, RARITY_ORDER, getAllPublishedPersons } from "@/lib/persons-repo";
+import { computeUnifiedXpForOwner } from "@/lib/unified-xp";
+import { computeWisdomRank, WISDOM_RANK_LADDER } from "@/lib/wisdom-ranks";
 
 export type AchievementTier = "bronze" | "silver" | "gold" | "legend";
 
@@ -18,6 +20,8 @@ export interface AchievementProgress {
 export interface ExplorerRank {
   level: number;
   title: string;
+  titleRu?: string;
+  titleHe?: string;
   subtitle: string;
   xp: number;
   currentTierMinXp: number;
@@ -71,7 +75,7 @@ export interface PlayerCabinetSummary {
 export const MODE_LABELS: Record<string, string> = {
   classic: "Классическая викторина",
   blitz: "Блиц-выживание",
-  daily: "Испытание дня",
+  daily: "Дневной квиз",
   detective: "Исторический детектив",
   timeline: "Машина времени",
   who_among_them: "Кто из них?",
@@ -80,68 +84,10 @@ export const MODE_LABELS: Record<string, string> = {
   wheel: "Поле чудес",
 };
 
-const RANK_LADDER: Array<{ level: number; minXp: number; title: string; subtitle: string }> = [
-  {
-    level: 1,
-    minXp: 0,
-    title: "Слушатель архива",
-    subtitle: "Знакомство с историческими хрониками и первыми биографиями",
-  },
-  {
-    level: 2,
-    minXp: 600,
-    title: "Искатель хроник",
-    subtitle: "Уверенное ориентирование в эпохах, открытиях и источниках",
-  },
-  {
-    level: 3,
-    minXp: 1800,
-    title: "Хранитель свитков",
-    subtitle: "Глубокое знание редких фактов, географии и дедуктивных улик",
-  },
-  {
-    level: 4,
-    minXp: 4000,
-    title: "Исследователь эпох",
-    subtitle: "Мастерское сопоставление биографий от Античности до XXI века",
-  },
-  {
-    level: 5,
-    minXp: 8000,
-    title: "Магистр истории",
-    subtitle: "Выдающаяся коллекция карточек и победы в сложных режимах",
-  },
-  {
-    level: 6,
-    minXp: 15000,
-    title: "Архивариус цивилизации",
-    subtitle: "Высший исследовательский титул платформы Jewish History Quest",
-  },
-];
+export const RANK_LADDER = WISDOM_RANK_LADDER;
 
 export function computeExplorerRank(xp: number): ExplorerRank {
-  let idx = 0;
-  for (let i = 0; i < RANK_LADDER.length; i++) {
-    if (xp >= RANK_LADDER[i].minXp) idx = i;
-  }
-  const cur = RANK_LADDER[idx];
-  const next = RANK_LADDER[idx + 1] ?? null;
-  const progressPct = next
-    ? Math.min(
-        100,
-        Math.round(((xp - cur.minXp) / Math.max(1, next.minXp - cur.minXp)) * 100)
-      )
-    : 100;
-
-  return {
-    level: cur.level,
-    title: cur.title,
-    subtitle: cur.subtitle,
-    xp,
-    currentTierMinXp: cur.minXp,
-    nextTierXp: next ? next.minXp : null,
-    progressPct,
-  };
+  return computeWisdomRank(xp);
 }
 
 function buildAchievement(
@@ -399,7 +345,7 @@ export async function getPlayerCabinetSummary(params: {
     buildAchievement(
       "daily_chronicler",
       "Ежедневный хроникёр",
-      "Пройти режим «Испытание дня»",
+      "Пройти режим «Дневной квиз»",
       "bronze",
       dailyCompleted,
       1
@@ -518,7 +464,8 @@ export async function getPlayerCabinetSummary(params: {
     ),
   ];
 
-  const xp = totalScore + cards.length * 50 + completed.length * 40;
+  const unified = await computeUnifiedXpForOwner({ userId, guestToken });
+  const xp = unified.totalXp;
   const rank = computeExplorerRank(xp);
 
   return {

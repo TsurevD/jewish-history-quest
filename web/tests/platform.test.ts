@@ -429,8 +429,9 @@ test("12. Achievements, Explorer Ranks, and QUIZ_NIGHT_02 pack verify cleanly", 
   const rank1 = computeExplorerRank(0);
   assert.equal(rank1.level, 1);
   const rankMax = computeExplorerRank(20000);
-  assert.equal(rankMax.level, 6);
+  assert.equal(rankMax.level, 10);
   assert.equal(rankMax.nextTierXp, null);
+  assert.equal(rankMax.title, "Гений (גאון)");
 
   const guestToken = `test-cabinet-${Date.now()}`;
   const session = createGameSession({

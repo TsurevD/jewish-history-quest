@@ -13,6 +13,14 @@ import {
 import { trackEvent } from "@/lib/analytics";
 import { getReadyVisualsMap } from "@/lib/media";
 import { ttlCache } from "@/lib/ttl-cache";
+import {
+  DAILY_QUIZ_TASK_COUNT,
+  normalizeDailyQuizFormats,
+  type DailyQuizFormatId,
+} from "@/lib/daily-quiz-formats";
+import { PHOTO_QUIZ_PACKS } from "@/lib/photo-quizzes";
+import { PARASHA_QUIZZES } from "@/lib/rubrics/parasha";
+import { getUserDailyQuestPreferences } from "@/lib/daily-quest-prefs-service";
 
 const GAME_CACHE_TTL_MS = 15 * 60 * 1000;
 
@@ -34,6 +42,7 @@ export interface StartGameConfig {
   count?: number;
   questId?: string;
   dailyDate?: string; // optional YYYY-MM-DD override for deterministic testing
+  preferredFormats?: string[];
 }
 
 export interface ServerQuestionBase {
@@ -504,6 +513,7 @@ export async function createGameSession(params: {
 
   let questions: ServerQuestionBase[] = [];
   let dailyDateKey: string | undefined;
+  let dailyFormats: string[] | undefined;
 
   if (config.mode === "classic" || config.mode === "blitz") {
     const isBlitz = config.mode === "blitz";
@@ -572,191 +582,251 @@ export async function createGameSession(params: {
       config.dailyDate && /^\d{4}-\d{2}-\d{2}$/.test(config.dailyDate)
         ? config.dailyDate
         : getTodayUtcDateKey();
-    const rng = createSeededRng(`jhq-daily-v1:${dailyDateKey}`);
+
+    let preferredFormats = config.preferredFormats;
+    if ((!preferredFormats || preferredFormats.length === 0) && userId) {
+      try {
+        const prefs = await getUserDailyQuestPreferences(userId);
+        preferredFormats = prefs.preferredFormats;
+      } catch {
+        preferredFormats = undefined;
+      }
+    }
+    const formats = normalizeDailyQuizFormats(preferredFormats);
+    dailyFormats = formats;
+    const rng = createSeededRng(`jhq-daily-v2:${dailyDateKey}:${formats.join(",")}`);
     const sShuffle = <T>(arr: T[]) => seededShuffle(arr, rng);
 
     const allRiddleRefs = await loadPublishedRiddlesIndex();
-
     const distractorsByPersonId = await loadPublishedDistractorsByPerson();
     const allRegions = [...new Set(allPersonsRows.map((r) => r.meta.geoMacroRegion))].sort();
     const usedPersonIds = new Set<string>();
-
-    // 1-3: 3 Classic riddles from distinct eras
     const shuffledRiddleRefs = sShuffle(allRiddleRefs);
-    const usedEras = new Set<string>();
-    const pickedRiddleIds: string[] = [];
-    for (const ref of shuffledRiddleRefs) {
-      const pRow = personById.get(ref.personId);
-      if (!pRow || usedPersonIds.has(ref.personId)) continue;
-      if (usedEras.size < 3 && usedEras.has(pRow.person.era)) continue;
-      usedEras.add(pRow.person.era);
-      usedPersonIds.add(ref.personId);
-      pickedRiddleIds.push(ref.riddleId);
-      if (pickedRiddleIds.length === 3) break;
-    }
-    const fetchedDailyRows =
-      pickedRiddleIds.length > 0
-        ? await db.select().from(riddles).where(inArray(riddles.riddleId, pickedRiddleIds)).all()
-        : [];
-    const dailyRowById = new Map(fetchedDailyRows.map((row) => [row.riddleId, row]));
-    for (const rid of pickedRiddleIds) {
-      const r = dailyRowById.get(rid);
-      if (!r) continue;
-      const pRow = personById.get(r.personId);
-      if (!pRow) continue;
-      questions.push({
-        questionId: `DLY-${dailyDateKey}-${r.riddleId}`,
-        kind: "choice",
-        personId: r.personId,
-        personName: pRow.person.fullName,
-        era: pRow.person.era,
-        category: pRow.person.primaryCategory,
-        cardRarity: pRow.meta.cardRarity,
-        prompt: r.question,
-        options: JSON.parse(r.optionsJson),
-        correctOptionIndex: r.correctOptionIndex,
-        correctAnswer: r.correctAnswer,
-        explanation: r.explanation,
-        littleKnownFact: pRow.person.littleKnownFact,
-        maxPoints: 100,
-      });
-    }
+    const remainingPersons = () =>
+      sShuffle(allPersonsRows.filter((p) => !usedPersonIds.has(p.person.id)));
 
-    const remainingPersons = sShuffle(
-      allPersonsRows.filter((p) => !usedPersonIds.has(p.person.id))
-    );
+    const photoQuestions = sShuffle(PHOTO_QUIZ_PACKS.flatMap((p) => p.questions));
+    const parashaQuestions = sShuffle(PARASHA_QUIZZES.flatMap((p) => p.questions));
+    let photoIdx = 0;
+    let parashaIdx = 0;
+    let riddleCursor = 0;
+    let timelineSeq = 0;
 
-    // 4: Who Among Them
-    const watTarget = remainingPersons[0];
-    if (watTarget) {
-      usedPersonIds.add(watTarget.person.id);
-      const { options, correctOptionIndex } = buildCuratedPersonOptions(
-        watTarget,
-        allPersonsRows,
-        distractorsByPersonId,
-        [watTarget.meta.whoAmongThemPrompt],
-        sShuffle
-      );
-      questions.push({
-        questionId: `DLY-${dailyDateKey}-WAT-${watTarget.person.id}`,
-        kind: "choice",
-        personId: watTarget.person.id,
-        personName: watTarget.person.fullName,
-        era: watTarget.person.era,
-        category: watTarget.person.primaryCategory,
-        cardRarity: watTarget.meta.cardRarity,
-        prompt: watTarget.meta.whoAmongThemPrompt,
-        options,
-        correctOptionIndex,
-        correctAnswer: watTarget.person.fullName,
-        explanation: `${watTarget.person.fullName} (${watTarget.meta.lifespan}) — ${watTarget.person.mainAchievement}`,
-        littleKnownFact: watTarget.person.littleKnownFact,
-        maxPoints: 100,
-      });
-    }
-
-    // 5: Geography of Discoveries
-    const geoTarget = remainingPersons[1];
-    if (geoTarget) {
-      usedPersonIds.add(geoTarget.person.id);
-      const { options, correctOptionIndex } = buildDistinctGeoOptions(
-        geoTarget.meta.geoMacroRegion,
-        geoTarget.person.birthPlace,
-        geoTarget.person.countryRegion,
-        allRegions,
-        sShuffle
-      );
-      questions.push({
-        questionId: `DLY-${dailyDateKey}-GEO-${geoTarget.person.id}`,
-        kind: "choice",
-        personId: geoTarget.person.id,
-        personName: geoTarget.person.fullName,
-        era: geoTarget.person.era,
-        category: geoTarget.person.primaryCategory,
-        cardRarity: geoTarget.meta.cardRarity,
-        prompt: `С каким историческим регионом связана биография: ${geoTarget.person.fullName} (${geoTarget.person.profession})?`,
-        options,
-        correctOptionIndex,
-        correctAnswer: geoTarget.meta.geoMacroRegion,
-        explanation: `Место рождения: ${geoTarget.person.birthPlace} (${geoTarget.person.countryRegion}). ${geoTarget.person.mainAchievement}`,
-        littleKnownFact: geoTarget.person.littleKnownFact,
-        maxPoints: 100,
-        visualUrl: byPersonId.get(geoTarget.person.id)?.mobileSrc ?? null,
-      });
-    }
-
-    // 6: Historical Detective
-    const detTarget = remainingPersons[2];
-    if (detTarget) {
-      usedPersonIds.add(detTarget.person.id);
-      const clues: string[] = JSON.parse(detTarget.meta.detectiveCluesJson || "[]");
-      const { options, correctOptionIndex } = buildCuratedPersonOptions(
-        detTarget,
-        allPersonsRows,
-        distractorsByPersonId,
-        clues,
-        sShuffle
-      );
-      questions.push({
-        questionId: `DLY-${dailyDateKey}-DET-${detTarget.person.id}`,
-        kind: "detective",
-        personId: detTarget.person.id,
-        personName: detTarget.person.fullName,
-        era: detTarget.person.era,
-        category: detTarget.person.primaryCategory,
-        cardRarity: detTarget.meta.cardRarity,
-        prompt:
-          "Расследование дня: определите историческую личность по архивному досье (100 / 70 / 40 баллов).",
-        clues,
-        options,
-        correctOptionIndex,
-        correctAnswer: detTarget.person.fullName,
-        explanation: `${detTarget.person.fullName} (${detTarget.meta.lifespan}) — ${detTarget.person.mainAchievement}`,
-        littleKnownFact: detTarget.person.littleKnownFact,
-        maxPoints: 100,
-      });
-    }
-
-    // 7: Timeline Finale
-    const timePicked: (typeof allPersonsRows)[number][] = [];
-    const seenYears = new Set<number>();
-    for (const cand of remainingPersons.slice(3)) {
-      if (!seenYears.has(cand.meta.eraSortYear)) {
-        seenYears.add(cand.meta.eraSortYear);
-        timePicked.push(cand);
+    const takeClassicRiddle = async (prefix: string, timeLimitSec?: number) => {
+      while (riddleCursor < shuffledRiddleRefs.length) {
+        const ref = shuffledRiddleRefs[riddleCursor++];
+        const pRow = personById.get(ref.personId);
+        if (!pRow || usedPersonIds.has(ref.personId)) continue;
+        const row = await db.select().from(riddles).where(eq(riddles.riddleId, ref.riddleId)).get();
+        if (!row) continue;
+        usedPersonIds.add(ref.personId);
+        questions.push({
+          questionId: `DLY-${dailyDateKey}-${prefix}-${row.riddleId}`,
+          kind: "choice",
+          personId: row.personId,
+          personName: pRow.person.fullName,
+          era: pRow.person.era,
+          category: pRow.person.primaryCategory,
+          cardRarity: pRow.meta.cardRarity,
+          prompt: row.question,
+          options: JSON.parse(row.optionsJson),
+          correctOptionIndex: row.correctOptionIndex,
+          correctAnswer: row.correctAnswer,
+          explanation: row.explanation,
+          littleKnownFact: pRow.person.littleKnownFact,
+          maxPoints: timeLimitSec ? 150 : 100,
+          timeLimitSec,
+        });
+        return true;
       }
-      if (timePicked.length === 4) break;
-    }
-    if (timePicked.length === 4) {
-      const sorted = [...timePicked].sort((a, b) => a.meta.eraSortYear - b.meta.eraSortYear);
-      const shuffledDisplay = ensureNotSorted(sShuffle(timePicked), sorted);
-      questions.push({
-        questionId: `DLY-${dailyDateKey}-TIME`,
-        kind: "timeline",
-        personId: sorted[0].person.id,
-        personName: sorted[0].person.fullName,
-        era: "Хронология эпох",
-        category: "Финал испытания дня",
-        cardRarity: sorted[0].meta.cardRarity,
-        prompt:
-          "Финал испытания дня: расположите исторических личностей в хронологическом порядке — от самой ранней эпохи к самой поздней.",
-        timelineItems: shuffledDisplay.map((p) => ({
-          personId: p.person.id,
-          fullName: p.person.fullName,
-          profession: p.person.profession,
-          eraSortYear: p.meta.eraSortYear,
-          lifespan: p.meta.lifespan,
-        })),
-        correctAnswer: sorted
-          .map((p) => `${p.person.fullName} (${p.meta.lifespan})`)
-          .join(" → "),
-        explanation:
-          "Правильная хронология: " +
-          sorted
-            .map((p, idx) => `${idx + 1}) ${p.person.fullName} [${p.meta.lifespan}]`)
-            .join(" · "),
-        maxPoints: 100,
-      });
+      return false;
+    };
+
+    const takePerson = () => remainingPersons()[0] ?? null;
+
+    const targetCount = DAILY_QUIZ_TASK_COUNT;
+    for (let slot = 0; slot < targetCount; slot++) {
+      const format: DailyQuizFormatId = formats[slot % formats.length];
+      let built = false;
+
+      if (format === "classic") {
+        built = await takeClassicRiddle("CLS");
+      } else if (format === "blitz") {
+        built = await takeClassicRiddle("BLZ", 20);
+      } else if (format === "who_among_them") {
+        const watTarget = takePerson();
+        if (watTarget) {
+          usedPersonIds.add(watTarget.person.id);
+          const { options, correctOptionIndex } = buildCuratedPersonOptions(
+            watTarget,
+            allPersonsRows,
+            distractorsByPersonId,
+            [watTarget.meta.whoAmongThemPrompt],
+            sShuffle
+          );
+          questions.push({
+            questionId: `DLY-${dailyDateKey}-WAT-${watTarget.person.id}`,
+            kind: "choice",
+            personId: watTarget.person.id,
+            personName: watTarget.person.fullName,
+            era: watTarget.person.era,
+            category: watTarget.person.primaryCategory,
+            cardRarity: watTarget.meta.cardRarity,
+            prompt: watTarget.meta.whoAmongThemPrompt,
+            options,
+            correctOptionIndex,
+            correctAnswer: watTarget.person.fullName,
+            explanation: `${watTarget.person.fullName} (${watTarget.meta.lifespan}) — ${watTarget.person.mainAchievement}`,
+            littleKnownFact: watTarget.person.littleKnownFact,
+            maxPoints: 100,
+          });
+          built = true;
+        }
+      } else if (format === "geo") {
+        const geoTarget = takePerson();
+        if (geoTarget) {
+          usedPersonIds.add(geoTarget.person.id);
+          const { options, correctOptionIndex } = buildDistinctGeoOptions(
+            geoTarget.meta.geoMacroRegion,
+            geoTarget.person.birthPlace,
+            geoTarget.person.countryRegion,
+            allRegions,
+            sShuffle
+          );
+          questions.push({
+            questionId: `DLY-${dailyDateKey}-GEO-${geoTarget.person.id}`,
+            kind: "choice",
+            personId: geoTarget.person.id,
+            personName: geoTarget.person.fullName,
+            era: geoTarget.person.era,
+            category: geoTarget.person.primaryCategory,
+            cardRarity: geoTarget.meta.cardRarity,
+            prompt: `С каким историческим регионом связана биография: ${geoTarget.person.fullName} (${geoTarget.person.profession})?`,
+            options,
+            correctOptionIndex,
+            correctAnswer: geoTarget.meta.geoMacroRegion,
+            explanation: `Место рождения: ${geoTarget.person.birthPlace} (${geoTarget.person.countryRegion}). ${geoTarget.person.mainAchievement}`,
+            littleKnownFact: geoTarget.person.littleKnownFact,
+            maxPoints: 100,
+            visualUrl: byPersonId.get(geoTarget.person.id)?.mobileSrc ?? null,
+          });
+          built = true;
+        }
+      } else if (format === "detective") {
+        const detTarget = takePerson();
+        if (detTarget) {
+          usedPersonIds.add(detTarget.person.id);
+          const clues: string[] = JSON.parse(detTarget.meta.detectiveCluesJson || "[]");
+          const { options, correctOptionIndex } = buildCuratedPersonOptions(
+            detTarget,
+            allPersonsRows,
+            distractorsByPersonId,
+            clues,
+            sShuffle
+          );
+          questions.push({
+            questionId: `DLY-${dailyDateKey}-DET-${detTarget.person.id}`,
+            kind: "detective",
+            personId: detTarget.person.id,
+            personName: detTarget.person.fullName,
+            era: detTarget.person.era,
+            category: detTarget.person.primaryCategory,
+            cardRarity: detTarget.meta.cardRarity,
+            prompt:
+              "Расследование дня: определите историческую личность по архивному досье (100 / 70 / 40 баллов).",
+            clues,
+            options,
+            correctOptionIndex,
+            correctAnswer: detTarget.person.fullName,
+            explanation: `${detTarget.person.fullName} (${detTarget.meta.lifespan}) — ${detTarget.person.mainAchievement}`,
+            littleKnownFact: detTarget.person.littleKnownFact,
+            maxPoints: 100,
+          });
+          built = true;
+        }
+      } else if (format === "timeline") {
+        const pool = remainingPersons();
+        const timePicked: (typeof allPersonsRows)[number][] = [];
+        const seenYears = new Set<number>();
+        for (const cand of pool) {
+          if (!seenYears.has(cand.meta.eraSortYear)) {
+            seenYears.add(cand.meta.eraSortYear);
+            timePicked.push(cand);
+          }
+          if (timePicked.length === 4) break;
+        }
+        if (timePicked.length === 4) {
+          for (const p of timePicked) usedPersonIds.add(p.person.id);
+          const sorted = [...timePicked].sort((a, b) => a.meta.eraSortYear - b.meta.eraSortYear);
+          const shuffledDisplay = ensureNotSorted(sShuffle(timePicked), sorted);
+          timelineSeq += 1;
+          questions.push({
+            questionId: `DLY-${dailyDateKey}-TIME-${timelineSeq}`,
+            kind: "timeline",
+            personId: sorted[0].person.id,
+            personName: sorted[0].person.fullName,
+            era: "Хронология эпох",
+            category: "Мой дневной квиз",
+            cardRarity: sorted[0].meta.cardRarity,
+            prompt:
+              "Расположите исторических личностей в хронологическом порядке — от самой ранней эпохи к самой поздней.",
+            timelineItems: shuffledDisplay.map((p) => ({
+              personId: p.person.id,
+              fullName: p.person.fullName,
+              profession: p.person.profession,
+              eraSortYear: p.meta.eraSortYear,
+              lifespan: p.meta.lifespan,
+            })),
+            correctAnswer: sorted
+              .map((p) => `${p.person.fullName} (${p.meta.lifespan})`)
+              .join(" → "),
+            explanation:
+              "Правильная хронология: " +
+              sorted
+                .map((p, idx) => `${idx + 1}) ${p.person.fullName} [${p.meta.lifespan}]`)
+                .join(" · "),
+            maxPoints: 100,
+          });
+          built = true;
+        }
+      } else if (format === "photo-quiz") {
+        const photo = photoQuestions[photoIdx++];
+        if (photo) {
+          questions.push({
+            questionId: `DLY-${dailyDateKey}-PHT-${photo.id}`,
+            kind: "choice",
+            personId: null,
+            prompt: photo.prompt,
+            options: photo.options,
+            correctOptionIndex: photo.correctIndex,
+            correctAnswer: photo.options[photo.correctIndex] ?? "",
+            explanation: photo.explanation,
+            maxPoints: 100,
+            visualUrl: photo.imageSrc,
+          });
+          built = true;
+        }
+      } else if (format === "parasha") {
+        const par = parashaQuestions[parashaIdx++];
+        if (par) {
+          questions.push({
+            questionId: `DLY-${dailyDateKey}-PAR-${par.id}`,
+            kind: "choice",
+            personId: null,
+            prompt: par.prompt,
+            options: [...par.options],
+            correctOptionIndex: par.correctIndex,
+            correctAnswer: par.options[par.correctIndex] ?? "",
+            explanation: par.explanation,
+            maxPoints: 100,
+          });
+          built = true;
+        }
+      }
+
+      if (!built) {
+        await takeClassicRiddle("FILL");
+      }
     }
 
     if (config.count && config.count < questions.length) {
@@ -998,7 +1068,11 @@ export async function createGameSession(params: {
       userId,
       guestToken,
       mode: config.mode,
-      configJson: JSON.stringify({ ...config, ...(dailyDateKey ? { dailyDate: dailyDateKey } : {}) }),
+      configJson: JSON.stringify({
+        ...config,
+        ...(dailyDateKey ? { dailyDate: dailyDateKey } : {}),
+        ...(dailyFormats ? { preferredFormats: dailyFormats } : {}),
+      }),
       questionPayloadJson: JSON.stringify(questions),
       currentIndex: 0,
       score: 0,
