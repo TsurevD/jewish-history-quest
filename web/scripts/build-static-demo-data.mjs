@@ -320,8 +320,9 @@ function main() {
   );
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
+  const generatedAt = new Date().toISOString();
   const bundle = {
-    generatedAt: new Date().toISOString(),
+    generatedAt,
     personCount: persons.length,
     riddleCount: riddles.length,
     persons,
@@ -329,19 +330,85 @@ function main() {
   };
   const outFile = path.join(OUT_DIR, "bundle.json");
   fs.writeFileSync(outFile, JSON.stringify(bundle));
+
   const catalog = persons.map((p) => ({
     id: p.id,
     fullName: p.fullName,
+    alternativeNames: p.alternativeNames,
     lifespan: p.lifespan,
+    birthPlace: p.birthPlace,
+    countryRegion: p.countryRegion,
     era: p.era,
+    eraSortYear: p.eraSortYear,
     profession: p.profession,
     primaryCategory: p.primaryCategory,
+    mainAchievement: p.mainAchievement,
     cardRarity: p.cardRarity,
     quizDifficulty: p.quizDifficulty,
-    hasPortrait: Boolean(p.visual),
+    visual: p.visual
+      ? {
+          mobileSrc: p.visual.mobileSrc,
+          thumbSrc: p.visual.thumbSrc,
+          isAiReconstruction: p.visual.isAiReconstruction,
+        }
+      : null,
   }));
-  fs.writeFileSync(path.join(OUT_DIR, "catalog.json"), JSON.stringify({ personCount: catalog.length, items: catalog }));
-  const sizeKb = Math.round(fs.statSync(outFile).size / 1024);
+  const catalogFile = path.join(OUT_DIR, "catalog.json");
+  fs.writeFileSync(catalogFile, JSON.stringify({ generatedAt, personCount: catalog.length, items: catalog }));
+
+  const playPersons = persons.map((p) => ({
+    id: p.id,
+    fullName: p.fullName,
+    lifespan: p.lifespan,
+    birthPlace: p.birthPlace,
+    countryRegion: p.countryRegion,
+    geoMacroRegion: p.geoMacroRegion,
+    era: p.era,
+    eraSortYear: p.eraSortYear,
+    profession: p.profession,
+    primaryCategory: p.primaryCategory,
+    mainAchievement: p.mainAchievement,
+    littleKnownFact: p.littleKnownFact,
+    quizDifficulty: p.quizDifficulty,
+    cardRarity: p.cardRarity,
+    jewishOriginConfirmation: p.jewishOriginConfirmation,
+    visual: p.visual
+      ? {
+          mobileSrc: p.visual.mobileSrc,
+          thumbSrc: p.visual.thumbSrc,
+          isAiReconstruction: p.visual.isAiReconstruction,
+        }
+      : null,
+    detectiveClues: p.detectiveClues,
+    whoAmongThemPrompt: p.whoAmongThemPrompt,
+  }));
+  const playFile = path.join(OUT_DIR, "play.json");
+  fs.writeFileSync(
+    playFile,
+    JSON.stringify({
+      generatedAt,
+      personCount: playPersons.length,
+      persons: playPersons,
+    })
+  );
+  const riddlesFile = path.join(OUT_DIR, "riddles.json");
+  fs.writeFileSync(
+    riddlesFile,
+    JSON.stringify({
+      generatedAt,
+      riddleCount: riddles.length,
+      riddles,
+    })
+  );
+
+  const personsDir = path.join(OUT_DIR, "persons");
+  fs.rmSync(personsDir, { recursive: true, force: true });
+  fs.mkdirSync(personsDir, { recursive: true });
+  for (const person of persons) {
+    fs.writeFileSync(path.join(personsDir, `${person.id}.json`), JSON.stringify({ person }));
+  }
+
+  const sizeKb = (file) => Math.round(fs.statSync(file).size / 1024);
   console.log(
     JSON.stringify(
       {
@@ -349,7 +416,10 @@ function main() {
         riddleCount: riddles.length,
         portraits: persons.filter((p) => p.visual).length,
         copiedMediaFiles: copied,
-        bundleKb: sizeKb,
+        bundleKb: sizeKb(outFile),
+        catalogKb: sizeKb(catalogFile),
+        playKb: sizeKb(playFile),
+        riddlesKb: sizeKb(riddlesFile),
         outFile,
       },
       null,

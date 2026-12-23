@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -48,6 +48,8 @@ export function QuickQuizTeaser() {
   const [feedback, setFeedback] = useState<MiniFeedback | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const startedRef = useRef(false);
 
   const loadTeaser = useCallback(async () => {
     setLoading(true);
@@ -72,7 +74,28 @@ export function QuickQuizTeaser() {
   }, []);
 
   useEffect(() => {
-    loadTeaser();
+    const node = rootRef.current;
+    if (!node) return;
+    const start = () => {
+      if (startedRef.current) return;
+      startedRef.current = true;
+      void loadTeaser();
+    };
+    if (typeof IntersectionObserver === "undefined") {
+      start();
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          start();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "160px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [loadTeaser]);
 
   const handlePick = async (idx: number) => {
@@ -122,7 +145,7 @@ export function QuickQuizTeaser() {
   };
 
   return (
-    <div className="card-surface overflow-hidden rounded-3xl p-4 sm:p-8">
+    <div ref={rootRef} className="card-surface overflow-hidden rounded-3xl p-4 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-brass-soft)] px-3 py-1 text-xs font-semibold text-[var(--color-brass-dark)]">
           <Zap className="h-3.5 w-3.5 shrink-0" />

@@ -58,7 +58,7 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/play", label: "Все игровые режимы", icon: Gamepad2, hint: "Викторина, блиц, детектив" },
       { href: "/crossword", label: "Кроссворд 15×15", icon: Grid3X3, hint: "23 слова и факты" },
       { href: "/wheel", label: "Поле чудес", icon: Disc3, hint: "Барабан и буквы" },
-      { href: "/quiz-night", label: "Вечер квизов", icon: Trophy, hint: "Игра для компании" },
+      { href: "/quiz-night", label: "Вечер квизов", icon: Trophy, hint: process.env.NEXT_PUBLIC_STATIC_DEMO === "1" ? "Серверный режим" : "Игра для компании" },
     ],
   },
   {
@@ -74,7 +74,7 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Аккаунт",
     items: [
-      { href: "/daily-quest", label: "Мой дневной квест", icon: Calendar, hint: "Персональная программа" },
+      { href: "/daily-quest", label: "Мой дневной квиз", icon: Calendar, hint: "Персональная программа" },
       { href: "/profile", label: "Кабинет", icon: User, hint: "Профиль и достижения" },
       { href: "/leaderboard", label: "Лидеры", icon: BarChart3, hint: "Таблица рейтинга" },
       ...(process.env.NEXT_PUBLIC_STATIC_DEMO === "1"

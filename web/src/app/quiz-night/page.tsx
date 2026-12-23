@@ -4,10 +4,20 @@ import { Lock, ShieldCheck, Trophy } from "lucide-react";
 import { db, quizNightPacks, quizNightRooms } from "@/db";
 import { getRequestIdentity } from "@/lib/identity";
 import { QuizNightLobby } from "@/components/QuizNightLobby";
+import { STATIC_DEMO } from "@/lib/runtime-mode";
+import { StaticDemoNotice } from "@/components/StaticDemoNotice";
 
 export const dynamic = "force-dynamic";
 
 export default async function QuizNightPage() {
+  if (STATIC_DEMO) {
+    return (
+      <StaticDemoNotice
+        title="Вечер квизов недоступен в демо"
+        body="Мультиплеер Quiz Night работает только на сервере с базой данных. В статическом демо на GitHub Pages можно играть в одиночные квизы, каталог личностей, карту и «Поле чудес»."
+      />
+    );
+  }
   const identity = await getRequestIdentity();
   const isAuthorized =
     identity.user && ["admin", "editor"].includes(identity.user.role);

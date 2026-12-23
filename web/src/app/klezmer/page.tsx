@@ -6,7 +6,7 @@ import { KlezmerPlayer } from "@/components/KlezmerPlayer";
 import { KLEZMER_TRACKS, KLEZMER_HISTORY_SECTIONS } from "@/lib/klezmer-data";
 
 export const metadata: Metadata = {
-  title: "Клезмерская музыка: песни и история — Jewish History Quest",
+  title: "Клезмерская музыка: песни и история — Jewish History Quiz",
   description:
     "Архивная клезмерская музыка и история жанра: от восточноевропейских штетлов до американского возрождения. 16 исторических записей и режим музыкального раунда.",
 };

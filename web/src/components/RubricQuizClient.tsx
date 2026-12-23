@@ -431,13 +431,15 @@ export function RubricQuizClient({
           <>
             <div className="text-[var(--color-ink-muted)]">
               <strong className="text-[var(--color-ink)]">Вопросы не повторяются.</strong>{" "}
-              Хотите участвовать в общем рейтинге по отгаданным вопросам?
+              {process.env.NEXT_PUBLIC_STATIC_DEMO === "1"
+                ? "Прогресс квиза сохраняется в этом браузере, без регистрации."
+                : "Хотите участвовать в общем рейтинге по отгаданным вопросам?"}
             </div>
             <Link
               href="/profile"
               className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-ink)] px-3.5 py-1.5 font-semibold text-white hover:bg-[var(--color-brass-dark)]"
             >
-              Войти через Google / Кабинет →
+              {process.env.NEXT_PUBLIC_STATIC_DEMO === "1" ? "Открыть кабинет →" : "Войти через Google / Кабинет →"}
             </Link>
           </>
         )}

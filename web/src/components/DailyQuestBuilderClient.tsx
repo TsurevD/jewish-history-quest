@@ -98,7 +98,7 @@ export function DailyQuestBuilderClient({
       return;
     }
     setPrefs(out);
-    setNotice({ kind: "ok", text: "Настройки «Моего дневного квеста» сохранены." });
+    setNotice({ kind: "ok", text: "Настройки «Моего дневного квиза» сохранены." });
   }
 
   async function transition(action: "activate" | "pause" | "resume" | "cancel") {
@@ -149,7 +149,7 @@ export function DailyQuestBuilderClient({
             Личная программа обучения
           </div>
           <h1 className="mt-1 font-display text-3xl font-bold text-[var(--color-ink)]">
-            Мой дневной квест
+            Мой дневной квиз
           </h1>
           <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
             Соберите персональную ежедневную подборку только из опубликованных и исторически подтверждённых заданий.
@@ -217,7 +217,7 @@ export function DailyQuestBuilderClient({
           </div>
           <div className="space-y-1.5 pt-2 border-t border-[var(--color-border-warm)]/60">
             <div className="text-[11px] font-medium text-[var(--color-ink-muted)]">
-              Пока недоступны внутри «Дневного квеста» (играются отдельно, не подменяются викториной):
+              Пока недоступны внутри «Дневного квиза» (играются отдельно, не подменяются викториной):
             </div>
             <div className="flex flex-wrap gap-1.5">
               {DAILY_QUEST_FORMATS.filter((f) => !f.dailyQuestSupported).map((f) => (
@@ -539,7 +539,7 @@ export function DailyQuestBuilderClient({
             className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-ink)] px-4 py-2.5 text-xs font-semibold text-white"
           >
             <PlayCircle className="h-3.5 w-3.5" />
-            {prefs.subscriptionStatus === "paused" ? "Возобновить подписку" : "Активировать квест"}
+            {prefs.subscriptionStatus === "paused" ? "Возобновить подписку" : "Активировать квиз"}
           </button>
         )}
 

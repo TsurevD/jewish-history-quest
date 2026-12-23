@@ -50,7 +50,7 @@ export async function GET() {
     return NextResponse.json(
       {
         status: "ok",
-        platform: "Jewish History Quest",
+        platform: "Jewish History Quiz",
         db: { ok: true, pingMs: dbPingMs },
         uptimeSec: Math.round(process.uptime()),
         stats,
@@ -67,7 +67,7 @@ export async function GET() {
     return NextResponse.json(
       {
         status: "error",
-        platform: "Jewish History Quest",
+        platform: "Jewish History Quiz",
         db: { ok: false },
         error: "Database unavailable",
         timestamp: new Date().toISOString(),
