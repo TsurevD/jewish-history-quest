@@ -54,11 +54,40 @@ const nextConfig: NextConfig = {
   },
   serverExternalPackages: ["better-sqlite3"],
   async headers() {
+    const publicReadCache = [
+      {
+        key: "Cache-Control",
+        value: "public, max-age=60, stale-while-revalidate=3600",
+      },
+      {
+        key: "CDN-Cache-Control",
+        value: "max-age=600, stale-while-revalidate=3600",
+      },
+    ];
+    const publicReadSources = [
+      "/",
+      "/personalities",
+      "/personalities/:path*",
+      "/map",
+      "/explore",
+      "/play",
+      "/wheel",
+      "/about-jcwc",
+      "/leaderboard",
+      "/sitemap.xml",
+      "/robots.txt",
+      "/api/persons",
+      "/api/search",
+    ];
     return [
       {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      ...publicReadSources.map((source) => ({
+        source,
+        headers: publicReadCache,
+      })),
     ];
   },
 };

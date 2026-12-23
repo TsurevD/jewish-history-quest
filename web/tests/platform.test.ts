@@ -61,9 +61,9 @@ test("1. Core datasets validate cleanly against JSON Schemas and keep new batche
   assert.ok(qnPacks.length >= 1);
 });
 
-test("2. Game Engine enforces anti-cheat (no answer leakage) and grades on server", () => {
+test("2. Game Engine enforces anti-cheat (no answer leakage) and grades on server", async () => {
   const guestToken = "test-guest-" + Date.now();
-  const started = createGameSession({
+  const started = await createGameSession({
     config: { mode: "classic", count: 3 },
     userId: null,
     guestToken,
@@ -75,7 +75,7 @@ test("2. Game Engine enforces anti-cheat (no answer leakage) and grades on serve
   assert.equal(clientQ.correctAnswer, undefined, "Client must never receive correctAnswer");
   assert.equal(clientQ.explanation, undefined, "Client must never receive explanation early");
 
-  const ans = submitGameAnswer({
+  const ans = await submitGameAnswer({
     sessionId: started.sessionId,
     questionIndex: 0,
     selectedOptionIndex: 0,
@@ -89,7 +89,7 @@ test("2. Game Engine enforces anti-cheat (no answer leakage) and grades on serve
   assert.equal(ans.session.currentIndex, 1);
 });
 
-test("3. All 6 game modes start cleanly without errors", () => {
+test("3. All 6 game modes start cleanly without errors", async () => {
   const modes = [
     "classic",
     "detective",
@@ -100,7 +100,7 @@ test("3. All 6 game modes start cleanly without errors", () => {
   ] as const;
 
   for (const mode of modes) {
-    const s = createGameSession({
+    const s = await createGameSession({
       config: { mode, count: 2 },
       userId: null,
       guestToken: `test-mode-${mode}`,
@@ -117,19 +117,19 @@ test("4. Auth scrypt password hashing verifies correctly and rejects wrong passw
   assert.equal(verifyPassword("WrongPass", hash), false);
 });
 
-test("5. Quiz Night hides answers on projector/team views until host reveals", () => {
-  const room = createQuizNightRoom({
+test("5. Quiz Night hides answers on projector/team views until host reveals", async () => {
+  const room = await createQuizNightRoom({
     packId: "QUIZ_NIGHT_01",
     title: "QA Verification Room",
     hostUserId: null,
   });
 
-  const screenView = getRoomSnapshot({
+  const screenView = await getRoomSnapshot({
     code: room.code,
     isHost: false,
     teamTokenCookie: null,
   });
-  const hostView = getRoomSnapshot({
+  const hostView = await getRoomSnapshot({
     code: room.code,
     isHost: true,
     teamTokenCookie: null,
@@ -160,10 +160,10 @@ test("6. Geo coordinate resolver maps all imported personalities to valid coordi
   }
 });
 
-test("7. Who-among-them & Detective use curated distractors without lifespan spoilers", () => {
+test("7. Who-among-them & Detective use curated distractors without lifespan spoilers", async () => {
   const lifespanPattern = /\(\s*(?:ок\.|до н\.|ныне|вторая|первая|\d{3,4}|[IVX]+\s+в\.)/i;
   for (const mode of ["who_among_them", "detective"] as const) {
-    const started = createGameSession({
+    const started = await createGameSession({
       config: { mode, count: 5 },
       userId: null,
       guestToken: `test-curated-${mode}-${Date.now()}`,
@@ -224,8 +224,8 @@ test("8. All 12 batches (1,200 personalities) resolve to non-fallback historical
   assert.ok(Math.abs(oranAlgeria.lng - -0.63) < 0.2, "Oran must map to Oran, not Algiers");
 });
 
-test("9. Geo mode generates 4 distinct non-overlapping macro-region options", () => {
-  const started = createGameSession({
+test("9. Geo mode generates 4 distinct non-overlapping macro-region options", async () => {
+  const started = await createGameSession({
     config: { mode: "geo", count: 12 },
     userId: null,
     guestToken: `test-geo-distinct-${Date.now()}`,
@@ -256,9 +256,9 @@ test("9. Geo mode generates 4 distinct non-overlapping macro-region options", ()
   }
 });
 
-test("10. Blitz Survival mode enforces 3 lives, speed/combo bonus, timeout loss, and session ownership", () => {
+test("10. Blitz Survival mode enforces 3 lives, speed/combo bonus, timeout loss, and session ownership", async () => {
   const guestToken = `test-blitz-${Date.now()}`;
-  const started = createGameSession({
+  const started = await createGameSession({
     config: { mode: "blitz", count: 10 },
     userId: null,
     guestToken,
@@ -269,7 +269,7 @@ test("10. Blitz Survival mode enforces 3 lives, speed/combo bonus, timeout loss,
   assert.equal(started.currentQuestion.timeLimitSec, 20);
 
   // Cross-guest AND logged-in-without-guest-cookie tampering must be rejected with SESSION_FORBIDDEN
-  assert.throws(
+  await assert.rejects(
     () =>
       submitGameAnswer({
         sessionId: started.sessionId,
@@ -280,7 +280,7 @@ test("10. Blitz Survival mode enforces 3 lives, speed/combo bonus, timeout loss,
       }),
     /SESSION_FORBIDDEN/
   );
-  assert.throws(
+  await assert.rejects(
     () =>
       submitGameAnswer({
         sessionId: started.sessionId,
@@ -309,7 +309,7 @@ test("10. Blitz Survival mode enforces 3 lives, speed/combo bonus, timeout loss,
   );
 
   // 1st answer: fast correct answer (2 seconds) -> should earn >100 pts (speed bonus)
-  const r0 = submitGameAnswer({
+  const r0 = await submitGameAnswer({
     sessionId: started.sessionId,
     questionIndex: 0,
     selectedOptionIndex: payload[0].correctOptionIndex,
@@ -322,7 +322,7 @@ test("10. Blitz Survival mode enforces 3 lives, speed/combo bonus, timeout loss,
   assert.equal(r0.session.livesRemaining, 3);
 
   // 2nd answer: consecutive fast correct answer -> should earn both speedBonus and comboBonus
-  const r1 = submitGameAnswer({
+  const r1 = await submitGameAnswer({
     sessionId: started.sessionId,
     questionIndex: 1,
     selectedOptionIndex: payload[1].correctOptionIndex,
@@ -334,7 +334,7 @@ test("10. Blitz Survival mode enforces 3 lives, speed/combo bonus, timeout loss,
   assert.ok(r1.comboBonus > 0, "Expected positive streak comboBonus on 2nd consecutive hit");
 
   // 3 mistakes (1 server-enforced overtime >22s even with correct option + 2 wrong choices) -> terminates session early with 0 lives
-  const r2 = submitGameAnswer({
+  const r2 = await submitGameAnswer({
     sessionId: started.sessionId,
     questionIndex: 2,
     selectedOptionIndex: payload[2].correctOptionIndex,
@@ -348,7 +348,7 @@ test("10. Blitz Survival mode enforces 3 lives, speed/combo bonus, timeout loss,
   assert.equal(r2.session.status, "active");
 
   const wrong3 = (payload[3].correctOptionIndex + 1) % 4;
-  const r3 = submitGameAnswer({
+  const r3 = await submitGameAnswer({
     sessionId: started.sessionId,
     questionIndex: 3,
     selectedOptionIndex: wrong3,
@@ -359,7 +359,7 @@ test("10. Blitz Survival mode enforces 3 lives, speed/combo bonus, timeout loss,
   assert.equal(r3.session.status, "active");
 
   const wrong4 = (payload[4].correctOptionIndex + 1) % 4;
-  const r4 = submitGameAnswer({
+  const r4 = await submitGameAnswer({
     sessionId: started.sessionId,
     questionIndex: 4,
     selectedOptionIndex: wrong4,
@@ -373,18 +373,18 @@ test("10. Blitz Survival mode enforces 3 lives, speed/combo bonus, timeout loss,
   assert.equal(r4.nextQuestion, null);
 });
 
-test("11. Daily Challenge mode is deterministic per UTC date and mixes mechanics including un-sorted Timeline", () => {
-  const s1 = createGameSession({
+test("11. Daily Challenge mode is deterministic per UTC date and mixes mechanics including un-sorted Timeline", async () => {
+  const s1 = await createGameSession({
     config: { mode: "daily", dailyDate: "2026-12-08" },
     userId: null,
     guestToken: `test-daily-a-${Date.now()}`,
   });
-  const s2 = createGameSession({
+  const s2 = await createGameSession({
     config: { mode: "daily", dailyDate: "2026-12-08" },
     userId: null,
     guestToken: `test-daily-b-${Date.now()}`,
   });
-  const sNextDay = createGameSession({
+  const sNextDay = await createGameSession({
     config: { mode: "daily", dailyDate: "2026-12-09" },
     userId: null,
     guestToken: `test-daily-c-${Date.now()}`,
@@ -425,7 +425,7 @@ test("11. Daily Challenge mode is deterministic per UTC date and mixes mechanics
   assert.notDeepEqual(years, sortedYears, "Timeline items must not start already sorted");
 });
 
-test("12. Achievements, Explorer Ranks, and QUIZ_NIGHT_02 pack verify cleanly", () => {
+test("12. Achievements, Explorer Ranks, and QUIZ_NIGHT_02 pack verify cleanly", async () => {
   const rank1 = computeExplorerRank(0);
   assert.equal(rank1.level, 1);
   const rankMax = computeExplorerRank(20000);
@@ -433,7 +433,7 @@ test("12. Achievements, Explorer Ranks, and QUIZ_NIGHT_02 pack verify cleanly", 
   assert.equal(rankMax.nextTierXp, null);
 
   const guestToken = `test-cabinet-${Date.now()}`;
-  const session = createGameSession({
+  const session = await createGameSession({
     config: { mode: "daily", dailyDate: "2026-12-10", count: 2 },
     userId: null,
     guestToken,
@@ -445,14 +445,14 @@ test("12. Achievements, Explorer Ranks, and QUIZ_NIGHT_02 pack verify cleanly", 
     .get()!;
   const qs = JSON.parse(stored.questionPayloadJson) as Array<{ correctOptionIndex: number }>;
 
-  submitGameAnswer({
+  await submitGameAnswer({
     sessionId: session.sessionId,
     questionIndex: 0,
     selectedOptionIndex: qs[0].correctOptionIndex,
     userId: null,
     guestToken,
   });
-  submitGameAnswer({
+  await submitGameAnswer({
     sessionId: session.sessionId,
     questionIndex: 1,
     selectedOptionIndex: qs[1].correctOptionIndex,
@@ -460,7 +460,7 @@ test("12. Achievements, Explorer Ranks, and QUIZ_NIGHT_02 pack verify cleanly", 
     guestToken,
   });
 
-  const summary = getPlayerCabinetSummary({ guestToken });
+  const summary = await getPlayerCabinetSummary({ guestToken });
   assert.equal(summary.completedGames, 1);
   assert.equal(summary.accuracyPct, 100);
   assert.ok(summary.cardsCollected >= 1);
@@ -468,37 +468,37 @@ test("12. Achievements, Explorer Ranks, and QUIZ_NIGHT_02 pack verify cleanly", 
   assert.ok(summary.achievements.find((a) => a.id === "daily_chronicler")?.unlocked);
 
   // Replaying the exact same UTC dailyDate must be flagged dailyAlreadyCompleted and must NOT farm XP/score
-  const replay = createGameSession({
+  const replay = await createGameSession({
     config: { mode: "daily", dailyDate: "2026-12-10", count: 2 },
     userId: null,
     guestToken,
   });
   assert.equal(replay.dailyAlreadyCompleted, true);
-  submitGameAnswer({
+  await submitGameAnswer({
     sessionId: replay.sessionId,
     questionIndex: 0,
     selectedOptionIndex: qs[0].correctOptionIndex,
     userId: null,
     guestToken,
   });
-  submitGameAnswer({
+  await submitGameAnswer({
     sessionId: replay.sessionId,
     questionIndex: 1,
     selectedOptionIndex: qs[1].correctOptionIndex,
     userId: null,
     guestToken,
   });
-  const afterReplay = getPlayerCabinetSummary({ guestToken });
+  const afterReplay = await getPlayerCabinetSummary({ guestToken });
   assert.equal(afterReplay.completedGames, 1, "Same-day Daily replay must not double-count completedGames");
   assert.equal(afterReplay.totalScore, summary.totalScore, "Same-day Daily replay must not farm totalScore");
   assert.equal(afterReplay.rank.xp, summary.rank.xp, "Same-day Daily replay must not farm XP");
 
-  const room2 = createQuizNightRoom({
+  const room2 = await createQuizNightRoom({
     packId: "QUIZ_NIGHT_02",
     title: "QA Pack 2 Room",
     hostUserId: null,
   });
-  const snap2 = getRoomSnapshot({ code: room2.code, isHost: false, teamTokenCookie: null });
+  const snap2 = await getRoomSnapshot({ code: room2.code, isHost: false, teamTokenCookie: null });
   assert.ok(snap2);
   assert.equal(snap2.currentQuestion?.answer, null);
 });
@@ -514,7 +514,7 @@ test("13. «Поле чудес» hides the answer, draws spins on the server, a
     WHEEL_SECTORS.findIndex((s) => s.kind === kind && (value === undefined || s.value === value));
 
   const guestToken = `test-wheel-${Date.now()}`;
-  const started = createWheelGame({ userId: null, guestToken });
+  const started = await createWheelGame({ userId: null, guestToken });
   assert.equal(started.totalRounds, 3);
   assert.equal(started.phase, "spin");
 
@@ -545,12 +545,12 @@ test("13. «Поле чудес» hides the answer, draws spins on the server, a
   );
 
   // Ownership
-  assert.throws(
+  await assert.rejects(
     () => getWheelGame({ sessionId: started.sessionId, userId: null, guestToken: "intruder" }),
     /SESSION_FORBIDDEN/
   );
   // Phase enforcement: cannot guess a letter before spinning
-  assert.throws(
+  await assert.rejects(
     () => applyWheelAction({ sessionId: started.sessionId, userId: null, guestToken, action: { type: "letter", letter: "А" } }),
     /PHASE_MISMATCH/
   );
@@ -563,41 +563,41 @@ test("13. «Поле чудес» hides the answer, draws spins on the server, a
   const missing = "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ".split("").filter((l) => !answer0.includes(l));
 
   // Points sector: 10 × occurrences
-  let res = act({ type: "spin" }, idx("points", 10));
+  let res = await act({ type: "spin" }, idx("points", 10));
   assert.equal(res.state.phase, "letter");
   const l1 = letters[0];
   const count1 = answer0.split("").filter((c) => c === l1).length;
-  res = act({ type: "letter", letter: l1.toLowerCase() });
+  res = await act({ type: "letter", letter: l1.toLowerCase() });
   assert.equal(res.state.round.roundScore, 10 * count1);
   assert.equal(res.state.round.board.filter((c) => c === l1).length, count1);
   assert.equal(res.state.phase, "spin");
 
   // Same letter twice is rejected
-  act({ type: "spin" }, idx("points", 25));
-  assert.throws(() => act({ type: "letter", letter: l1 }), /LETTER_ALREADY_USED/);
+  await act({ type: "spin" }, idx("points", 25));
+  await assert.rejects(() => act({ type: "letter", letter: l1 }), /LETTER_ALREADY_USED/);
   // Wrong letter costs a life
-  res = act({ type: "letter", letter: missing[0] });
+  res = await act({ type: "letter", letter: missing[0] });
   assert.equal(res.state.round.lives, WHEEL_LIVES_PER_ROUND - 1);
   assert.ok(res.state.round.wrongLetters.includes(missing[0]));
 
   // Bankrupt wipes round score
-  res = act({ type: "spin" }, idx("bankrupt"));
+  res = await act({ type: "spin" }, idx("bankrupt"));
   assert.equal(res.state.round.roundScore, 0);
   assert.equal(res.state.phase, "spin");
 
   // Plus: open a chosen hidden position
-  res = act({ type: "spin" }, idx("plus"));
+  res = await act({ type: "spin" }, idx("plus"));
   assert.equal(res.state.phase, "plus");
   const hiddenPos = res.state.round.board.findIndex((c) => c === null);
-  res = act({ type: "open", position: hiddenPos });
+  res = await act({ type: "open", position: hiddenPos });
   assert.equal(res.state.round.board[hiddenPos], answer0[hiddenPos]);
 
   // Zero costs a life; second wrong letter then ends the round (3 lives total)
   if (res.state.phase === "spin") {
-    res = act({ type: "spin" }, idx("zero"));
+    res = await act({ type: "spin" }, idx("zero"));
     assert.equal(res.state.round.lives, WHEEL_LIVES_PER_ROUND - 2);
-    act({ type: "spin" }, idx("points", 40));
-    res = act({ type: "letter", letter: missing[1] });
+    await act({ type: "spin" }, idx("points", 40));
+    res = await act({ type: "letter", letter: missing[1] });
     assert.equal(res.state.round.status, "lost");
     assert.equal(res.state.phase, "round_over");
     assert.equal(res.state.round.reveal?.answer, answer0);
@@ -606,7 +606,7 @@ test("13. «Поле чудес» hides the answer, draws spins on the server, a
   }
 
   // Next round
-  res = act({ type: "next" });
+  res = await act({ type: "next" });
   assert.equal(res.state.roundIndex, 1);
   assert.equal(res.state.phase, "spin");
   assert.equal(res.state.round.reveal, null);
@@ -615,14 +615,14 @@ test("13. «Поле чудес» hides the answer, draws spins on the server, a
   const answer1 = truth.rounds[1].answer;
   const l2 = answer1[0];
   const n2 = answer1.split("").filter((c) => c === l2).length;
-  act({ type: "spin" }, idx("double"));
-  res = act({ type: "letter", letter: l2 });
+  await act({ type: "spin" }, idx("double"));
+  res = await act({ type: "letter", letter: l2 });
   const expectedAfterDouble = WHEEL_DOUBLE_BASE * n2 * 2;
   if (res.state.round.status === "playing") {
     assert.equal(res.state.round.roundScore, expectedAfterDouble);
     // Whole word: bonus per hidden letter + solve bonus, card unlocked
     const hidden = res.state.round.board.filter((c) => c === null).length;
-    res = act({ type: "word", word: ` ${answer1.toLowerCase()} ` });
+    res = await act({ type: "word", word: ` ${answer1.toLowerCase()} ` });
     assert.equal(res.state.round.status, "won");
     assert.equal(res.state.round.solvedBy, "word");
     assert.equal(res.state.round.roundScore, expectedAfterDouble + hidden * 20 + WHEEL_SOLVE_BONUS);
@@ -633,20 +633,20 @@ test("13. «Поле чудес» hides the answer, draws spins on the server, a
   assert.equal(res.state.roundsWon, 1);
 
   // Round 3: wrong word loses the round and completes the session
-  res = act({ type: "next" });
+  res = await act({ type: "next" });
   const scoreBefore = res.state.totalScore;
-  res = act({ type: "word", word: "НЕВЕРНОСЛОВО" });
+  res = await act({ type: "word", word: "НЕВЕРНОСЛОВО" });
   assert.equal(res.state.round.status, "lost");
   assert.equal(res.state.phase, "finished");
   assert.equal(res.state.status, "completed");
   assert.equal(res.state.totalScore, scoreBefore);
-  assert.throws(() => act({ type: "spin" }), /SESSION_NOT_ACTIVE/);
+  await assert.rejects(() => act({ type: "spin" }), /SESSION_NOT_ACTIVE/);
 
   const final = db.select().from(gameSessions).where(eq(gameSessions.id, started.sessionId)).get()!;
   assert.equal(final.status, "completed");
   assert.equal(final.correctCount, 1);
 
-  const summary = getPlayerCabinetSummary({ guestToken });
+  const summary = await getPlayerCabinetSummary({ guestToken });
   const wheelStats = summary.modeStats.find((m) => m.mode === "wheel");
   assert.equal(wheelStats?.gamesCompleted, 1);
   assert.ok(summary.cardsCollected >= 1);
@@ -667,7 +667,7 @@ test("14. «Поле чудес»: accuracy ≤ 100 %, bounded ×2 chains, guess
   const doubleIdx = WHEEL_SECTORS.findIndex((s) => s.kind === "double");
 
   // Content: no genitive place names («из Вормса») and no bare epithets («Старший»).
-  const candidates = listWheelCandidates();
+  const candidates = await listWheelCandidates();
   assert.ok(candidates.length >= 3);
   for (const c of candidates) {
     const tokens = c.fullName.replace(/\(.*?\)/g, " ").trim().split(/\s+/);
@@ -679,7 +679,7 @@ test("14. «Поле чудес»: accuracy ≤ 100 %, bounded ×2 chains, guess
 
   // Win every round by repeatedly hitting «×2» and check the score stays bounded.
   const guestToken = `test-wheel-acc-${Date.now()}`;
-  const started = createWheelGame({ userId: null, guestToken });
+  const started = await createWheelGame({ userId: null, guestToken });
   const truth = JSON.parse(
     db.select().from(gameSessions).where(eq(gameSessions.id, started.sessionId)).get()!.questionPayloadJson
   ) as { rounds: Array<{ answer: string }> };
@@ -689,15 +689,15 @@ test("14. «Поле чудес»: accuracy ≤ 100 %, bounded ×2 chains, guess
 
   let res: ReturnType<typeof act> | null = null;
   for (let r = 0; r < truth.rounds.length; r++) {
-    if (r > 0) act({ type: "next" });
+    if (r > 0) await act({ type: "next" });
     const answer = truth.rounds[r].answer;
     let expected = 0;
     for (const letter of [...new Set(answer.split(""))]) {
-      act({ type: "spin" }, doubleIdx);
+      await act({ type: "spin" }, doubleIdx);
       const n = answer.split("").filter((c) => c === letter).length;
       const base = expected + WHEEL_DOUBLE_BASE * n;
       expected += WHEEL_DOUBLE_BASE * n + Math.min(base, WHEEL_DOUBLE_MAX_GAIN);
-      res = act({ type: "letter", letter });
+      res = await act({ type: "letter", letter });
     }
     assert.equal(res!.state.round.status, "won");
     assert.equal(res!.state.round.roundScore, expected + WHEEL_SOLVE_BONUS);
@@ -711,7 +711,7 @@ test("14. «Поле чудес»: accuracy ≤ 100 %, bounded ×2 chains, guess
 
   const final = db.select().from(gameSessions).where(eq(gameSessions.id, started.sessionId)).get()!;
   assert.equal(final.currentIndex, final.totalQuestions);
-  const summary = getPlayerCabinetSummary({ guestToken });
+  const summary = await getPlayerCabinetSummary({ guestToken });
   assert.equal(summary.accuracyPct, 100);
   const wheelStats = summary.modeStats.find((m) => m.mode === "wheel");
   assert.equal(wheelStats?.accuracyPct, 100);
@@ -719,13 +719,13 @@ test("14. «Поле чудес»: accuracy ≤ 100 %, bounded ×2 chains, guess
 
 test("15. Personalities catalog paginates on the server with slim rows and keeps every personality reachable", async () => {
   const { getAllPublishedPersons, queryCatalogPage, CATALOG_PAGE_SIZE } = await import("../src/lib/persons-repo");
-  const all = getAllPublishedPersons();
+  const all = await getAllPublishedPersons();
   assert.ok(all.length >= 100);
 
   // Walking every page with the default (featured) sort reaches each personality exactly once.
   const seen = new Set<string>();
   for (let offset = 0; offset < all.length; offset += CATALOG_PAGE_SIZE) {
-    const page = queryCatalogPage({ sort: "featured" }, offset, CATALOG_PAGE_SIZE, all);
+    const page = await queryCatalogPage({ sort: "featured" }, offset, CATALOG_PAGE_SIZE, all);
     assert.equal(page.total, all.length);
     for (const item of page.items) {
       assert.ok(!seen.has(item.id), `duplicate ${item.id}`);
@@ -735,7 +735,7 @@ test("15. Personalities catalog paginates on the server with slim rows and keeps
   assert.equal(seen.size, all.length);
 
   // Featured: portraits first.
-  const first = queryCatalogPage({ sort: "featured" }, 0, 120, all);
+  const first = await queryCatalogPage({ sort: "featured" }, 0, 120, all);
   const withPortrait = all.filter((p) => p.visual).length;
   assert.ok(first.items.slice(0, Math.min(120, withPortrait)).every((p) => p.visual !== null));
 
@@ -746,27 +746,27 @@ test("15. Personalities catalog paginates on the server with slim rows and keeps
   }
   assert.deepEqual(Object.keys(first.items[0].visual ?? {}).sort(), ["isAiReconstruction", "mobileSrc", "thumbSrc"]);
   assert.ok(first.items.every((p) => p.mainAchievement.length <= 220));
-  assert.ok(JSON.stringify(queryCatalogPage({}, 0, CATALOG_PAGE_SIZE, all)).length < 40_000);
+  assert.ok(JSON.stringify(await queryCatalogPage({}, 0, CATALOG_PAGE_SIZE, all)).length < 40_000);
 
   // Filters, search (incl. alternative names) and limits behave like the old client-side filter.
   const era = all[0].era;
-  const byEra = queryCatalogPage({ era }, 0, 120, all);
+  const byEra = await queryCatalogPage({ era }, 0, 120, all);
   assert.equal(byEra.total, all.filter((p) => p.era === era).length);
   assert.ok(byEra.items.every((p) => p.era === era));
   const target = all.find((p) => p.alternativeNames.length > 0) ?? all[0];
   const needle = (target.alternativeNames[0] ?? target.fullName).toLowerCase();
-  const found = queryCatalogPage({ q: needle }, 0, 120, all);
+  const found = await queryCatalogPage({ q: needle }, 0, 120, all);
   assert.ok(found.items.some((p) => p.id === target.id));
-  const portraitsOnly = queryCatalogPage({ hasPortrait: true }, 0, 120, all);
+  const portraitsOnly = await queryCatalogPage({ hasPortrait: true }, 0, 120, all);
   assert.equal(portraitsOnly.total, withPortrait);
-  assert.equal(queryCatalogPage({}, 0, 9999, all).items.length, Math.min(120, all.length), "limit is capped");
-  assert.equal(queryCatalogPage({}, all.length + 5, 36, all).items.length, 0);
+  assert.equal((await queryCatalogPage({}, 0, 9999, all)).items.length, Math.min(120, all.length), "limit is capped");
+  assert.equal((await queryCatalogPage({}, all.length + 5, 36, all)).items.length, 0);
 });
 
 test("16. Map payload round-trips losslessly and is far smaller than plain marker objects", async () => {
   const { getAllPublishedPersons } = await import("../src/lib/persons-repo");
   const { encodeMapItems, decodeMapItems } = await import("../src/lib/map-payload");
-  const items = getAllPublishedPersons().map((p) => {
+  const items = (await getAllPublishedPersons()).map((p) => {
     const geo = resolveGeoPoint(p.birthPlace, p.countryRegion);
     return {
       id: p.id,
@@ -796,4 +796,58 @@ test("16. Map payload round-trips losslessly and is far smaller than plain marke
   assert.ok(short.length <= 65 && short.endsWith("…") && long.startsWith(short.slice(0, -1)));
   assert.equal(cleanCityLabel("Вена (Австрийская империя)"), "Вена");
   assert.equal(cleanCityLabel("Кордова или Лусена"), "Кордова");
+});
+
+test("17. Person detail uses point lookups and catalog SQL filters stay consistent", async () => {
+  const {
+    getAllPublishedPersons,
+    getPublishedPersonById,
+    getPublishedPersonCount,
+    getPublishedPersonIds,
+    listPublishedPersons,
+    queryCatalogPage,
+  } = await import("../src/lib/persons-repo");
+
+  const all = await getAllPublishedPersons();
+  assert.ok(all.length >= 100);
+  assert.equal(await getPublishedPersonCount(), all.length);
+  assert.equal((await getPublishedPersonIds()).length, all.length);
+
+  const sample = all[Math.floor(all.length / 2)];
+  const detail = await getPublishedPersonById(sample.id);
+  assert.ok(detail);
+  assert.equal(detail!.person.id, sample.id);
+  assert.equal(detail!.person.fullName, sample.fullName);
+  assert.ok(detail!.related.length <= 4);
+  assert.ok(detail!.related.every((p) => p.id !== sample.id));
+  if (detail!.prevPerson) assert.notEqual(detail!.prevPerson.id, sample.id);
+  if (detail!.nextPerson) assert.notEqual(detail!.nextPerson.id, sample.id);
+
+  const era = sample.era;
+  const sqlFiltered = await listPublishedPersons({ era, sort: "era_asc" });
+  const memoryFiltered = await listPublishedPersons({ era, sort: "era_asc" }, all);
+  assert.equal(sqlFiltered.length, memoryFiltered.length);
+  assert.deepEqual(
+    sqlFiltered.map((p) => p.id),
+    memoryFiltered.map((p) => p.id)
+  );
+
+  const sqlPage = await queryCatalogPage({ era, sort: "featured" }, 0, 36);
+  const memoryPage = await queryCatalogPage({ era, sort: "featured" }, 0, 36, all);
+  assert.equal(sqlPage.total, memoryPage.total);
+  assert.deepEqual(
+    sqlPage.items.map((p) => p.id),
+    memoryPage.items.map((p) => p.id)
+  );
+});
+
+test("18. Health endpoint stays a lightweight DB ping", async () => {
+  const { GET } = await import("../src/app/api/health/route");
+  const res = await GET();
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as { status: string; db: { ok: boolean }; stats?: unknown };
+  assert.equal(body.status, "ok");
+  assert.equal(body.db.ok, true);
+  assert.equal(body.stats, undefined);
+  assert.equal(res.headers.get("Cache-Control"), "no-store");
 });

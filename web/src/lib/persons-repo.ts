@@ -1,4 +1,5 @@
-import { asc, eq, sql } from "drizzle-orm";
+import { cache } from "react";
+import { and, asc, eq, ne, or, sql, type SQL } from "drizzle-orm";
 import { db, persons, personGameMetadata, riddles } from "@/db";
 import { getReadyVisualsMap, ResolvedVisual } from "@/lib/media";
 import { ttlCache } from "@/lib/ttl-cache";
@@ -94,6 +95,124 @@ export type CatalogSortKey = (typeof CATALOG_SORT_KEYS)[number];
 /** Default page size for the server-paginated personalities catalog. */
 export const CATALOG_PAGE_SIZE = 36;
 
+const personListColumns = {
+  id: persons.id,
+  fullName: persons.fullName,
+  alternativeNamesJson: persons.alternativeNamesJson,
+  birthYear: persons.birthYear,
+  deathYear: persons.deathYear,
+  birthPlace: persons.birthPlace,
+  countryRegion: persons.countryRegion,
+  era: persons.era,
+  profession: persons.profession,
+  primaryCategory: persons.primaryCategory,
+  mainAchievement: persons.mainAchievement,
+  littleKnownFact: persons.littleKnownFact,
+  quizDifficulty: persons.quizDifficulty,
+  verificationStatus: persons.verificationStatus,
+  confidenceLevel: persons.confidenceLevel,
+  publicationStatus: persons.publicationStatus,
+  lifespan: personGameMetadata.lifespan,
+  countrySummary: personGameMetadata.countrySummary,
+  geoMacroRegion: personGameMetadata.geoMacroRegion,
+  eraSortYear: personGameMetadata.eraSortYear,
+  cardRarity: personGameMetadata.cardRarity,
+  cardTagline: personGameMetadata.cardTagline,
+};
+
+type PersonListRow = {
+  id: string;
+  fullName: string;
+  alternativeNamesJson: string;
+  birthYear: string;
+  deathYear: string;
+  birthPlace: string;
+  countryRegion: string;
+  era: string;
+  profession: string;
+  primaryCategory: string;
+  mainAchievement: string;
+  littleKnownFact: string;
+  quizDifficulty: number;
+  verificationStatus: string;
+  confidenceLevel: string;
+  publicationStatus: string;
+  lifespan: string | null;
+  countrySummary: string | null;
+  geoMacroRegion: string | null;
+  eraSortYear: number | null;
+  cardRarity: string | null;
+  cardTagline: string | null;
+};
+
+function parseJsonArray(raw: string | null | undefined): string[] {
+  try {
+    const parsed = JSON.parse(raw || "[]");
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function toPersonListItem(
+  row: PersonListRow,
+  visual: ResolvedVisual | null
+): PersonListItem {
+  return {
+    id: row.id,
+    fullName: row.fullName,
+    alternativeNames: parseJsonArray(row.alternativeNamesJson),
+    birthYear: row.birthYear,
+    deathYear: row.deathYear,
+    lifespan: row.lifespan ?? `${row.birthYear}–${row.deathYear}`,
+    birthPlace: row.birthPlace,
+    countryRegion: row.countryRegion,
+    countrySummary: row.countrySummary ?? row.countryRegion,
+    geoMacroRegion: row.geoMacroRegion ?? row.countryRegion,
+    era: row.era,
+    eraSortYear: row.eraSortYear ?? 0,
+    profession: row.profession,
+    primaryCategory: row.primaryCategory,
+    mainAchievement: row.mainAchievement,
+    littleKnownFact: row.littleKnownFact,
+    quizDifficulty: row.quizDifficulty,
+    verificationStatus: row.verificationStatus,
+    confidenceLevel: row.confidenceLevel,
+    cardRarity: row.cardRarity ?? "Классическая",
+    cardTagline: row.cardTagline ?? row.mainAchievement.slice(0, 120),
+    visual,
+  };
+}
+
+function catalogSqlFilters(filters: PersonFilterParams): SQL[] {
+  const clauses: SQL[] = [eq(persons.publicationStatus, "published")];
+  if (filters.era && filters.era !== "all") {
+    clauses.push(eq(persons.era, filters.era));
+  }
+  if (filters.category && filters.category !== "all") {
+    clauses.push(eq(persons.primaryCategory, filters.category));
+  }
+  if (filters.difficulty && filters.difficulty >= 1 && filters.difficulty <= 5) {
+    clauses.push(eq(persons.quizDifficulty, filters.difficulty));
+  }
+  return clauses;
+}
+
+async function loadPublishedPersonListItems(
+  filters: PersonFilterParams = {}
+): Promise<PersonListItem[]> {
+  const { byPersonId } = await getReadyVisualsMap();
+  const rows = await db
+    .select(personListColumns)
+    .from(persons)
+    .leftJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
+    .where(and(...catalogSqlFilters(filters)))
+    .orderBy(asc(personGameMetadata.eraSortYear), asc(persons.fullName))
+    .all();
+
+  return rows.map((row) => toPersonListItem(row, byPersonId.get(row.id) ?? null));
+}
+
 /** Strip a visual down to the fields cards/thumbnails need (no licence/author blobs). */
 export function toCardVisual(v: ResolvedVisual | null): CardVisual | null {
   if (!v) return null;
@@ -119,6 +238,14 @@ export function toCatalogItem(p: PersonListItem): CatalogItem {
   };
 }
 
+function hasSqlNarrowingFilter(filters: PersonFilterParams): boolean {
+  return Boolean(
+    (filters.era && filters.era !== "all") ||
+      (filters.category && filters.category !== "all") ||
+    (filters.difficulty && filters.difficulty >= 1 && filters.difficulty <= 5)
+  );
+}
+
 /** Filter + sort + slice the published catalog (shared by the page and /api/persons). */
 export async function queryCatalogPage(
   filters: PersonFilterParams,
@@ -137,44 +264,29 @@ export async function queryCatalogPage(
 }
 
 export async function getAllPublishedPersons(): Promise<PersonListItem[]> {
-  return ttlCache("persons:all", CATALOG_CACHE_TTL_MS, async () => {
-    const { byPersonId } = await getReadyVisualsMap();
+  return ttlCache("persons:all", CATALOG_CACHE_TTL_MS, async () => loadPublishedPersonListItems());
+}
 
+export async function getPublishedPersonIds(): Promise<string[]> {
+  return ttlCache("persons:ids", CATALOG_CACHE_TTL_MS, async () => {
     const rows = await db
-      .select({
-        person: persons,
-        meta: personGameMetadata,
-      })
+      .select({ id: persons.id })
       .from(persons)
-      .leftJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
       .where(eq(persons.publicationStatus, "published"))
-      .orderBy(asc(personGameMetadata.eraSortYear), asc(persons.fullName))
+      .orderBy(asc(persons.id))
       .all();
+    return rows.map((r) => r.id);
+  });
+}
 
-    return rows.map(({ person, meta }) => ({
-      id: person.id,
-      fullName: person.fullName,
-      alternativeNames: JSON.parse(person.alternativeNamesJson || "[]"),
-      birthYear: person.birthYear,
-      deathYear: person.deathYear,
-      lifespan: meta?.lifespan ?? `${person.birthYear}–${person.deathYear}`,
-      birthPlace: person.birthPlace,
-      countryRegion: person.countryRegion,
-      countrySummary: meta?.countrySummary ?? person.countryRegion,
-      geoMacroRegion: meta?.geoMacroRegion ?? person.countryRegion,
-      era: person.era,
-      eraSortYear: meta?.eraSortYear ?? 0,
-      profession: person.profession,
-      primaryCategory: person.primaryCategory,
-      mainAchievement: person.mainAchievement,
-      littleKnownFact: person.littleKnownFact,
-      quizDifficulty: person.quizDifficulty,
-      verificationStatus: person.verificationStatus,
-      confidenceLevel: person.confidenceLevel,
-      cardRarity: meta?.cardRarity ?? "Классическая",
-      cardTagline: meta?.cardTagline ?? person.mainAchievement.slice(0, 120),
-      visual: byPersonId.get(person.id) ?? null,
-    }));
+export async function getPublishedPersonCount(): Promise<number> {
+  return ttlCache("persons:count", CATALOG_CACHE_TTL_MS, async () => {
+    const [row] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(persons)
+      .where(eq(persons.publicationStatus, "published"))
+      .all();
+    return Number(row?.count ?? 0);
   });
 }
 
@@ -182,7 +294,11 @@ export async function listPublishedPersons(
   filters: PersonFilterParams = {},
   source?: PersonListItem[]
 ): Promise<PersonListItem[]> {
-  let list = source ? [...source] : await getAllPublishedPersons();
+  let list = source
+    ? [...source]
+    : hasSqlNarrowingFilter(filters)
+      ? await loadPublishedPersonListItems(filters)
+      : await getAllPublishedPersons();
 
   if (filters.q && filters.q.trim()) {
     const needle = filters.q.trim().toLowerCase();
@@ -198,20 +314,22 @@ export async function listPublishedPersons(
     );
   }
 
-  if (filters.era && filters.era !== "all") {
-    list = list.filter((p) => p.era === filters.era);
-  }
+  if (source || !hasSqlNarrowingFilter(filters)) {
+    if (filters.era && filters.era !== "all") {
+      list = list.filter((p) => p.era === filters.era);
+    }
 
-  if (filters.category && filters.category !== "all") {
-    list = list.filter((p) => p.primaryCategory === filters.category);
+    if (filters.category && filters.category !== "all") {
+      list = list.filter((p) => p.primaryCategory === filters.category);
+    }
+
+    if (filters.difficulty && filters.difficulty >= 1 && filters.difficulty <= 5) {
+      list = list.filter((p) => p.quizDifficulty === filters.difficulty);
+    }
   }
 
   if (filters.rarity && filters.rarity !== "all") {
     list = list.filter((p) => p.cardRarity === filters.rarity);
-  }
-
-  if (filters.difficulty && filters.difficulty >= 1 && filters.difficulty <= 5) {
-    list = list.filter((p) => p.quizDifficulty === filters.difficulty);
   }
 
   if (filters.hasPortrait) {
@@ -253,7 +371,100 @@ export async function listPublishedPersons(
   return list;
 }
 
-export async function getPublishedPersonById(id: string): Promise<{
+async function loadNeighbor(
+  current: { id: string; eraSortYear: number; fullName: string },
+  direction: "prev" | "next"
+): Promise<{ id: string; fullName: string; era: string } | null> {
+  const yearExpr = sql<number>`coalesce(${personGameMetadata.eraSortYear}, 0)`;
+  const before = sql`(
+    ${yearExpr} < ${current.eraSortYear}
+    OR (${yearExpr} = ${current.eraSortYear} AND ${persons.fullName} < ${current.fullName})
+    OR (${yearExpr} = ${current.eraSortYear} AND ${persons.fullName} = ${current.fullName} AND ${persons.id} < ${current.id})
+  )`;
+  const after = sql`(
+    ${yearExpr} > ${current.eraSortYear}
+    OR (${yearExpr} = ${current.eraSortYear} AND ${persons.fullName} > ${current.fullName})
+    OR (${yearExpr} = ${current.eraSortYear} AND ${persons.fullName} = ${current.fullName} AND ${persons.id} > ${current.id})
+  )`;
+
+  const row = await db
+    .select({
+      id: persons.id,
+      fullName: persons.fullName,
+      era: persons.era,
+    })
+    .from(persons)
+    .leftJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
+    .where(
+      and(
+        eq(persons.publicationStatus, "published"),
+        ne(persons.id, current.id),
+        direction === "prev" ? before : after
+      )
+    )
+    .orderBy(
+      direction === "prev" ? sql`${yearExpr} DESC` : sql`${yearExpr} ASC`,
+      direction === "prev" ? sql`${persons.fullName} DESC` : asc(persons.fullName),
+      direction === "prev" ? sql`${persons.id} DESC` : asc(persons.id)
+    )
+    .limit(1)
+    .get();
+
+  return row ?? null;
+}
+
+async function loadRelatedPersons(detail: PersonListItem): Promise<PersonListItem[]> {
+  const { byPersonId } = await getReadyVisualsMap();
+  const rows = await db
+    .select(personListColumns)
+    .from(persons)
+    .leftJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
+    .where(
+      and(
+        eq(persons.publicationStatus, "published"),
+        ne(persons.id, detail.id),
+        or(eq(persons.era, detail.era), eq(persons.primaryCategory, detail.primaryCategory))
+      )
+    )
+    .limit(80)
+    .all();
+
+  const scored = rows
+    .map((row) => toPersonListItem(row, byPersonId.get(row.id) ?? null))
+    .sort((a, b) => {
+      const scoreA =
+        (a.primaryCategory === detail.primaryCategory ? 2 : 0) +
+        (a.era === detail.era ? 2 : 0) +
+        (a.visual ? 1 : 0);
+      const scoreB =
+        (b.primaryCategory === detail.primaryCategory ? 2 : 0) +
+        (b.era === detail.era ? 2 : 0) +
+        (b.visual ? 1 : 0);
+      return scoreB - scoreA;
+    });
+
+  if (scored.length >= 4) return scored.slice(0, 4);
+
+  const extras = await db
+    .select(personListColumns)
+    .from(persons)
+    .leftJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
+    .where(and(eq(persons.publicationStatus, "published"), ne(persons.id, detail.id)))
+    .orderBy(asc(personGameMetadata.eraSortYear), asc(persons.fullName))
+    .limit(12)
+    .all();
+
+  const seen = new Set(scored.map((p) => p.id));
+  for (const row of extras) {
+    if (seen.has(row.id)) continue;
+    scored.push(toPersonListItem(row, byPersonId.get(row.id) ?? null));
+    seen.add(row.id);
+    if (scored.length >= 4) break;
+  }
+  return scored.slice(0, 4);
+}
+
+async function loadPublishedPersonById(id: string): Promise<{
   person: PersonDetail;
   related: PersonListItem[];
   prevPerson: { id: string; fullName: string; era: string } | null;
@@ -275,11 +486,11 @@ export async function getPublishedPersonById(id: string): Promise<{
     return null;
   }
 
-  const riddleRows = await db
-    .select({ id: riddles.riddleId })
+  const riddleCountRow = await db
+    .select({ count: sql<number>`count(*)` })
     .from(riddles)
     .where(eq(riddles.personId, id))
-    .all();
+    .get();
 
   const p = row.person;
   const meta = row.meta;
@@ -287,7 +498,7 @@ export async function getPublishedPersonById(id: string): Promise<{
   const detail: PersonDetail = {
     id: p.id,
     fullName: p.fullName,
-    alternativeNames: JSON.parse(p.alternativeNamesJson || "[]"),
+    alternativeNames: parseJsonArray(p.alternativeNamesJson),
     birthYear: p.birthYear,
     deathYear: p.deathYear,
     lifespan: meta?.lifespan ?? `${p.birthYear}–${p.deathYear}`,
@@ -305,52 +516,33 @@ export async function getPublishedPersonById(id: string): Promise<{
     confirmationType: p.confirmationType,
     originSource: p.originSource,
     achievementSource: p.achievementSource,
-    additionalSources: JSON.parse(p.additionalSourcesJson || "[]"),
+    additionalSources: parseJsonArray(p.additionalSourcesJson),
     littleKnownFact: p.littleKnownFact,
     quizDifficulty: p.quizDifficulty,
     verificationStatus: p.verificationStatus,
     confidenceLevel: p.confidenceLevel,
     cardRarity: meta?.cardRarity ?? "Классическая",
     cardTagline: meta?.cardTagline ?? p.mainAchievement.slice(0, 120),
-    supportedModes: JSON.parse(meta?.supportedModesJson || "[]"),
-    riddleCount: riddleRows.length,
+    supportedModes: parseJsonArray(meta?.supportedModesJson),
+    riddleCount: Number(riddleCountRow?.count ?? 0),
     visual: byPersonId.get(p.id) ?? null,
   };
 
-  const orderedAll = await getAllPublishedPersons();
-  const currentIdx = orderedAll.findIndex((item) => item.id === id);
-  const prevItem = currentIdx > 0 ? orderedAll[currentIdx - 1] : null;
-  const nextItem =
-    currentIdx >= 0 && currentIdx < orderedAll.length - 1
-      ? orderedAll[currentIdx + 1]
-      : null;
-
-  const all = orderedAll.filter((item) => item.id !== id);
-  const related = all
-    .sort((a, b) => {
-      const scoreA =
-        (a.primaryCategory === detail.primaryCategory ? 2 : 0) +
-        (a.era === detail.era ? 2 : 0) +
-        (a.visual ? 1 : 0);
-      const scoreB =
-        (b.primaryCategory === detail.primaryCategory ? 2 : 0) +
-        (b.era === detail.era ? 2 : 0) +
-        (b.visual ? 1 : 0);
-      return scoreB - scoreA;
-    })
-    .slice(0, 4);
+  const [prevPerson, nextPerson, related] = await Promise.all([
+    loadNeighbor(detail, "prev"),
+    loadNeighbor(detail, "next"),
+    loadRelatedPersons(detail),
+  ]);
 
   return {
     person: detail,
     related,
-    prevPerson: prevItem
-      ? { id: prevItem.id, fullName: prevItem.fullName, era: prevItem.era }
-      : null,
-    nextPerson: nextItem
-      ? { id: nextItem.id, fullName: nextItem.fullName, era: nextItem.era }
-      : null,
+    prevPerson,
+    nextPerson,
   };
 }
+
+export const getPublishedPersonById = cache(loadPublishedPersonById);
 
 export async function getFeaturedPersonOfDay(all?: PersonListItem[]): Promise<PersonListItem | null> {
   const list = all ?? (await getAllPublishedPersons());
@@ -361,8 +553,23 @@ export async function getFeaturedPersonOfDay(all?: PersonListItem[]): Promise<Pe
   return pool[daySeed % pool.length];
 }
 
+export async function getPortraitHighlights(limit = 4, excludeId?: string): Promise<PersonListItem[]> {
+  const list = await getAllPublishedPersons();
+  return list.filter((p) => p.visual !== null && p.id !== excludeId).slice(0, limit);
+}
+
 export async function getCatalogFacets(all?: PersonListItem[]) {
-  const list = all ?? (await getAllPublishedPersons());
+  if (all) {
+    return computeFacets(all);
+  }
+
+  return ttlCache("persons:facets", CATALOG_CACHE_TTL_MS, async () => {
+    const list = await getAllPublishedPersons();
+    return computeFacets(list);
+  });
+}
+
+function computeFacets(list: PersonListItem[]) {
   const byEra = Object.fromEntries(ERA_ORDER.map((e) => [e, 0]));
   const byCategory = Object.fromEntries(CATEGORY_LIST.map((c) => [c, 0]));
   const byRarity = Object.fromEntries(RARITY_ORDER.map((r) => [r, 0]));
@@ -382,6 +589,19 @@ export async function getCatalogFacets(all?: PersonListItem[]) {
     byCategory,
     byRarity,
   };
+}
+
+export async function searchPublishedPersons(q: string, limit = 12): Promise<PersonListItem[]> {
+  const needle = q.trim().toLowerCase();
+  const all = await getAllPublishedPersons();
+  const matched = needle
+    ? all.filter((p) =>
+        `${p.id} ${p.fullName} ${p.alternativeNames.join(" ")} ${p.profession} ${p.era} ${p.primaryCategory} ${p.birthPlace}`
+          .toLowerCase()
+          .includes(needle)
+      )
+    : all.filter((p) => p.visual !== null);
+  return matched.slice(0, limit);
 }
 
 export async function getPublishedRiddleCount(): Promise<number> {
