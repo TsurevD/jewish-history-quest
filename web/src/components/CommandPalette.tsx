@@ -26,7 +26,7 @@ interface SearchPersonItem {
   thumbSrc: string | null;
 }
 
-const QUICK_ACTIONS = [
+const QUICK_ACTIONS = ([
   {
     id: "act-play-classic",
     label: "Быстрая игра: Классическая викторина",
@@ -43,7 +43,7 @@ const QUICK_ACTIONS = [
   },
   {
     id: "act-play-quests",
-    label: "20 сюжетных исторических квестов",
+    label: "20 сюжетных исторических квизов",
     sub: "Мини-истории с источниками K1–K5",
     href: "/play?mode=pilot_quest",
     icon: Sparkles,
@@ -76,7 +76,7 @@ const QUICK_ACTIONS = [
     href: "/personalities",
     icon: Users,
   },
-];
+] as const).filter((action) => process.env.NEXT_PUBLIC_STATIC_DEMO !== "1" || action.id !== "act-play-quests");
 
 export function CommandPalette({
   open,

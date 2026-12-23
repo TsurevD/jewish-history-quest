@@ -125,15 +125,60 @@ function prefixExportedAssets() {
   }
 }
 
+function brandedPage({ title, heading, body }) {
+  return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title} — Jewish History Quiz</title>
+  <link rel="icon" href="${BASE_PATH}/icon.svg" type="image/svg+xml">
+  <style>
+    body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #f9f7f2; color: #0f1d30; }
+    main { max-width: 36rem; margin: 12vh auto; padding: 2rem; background: #fff; border: 1px solid #e5decb; border-radius: 1.5rem; text-align: center; }
+    p { line-height: 1.55; color: #46566b; }
+    a { color: #0f1d30; font-weight: 700; }
+    .actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+    .btn { display: inline-block; padding: 0.7rem 1.1rem; border-radius: 0.8rem; text-decoration: none; }
+    .btn-primary { background: #0f1d30; color: #fff; }
+    .btn-secondary { border: 1px solid #e5decb; background: #f9f7f2; }
+  </style>
+</head>
+<body>
+  <main>
+    <div style="font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: #966819;">Jewish History Quiz</div>
+    <h1>${heading}</h1>
+    <p>${body}</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="${BASE_PATH}/play/">Играть в квиз</a>
+      <a class="btn btn-secondary" href="${BASE_PATH}/">На главную</a>
+    </div>
+  </main>
+</body>
+</html>`;
+}
+
 function writePagesExtras() {
   fs.writeFileSync(path.join(OUT_DIR, ".nojekyll"), "");
-  const notFound = path.join(OUT_DIR, "404.html");
-  if (!fs.existsSync(notFound)) {
-    fs.writeFileSync(
-      notFound,
-      `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=${BASE_PATH}/"><title>Jewish History Quiz</title></head><body><p><a href="${BASE_PATH}/">Jewish History Quiz</a></p></body></html>`
-    );
-  }
+  fs.writeFileSync(
+    path.join(OUT_DIR, "404.html"),
+    brandedPage({
+      title: "Страница не найдена",
+      heading: "Такой страницы нет",
+      body: "Проверьте адрес или вернитесь к квизам и каталогу личностей Jewish History Quiz.",
+    })
+  );
+
+  const adminDir = path.join(OUT_DIR, "admin");
+  fs.mkdirSync(adminDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(adminDir, "index.html"),
+    brandedPage({
+      title: "Админ-панель",
+      heading: "Админ-панель недоступна в демо",
+      body: "Серверная админка и модерация работают только в полной версии Jewish History Quiz. В статическом демо открыты каталог, квизы, карта и «Поле чудес».",
+    })
+  );
 }
 
 async function main() {

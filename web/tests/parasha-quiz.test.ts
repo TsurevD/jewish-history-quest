@@ -34,6 +34,14 @@ test("Weekly Parasha exposes exactly one unified 30-question quiz pack without d
   assert.ok(VAYECHI_REFERENCE_CARDS.some((card) => card.tag === "Афтара"));
 });
 
+test("Vayechi page may mention Vayigash only as the preceding Torah portion", () => {
+  const vayigashQuestion = VAYECHI_30_QUESTIONS.find((q) => q.id === "vh-02");
+  assert.ok(vayigashQuestion?.prompt.includes("Ваигаш"));
+  assert.ok(VAYECHI_REFERENCE_CARDS.some((card) => card.summary.includes("Ваигаш")));
+  const leftover = VAYECHI_30_QUESTIONS.filter((q) => q.id !== "vh-02" && `${q.prompt} ${q.explanation}`.includes("Ваигаш"));
+  assert.equal(leftover.length, 0, "Vayigash should not leak into unrelated Vayechi questions");
+});
+
 test("Every Vayechi question has 4 unique options and no extreme answer-length bias", () => {
   assert.equal(VAYECHI_30_QUESTIONS.length, 30);
 

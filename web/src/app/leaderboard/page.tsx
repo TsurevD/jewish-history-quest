@@ -15,7 +15,7 @@ const MODE_TABS = [
   { id: "blitz", label: "Блиц-выживание" },
   { id: "daily", label: "Испытание дня" },
   { id: "detective", label: "Детектив" },
-  { id: "pilot_quest", label: "Квесты" },
+  { id: "pilot_quest", label: "Сюжетные квизы" },
   { id: "timeline", label: "Хронология" },
   { id: "who_among_them", label: "Кто из них?" },
   { id: "geo", label: "География" },
@@ -43,9 +43,13 @@ export default async function LeaderboardPage({
     <>
     <PageHeader
       icon={Trophy}
-      eyebrow="Результаты проверены сервером"
+      eyebrow={STATIC_DEMO ? "Статическое демо" : "Результаты проверены сервером"}
       title="Таблица лидеров"
-      description="Лучшие исследователи платформы по сумме баллов, точности и собранным карточкам."
+      description={
+        STATIC_DEMO
+          ? "В статическом демо общий рейтинг хранится только в этом браузере. Сыграйте квиз — результат появится в кабинете."
+          : "Лучшие исследователи платформы по сумме баллов, точности и собранным карточкам."
+      }
     />
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
 

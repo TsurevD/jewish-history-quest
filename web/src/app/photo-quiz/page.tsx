@@ -5,7 +5,7 @@ import { PhotoQuizClient } from "@/components/PhotoQuizClient";
 import { PHOTO_QUIZ_PACKS } from "@/lib/photo-quizzes";
 
 export const metadata: Metadata = {
-  title: "Фото-квиз по еврейской истории (460 фото) — Jewish History Quest",
+  title: "Фото-квиз по еврейской истории (460 фото) — Jewish History Quiz",
   description:
     "21 тематический фото-квиз и 460 подлинных фотографий Wikimedia Commons на русском языке: исторические моменты, Тора и церемонии, Старый Иерусалим, штетл, синагоги мира и личности.",
 };

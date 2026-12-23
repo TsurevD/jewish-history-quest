@@ -3,11 +3,12 @@ import Link from "next/link";
 import { BookOpenCheck, Database, Fingerprint, ScrollText, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllPublishedPersons, getPublishedRiddleCount } from "@/lib/persons-repo";
+import { STATIC_DEMO } from "@/lib/runtime-mode";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "О реестре JCWC — Jewish History Quest",
+  title: "О реестре JCWC — Jewish History Quiz",
   description:
     "Что такое исследовательский реестр JCWC (Jewish Contribution to World Civilization): как отбираются личности, критерии K1–K5 и правила проверки источников.",
 };
@@ -27,8 +28,12 @@ const CRITERIA: Array<{ code: string; text: string }> = [
 ];
 
 export default async function AboutJcwcPage() {
-  const personCount = (await getAllPublishedPersons()).length;
+  const persons = await getAllPublishedPersons();
+  const personCount = persons.length;
   const riddleCount = await getPublishedRiddleCount();
+  const ids = persons.map((person) => person.id).sort();
+  const firstId = ids[0] ?? "JCWC-0001";
+  const lastId = ids[ids.length - 1] ?? firstId;
   const fmt = (n: number) => n.toLocaleString("ru-RU");
 
   return (
@@ -55,13 +60,16 @@ export default async function AboutJcwcPage() {
               Реестр JCWC — это исследовательская часть проекта: список исторических личностей с биографиями,
               датами, сферами деятельности, ключевыми достижениями и ссылками на источники. Каждой записи
               присвоен постоянный код от{" "}
-              <code className="whitespace-nowrap font-mono text-[var(--color-ink)]">JCWC-0001</code> до{" "}
-              <code className="whitespace-nowrap font-mono text-[var(--color-ink)]">JCWC-1200</code> — он указан на странице каждой
+              <code className="whitespace-nowrap font-mono text-[var(--color-ink)]">{firstId}</code> до{" "}
+              <code className="whitespace-nowrap font-mono text-[var(--color-ink)]">{lastId}</code> — он указан на странице каждой
               личности в поле «Код реестра».
+              {STATIC_DEMO
+                ? " В этом статическом демо открыта выборка из 400 подтверждённых досье и 1 200 загадок."
+                : ""}
             </p>
             <p>
-              На основе каждой записи составлены по три загадки разной сложности. Игровые режимы — квесты,
-              «Поле чудес», детектив, Quiz Night — берут факты только из реестра и не добавляют к ним ничего от
+              На основе каждой записи составлены по три загадки разной сложности. Игровые режимы — квизы,
+              «Поле чудес», детектив и другие викторины — берут факты только из реестра и не добавляют к ним ничего от
               себя.
             </p>
           </div>

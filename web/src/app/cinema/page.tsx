@@ -4,7 +4,7 @@ import { RubricQuizClient } from "@/components/RubricQuizClient";
 import { CINEMA_CARDS, CINEMA_QUIZZES } from "@/lib/rubrics/cinema";
 
 export const metadata: Metadata = {
-  title: "Кино, театр и великие саундтреки — Jewish History Quest",
+  title: "Кино, театр и великие саундтреки — Jewish History Quiz",
   description:
     "Основатели Голливуда, «Скрипач на крыше», «Список Шиндлера», советская анимация Качанова и Норштейна, театр «Габима» и израильские сериалы.",
 };

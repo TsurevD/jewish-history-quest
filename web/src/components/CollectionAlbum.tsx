@@ -176,7 +176,7 @@ export function CollectionAlbum({ entries: compactEntries, eras, categories, rar
                 </span>
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                Отвечайте верно в квестах и викторинах, чтобы снимать печать с закрытых карт и открывать уникальные иллюстрированные арты.
+                Отвечайте верно в квизах и викторинах, чтобы снимать печать с закрытых карт и открывать уникальные иллюстрированные арты.
               </p>
               <div className="mt-4">
                 <Link

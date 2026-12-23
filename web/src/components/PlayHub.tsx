@@ -249,6 +249,8 @@ const MODE_ACCENT: Record<GameMode, { color: string; tint: string; img: string }
   },
 };
 
+const STATIC_DEMO_CLIENT = process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
+
 const MODES: Array<{
   id: GameMode;
   title: string;
@@ -291,10 +293,10 @@ const MODES: Array<{
   },
   {
     id: "pilot_quest",
-    title: "20 сюжетных квестов",
+    title: "20 сюжетных квизов",
     tag: "Истории",
     subtitle: "Погружение в историческую ситуацию с 3 подсказками и подтверждением источников K1–K5.",
-    rounds: "1 или 5 квестов",
+    rounds: "1 или 5 квизов",
     icon: BookOpen,
   },
   {
@@ -411,7 +413,7 @@ export function PlayHub({
     const mode = params.get("mode") as GameMode | null;
     const categoryParam = params.get("category");
     if (mode) {
-      setSelectedMode(mode);
+      setSelectedMode(mode === "pilot_quest" ? "classic" : mode);
       if (
         mode === "word_search" ||
         mode === "cryptic_crossword" ||
@@ -1462,7 +1464,8 @@ export function PlayHub({
   // ============================================================================
   // MODE SELECTOR LOBBY (with 1-Click Quick Start & Daily Challenge)
   // ============================================================================
-  const currentModeMeta = MODES.find((m) => m.id === selectedMode) ?? MODES[0];
+  const visibleModes = STATIC_DEMO_CLIENT ? MODES.filter((m) => m.id !== "pilot_quest") : MODES;
+  const currentModeMeta = visibleModes.find((m) => m.id === selectedMode) ?? visibleModes[0];
 
   return (
     <>
@@ -1474,7 +1477,7 @@ export function PlayHub({
             : "Игровая арена · 1 200 личностей и 3 600 загадок"
         }
         title="Выберите, как играть"
-        description={`${MODES.length} режимов — от классической викторины и «Блиц-выживания» до детективных досье, ребусов, сатиры и логических кроссвордов.`}
+        description={`${(STATIC_DEMO_CLIENT ? MODES.filter((m) => m.id !== "pilot_quest") : MODES).length} режимов — от классической викторины и «Блиц-выживания» до детективных досье, ребусов, сатиры и логических кроссвордов.`}
         backdropSrc="/media/derived/webp/illustrations/JQV-ILL-0006_tablet_768w.webp"
       />
       <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8">
@@ -1550,14 +1553,14 @@ export function PlayHub({
             Все игровые режимы
           </h2>
           <div className="flex items-center gap-2.5">
-            <span className="text-xs text-[var(--color-ink-muted)]">{MODES.length} режимов</span>
+            <span className="text-xs text-[var(--color-ink-muted)]">{visibleModes.length} режимов</span>
             <SoundToggleButton />
           </div>
         </div>
 
         {/* 8 Illustrated Mode Cards with distinct accents */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {MODES.map((m) => {
+          {visibleModes.map((m) => {
             const Icon = m.icon;
             const active = selectedMode === m.id;
             const accent = MODE_ACCENT[m.id];
@@ -1728,7 +1731,7 @@ export function PlayHub({
           {selectedMode === "pilot_quest" && (
             <div className="mt-4 border-t border-[var(--color-border-warm)]/60 pt-4">
               <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                Выберите конкретный сюжет или случайный марафон из 5 квестов
+                Выберите конкретный сюжет или случайный марафон из 5 квизов
               </label>
               <select
                 value={selectedQuestId}
@@ -1736,11 +1739,11 @@ export function PlayHub({
                 className="mt-2 w-full rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3.5 py-2.5 text-sm text-[var(--color-ink)]"
               >
                 <option value="random">
-                  Случайный марафон (5 из {pilotQuests.length} квестов)
+                  Случайный марафон (5 из {pilotQuests.length} квизов)
                 </option>
                 {pilotQuests.map((q) => (
                   <option key={q.questId} value={q.questId}>
-                    Квест {q.questNumber}. {q.title} (уровень {q.difficulty}/5)
+                    Квиз {q.questNumber}. {q.title} (уровень {q.difficulty}/5)
                   </option>
                 ))}
               </select>

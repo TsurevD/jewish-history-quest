@@ -316,7 +316,7 @@ export function QuizNightLobby({
                 type="text"
                 value={customTitle}
                 onChange={(e) => setCustomTitle(e.target.value)}
-                placeholder="Например: Вечер Jewish History Quest · Смоленск"
+                placeholder="Например: Вечер Jewish History Quiz · Смоленск"
                 className="mt-1.5 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/40 px-4 py-2.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-brass)] focus:outline-none"
               />
             </div>

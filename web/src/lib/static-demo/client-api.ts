@@ -14,30 +14,34 @@ import {
 } from "@/lib/wheel-sectors";
 
 type Visual = {
-  assetId: string;
-  title: string;
-  category: string;
-  src: string;
   mobileSrc: string;
   thumbSrc: string;
-  license: string;
-  author: string;
-  sourceOrModel: string;
-  sourceUrl: string | null;
   isAiReconstruction: boolean;
-  verificationStatus: string;
 };
 
-type Person = {
+type CatalogPerson = {
   id: string;
   fullName: string;
   alternativeNames: string[];
-  birthYear: string;
-  deathYear: string;
   lifespan: string;
   birthPlace: string;
   countryRegion: string;
-  countrySummary: string;
+  era: string;
+  eraSortYear: number;
+  profession: string;
+  primaryCategory: string;
+  mainAchievement: string;
+  cardRarity: string;
+  quizDifficulty: number;
+  visual: Visual | null;
+};
+
+type PlayPerson = {
+  id: string;
+  fullName: string;
+  lifespan: string;
+  birthPlace: string;
+  countryRegion: string;
   geoMacroRegion: string;
   era: string;
   eraSortYear: number;
@@ -46,19 +50,9 @@ type Person = {
   mainAchievement: string;
   littleKnownFact: string;
   quizDifficulty: number;
-  verificationStatus: string;
-  confidenceLevel: string;
   cardRarity: string;
-  cardTagline: string;
-  visual: Visual | null;
-  detailedBiography: string;
   jewishOriginConfirmation: string;
-  confirmationType: string;
-  originSource: string;
-  achievementSource: string;
-  additionalSources: string[];
-  supportedModes: string[];
-  riddleCount: number;
+  visual: Visual | null;
   detectiveClues: string[];
   whoAmongThemPrompt: string;
 };
@@ -75,7 +69,10 @@ type Riddle = {
   difficulty: number;
 };
 
-type Bundle = { personCount: number; riddleCount: number; persons: Person[]; riddles: Riddle[] };
+type CatalogBundle = { personCount: number; items: CatalogPerson[] };
+type PlayPersonsBundle = { personCount: number; persons: PlayPerson[] };
+type RiddlesBundle = { riddleCount: number; riddles: Riddle[] };
+type PlayBundle = { personCount: number; riddleCount: number; persons: PlayPerson[]; riddles: Riddle[] };
 
 type ServerQuestion = {
   questionId: string;
@@ -143,7 +140,11 @@ const SESSIONS_KEY = "jhq_static_demo_sessions_v1";
 const WHEEL_KEY = "jhq_static_demo_wheel_v1";
 const COLLECTION_KEY = "jhq_static_demo_collection_v1";
 
-let bundlePromise: Promise<Bundle> | null = null;
+let catalogPromise: Promise<CatalogBundle> | null = null;
+let playPersonsPromise: Promise<PlayPersonsBundle> | null = null;
+let riddlesPromise: Promise<RiddlesBundle> | null = null;
+let playPromise: Promise<PlayBundle> | null = null;
+const personDetailCache = new Map<string, Promise<unknown>>();
 
 function jsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -169,14 +170,57 @@ function writeStore(key: string, value: unknown) {
   }
 }
 
-async function loadBundle(): Promise<Bundle> {
-  if (!bundlePromise) {
-    bundlePromise = fetch(withBasePath("/demo-data/bundle.json")).then(async (res) => {
-      if (!res.ok) throw new Error("Не удалось загрузить демо-базу личностей");
-      return (await res.json()) as Bundle;
-    });
+async function loadJson<T>(path: string, errorMessage: string): Promise<T> {
+  const res = await fetch(withBasePath(path));
+  if (!res.ok) throw new Error(errorMessage);
+  return (await res.json()) as T;
+}
+
+async function loadCatalog(): Promise<CatalogBundle> {
+  if (!catalogPromise) {
+    catalogPromise = loadJson<CatalogBundle>("/demo-data/catalog.json", "Не удалось загрузить каталог личностей");
   }
-  return bundlePromise;
+  return catalogPromise;
+}
+
+async function loadPlayPersons(): Promise<PlayPersonsBundle> {
+  if (!playPersonsPromise) {
+    playPersonsPromise = loadJson<PlayPersonsBundle>("/demo-data/play.json", "Не удалось загрузить демо-базу квиза");
+  }
+  return playPersonsPromise;
+}
+
+async function loadRiddles(): Promise<RiddlesBundle> {
+  if (!riddlesPromise) {
+    riddlesPromise = loadJson<RiddlesBundle>("/demo-data/riddles.json", "Не удалось загрузить банк загадок");
+  }
+  return riddlesPromise;
+}
+
+async function loadPlayBundle(): Promise<PlayBundle> {
+  if (!playPromise) {
+    playPromise = Promise.all([loadPlayPersons(), loadRiddles()]).then(([play, riddles]) => ({
+      personCount: play.personCount,
+      riddleCount: riddles.riddleCount,
+      persons: play.persons,
+      riddles: riddles.riddles,
+    }));
+  }
+  return playPromise;
+}
+
+async function loadPersonDetail(id: string): Promise<unknown | null> {
+  if (!personDetailCache.has(id)) {
+    personDetailCache.set(
+      id,
+      fetch(withBasePath(`/demo-data/persons/${encodeURIComponent(id)}.json`)).then(async (res) => {
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error("Не удалось загрузить досье");
+        return res.json();
+      })
+    );
+  }
+  return personDetailCache.get(id) ?? null;
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -188,7 +232,7 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
-function catalogItem(p: Person) {
+function catalogItem(p: CatalogPerson) {
   return {
     id: p.id,
     fullName: p.fullName,
@@ -204,7 +248,7 @@ function catalogItem(p: Person) {
   };
 }
 
-function filterPersons(persons: Person[], params: URLSearchParams): Person[] {
+function filterPersons(persons: CatalogPerson[], params: URLSearchParams): CatalogPerson[] {
   let list = [...persons];
   const q = (params.get("q") || "").trim().toLowerCase();
   if (q) {
@@ -281,7 +325,7 @@ function clientQuestion(q: ServerQuestion, index: number) {
   };
 }
 
-function pickPersons(persons: Person[], body: { era?: string; category?: string; difficulty?: number }) {
+function pickPersons(persons: PlayPerson[], body: { era?: string; category?: string; difficulty?: number }) {
   return persons.filter((p) => {
     if (body.era && body.era !== "all" && p.era !== body.era) return false;
     if (body.category && body.category !== "all" && p.primaryCategory !== body.category) return false;
@@ -290,7 +334,7 @@ function pickPersons(persons: Person[], body: { era?: string; category?: string;
   });
 }
 
-function buildQuestions(bundle: Bundle, body: Record<string, unknown>): { questions: ServerQuestion[]; dailyDate: string | null } {
+function buildQuestions(bundle: PlayBundle, body: Record<string, unknown>): { questions: ServerQuestion[]; dailyDate: string | null } {
   const mode = String(body.mode || "classic");
   const pool = pickPersons(bundle.persons, {
     era: typeof body.era === "string" ? body.era : undefined,
@@ -450,7 +494,7 @@ function saveProgress(session: GameSession) {
   }
 }
 
-function unlockCard(personId: string | null, bundle: Bundle) {
+function unlockCard(personId: string | null, bundle: { persons: PlayPerson[] }) {
   if (!personId) return null;
   const person = bundle.persons.find((p) => p.id === personId);
   if (!person) return null;
@@ -507,7 +551,8 @@ function surnameOf(fullName: string): string {
 }
 
 async function handleWheel(pathname: string, method: string, body: Record<string, unknown> | null) {
-  const bundle = await loadBundle();
+  const play = await loadPlayPersons();
+  const bundle = { persons: play.persons };
   const sessions = readStore<Record<string, WheelSession>>(WHEEL_KEY, {});
   if (pathname === "/api/wheel" && method === "POST") {
     const candidates = bundle.persons
@@ -695,8 +740,8 @@ export async function handleStaticDemoApi(input: RequestInfo | URL, init?: Reque
   }
 
   if (pathname === "/api/persons" && method === "GET") {
-    const bundle = await loadBundle();
-    const filtered = filterPersons(bundle.persons, url.searchParams);
+    const catalog = await loadCatalog();
+    const filtered = filterPersons(catalog.items, url.searchParams);
     if (url.searchParams.get("limit")) {
       const offset = Number(url.searchParams.get("offset") || 0);
       const limit = Math.min(120, Number(url.searchParams.get("limit") || CATALOG_PAGE_SIZE));
@@ -706,27 +751,26 @@ export async function handleStaticDemoApi(input: RequestInfo | URL, init?: Reque
         items: filtered.slice(offset, offset + limit).map(catalogItem),
       });
     }
-    return jsonResponse({ total: filtered.length, items: filtered, facets: { total: bundle.persons.length } });
+    return jsonResponse({ total: filtered.length, items: filtered, facets: { total: catalog.items.length } });
   }
 
   const personMatch = pathname.match(/^\/api\/persons\/([^/]+)$/);
   if (personMatch && method === "GET") {
-    const bundle = await loadBundle();
-    const person = bundle.persons.find((p) => p.id === decodeURIComponent(personMatch[1]));
-    if (!person) return jsonResponse({ error: "NOT_FOUND" }, 404);
-    return jsonResponse({ person });
+    const detail = (await loadPersonDetail(decodeURIComponent(personMatch[1]))) as { person?: unknown } | null;
+    if (!detail?.person) return jsonResponse({ error: "NOT_FOUND" }, 404);
+    return jsonResponse(detail);
   }
 
   if (pathname === "/api/search" && method === "GET") {
-    const bundle = await loadBundle();
+    const catalog = await loadCatalog();
     const q = (url.searchParams.get("q") || "").trim().toLowerCase();
     const matched = q
-      ? bundle.persons.filter((p) =>
+      ? catalog.items.filter((p) =>
           `${p.id} ${p.fullName} ${p.alternativeNames.join(" ")} ${p.profession} ${p.era} ${p.primaryCategory} ${p.birthPlace}`
             .toLowerCase()
             .includes(q)
         )
-      : bundle.persons.filter((p) => p.visual);
+      : catalog.items.filter((p) => p.visual);
     return jsonResponse({
       items: matched.slice(0, 12).map((p) => ({
         id: p.id,
@@ -742,7 +786,7 @@ export async function handleStaticDemoApi(input: RequestInfo | URL, init?: Reque
   }
 
   if (pathname === "/api/game/sessions" && method === "POST") {
-    const bundle = await loadBundle();
+    const bundle = await loadPlayBundle();
     const built = buildQuestions(bundle, body || {});
     if (!built.questions.length) return jsonResponse({ error: "Недостаточно данных для этой игры" }, 400);
     const session: GameSession = {
@@ -782,7 +826,7 @@ export async function handleStaticDemoApi(input: RequestInfo | URL, init?: Reque
 
   const answerMatch = pathname.match(/^\/api\/game\/sessions\/([^/]+)\/answer$/);
   if (answerMatch && method === "POST") {
-    const bundle = await loadBundle();
+    const bundle = await loadPlayBundle();
     const sessions = readStore<Record<string, GameSession>>(SESSIONS_KEY, {});
     const session = sessions[answerMatch[1]];
     if (!session) return jsonResponse({ error: "SESSION_NOT_FOUND" }, 404);
