@@ -65,7 +65,7 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Разделы",
     items: [
       { href: "/rubrics", label: "Все рубрики и игры", icon: LayoutGrid, hint: "Кроссворды, фото, музыка, темы" },
-      { href: "/personalities", label: "Личности", icon: Users, hint: "1 200+ досье" },
+      { href: "/personalities", label: "Личности", icon: Users, hint: process.env.NEXT_PUBLIC_STATIC_DEMO === "1" ? "400 досье" : "1 200+ досье" },
       { href: "/map", label: "Карта мира", icon: MapIcon, hint: "Города и маршруты" },
       { href: "/collection", label: "Коллекция карт", icon: Sparkles, hint: "Редкие карточки" },
       { href: "/explore", label: "Эпохи и темы", icon: Compass, hint: "6 исторических эпох" },
