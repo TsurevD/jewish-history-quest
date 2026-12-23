@@ -1,5 +1,6 @@
 ﻿import { eq } from "drizzle-orm";
 import { Sparkles } from "lucide-react";
+import { STATIC_DEMO } from "@/lib/runtime-mode";
 import { db, userCollection } from "@/db";
 import { getRequestIdentity } from "@/lib/identity";
 import { CATEGORY_LIST, ERA_ORDER, getAllPublishedPersons, RARITY_ORDER, toCardVisual } from "@/lib/persons-repo";
@@ -24,7 +25,7 @@ export default async function CollectionPage() {
 
   const unlockedMap = new Map<string, { unlockedAt: string; unlockedVia: string }>();
 
-  if (identity.ownerKey) {
+  if (!STATIC_DEMO && identity.ownerKey) {
     const ownedRows = await db
       .select()
       .from(userCollection)

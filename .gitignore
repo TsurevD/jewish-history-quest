@@ -5,6 +5,11 @@ web/node_modules/
 # Next.js
 web/.next/
 web/out/
+web/.next-pages/
+web/.pages-stash/
+web/public/demo-data/
+# Copied from assets/ during the static Pages build; do not commit generated media.
+web/public/media/derived/webp/
 
 # Local SQLite database & backups
 web/var/

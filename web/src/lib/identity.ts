@@ -24,6 +24,9 @@ export function sha256(input: string): string {
 }
 
 export async function getRequestIdentity(): Promise<RequestIdentity> {
+  if (process.env.STATIC_DEMO === "1" || process.env.NEXT_PUBLIC_STATIC_DEMO === "1") {
+    return { user: null, guestToken: null, ownerKey: null };
+  }
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get(AUTH_COOKIE)?.value ?? null;
   const guestToken = cookieStore.get(GUEST_COOKIE)?.value ?? null;

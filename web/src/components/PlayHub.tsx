@@ -405,6 +405,30 @@ export function PlayHub({
     Boolean(initialCategory && initialCategory !== "all")
   );
 
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_STATIC_DEMO !== "1") return;
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode") as GameMode | null;
+    const categoryParam = params.get("category");
+    if (mode) {
+      setSelectedMode(mode);
+      if (
+        mode === "word_search" ||
+        mode === "cryptic_crossword" ||
+        mode === "investigation" ||
+        mode === "rebus" ||
+        mode === "satire" ||
+        mode === "truth_or_satire"
+      ) {
+        setActivePuzzle(mode);
+      }
+    }
+    if (categoryParam) {
+      setCategory(categoryParam);
+      setShowFilters(true);
+    }
+  }, []);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [session, setSession] = useState<SessionState | null>(null);
