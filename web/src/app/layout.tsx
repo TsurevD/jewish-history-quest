@@ -5,6 +5,8 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AnalyticsConsentBeacon } from "@/components/AnalyticsConsentBeacon";
+import { StaticDemoFetchShim } from "@/components/StaticDemoFetchShim";
+import { STATIC_DEMO } from "@/lib/runtime-mode";
 
 const inter = Inter({
   subsets: ["cyrillic", "latin"],
@@ -19,9 +21,9 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  title: "Jewish History Quest — Верифицированная история и интерактивные квесты",
+  title: "Jewish History Quiz — Верифицированная история и интерактивные квизы",
   description:
-    "Образовательная игровая платформа о подтверждённом вкладе еврейских исторических личностей в мировую цивилизацию: 1 200+ биографий, 3 600+ загадок, карта, спецрубрики и Quiz Night.",
+    "Образовательная игровая платформа о подтверждённом вкладе еврейских исторических личностей в мировую цивилизацию: биографии, загадки, карта, спецрубрики и квизы.",
 };
 
 export const viewport: Viewport = {
@@ -39,6 +41,7 @@ export default function RootLayout({
   return (
     <html lang="ru" className={`${inter.variable} ${lora.variable}`}>
       <body className="flex min-h-screen flex-col">
+        {STATIC_DEMO ? <StaticDemoFetchShim /> : null}
         <Navbar />
         <main id="main-content" className="flex-1">{children}</main>
         <Footer />

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { STATIC_DEMO } from "@/lib/runtime-mode";
+import { StaticDemoProfile } from "@/components/StaticDemoProfile";
 import { desc, eq } from "drizzle-orm";
 import {
   Award,
@@ -60,6 +62,7 @@ const TIER_STYLES: Record<
 };
 
 export default async function ProfilePage() {
+  if (STATIC_DEMO) return <StaticDemoProfile />;
   const identity = await getRequestIdentity();
   const fullLeaderboard = await getLeaderboard("all");
   const leaderboard = fullLeaderboard.slice(0, 10);

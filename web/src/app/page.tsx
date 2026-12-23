@@ -153,7 +153,7 @@ export default async function HomePage() {
             <h1 className="mt-4 font-display text-[2rem] font-bold leading-[1.08] sm:text-5xl">
               Живая история{" "}
               <span className="bg-gradient-to-r from-amber-200 via-amber-300 to-[#e0ab43] bg-clip-text text-transparent">
-                в играх и квестах
+                в играх и квизах
               </span>
             </h1>
             <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-slate-200/90 sm:text-base">

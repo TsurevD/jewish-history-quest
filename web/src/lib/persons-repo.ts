@@ -1,6 +1,8 @@
 import { asc, eq, sql } from "drizzle-orm";
 import { db, persons, personGameMetadata, riddles } from "@/db";
 import { getReadyVisualsMap, ResolvedVisual } from "@/lib/media";
+import { STATIC_DEMO } from "@/lib/runtime-mode";
+import { getStaticDemoPerson, getStaticDemoPersons, getStaticDemoRiddles, toPersonListItem } from "@/lib/static-demo-data";
 import { ttlCache } from "@/lib/ttl-cache";
 import type { CardVisual, CatalogItem } from "@/lib/ui-tokens";
 
@@ -137,6 +139,9 @@ export async function queryCatalogPage(
 }
 
 export async function getAllPublishedPersons(): Promise<PersonListItem[]> {
+  if (STATIC_DEMO) {
+    return getStaticDemoPersons().map(toPersonListItem);
+  }
   return ttlCache("persons:all", CATALOG_CACHE_TTL_MS, async () => {
     const { byPersonId } = await getReadyVisualsMap();
 
@@ -259,6 +264,36 @@ export async function getPublishedPersonById(id: string): Promise<{
   prevPerson: { id: string; fullName: string; era: string } | null;
   nextPerson: { id: string; fullName: string; era: string } | null;
 } | null> {
+  if (STATIC_DEMO) {
+    const detail = getStaticDemoPerson(id);
+    if (!detail) return null;
+    const orderedAll = await getAllPublishedPersons();
+    const currentIdx = orderedAll.findIndex((item) => item.id === id);
+    const prevItem = currentIdx > 0 ? orderedAll[currentIdx - 1] : null;
+    const nextItem =
+      currentIdx >= 0 && currentIdx < orderedAll.length - 1 ? orderedAll[currentIdx + 1] : null;
+    const related = orderedAll
+      .filter((item) => item.id !== id)
+      .sort((a, b) => {
+        const scoreA =
+          (a.primaryCategory === detail.primaryCategory ? 2 : 0) +
+          (a.era === detail.era ? 2 : 0) +
+          (a.visual ? 1 : 0);
+        const scoreB =
+          (b.primaryCategory === detail.primaryCategory ? 2 : 0) +
+          (b.era === detail.era ? 2 : 0) +
+          (b.visual ? 1 : 0);
+        return scoreB - scoreA;
+      })
+      .slice(0, 4);
+    return {
+      person: detail,
+      related,
+      prevPerson: prevItem ? { id: prevItem.id, fullName: prevItem.fullName, era: prevItem.era } : null,
+      nextPerson: nextItem ? { id: nextItem.id, fullName: nextItem.fullName, era: nextItem.era } : null,
+    };
+  }
+
   const { byPersonId } = await getReadyVisualsMap();
 
   const row = await db
@@ -385,6 +420,7 @@ export async function getCatalogFacets(all?: PersonListItem[]) {
 }
 
 export async function getPublishedRiddleCount(): Promise<number> {
+  if (STATIC_DEMO) return getStaticDemoRiddles().length;
   return ttlCache("riddles:count", CATALOG_CACHE_TTL_MS, async () => {
     const [row] = await db
       .select({ count: sql<number>`count(*)` })

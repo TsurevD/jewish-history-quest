@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 const isDev = process.env.NODE_ENV !== "production";
+const staticDemo = process.env.STATIC_DEMO === "1" || process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
+const pagesBasePath = (process.env.NEXT_PUBLIC_BASE_PATH || "/jewish-history-quest").replace(/\/+$/, "");
 
 const cspDirectives = [
   "default-src 'self'",
@@ -53,16 +55,27 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   serverExternalPackages: ["better-sqlite3"],
-  async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: securityHeaders,
-      },
-    ];
-  },
+  ...(staticDemo
+    ? {
+        output: "export" as const,
+        trailingSlash: true,
+        basePath: pagesBasePath,
+        assetPrefix: pagesBasePath,
+      }
+    : {
+        async headers() {
+          return [
+            {
+              source: "/(.*)",
+              headers: securityHeaders,
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;
 
-initOpenNextCloudflareForDev();
+if (!staticDemo) {
+  initOpenNextCloudflareForDev();
+}
