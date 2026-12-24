@@ -4,8 +4,8 @@ import { ArrowRight, Compass, Clock, Layers, Sparkles, Map as MapIcon } from "lu
 import {
   CATEGORY_LIST,
   ERA_ORDER,
-  getAllPublishedPersons,
   getCatalogFacets,
+  listPublishedPersons,
 } from "@/lib/persons-repo";
 import { PersonVisual } from "@/components/PersonVisual";
 
@@ -39,16 +39,16 @@ const ERA_ARTWORK: Record<string, string> = {
 };
 
 export default async function ExplorePage() {
-  const all = await getAllPublishedPersons();
-  const facets = await getCatalogFacets(all);
-
-  const archivalGems = all
-    .filter((p) => p.cardRarity === "Архивная редкость")
-    .slice(0, 4);
-
-  const unexpectedHeroes = all
-    .filter((p) => p.primaryCategory === "Необычные и неожиданные категории")
-    .slice(0, 4);
+  const facets = await getCatalogFacets();
+  const archivalGems = (
+    await listPublishedPersons({ rarity: "Архивная редкость", sort: "era_asc" })
+  ).slice(0, 4);
+  const unexpectedHeroes = (
+    await listPublishedPersons({
+      category: "Необычные и неожиданные категории",
+      sort: "era_asc",
+    })
+  ).slice(0, 4);
 
   return (
     <>
@@ -56,7 +56,7 @@ export default async function ExplorePage() {
       icon={Compass}
       eyebrow="Навигатор по эпохам"
       title="Исследовать архив цивилизации"
-      description="Выберите эпоху, сферу знаний или тематическую подборку — каждый путь ведёт к подтверждённым досье и связанным квестам."
+      description="Выберите эпоху, сферу знаний или тематическую подборку — каждый путь ведёт к подтверждённым досье и связанным квизам."
       actions={
         <Link
           href="/map"

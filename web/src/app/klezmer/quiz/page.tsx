@@ -6,7 +6,7 @@ import { KLEZMER_QUIZ_PACKS } from "@/lib/klezmer-quizzes";
 import { KLEZMER_TRACKS } from "@/lib/klezmer-data";
 
 export const metadata: Metadata = {
-  title: "Музыкальные квизы по клезмеру — Jewish History Quest",
+  title: "Музыкальные квизы по клезмеру — Jewish History Quiz",
   description:
     "20 тематических музыкальных квизов (296 вопросов) и генератор случайного аудио-раунда на базе 294 очищенных архивных записей.",
 };

@@ -57,7 +57,7 @@ function discoverQuizNightFiles(): string[] {
   if (!fs.existsSync(qDir)) return [];
   return fs
     .readdirSync(qDir)
-    .filter((name) => name.endsWith(".json"))
+    .filter((name) => name.endsWith(".json") && name !== "quiz_night_klezmer.json")
     .sort()
     .map((name) => path.join("data", "quizzes", name));
 }

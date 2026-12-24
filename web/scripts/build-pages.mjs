@@ -23,6 +23,7 @@ const STASH_PATHS = [
   path.join("quiz-night", "play"),
   path.join("quiz-night", "screen"),
 ];
+const MIDDLEWARE_PATH = path.join(WEB_ROOT, "src", "middleware.ts");
 
 function run(cmd, args, env = {}) {
   const result = spawnSync(cmd, args, {
@@ -46,6 +47,9 @@ function stashServerRoutes() {
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.renameSync(from, to);
   }
+  if (fs.existsSync(MIDDLEWARE_PATH)) {
+    fs.renameSync(MIDDLEWARE_PATH, path.join(STASH_DIR, "middleware.ts"));
+  }
 }
 
 function restoreServerRoutes() {
@@ -56,6 +60,11 @@ function restoreServerRoutes() {
     fs.mkdirSync(path.dirname(to), { recursive: true });
     if (fs.existsSync(to)) fs.rmSync(to, { recursive: true, force: true });
     fs.renameSync(from, to);
+  }
+  const stashedMiddleware = path.join(STASH_DIR, "middleware.ts");
+  if (fs.existsSync(stashedMiddleware)) {
+    if (fs.existsSync(MIDDLEWARE_PATH)) fs.rmSync(MIDDLEWARE_PATH, { force: true });
+    fs.renameSync(stashedMiddleware, MIDDLEWARE_PATH);
   }
   const rewrittenRoot = path.join(STASH_DIR, "_rewritten");
   if (fs.existsSync(rewrittenRoot)) {

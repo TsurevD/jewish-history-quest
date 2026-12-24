@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { STATIC_DEMO } from "@/lib/runtime-mode";
-import { getAllPublishedPersons } from "@/lib/persons-repo";
 import { PageHeader } from "@/components/PageHeader";
-import { eq, sql } from "drizzle-orm";
 import { Trophy } from "lucide-react";
-import { db, persons } from "@/db";
 import { getLeaderboard } from "@/lib/leaderboard";
+import { getPublishedPersonCount } from "@/lib/persons-repo";
 
 export const dynamic = "force-dynamic";
 
@@ -29,15 +27,7 @@ export default async function LeaderboardPage({
 }) {
   const { mode = "all" } = STATIC_DEMO ? { mode: "all" } : await searchParams;
   const entries = STATIC_DEMO ? [] : await getLeaderboard(mode);
-  const totalPublishedCards = STATIC_DEMO
-    ? (await getAllPublishedPersons()).length
-    : (
-        await db
-          .select({ count: sql<number>`count(*)` })
-          .from(persons)
-          .where(eq(persons.publicationStatus, "published"))
-          .all()
-      )[0].count;
+  const totalPublishedCards = await getPublishedPersonCount();
 
   return (
     <>

@@ -318,8 +318,26 @@ async function loadPublishedPersonsRows() {
   return ttlCache("game:persons", GAME_CACHE_TTL_MS, async () => {
     return db
       .select({
-        person: persons,
-        meta: personGameMetadata,
+        person: {
+          id: persons.id,
+          fullName: persons.fullName,
+          era: persons.era,
+          profession: persons.profession,
+          primaryCategory: persons.primaryCategory,
+          mainAchievement: persons.mainAchievement,
+          littleKnownFact: persons.littleKnownFact,
+          quizDifficulty: persons.quizDifficulty,
+          birthPlace: persons.birthPlace,
+          countryRegion: persons.countryRegion,
+        },
+        meta: {
+          lifespan: personGameMetadata.lifespan,
+          eraSortYear: personGameMetadata.eraSortYear,
+          geoMacroRegion: personGameMetadata.geoMacroRegion,
+          cardRarity: personGameMetadata.cardRarity,
+          detectiveCluesJson: personGameMetadata.detectiveCluesJson,
+          whoAmongThemPrompt: personGameMetadata.whoAmongThemPrompt,
+        },
       })
       .from(persons)
       .innerJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))

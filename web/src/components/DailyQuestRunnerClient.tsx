@@ -111,7 +111,7 @@ export function DailyQuestRunnerClient({
           className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-ink)] px-4 py-2 text-xs font-semibold text-white"
         >
           <Play className="h-3.5 w-3.5" />
-          Открыть сегодняшний квест
+          Открыть сегодняшний квиз
         </button>
         {err && <div className="w-full text-xs text-red-700">{err}</div>}
       </div>
@@ -155,7 +155,7 @@ export function DailyQuestRunnerClient({
         <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            Неподдерживаемые в «Дневном квесте» форматы не были подменены викториной:{" "}
+            Неподдерживаемые в «Дневном квизе» форматы не были подменены викториной:{" "}
             <span className="font-mono">{pkg.deliveryMeta.unsupportedRequestedFormats.join(", ")}</span>.
           </span>
         </div>

@@ -234,7 +234,7 @@ export function AdminDashboardClient({
                 {initialData.content.totalPersons}
               </div>
               <div className="mt-1 text-xs text-[var(--color-ink-muted)]">
-                {initialData.content.totalRiddles} загадок · {initialData.content.totalQuests} квестов
+                {initialData.content.totalRiddles} загадок · {initialData.content.totalQuests} квизов
               </div>
             </div>
 
