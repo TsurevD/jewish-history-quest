@@ -2,6 +2,13 @@ import { cache } from "react";
 import { and, asc, eq, ne, or, sql, type SQL } from "drizzle-orm";
 import { db, persons, personGameMetadata, riddles } from "@/db";
 import { getReadyVisualsMap, ResolvedVisual } from "@/lib/media";
+import { STATIC_DEMO } from "@/lib/runtime-mode";
+import {
+  getStaticDemoPerson,
+  getStaticDemoPersons,
+  getStaticDemoRiddles,
+  toPersonListItem as toStaticPersonListItem,
+} from "@/lib/static-demo-data";
 import { ttlCache } from "@/lib/ttl-cache";
 import type { CardVisual, CatalogItem } from "@/lib/ui-tokens";
 
@@ -201,6 +208,17 @@ function catalogSqlFilters(filters: PersonFilterParams): SQL[] {
 async function loadPublishedPersonListItems(
   filters: PersonFilterParams = {}
 ): Promise<PersonListItem[]> {
+  if (STATIC_DEMO) {
+    let list = getStaticDemoPersons().map(toStaticPersonListItem);
+    if (filters.era && filters.era !== "all") list = list.filter((p) => p.era === filters.era);
+    if (filters.category && filters.category !== "all") {
+      list = list.filter((p) => p.primaryCategory === filters.category);
+    }
+    if (filters.difficulty && filters.difficulty >= 1 && filters.difficulty <= 5) {
+      list = list.filter((p) => p.quizDifficulty === filters.difficulty);
+    }
+    return list;
+  }
   const { byPersonId } = await getReadyVisualsMap();
   const rows = await db
     .select(personListColumns)
@@ -264,10 +282,16 @@ export async function queryCatalogPage(
 }
 
 export async function getAllPublishedPersons(): Promise<PersonListItem[]> {
+  if (STATIC_DEMO) {
+    return getStaticDemoPersons().map(toStaticPersonListItem);
+  }
   return ttlCache("persons:all", CATALOG_CACHE_TTL_MS, async () => loadPublishedPersonListItems());
 }
 
 export async function getPublishedPersonIds(): Promise<string[]> {
+  if (STATIC_DEMO) {
+    return getStaticDemoPersons().map((p) => p.id);
+  }
   return ttlCache("persons:ids", CATALOG_CACHE_TTL_MS, async () => {
     const rows = await db
       .select({ id: persons.id })
@@ -280,6 +304,9 @@ export async function getPublishedPersonIds(): Promise<string[]> {
 }
 
 export async function getPublishedPersonCount(): Promise<number> {
+  if (STATIC_DEMO) {
+    return getStaticDemoPersons().length;
+  }
   return ttlCache("persons:count", CATALOG_CACHE_TTL_MS, async () => {
     const [row] = await db
       .select({ count: sql<number>`count(*)` })
@@ -470,6 +497,36 @@ async function loadPublishedPersonById(id: string): Promise<{
   prevPerson: { id: string; fullName: string; era: string } | null;
   nextPerson: { id: string; fullName: string; era: string } | null;
 } | null> {
+  if (STATIC_DEMO) {
+    const detail = getStaticDemoPerson(id);
+    if (!detail) return null;
+    const orderedAll = await getAllPublishedPersons();
+    const currentIdx = orderedAll.findIndex((item) => item.id === id);
+    const prevItem = currentIdx > 0 ? orderedAll[currentIdx - 1] : null;
+    const nextItem =
+      currentIdx >= 0 && currentIdx < orderedAll.length - 1 ? orderedAll[currentIdx + 1] : null;
+    const related = orderedAll
+      .filter((item) => item.id !== id)
+      .sort((a, b) => {
+        const scoreA =
+          (a.primaryCategory === detail.primaryCategory ? 2 : 0) +
+          (a.era === detail.era ? 2 : 0) +
+          (a.visual ? 1 : 0);
+        const scoreB =
+          (b.primaryCategory === detail.primaryCategory ? 2 : 0) +
+          (b.era === detail.era ? 2 : 0) +
+          (b.visual ? 1 : 0);
+        return scoreB - scoreA;
+      })
+      .slice(0, 4);
+    return {
+      person: detail,
+      related,
+      prevPerson: prevItem ? { id: prevItem.id, fullName: prevItem.fullName, era: prevItem.era } : null,
+      nextPerson: nextItem ? { id: nextItem.id, fullName: nextItem.fullName, era: nextItem.era } : null,
+    };
+  }
+
   const { byPersonId } = await getReadyVisualsMap();
 
   const row = await db
@@ -605,6 +662,7 @@ export async function searchPublishedPersons(q: string, limit = 12): Promise<Per
 }
 
 export async function getPublishedRiddleCount(): Promise<number> {
+  if (STATIC_DEMO) return getStaticDemoRiddles().length;
   return ttlCache("riddles:count", CATALOG_CACHE_TTL_MS, async () => {
     const [row] = await db
       .select({ count: sql<number>`count(*)` })

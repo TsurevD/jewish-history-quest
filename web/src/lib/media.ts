@@ -1,5 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db, visualAssets } from "@/db";
+import { STATIC_DEMO, withBasePath } from "@/lib/runtime-mode";
+import { staticVisualsMap } from "@/lib/static-demo-data";
 import { ttlCache } from "@/lib/ttl-cache";
 import type { ResolvedVisual } from "@/lib/ui-tokens";
 
@@ -21,7 +23,7 @@ export function toMediaUrl(rawPath: string): string {
     .replace(/\\/g, "/")
     .replace(/^\/+/, "")
     .replace(/^assets\//, "");
-  return `/media/${clean}`;
+  return withBasePath(`/media/${clean}`);
 }
 
 interface ReadyVisualsSnapshot {
@@ -129,6 +131,7 @@ export async function getReadyVisualsMap(): Promise<{
   byCategory: Map<string, ResolvedVisual[]>;
   allReady: ResolvedVisual[];
 }> {
+  if (STATIC_DEMO) return staticVisualsMap();
   const snapshot = await ttlCache("media:ready", MEDIA_CACHE_TTL_MS, loadReadyVisualsSnapshot);
   return snapshotToMaps(snapshot);
 }

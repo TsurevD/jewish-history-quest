@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { STATIC_DEMO } from "@/lib/runtime-mode";
 import { PageHeader } from "@/components/PageHeader";
 import { Trophy } from "lucide-react";
 import { getLeaderboard } from "@/lib/leaderboard";
@@ -24,8 +25,8 @@ export default async function LeaderboardPage({
 }: {
   searchParams: Promise<{ mode?: string }>;
 }) {
-  const { mode = "all" } = await searchParams;
-  const entries = await getLeaderboard(mode);
+  const { mode = "all" } = STATIC_DEMO ? { mode: "all" } : await searchParams;
+  const entries = STATIC_DEMO ? [] : await getLeaderboard(mode);
   const totalPublishedCards = await getPublishedPersonCount();
 
   return (

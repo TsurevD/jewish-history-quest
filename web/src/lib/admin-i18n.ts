@@ -199,7 +199,7 @@ const RU: AdminDictionary = {
       description: "Исторические первоисточники и верификация отдельно от AI-оценки.",
     },
     "daily-challenge": {
-      label: "Мой дневной квест",
+      label: "Мой дневной квиз",
       description: "PR 8A (подписки), PR 8B (Personal Game Director), PR 8C (управление и аналитика).",
     },
     team: {
@@ -226,7 +226,7 @@ const RU: AdminDictionary = {
   auth: {
     loginRequiredTitle: "Требуется вход в административный аккаунт",
     loginRequiredBody:
-      "Центр управления Jewish History Quest защищён гранулярной ролевой авторизацией (RBAC) на стороне сервера.",
+      "Центр управления Jewish History Quiz защищён гранулярной ролевой авторизацией (RBAC) на стороне сервера.",
     goToProfile: "Войти в профиль",
     forbiddenTitle: "Недостаточно прав доступа",
     forbiddenBodyPrefix: "Ваша роль (",
@@ -405,7 +405,7 @@ const EN: AdminDictionary = {
   auth: {
     loginRequiredTitle: "Administrator sign-in required",
     loginRequiredBody:
-      "The Jewish History Quest Command Center is protected by backend-enforced granular RBAC.",
+      "The Jewish History Quiz Command Center is protected by backend-enforced granular RBAC.",
     goToProfile: "Go to Profile",
     forbiddenTitle: "Insufficient permissions",
     forbiddenBodyPrefix: "Your role (",

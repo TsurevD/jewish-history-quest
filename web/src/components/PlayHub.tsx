@@ -291,10 +291,10 @@ const MODES: Array<{
   },
   {
     id: "pilot_quest",
-    title: "20 сюжетных квестов",
+    title: "20 сюжетных квизов",
     tag: "Истории",
     subtitle: "Погружение в историческую ситуацию с 3 подсказками и подтверждением источников K1–K5.",
-    rounds: "1 или 5 квестов",
+    rounds: "1 или 5 квизов",
     icon: BookOpen,
   },
   {
@@ -404,6 +404,30 @@ export function PlayHub({
   const [showFilters, setShowFilters] = useState(
     Boolean(initialCategory && initialCategory !== "all")
   );
+
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_STATIC_DEMO !== "1") return;
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode") as GameMode | null;
+    const categoryParam = params.get("category");
+    if (mode) {
+      setSelectedMode(mode);
+      if (
+        mode === "word_search" ||
+        mode === "cryptic_crossword" ||
+        mode === "investigation" ||
+        mode === "rebus" ||
+        mode === "satire" ||
+        mode === "truth_or_satire"
+      ) {
+        setActivePuzzle(mode);
+      }
+    }
+    if (categoryParam) {
+      setCategory(categoryParam);
+      setShowFilters(true);
+    }
+  }, []);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1444,7 +1468,11 @@ export function PlayHub({
     <>
       <PageHeader
         icon={Gamepad2}
-        eyebrow="Игровая арена · 1 200 личностей и 3 600 загадок"
+        eyebrow={
+          process.env.NEXT_PUBLIC_STATIC_DEMO === "1"
+            ? "Игровая арена · 400 личностей и 1 200 загадок"
+            : "Игровая арена · 1 200 личностей и 3 600 загадок"
+        }
         title="Выберите, как играть"
         description={`${MODES.length} режимов — от классической викторины и «Блиц-выживания» до детективных досье, ребусов, сатиры и логических кроссвордов.`}
         backdropSrc="/media/derived/webp/illustrations/JQV-ILL-0006_tablet_768w.webp"
@@ -1700,7 +1728,7 @@ export function PlayHub({
           {selectedMode === "pilot_quest" && (
             <div className="mt-4 border-t border-[var(--color-border-warm)]/60 pt-4">
               <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-muted)]">
-                Выберите конкретный сюжет или случайный марафон из 5 квестов
+                Выберите конкретный сюжет или случайный марафон из 5 квизов
               </label>
               <select
                 value={selectedQuestId}
@@ -1708,11 +1736,11 @@ export function PlayHub({
                 className="mt-2 w-full rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3.5 py-2.5 text-sm text-[var(--color-ink)]"
               >
                 <option value="random">
-                  Случайный марафон (5 из {pilotQuests.length} квестов)
+                  Случайный марафон (5 из {pilotQuests.length} квизов)
                 </option>
                 {pilotQuests.map((q) => (
                   <option key={q.questId} value={q.questId}>
-                    Квест {q.questNumber}. {q.title} (уровень {q.difficulty}/5)
+                    Квиз {q.questNumber}. {q.title} (уровень {q.difficulty}/5)
                   </option>
                 ))}
               </select>

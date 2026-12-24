@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 const isDev = process.env.NODE_ENV !== "production";
+const staticDemo = process.env.STATIC_DEMO === "1" || process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
+const pagesBasePath = (process.env.NEXT_PUBLIC_BASE_PATH || "/jewish-history-quest").replace(/\/+$/, "");
 
 const cspDirectives = [
   "default-src 'self'",
@@ -53,45 +55,56 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   serverExternalPackages: ["better-sqlite3"],
-  async headers() {
-    const publicReadCache = [
-      {
-        key: "Cache-Control",
-        value: "public, max-age=60, stale-while-revalidate=3600",
-      },
-      {
-        key: "CDN-Cache-Control",
-        value: "max-age=600, stale-while-revalidate=3600",
-      },
-    ];
-    const publicReadSources = [
-      "/",
-      "/personalities",
-      "/personalities/:path*",
-      "/map",
-      "/explore",
-      "/play",
-      "/wheel",
-      "/about-jcwc",
-      "/leaderboard",
-      "/sitemap.xml",
-      "/robots.txt",
-      "/api/persons",
-      "/api/search",
-    ];
-    return [
-      {
-        source: "/(.*)",
-        headers: securityHeaders,
-      },
-      ...publicReadSources.map((source) => ({
-        source,
-        headers: publicReadCache,
-      })),
-    ];
-  },
+  ...(staticDemo
+    ? {
+        output: "export" as const,
+        trailingSlash: true,
+        basePath: pagesBasePath,
+        assetPrefix: pagesBasePath,
+      }
+    : {
+        async headers() {
+          const publicReadCache = [
+            {
+              key: "Cache-Control",
+              value: "public, max-age=60, stale-while-revalidate=3600",
+            },
+            {
+              key: "CDN-Cache-Control",
+              value: "max-age=600, stale-while-revalidate=3600",
+            },
+          ];
+          const publicReadSources = [
+            "/",
+            "/personalities",
+            "/personalities/:path*",
+            "/map",
+            "/explore",
+            "/play",
+            "/wheel",
+            "/about-jcwc",
+            "/leaderboard",
+            "/sitemap.xml",
+            "/robots.txt",
+            "/api/persons",
+            "/api/search",
+          ];
+          return [
+            {
+              source: "/(.*)",
+              headers: securityHeaders,
+            },
+            ...publicReadSources.map((source) => ({
+              source,
+              headers: publicReadCache,
+            })),
+          ];
+        },
+      }),
 };
 
 export default nextConfig;
 
-initOpenNextCloudflareForDev();
+if (!staticDemo) {
+  initOpenNextCloudflareForDev();
+}

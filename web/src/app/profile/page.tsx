@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { STATIC_DEMO } from "@/lib/runtime-mode";
+import { StaticDemoProfile } from "@/components/StaticDemoProfile";
 import { desc, eq } from "drizzle-orm";
 import {
   Award,
@@ -60,6 +62,7 @@ const TIER_STYLES: Record<
 };
 
 export default async function ProfilePage() {
+  if (STATIC_DEMO) return <StaticDemoProfile />;
   const identity = await getRequestIdentity();
   const fullLeaderboard = await getLeaderboard("all");
   const leaderboard = fullLeaderboard.slice(0, 10);
@@ -357,7 +360,7 @@ export default async function ProfilePage() {
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-[#e4be6e]">
             <Calendar className="h-3.5 w-3.5" />
-            Мой дневной квест
+            Мой дневной квиз
           </div>
           <div className="font-display text-xl font-bold">
             Настройте персональную ежедневную программу

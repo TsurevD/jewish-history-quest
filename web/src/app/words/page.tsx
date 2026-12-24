@@ -4,7 +4,7 @@ import { RubricQuizClient } from "@/components/RubricQuizClient";
 import { WORDS_CARDS, WORDS_QUIZZES } from "@/lib/rubrics/words";
 
 export const metadata: Metadata = {
-  title: "Современный иврит и идиш: живой язык и квизы — Jewish History Quest",
+  title: "Современный иврит и идиш: живой язык и квизы — Jewish History Quiz",
   description:
     "Живой израильский иврит (ма нишма, бэседер, лефарген, коль ха-кавод, тапуз, махшев), слова идиша и библейские афоризмы — 28 словарных карточек и 5 квизов (40 вопросов).",
 };

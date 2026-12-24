@@ -1,4 +1,5 @@
 import { asc, eq } from "drizzle-orm";
+import { STATIC_DEMO } from "@/lib/runtime-mode";
 import { db, quests } from "@/db";
 import { CATEGORY_LIST, ERA_ORDER } from "@/lib/persons-repo";
 import { PlayHub } from "@/components/PlayHub";
@@ -27,6 +28,17 @@ export default async function PlayPage({
 }: {
   searchParams: Promise<{ mode?: string; category?: string }>;
 }) {
+  if (STATIC_DEMO) {
+    return (
+      <PlayHub
+        eras={ERA_ORDER}
+        categories={CATEGORY_LIST}
+        pilotQuests={[]}
+        initialMode="classic"
+      />
+    );
+  }
+
   const params = await searchParams;
   const pilotQuests = await db
     .select({

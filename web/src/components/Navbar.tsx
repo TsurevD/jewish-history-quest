@@ -65,7 +65,7 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Разделы",
     items: [
       { href: "/rubrics", label: "Все рубрики и игры", icon: LayoutGrid, hint: "Кроссворды, фото, музыка, темы" },
-      { href: "/personalities", label: "Личности", icon: Users, hint: "1 200+ досье" },
+      { href: "/personalities", label: "Личности", icon: Users, hint: process.env.NEXT_PUBLIC_STATIC_DEMO === "1" ? "400 досье" : "1 200+ досье" },
       { href: "/map", label: "Карта мира", icon: MapIcon, hint: "Города и маршруты" },
       { href: "/collection", label: "Коллекция карт", icon: Sparkles, hint: "Редкие карточки" },
       { href: "/explore", label: "Эпохи и темы", icon: Compass, hint: "6 исторических эпох" },
@@ -74,10 +74,12 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Аккаунт",
     items: [
-      { href: "/daily-quest", label: "Мой дневной квест", icon: Calendar, hint: "Персональная программа" },
+      { href: "/daily-quest", label: "Мой дневной квиз", icon: Calendar, hint: "Персональная программа" },
       { href: "/profile", label: "Кабинет", icon: User, hint: "Профиль и достижения" },
       { href: "/leaderboard", label: "Лидеры", icon: BarChart3, hint: "Таблица рейтинга" },
-      { href: "/admin", label: "Админ-панель", icon: ShieldCheck, hint: "Модерация" },
+      ...(process.env.NEXT_PUBLIC_STATIC_DEMO === "1"
+        ? []
+        : [{ href: "/admin", label: "Админ-панель", icon: ShieldCheck, hint: "Модерация" }]),
     ],
   },
 ];
@@ -151,16 +153,16 @@ export function Navbar() {
       <header className="sticky top-0 z-40 border-b border-[var(--color-border-warm)]/80 bg-[var(--color-parchment)]/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
           {/* Brand Logo */}
-          <Link href="/" className="group flex min-w-0 items-center gap-2 sm:gap-2.5" aria-label="Jewish History Quest — на главную">
+          <Link href="/" className="group flex min-w-0 items-center gap-2 sm:gap-2.5" aria-label="Jewish History Quiz — на главную">
             <span className="btn-tactile flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-ink)] text-[var(--color-brass-soft)] shadow-sm group-hover:bg-[var(--color-brass-dark)]">
               <BookOpen className="h-4.5 w-4.5" />
             </span>
             <div className="min-w-0 leading-tight">
               <div className="truncate font-display text-[15px] font-bold tracking-tight text-[var(--color-ink)] sm:text-base">
-                Jewish History Quest
+                Jewish History Quiz
               </div>
               <div className="hidden whitespace-nowrap text-[10px] font-semibold uppercase tracking-widest text-[var(--color-ink-muted)] sm:block xl:hidden">
-                Архив JCWC · Интерактивные квесты
+                Архив JCWC · Интерактивные квизы
               </div>
             </div>
           </Link>
@@ -236,6 +238,7 @@ export function Navbar() {
               <User className="h-3.5 w-3.5" />
             </Link>
 
+            {process.env.NEXT_PUBLIC_STATIC_DEMO === "1" ? null : (
             <Link
               href="/admin"
               className={`btn-tactile hidden h-9 w-9 items-center justify-center rounded-full border lg:inline-flex ${
@@ -248,6 +251,7 @@ export function Navbar() {
             >
               <ShieldCheck className="h-4 w-4" />
             </Link>
+            )}
 
             {/* Menu trigger: always available below xl (on phones the bottom bar has one too). */}
             <button
