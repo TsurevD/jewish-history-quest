@@ -194,7 +194,7 @@ interface WheelCandidate {
 }
 
 export async function listWheelCandidates(): Promise<WheelCandidate[]> {
-  return ttlCache("wheel:candidates", 15 * 60 * 1000, async () => {
+  return ttlCache("wheel:candidates", 6 * 60 * 60 * 1000, async () => {
     const rows = await db
       .select({
         id: persons.id,
