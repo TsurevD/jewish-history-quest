@@ -8,7 +8,7 @@ import type { ResolvedVisual } from "@/lib/ui-tokens";
 export type { ResolvedVisual } from "@/lib/ui-tokens";
 export { RARITY_STYLES } from "@/lib/ui-tokens";
 
-const MEDIA_CACHE_TTL_MS = 15 * 60 * 1000;
+const MEDIA_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 export interface DerivedVersion {
   variant: string;
@@ -132,7 +132,7 @@ export async function getReadyVisualsMap(): Promise<{
   allReady: ResolvedVisual[];
 }> {
   if (STATIC_DEMO) return staticVisualsMap();
-  const snapshot = await ttlCache("media:ready", MEDIA_CACHE_TTL_MS, loadReadyVisualsSnapshot);
+  const snapshot = await ttlCache("visuals:ready", MEDIA_CACHE_TTL_MS, loadReadyVisualsSnapshot);
   return snapshotToMaps(snapshot);
 }
 

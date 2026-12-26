@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import {
   PUBLIC_READ_CACHE_CONTROL,
   PUBLIC_READ_CDN_CACHE_CONTROL,
+  SITEMAP_CACHE_CONTROL,
 } from "@/lib/http-cache";
 
 const PUBLIC_EXACT = new Set([
@@ -51,7 +52,11 @@ export function middleware(request: NextRequest) {
   if (/^\/api\/persons\/JCWC-\d{4}$/.test(request.nextUrl.pathname)) {
     return response;
   }
-  response.headers.set("Cache-Control", PUBLIC_READ_CACHE_CONTROL);
+  const cacheControl =
+    request.nextUrl.pathname === "/sitemap.xml"
+      ? SITEMAP_CACHE_CONTROL
+      : PUBLIC_READ_CACHE_CONTROL;
+  response.headers.set("Cache-Control", cacheControl);
   response.headers.set("CDN-Cache-Control", PUBLIC_READ_CDN_CACHE_CONTROL);
   return response;
 }

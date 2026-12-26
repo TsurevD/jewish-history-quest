@@ -67,11 +67,27 @@ const nextConfig: NextConfig = {
           const publicReadCache = [
             {
               key: "Cache-Control",
-              value: "public, max-age=60, stale-while-revalidate=3600",
+              value: "public, max-age=300, stale-while-revalidate=86400",
             },
             {
               key: "CDN-Cache-Control",
-              value: "max-age=600, stale-while-revalidate=3600",
+              value: "max-age=86400, stale-while-revalidate=604800",
+            },
+          ];
+          const sitemapCache = [
+            {
+              key: "Cache-Control",
+              value: "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
+            },
+            {
+              key: "CDN-Cache-Control",
+              value: "max-age=86400, stale-while-revalidate=604800",
+            },
+          ];
+          const noStoreCache = [
+            {
+              key: "Cache-Control",
+              value: "private, no-store",
             },
           ];
           const publicReadSources = [
@@ -83,11 +99,18 @@ const nextConfig: NextConfig = {
             "/play",
             "/wheel",
             "/about-jcwc",
+            "/parasha",
             "/leaderboard",
-            "/sitemap.xml",
             "/robots.txt",
             "/api/persons",
             "/api/search",
+          ];
+          const privateSources = [
+            "/admin",
+            "/admin/:path*",
+            "/api/auth/:path*",
+            "/profile",
+            "/profile/:path*",
           ];
           return [
             {
@@ -97,6 +120,14 @@ const nextConfig: NextConfig = {
             ...publicReadSources.map((source) => ({
               source,
               headers: publicReadCache,
+            })),
+            {
+              source: "/sitemap.xml",
+              headers: sitemapCache,
+            },
+            ...privateSources.map((source) => ({
+              source,
+              headers: noStoreCache,
             })),
           ];
         },

@@ -14,7 +14,7 @@ import { trackEvent } from "@/lib/analytics";
 import { getReadyVisualsMap } from "@/lib/media";
 import { ttlCache } from "@/lib/ttl-cache";
 
-const GAME_CACHE_TTL_MS = 15 * 60 * 1000;
+const GAME_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 export type GameMode =
   | "classic"

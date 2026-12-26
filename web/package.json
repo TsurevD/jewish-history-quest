@@ -15,7 +15,7 @@
     "seed:draft": "tsx scripts/seed.ts",
     "db:migrations:local": "wrangler d1 migrations apply jewish-history-quest-db --local",
     "test": "tsx --test tests/*.test.ts",
-    "test:pr-suite": "tsx --test tests/admin-rbac.test.ts tests/executive-dashboard.test.ts tests/users-intelligence.test.ts tests/game-analytics.test.ts tests/content-intelligence.test.ts tests/crossword-studio.test.ts tests/moderation-factcheck.test.ts tests/daily-quest-prefs.test.ts tests/personal-game-director.test.ts tests/admin-subscriptions.test.ts tests/reports-system-health.test.ts tests/p1-remediation.test.ts tests/phase3-completion.test.ts"
+    "test:pr-suite": "tsx --test tests/admin-rbac.test.ts tests/executive-dashboard.test.ts tests/users-intelligence.test.ts tests/game-analytics.test.ts tests/content-intelligence.test.ts tests/crossword-studio.test.ts tests/moderation-factcheck.test.ts tests/daily-quest-prefs.test.ts tests/personal-game-director.test.ts tests/admin-subscriptions.test.ts tests/reports-system-health.test.ts tests/p1-remediation.test.ts tests/phase3-completion.test.ts tests/d1-row-reads.test.ts"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.21.0",
