@@ -25,17 +25,20 @@ export const JHQ_CATEGORIES = [
 
 export const DAILY_QUEST_FORMATS = [
   { id: "quiz", labelRu: "Классическая викторина", labelEn: "Classic Quiz", dailyQuestSupported: true, standaloneHref: "/play" },
+  { id: "who_among_them", labelRu: "Кто из них?", labelEn: "Who Among Them", dailyQuestSupported: true, standaloneHref: "/play" },
+  { id: "geo", labelRu: "География", labelEn: "Geography", dailyQuestSupported: true, standaloneHref: "/play" },
+  { id: "timeline", labelRu: "Хронология", labelEn: "Timeline", dailyQuestSupported: true, standaloneHref: "/play" },
   { id: "blitz", labelRu: "Блиц", labelEn: "Blitz", dailyQuestSupported: true, standaloneHref: "/play" },
   { id: "detective", labelRu: "Исторический детектив", labelEn: "Historical Detective", dailyQuestSupported: true, standaloneHref: "/play" },
+  { id: "photo-quiz", labelRu: "Фото-квиз", labelEn: "Photo Quiz", dailyQuestSupported: true, standaloneHref: "/photo-quiz" },
+  { id: "parasha", labelRu: "Недельная глава", labelEn: "Weekly Parasha", dailyQuestSupported: true, standaloneHref: "/parasha" },
   { id: "crossword", labelRu: "Кроссворд", labelEn: "Crossword", dailyQuestSupported: false, standaloneHref: "/crossword" },
-  { id: "photo-quiz", labelRu: "Фото-квиз", labelEn: "Photo Quiz", dailyQuestSupported: false, standaloneHref: "/photo-quiz" },
   { id: "klezmer", labelRu: "Клезмер и музыка", labelEn: "Klezmer & Music", dailyQuestSupported: false, standaloneHref: "/klezmer" },
   { id: "cuisine", labelRu: "Кухня и традиции", labelEn: "Cuisine & Traditions", dailyQuestSupported: false, standaloneHref: "/cuisine" },
   { id: "cinema", labelRu: "Кино", labelEn: "Cinema", dailyQuestSupported: false, standaloneHref: "/cinema" },
   { id: "calendar", labelRu: "Календарь", labelEn: "Calendar", dailyQuestSupported: false, standaloneHref: "/calendar" },
   { id: "inventions", labelRu: "Изобретения", labelEn: "Inventions", dailyQuestSupported: false, standaloneHref: "/inventions" },
   { id: "israel", labelRu: "Израиль", labelEn: "Israel", dailyQuestSupported: false, standaloneHref: "/israel" },
-  { id: "parasha", labelRu: "Недельная глава", labelEn: "Weekly Parasha", dailyQuestSupported: false, standaloneHref: "/parasha" },
   { id: "words", labelRu: "Слова и термины", labelEn: "Words & Terms", dailyQuestSupported: false, standaloneHref: "/words" },
   { id: "myths", labelRu: "Мифы и факты", labelEn: "Myths vs Facts", dailyQuestSupported: false, standaloneHref: "/myths" },
 ] as const;

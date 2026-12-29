@@ -70,7 +70,7 @@ function parseStringArrayOrNums(raw: string | null | undefined): number[] {
 export function getDefaultDailyQuestPreferences(userId: string): DailyQuestPreferences {
   return {
     userId,
-    preferredFormats: ["quiz", "detective", "blitz"],
+    preferredFormats: ["quiz", "detective", "blitz", "geo", "who_among_them", "timeline"],
     preferredEpochs: [],
     preferredCategories: [],
     preferredTopics: [],

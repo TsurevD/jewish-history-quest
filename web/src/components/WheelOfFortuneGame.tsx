@@ -85,6 +85,10 @@ const ERROR_TEXT: Record<string, string> = {
   SESSION_FORBIDDEN: "Эта игра принадлежит другому игроку.",
   SESSION_NOT_FOUND: "Игра не найдена — начните новую.",
   NO_WHEEL_CONTENT: "Нет опубликованных личностей для игры.",
+  NO_HARD_WHEEL_CONTENT: "Недостаточно сложных личностей для финала месяца.",
+  MONTHLY_WHEEL_CLOSED: "Поле чудес месяца сейчас закрыто.",
+  MONTHLY_WHEEL_ALREADY_PLAYED: "Попытка этого месяца уже использована.",
+  AUTH_REQUIRED: "Войдите в аккаунт, чтобы сыграть финал месяца.",
 };
 
 function plural(n: number, one: string, few: string, many: string) {
@@ -190,7 +194,7 @@ export function WheelOfFortuneGame() {
   // Networking
   // -------------------------------------------------------------------------
 
-  const startNewGame = useCallback(async () => {
+  const startNewGame = useCallback(async (monthlyHard = false) => {
     setBusy(true);
     setError(null);
     setUnlocked(null);
@@ -198,7 +202,11 @@ export function WheelOfFortuneGame() {
     setWordInput("");
     setConfirmWord(false);
     try {
-      const res = await fetch("/api/wheel", { method: "POST" });
+      const res = await fetch("/api/wheel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ monthlyHard }),
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "UNKNOWN");
       setState(data as ClientState);
@@ -697,15 +705,25 @@ export function WheelOfFortuneGame() {
             <li><b className="text-[var(--color-ink)]">5.</b> Угаданная личность попадает в вашу коллекцию, очки — в таблицу лидеров.</li>
           </ol>
           {error && <p className="mt-4 hidden rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm text-rose-900 lg:block">{error}</p>}
+          <div className="mt-6 hidden flex-wrap gap-3 lg:flex">
           <button
             type="button"
-            onClick={startNewGame}
+            onClick={() => void startNewGame(false)}
             disabled={busy}
-            className="btn-tactile mt-6 hidden items-center justify-center gap-2 rounded-2xl bg-[var(--color-ink)] px-6 py-4 text-base font-semibold text-white shadow-lg hover:bg-[var(--color-brass-dark)] disabled:opacity-60 lg:inline-flex"
+            className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--color-ink)] px-6 py-4 text-base font-semibold text-white shadow-lg hover:bg-[var(--color-brass-dark)] disabled:opacity-60"
           >
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
             Начать игру — 3 раунда
           </button>
+          <button
+            type="button"
+            onClick={() => void startNewGame(true)}
+            disabled={busy}
+            className="btn-tactile inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--color-brass)] bg-white px-6 py-4 text-base font-semibold text-[var(--color-ink)] disabled:opacity-60"
+          >
+            Поле чудес месяца
+          </button>
+          </div>
         </div>
         <div className="order-1 flex flex-col items-center lg:order-2">
           {/* Phones/tablets: smaller drum so the start button is visible without scrolling */}
@@ -716,7 +734,7 @@ export function WheelOfFortuneGame() {
             {error && <p className="mb-3 rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm text-rose-900">{error}</p>}
             <button
               type="button"
-              onClick={startNewGame}
+              onClick={() => void startNewGame(false)}
               disabled={busy}
               className="btn-tactile inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--color-ink)] px-6 py-4 text-base font-semibold text-white shadow-lg hover:bg-[var(--color-brass-dark)] disabled:opacity-60"
             >

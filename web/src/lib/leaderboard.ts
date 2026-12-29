@@ -1,5 +1,11 @@
-import { asc, eq, isNotNull, sql } from "drizzle-orm";
-import { db, gameSessions, rubricAttempts, userCollection, users } from "@/db";
+import { db, userCollection, users } from "@/db";
+import { sql } from "drizzle-orm";
+import { computeWisdomRank } from "@/lib/wisdom-ranks";
+import {
+  currentYearMonthUtc,
+  loadUnifiedLeaderboardStats,
+  type LeaderboardPeriod,
+} from "@/lib/unified-xp";
 
 export interface LeaderboardEntry {
   rank: number;
@@ -9,30 +15,23 @@ export interface LeaderboardEntry {
   totalCorrect: number;
   totalAnswered: number;
   totalScore: number;
+  unifiedXp: number;
   gamesCompleted: number;
   accuracyPct: number;
   cardsCollected: number;
+  wisdomLevel: number;
+  wisdomTitle: string;
+  wisdomTitleHe: string;
 }
 
-function extractDailyKey(configJson: string, startedAt: string): string {
-  try {
-    const parsed = JSON.parse(configJson) as { dailyDate?: string };
-    if (parsed.dailyDate) return parsed.dailyDate;
-  } catch {
-    // ignore malformed json
-  }
-  return startedAt.slice(0, 10);
-}
-
-export async function getLeaderboard(mode?: string): Promise<LeaderboardEntry[]> {
-  const [allUsers, completedSessions, cardCounts, allRubricAttempts] = await Promise.all([
+export async function getLeaderboard(
+  mode?: string,
+  period: LeaderboardPeriod = "all"
+): Promise<LeaderboardEntry[]> {
+  const yearMonth = currentYearMonthUtc();
+  const [allUsers, statsByUser, cardCounts] = await Promise.all([
     db.select().from(users).all(),
-    db
-      .select()
-      .from(gameSessions)
-      .where(eq(gameSessions.status, "completed"))
-      .orderBy(asc(gameSessions.startedAt))
-      .all(),
+    loadUnifiedLeaderboardStats({ period, yearMonth, mode }),
     db
       .select({
         userId: userCollection.userId,
@@ -41,14 +40,6 @@ export async function getLeaderboard(mode?: string): Promise<LeaderboardEntry[]>
       .from(userCollection)
       .groupBy(userCollection.userId)
       .all(),
-    db
-      .select({
-        userId: rubricAttempts.userId,
-        isCorrect: rubricAttempts.isCorrect,
-      })
-      .from(rubricAttempts)
-      .where(isNotNull(rubricAttempts.userId))
-      .all(),
   ]);
 
   const cardsByUser = new Map<string, number>();
@@ -56,58 +47,12 @@ export async function getLeaderboard(mode?: string): Promise<LeaderboardEntry[]>
     if (row.userId) cardsByUser.set(row.userId, row.count);
   }
 
-  const statsByUser = new Map<
-    string,
-    { score: number; games: number; correct: number; totalQ: number }
-  >();
-  const seenDailyByUser = new Set<string>();
-
-  for (const s of completedSessions) {
-    if (!s.userId) continue;
-    if (mode && mode !== "all" && s.mode !== mode) continue;
-    if (s.mode === "daily") {
-      const dailyKey = `${s.userId}:${extractDailyKey(s.configJson, s.startedAt)}`;
-      if (seenDailyByUser.has(dailyKey)) continue;
-      seenDailyByUser.add(dailyKey);
-    }
-    const answeredQ =
-      s.currentIndex > 0 ? Math.min(s.currentIndex, s.totalQuestions) : s.totalQuestions;
-    const cur = statsByUser.get(s.userId) ?? {
-      score: 0,
-      games: 0,
-      correct: 0,
-      totalQ: 0,
-    };
-    cur.score += s.score;
-    cur.games += 1;
-    cur.correct += s.correctCount;
-    cur.totalQ += answeredQ;
-    statsByUser.set(s.userId, cur);
-  }
-
-  // Include unique answered questions from rubrics, weekly Parasha, Photo Quiz & Klezmer
-  if (!mode || mode === "all") {
-    for (const att of allRubricAttempts) {
-      if (!att.userId) continue;
-      const cur = statsByUser.get(att.userId) ?? {
-        score: 0,
-        games: 0,
-        correct: 0,
-        totalQ: 0,
-      };
-      cur.totalQ += 1;
-      if (att.isCorrect) {
-        cur.correct += 1;
-        cur.score += 100;
-      }
-      statsByUser.set(att.userId, cur);
-    }
-  }
-
   const rows: Omit<LeaderboardEntry, "rank">[] = [];
   for (const u of allUsers) {
     const st = statsByUser.get(u.id);
-    if (!st || (st.games === 0 && st.totalQ === 0)) continue;
+    if (!st || (st.games === 0 && st.totalQ === 0 && st.xp === 0)) continue;
+    const accuracyPct = Math.round((st.correct / Math.max(1, st.totalQ)) * 100);
+    const wisdom = computeWisdomRank(st.xp);
     rows.push({
       userId: u.id,
       username: u.username,
@@ -115,18 +60,21 @@ export async function getLeaderboard(mode?: string): Promise<LeaderboardEntry[]>
       totalCorrect: st.correct,
       totalAnswered: st.totalQ,
       totalScore: st.score,
+      unifiedXp: st.xp,
       gamesCompleted: st.games,
-      accuracyPct: Math.round((st.correct / Math.max(1, st.totalQ)) * 100),
+      accuracyPct,
       cardsCollected: cardsByUser.get(u.id) ?? 0,
+      wisdomLevel: wisdom.level,
+      wisdomTitle: wisdom.title,
+      wisdomTitleHe: wisdom.titleHe,
     });
   }
 
-  // Primary ranking: number of correctly answered questions (totalCorrect), then score, then accuracy
   rows.sort(
     (a, b) =>
-      b.totalCorrect - a.totalCorrect ||
-      b.totalScore - a.totalScore ||
+      b.unifiedXp - a.unifiedXp ||
       b.accuracyPct - a.accuracyPct ||
+      b.totalCorrect - a.totalCorrect ||
       b.cardsCollected - a.cardsCollected
   );
 

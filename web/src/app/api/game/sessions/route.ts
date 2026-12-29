@@ -27,6 +27,7 @@ const createSessionSchema = z.object({
     .string()
     .regex(/^QUEST-\d{2}$/)
     .optional(),
+  preferredFormats: z.array(z.string().max(40)).max(12).optional(),
 });
 
 export async function POST(request: Request) {
