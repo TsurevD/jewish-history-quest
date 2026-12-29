@@ -78,7 +78,7 @@ export function QuizNightScreenClient({ code }: { code: string }) {
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
-              Jewish History Quest · Quiz Night
+              Jewish History Quiz · Quiz Night
             </div>
             <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
               {data.title}

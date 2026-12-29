@@ -1,10 +1,10 @@
 import Link from "next/link";
+import { STATIC_DEMO } from "@/lib/runtime-mode";
 import { PageHeader } from "@/components/PageHeader";
-import { eq, sql } from "drizzle-orm";
 import { Trophy } from "lucide-react";
-import { db, persons } from "@/db";
 import { getLeaderboard } from "@/lib/leaderboard";
 import type { LeaderboardPeriod } from "@/lib/unified-xp";
+import { getPublishedPersonCount } from "@/lib/persons-repo";
 
 export const dynamic = "force-dynamic";
 
@@ -26,14 +26,11 @@ export default async function LeaderboardPage({
 }: {
   searchParams: Promise<{ mode?: string; period?: string }>;
 }) {
-  const { mode = "all", period: periodRaw = "all" } = await searchParams;
-  const period: LeaderboardPeriod = periodRaw === "month" ? "month" : "all";
-  const entries = await getLeaderboard(mode, period);
-  const [{ count: totalPublishedCards }] = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(persons)
-    .where(eq(persons.publicationStatus, "published"))
-    .all();
+  const resolved = STATIC_DEMO ? { mode: "all", period: "all" } : await searchParams;
+  const mode = resolved.mode ?? "all";
+  const period: LeaderboardPeriod = resolved.period === "month" ? "month" : "all";
+  const entries = STATIC_DEMO ? [] : await getLeaderboard(mode, period);
+  const totalPublishedCards = await getPublishedPersonCount();
 
   const periodHref = (nextPeriod: LeaderboardPeriod) => {
     const params = new URLSearchParams();

@@ -5,13 +5,13 @@ import { RubricQuizClient } from "@/components/RubricQuizClient";
 import { getCurrentWeeklyParasha } from "@/lib/rubrics/parasha";
 import {
   getWeeklyParashaPacks,
-  VAYIGASH_REFERENCE_CARDS,
+  VAYECHI_REFERENCE_CARDS,
 } from "@/lib/rubrics/parasha-weekly-30";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Недельная глава Торы: 30 вопросов с Раши, Мидрашем и иллюстрациями — Jewish History Quest",
+  title: "Недельная глава Торы: 30 вопросов с Раши, Мидрашем и иллюстрациями — Jewish History Quiz",
   description:
     "Еженедельный иллюстрированный квиз на 30 вопросов целиком по текущей недельной главе Торы (Парашат ха-Шавуа) с комментариями Раши, Мидрашами и Афтарой.",
 };
@@ -78,7 +78,7 @@ export default function ParashaPage() {
         rubricTitle={`Глава «${current.nameRu}»`}
         referenceLabel="Главные идеи, Раши и Мидраш"
         packs={weeklyPacks}
-        cards={VAYIGASH_REFERENCE_CARDS}
+        cards={VAYECHI_REFERENCE_CARDS}
       />
     </div>
   );

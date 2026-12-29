@@ -24,7 +24,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ALL_RUBRICS } from "@/lib/rubrics";
 
 export const metadata: Metadata = {
-  title: "Рубрики, кроссворды и конкурсы — Jewish History Quest",
+  title: "Рубрики, кроссворды и конкурсы — Jewish History Quiz",
   description:
     "Компактный каталог разделов на русском языке: кроссворды и ребусы, детектив и сатира, фото- и музыкальные конкурсы, традиция и Израиль, культура и наука.",
 };

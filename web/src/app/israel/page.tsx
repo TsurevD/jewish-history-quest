@@ -6,7 +6,7 @@ import { ISRAEL_CARDS, ISRAEL_QUIZZES } from "@/lib/rubrics/israel";
 import { ISRAEL_PHOTO_QUIZ_PACK } from "@/lib/photo-quizzes";
 
 export const metadata: Metadata = {
-  title: "Израиль, сионизм, Иудея и Самария, народы Израиля — Jewish History Quest",
+  title: "Израиль, сионизм, Иудея и Самария, народы Израиля — Jewish History Quiz",
   description:
     "50 вопросов в 5 квизах, 19-фото фото-квиз и 12 справочных карточек: история сионизма, значение еврейских поселений в Иудее и Самарии (Хеврон, Шило, Бейт-Эль, Гуш-Эцион), самаритяне горы Гризим, друзы и народы Израиля.",
 };

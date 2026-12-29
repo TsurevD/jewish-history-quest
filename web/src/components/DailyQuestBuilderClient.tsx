@@ -234,7 +234,7 @@ export function DailyQuestBuilderClient({
           </div>
           <div className="space-y-1.5 pt-2 border-t border-[var(--color-border-warm)]/60">
             <div className="text-[11px] font-medium text-[var(--color-ink-muted)]">
-              Пока недоступны внутри «Дневного квеста» (играются отдельно, не подменяются викториной):
+              Пока недоступны внутри «Дневного квиза» (играются отдельно, не подменяются викториной):
             </div>
             <div className="flex flex-wrap gap-1.5">
               {DAILY_QUEST_FORMATS.filter((f) => !f.dailyQuestSupported).map((f) => (
@@ -556,7 +556,7 @@ export function DailyQuestBuilderClient({
             className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-ink)] px-4 py-2.5 text-xs font-semibold text-white"
           >
             <PlayCircle className="h-3.5 w-3.5" />
-            {prefs.subscriptionStatus === "paused" ? "Возобновить подписку" : "Активировать квест"}
+            {prefs.subscriptionStatus === "paused" ? "Возобновить подписку" : "Активировать квиз"}
           </button>
         )}
 

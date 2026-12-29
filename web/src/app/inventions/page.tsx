@@ -4,7 +4,7 @@ import { RubricQuizClient } from "@/components/RubricQuizClient";
 import { INVENTIONS_CARDS, INVENTIONS_QUIZZES } from "@/lib/rubrics/inventions";
 
 export const metadata: Metadata = {
-  title: "Изобретено здесь: прорывы и Нобелиаты — Jewish History Quest",
+  title: "Изобретено здесь: прорывы и Нобелиаты — Jewish History Quiz",
   description:
     "USB-флешка, Waze, Google, WhatsApp, капельное орошение, вакцина Солка, джинсы Levi’s, шариковая ручка, кукла Барби и Wi-Fi — каталог прорывов и 3 квиза.",
 };

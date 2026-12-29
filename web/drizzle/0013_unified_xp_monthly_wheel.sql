@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migration 0012: Unified XP settings, monthly «Поле чудес» attempts, Pro entitlements
+-- Migration 0013: Unified XP settings, monthly «Поле чудес» attempts, Pro entitlements
 -- Dialect: SQLite 3 / Cloudflare D1 (strictly additive)
 -- Do NOT wrap in BEGIN/COMMIT — Cloudflare D1 wraps each migration atomically.
 -- ============================================================================

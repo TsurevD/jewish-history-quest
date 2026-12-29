@@ -80,7 +80,7 @@ export const MODE_LABELS: Record<string, string> = {
   timeline: "Машина времени",
   who_among_them: "Кто из них?",
   geo: "География открытий",
-  pilot_quest: "Сюжетные квесты",
+  pilot_quest: "Сюжетные квизы",
   wheel: "Поле чудес",
 };
 
@@ -384,8 +384,8 @@ export async function getPlayerCabinetSummary(params: {
     ),
     buildAchievement(
       "quest_pilgrim",
-      "Стратег сюжетных квестов",
-      "Успешно разгадать 5 сюжетных исторических квестов",
+      "Стратег сюжетных квизов",
+      "Успешно разгадать 5 сюжетных исторических квизов",
       "silver",
       completedQuestsAnswers,
       5

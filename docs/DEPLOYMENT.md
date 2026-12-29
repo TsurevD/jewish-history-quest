@@ -2,7 +2,7 @@
 
 Платформа **Jewish History Quest** состоит из:
 1. **Полнофункционального веб-приложения** (`web/`: Next.js 15 App Router + серверная проверка ответов + Quiz Night Live + коллекция карточек + личный кабинет + админ-панель + SQLite WAL `jhq.db`).
-2. **Статического демо-бандла** (`app/`), автоматически публикуемого на **GitHub Pages** через `.github/workflows/pages.yml` при пуше в ветку `main`.
+2. **Статического демо Jewish History Quiz** на GitHub Pages (`https://tsurevd.github.io/jewish-history-quest/`): `STATIC_DEMO=1 npm run build:pages` в `web/` собирает HTML/CSS/JS и компактную JSON-базу личностей без сервера, `/admin` и Cloudflare D1. Публикация — workflow `.github/workflows/deploy-pages.yml`. Продакшен Cloudflare Workers + D1 не меняется.
 
 Для полноценной публикации серверной платформы (со всеми **1 200 личностями**, **3 600 загадками**, **8 режимами игры**, мультиплеерными комнатами **Quiz Night** и сохранением прогресса) подготовлены три готовых сценария развёртывания.
 

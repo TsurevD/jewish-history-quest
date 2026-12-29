@@ -48,7 +48,7 @@ export function Footer() {
                 <BookOpen className="h-4 w-4" />
               </span>
               <span className="font-display text-lg font-bold text-white">
-                Jewish History Quest
+                Jewish History Quiz
               </span>
             </Link>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
@@ -90,7 +90,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <span>
-            © {new Date().getFullYear()} Jewish History Quest ·{" "}
+            © {new Date().getFullYear()} Jewish History Quiz ·{" "}
             <Link href="/about-jcwc" className="underline-offset-2 transition-colors hover:text-white hover:underline">
               Исследовательский реестр JCWC
             </Link>

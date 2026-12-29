@@ -48,7 +48,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { type: "article", url, title, description, siteName: "Jewish History Quest", locale: "ru_RU", images },
+    openGraph: { type: "article", url, title, description, siteName: "Jewish History Quiz", locale: "ru_RU", images },
     twitter: { card: images ? "summary_large_image" : "summary", title, description, images: images?.map((i) => i.url) },
   };
 }

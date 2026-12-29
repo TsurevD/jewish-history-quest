@@ -4,7 +4,7 @@ import { TrueFalseGameClient } from "@/components/TrueFalseGameClient";
 import { MYTHS_DECKS } from "@/lib/rubrics/myths";
 
 export const metadata: Metadata = {
-  title: "Правда или миф: 40 фактов еврейской истории — Jewish History Quest",
+  title: "Правда или миф: 40 фактов еврейской истории — Jewish History Quiz",
   description:
     "Быстрая карточная игра «Верю — не верю»: проверьте 40 удивительных фактов и популярных мифов об изобретениях, истории, кино, языке и традициях.",
 };

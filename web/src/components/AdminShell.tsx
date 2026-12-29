@@ -345,7 +345,7 @@ export function AdminShell({
                   {(activeNav && dict.nav[activeNav.id]?.label) ?? activeNav?.label ?? dict.brandSubtitle}
                 </div>
                 <div className="truncate text-[11px] text-[#46566b]">
-                  {(activeNav && dict.nav[activeNav.id]?.description) ?? activeNav?.description ?? "Jewish History Quest"}
+                  {(activeNav && dict.nav[activeNav.id]?.description) ?? activeNav?.description ?? "Jewish History Quiz"}
                 </div>
               </div>
             </div>

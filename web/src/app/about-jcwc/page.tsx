@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpenCheck, Database, Fingerprint, ScrollText, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
-import { getAllPublishedPersons, getPublishedRiddleCount } from "@/lib/persons-repo";
+import { getPublishedPersonCount, getPublishedRiddleCount } from "@/lib/persons-repo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "О реестре JCWC — Jewish History Quest",
+  title: "О реестре JCWC — Jewish History Quiz",
   description:
     "Что такое исследовательский реестр JCWC (Jewish Contribution to World Civilization): как отбираются личности, критерии K1–K5 и правила проверки источников.",
 };
@@ -27,7 +27,7 @@ const CRITERIA: Array<{ code: string; text: string }> = [
 ];
 
 export default async function AboutJcwcPage() {
-  const personCount = (await getAllPublishedPersons()).length;
+  const personCount = await getPublishedPersonCount();
   const riddleCount = await getPublishedRiddleCount();
   const fmt = (n: number) => n.toLocaleString("ru-RU");
 
@@ -60,7 +60,7 @@ export default async function AboutJcwcPage() {
               личности в поле «Код реестра».
             </p>
             <p>
-              На основе каждой записи составлены по три загадки разной сложности. Игровые режимы — квесты,
+              На основе каждой записи составлены по три загадки разной сложности. Игровые режимы — квизы,
               «Поле чудес», детектив, Quiz Night — берут факты только из реестра и не добавляют к ним ничего от
               себя.
             </p>

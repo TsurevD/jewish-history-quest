@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getAllPublishedPersons } from "@/lib/persons-repo";
+import { getPublishedPersonIds } from "@/lib/persons-repo";
 import { getSiteOrigin } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
@@ -31,9 +31,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/calendar",
     "/inventions",
   ];
-  const personsList = await getAllPublishedPersons();
+  const personIds = await getPublishedPersonIds();
   return [
     ...staticPaths.map((p) => ({ url: `${origin}${p === "/" ? "" : p}` })),
-    ...personsList.map((p) => ({ url: `${origin}/personalities/${p.id}` })),
+    ...personIds.map((id) => ({ url: `${origin}/personalities/${id}` })),
   ];
 }

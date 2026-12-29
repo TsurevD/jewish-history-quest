@@ -1,101 +1,14 @@
-name: Deploy Static App to GitHub Pages
+name: Deploy Static App to GitHub Pages (legacy redirect)
 
+# Replaced by deploy-pages.yml, which publishes the Next.js static demo
+# with a browsable personalities database. Kept disabled so the old
+# redirect-to-production workflow cannot overwrite the demo.
 on:
-  push:
-    branches: ["main"]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
-
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  disabled:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Build SEO person pages, share cards and Riddle of the Day (served at /p/)
-        run: |
-          sudo apt-get install -y fonts-dejavu-core > /dev/null
-          pip install pillow
-          python scripts/build_site.py --base-url "https://tsurevd.github.io/jewish-history-quest/p"
-
-      - name: Assemble static site
-        run: |
-          # Full site URL (Next.js server) lives in deploy/public-url.txt; the static quiz stays available at /quiz/ as a fallback.
-          FULL_URL="$(tr -d '[:space:]' < deploy/public-url.txt)"
-          mkdir -p _site/quiz _site/app _site/p _site/assets/derived _site/assets/originals
-          cp -r site/. _site/p/
-          cp -r app/. _site/quiz/
-          cp -r assets/derived/webp _site/assets/derived/webp
-          [ -d assets/originals/character_cards ] && cp -r assets/originals/character_cards _site/assets/originals/character_cards || true
-          [ -d assets/originals/game_assets ] && cp -r assets/originals/game_assets _site/assets/originals/game_assets || true
-          for target in _site/index.html _site/app/index.html; do
-            if [ "$target" = "_site/index.html" ]; then QUIZ_HREF="./quiz/"; else QUIZ_HREF="../quiz/"; fi
-            cat > "$target" << EOF
-          <!DOCTYPE html>
-          <html lang="ru">
-          <head>
-            <meta charset="UTF-8" />
-            <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <meta http-equiv="refresh" content="0; url=${FULL_URL}" />
-            <link rel="canonical" href="${FULL_URL}" />
-            <title>Jewish History Quest</title>
-            <style>
-              body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f9f7f2; color: #0f1d30; font-family: system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; }
-              a.btn { display: inline-block; margin-top: 16px; padding: 12px 22px; border-radius: 999px; background: #c08a2b; color: #fff; text-decoration: none; font-weight: 600; }
-              p.small { margin-top: 20px; font-size: 13px; color: #526277; }
-              p.small a { color: #966819; }
-            </style>
-            <script>window.location.replace("${FULL_URL}");</script>
-          </head>
-          <body>
-            <main>
-              <h1>Jewish History Quest</h1>
-              <p>Переход на сайт…</p>
-              <a class="btn" href="${FULL_URL}">Открыть сайт</a>
-              <p class="small">Если сайт не открывается, попробуйте <a href="${QUIZ_HREF}">статичную версию квиза</a>.</p>
-            </main>
-          </body>
-          </html>
-          EOF
-          done
-          touch _site/.nojekyll
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: "_site"
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        continue-on-error: true
-        uses: actions/deploy-pages@v4
-
-      # deploy-pages sometimes queries the artifact right after upload and gets "Found 0 artifact(s)"
-      # ("Fetching artifact metadata failed"). Wait and retry instead of leaving the redirect stale.
-      - name: Wait before retrying deploy
-        if: steps.deployment.outcome == 'failure'
-        run: sleep 30
-
-      - name: Deploy to GitHub Pages (retry)
-        if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+      - name: Legacy workflow disabled
+        run: echo "Use .github/workflows/deploy-pages.yml"

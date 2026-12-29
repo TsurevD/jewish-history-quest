@@ -143,7 +143,7 @@ const EXEC_COPY = {
       engagement_completion: "Доля завершённых сессий. Цель: ≥55%.",
       quality_status_mismatch: "Обнаружен рассинхрон verification_status («verified» вместо «Подтверждено»). Унифицируйте в PR 5.",
       quality_status_clean: "Все верифицированные записи используют единый статус.",
-      availability_published_core: "Опубликованные досье, загадки, квесты и пакеты Quiz Night.",
+      availability_published_core: "Опубликованные досье, загадки, квизы и пакеты Quiz Night.",
       backlog_clear: "Черновиков и ожидающих проверки записей нет.",
       backlog_pending: "Есть досье/визуалы в draft или reviewed — требуется модерация.",
       verification_coverage_total: "Доля досье со статусом исторической верификации.",

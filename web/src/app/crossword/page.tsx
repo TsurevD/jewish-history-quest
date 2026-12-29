@@ -5,7 +5,7 @@ import { ClassicCrosswordGame } from "@/components/ClassicCrosswordGame";
 import { CLASSIC_CROSSWORD_PUZZLE } from "@/lib/crossword-data";
 
 export const metadata: Metadata = {
-  title: "Классический кроссворд — Еврейская история, традиции и Израиль | Jewish History Quest",
+  title: "Классический кроссворд — Еврейская история, традиции и Израиль | Jewish History Quiz",
   description:
     "Интерактивный кроссворд 15×15 на 23 слова по еврейской истории, праздникам, культуре и Израилю с автосохранением, подсказками и историческими фактами.",
 };

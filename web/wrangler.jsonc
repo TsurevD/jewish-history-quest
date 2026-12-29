@@ -4,6 +4,9 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-12",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "cache": {
+    "enabled": true
+  },
   "workers_dev": true,
   "routes": [
     { "pattern": "jewishquiz.gtags.link/*", "zone_name": "gtags.link" }
@@ -37,6 +40,9 @@
   "env": {
     "staging": {
       "name": "jewish-history-quest-staging",
+      "cache": {
+        "enabled": true
+      },
       "workers_dev": true,
       "routes": [],
       "assets": {
