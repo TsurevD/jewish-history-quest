@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
   CATALOG_SORT_KEYS,
-  getAllPublishedPersons,
   getCatalogFacets,
   listPublishedPersons,
   queryCatalogPage,
 } from "@/lib/persons-repo";
+import { PUBLIC_READ_CACHE_HEADERS } from "@/lib/http-cache";
 
 const querySchema = z.object({
   q: z.string().max(120).optional(),
@@ -53,9 +53,7 @@ export async function GET(request: Request) {
     sort: parsed.data.sort,
   };
 
-  const cacheHeaders = {
-    "Cache-Control": "public, max-age=60, s-maxage=600, stale-while-revalidate=3600",
-  };
+  const cacheHeaders = PUBLIC_READ_CACHE_HEADERS;
 
   if (parsed.data.limit !== undefined) {
     return NextResponse.json(
@@ -64,13 +62,12 @@ export async function GET(request: Request) {
     );
   }
 
-  const all = await getAllPublishedPersons();
-  const items = await listPublishedPersons(filters, all);
+  const items = await listPublishedPersons(filters);
 
   return NextResponse.json(
     {
       total: items.length,
-      facets: await getCatalogFacets(all),
+      facets: await getCatalogFacets(),
       items,
     },
     { headers: cacheHeaders }

@@ -5,7 +5,7 @@ import { RubricQuizClient } from "@/components/RubricQuizClient";
 import { getCurrentWeeklyParasha } from "@/lib/rubrics/parasha";
 import {
   getWeeklyParashaPacks,
-  VAYIGASH_REFERENCE_CARDS,
+  VAYECHI_REFERENCE_CARDS,
 } from "@/lib/rubrics/parasha-weekly-30";
 
 export const dynamic = "force-dynamic";
@@ -78,7 +78,7 @@ export default function ParashaPage() {
         rubricTitle={`Глава «${current.nameRu}»`}
         referenceLabel="Главные идеи, Раши и Мидраш"
         packs={weeklyPacks}
-        cards={VAYIGASH_REFERENCE_CARDS}
+        cards={VAYECHI_REFERENCE_CARDS}
       />
     </div>
   );

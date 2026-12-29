@@ -55,6 +55,10 @@ CREATE TABLE IF NOT EXISTS persons (
 CREATE INDEX IF NOT EXISTS idx_persons_era ON persons(era);
 CREATE INDEX IF NOT EXISTS idx_persons_category ON persons(primary_category);
 CREATE INDEX IF NOT EXISTS idx_persons_pub_status ON persons(publication_status);
+CREATE INDEX IF NOT EXISTS idx_persons_pub_era ON persons(publication_status, era);
+CREATE INDEX IF NOT EXISTS idx_persons_pub_category ON persons(publication_status, primary_category);
+CREATE INDEX IF NOT EXISTS idx_persons_pub_difficulty ON persons(publication_status, quiz_difficulty);
+CREATE INDEX IF NOT EXISTS idx_persons_pub_name ON persons(publication_status, full_name);
 
 CREATE TABLE IF NOT EXISTS person_game_metadata (
   person_id TEXT PRIMARY KEY REFERENCES persons(id) ON DELETE CASCADE,
@@ -69,6 +73,8 @@ CREATE TABLE IF NOT EXISTS person_game_metadata (
   detective_clues_json TEXT NOT NULL,
   who_among_them_prompt TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_meta_era_sort ON person_game_metadata(era_sort_year, person_id);
+CREATE INDEX IF NOT EXISTS idx_meta_rarity ON person_game_metadata(card_rarity);
 
 CREATE TABLE IF NOT EXISTS riddles (
   riddle_id TEXT PRIMARY KEY,
@@ -86,6 +92,7 @@ CREATE TABLE IF NOT EXISTS riddles (
 CREATE INDEX IF NOT EXISTS idx_riddles_person ON riddles(person_id);
 CREATE INDEX IF NOT EXISTS idx_riddles_difficulty ON riddles(difficulty);
 CREATE INDEX IF NOT EXISTS idx_riddles_pub_status ON riddles(publication_status);
+CREATE INDEX IF NOT EXISTS idx_riddles_pub_person ON riddles(publication_status, person_id);
 
 CREATE TABLE IF NOT EXISTS quests (
   quest_id TEXT PRIMARY KEY,
@@ -154,6 +161,8 @@ CREATE TABLE IF NOT EXISTS visual_assets (
 );
 CREATE INDEX IF NOT EXISTS idx_visual_category ON visual_assets(visual_category);
 CREATE INDEX IF NOT EXISTS idx_visual_readiness ON visual_assets(readiness_status);
+CREATE INDEX IF NOT EXISTS idx_visual_pub_status ON visual_assets(publication_status);
+CREATE INDEX IF NOT EXISTS idx_visual_pub_ready ON visual_assets(publication_status, readiness_status);
 
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
@@ -974,6 +983,20 @@ function ensureReportsSystemHealthAdditiveSchema(sqlite: Database.Database): voi
   `);
 }
 
+function ensureCatalogReadIndexes(sqlite: Database.Database): void {
+  sqlite.exec(`
+    CREATE INDEX IF NOT EXISTS idx_persons_pub_era ON persons(publication_status, era);
+    CREATE INDEX IF NOT EXISTS idx_persons_pub_category ON persons(publication_status, primary_category);
+    CREATE INDEX IF NOT EXISTS idx_persons_pub_difficulty ON persons(publication_status, quiz_difficulty);
+    CREATE INDEX IF NOT EXISTS idx_persons_pub_name ON persons(publication_status, full_name);
+    CREATE INDEX IF NOT EXISTS idx_meta_era_sort ON person_game_metadata(era_sort_year, person_id);
+    CREATE INDEX IF NOT EXISTS idx_meta_rarity ON person_game_metadata(card_rarity);
+    CREATE INDEX IF NOT EXISTS idx_riddles_pub_person ON riddles(publication_status, person_id);
+    CREATE INDEX IF NOT EXISTS idx_visual_pub_status ON visual_assets(publication_status);
+    CREATE INDEX IF NOT EXISTS idx_visual_pub_ready ON visual_assets(publication_status, readiness_status);
+  `);
+}
+
 function ensureDailyQuestAnswersAdditiveSchema(sqlite: Database.Database): void {
   const cols = sqlite.prepare(`PRAGMA table_info(user_preferences)`).all() as Array<{ name: string }>;
   if (!cols.some((c) => c.name === "custom_days_json")) {
@@ -1022,6 +1045,7 @@ export function getSqlite(): Database.Database {
     ensureDailyQuestAdditiveSchema(sqlite);
     ensureReportsSystemHealthAdditiveSchema(sqlite);
     ensureDailyQuestAnswersAdditiveSchema(sqlite);
+    ensureCatalogReadIndexes(sqlite);
     globalThis.__jhqSqlite = sqlite;
   }
   return globalThis.__jhqSqlite;

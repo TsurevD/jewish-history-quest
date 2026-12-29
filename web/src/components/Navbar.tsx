@@ -65,7 +65,7 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Разделы",
     items: [
       { href: "/rubrics", label: "Все рубрики и игры", icon: LayoutGrid, hint: "Кроссворды, фото, музыка, темы" },
-      { href: "/personalities", label: "Личности", icon: Users, hint: "1 200+ досье" },
+      { href: "/personalities", label: "Личности", icon: Users, hint: process.env.NEXT_PUBLIC_STATIC_DEMO === "1" ? "400 досье" : "1 200+ досье" },
       { href: "/map", label: "Карта мира", icon: MapIcon, hint: "Города и маршруты" },
       { href: "/collection", label: "Коллекция карт", icon: Sparkles, hint: "Редкие карточки" },
       { href: "/explore", label: "Эпохи и темы", icon: Compass, hint: "6 исторических эпох" },
@@ -77,7 +77,9 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/daily-quest", label: "Мой дневной квиз", icon: Calendar, hint: "Персональная программа" },
       { href: "/profile", label: "Кабинет", icon: User, hint: "Профиль и достижения" },
       { href: "/leaderboard", label: "Лидеры", icon: BarChart3, hint: "Таблица рейтинга" },
-      { href: "/admin", label: "Админ-панель", icon: ShieldCheck, hint: "Модерация" },
+      ...(process.env.NEXT_PUBLIC_STATIC_DEMO === "1"
+        ? []
+        : [{ href: "/admin", label: "Админ-панель", icon: ShieldCheck, hint: "Модерация" }]),
     ],
   },
 ];
@@ -236,6 +238,7 @@ export function Navbar() {
               <User className="h-3.5 w-3.5" />
             </Link>
 
+            {process.env.NEXT_PUBLIC_STATIC_DEMO === "1" ? null : (
             <Link
               href="/admin"
               className={`btn-tactile hidden h-9 w-9 items-center justify-center rounded-full border lg:inline-flex ${
@@ -248,6 +251,7 @@ export function Navbar() {
             >
               <ShieldCheck className="h-4 w-4" />
             </Link>
+            )}
 
             {/* Menu trigger: always available below xl (on phones the bottom bar has one too). */}
             <button

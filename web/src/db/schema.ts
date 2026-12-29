@@ -41,27 +41,38 @@ export const persons = sqliteTable(
     index("idx_persons_era").on(table.era),
     index("idx_persons_category").on(table.primaryCategory),
     index("idx_persons_pub_status").on(table.publicationStatus),
+    index("idx_persons_pub_era").on(table.publicationStatus, table.era),
+    index("idx_persons_pub_category").on(table.publicationStatus, table.primaryCategory),
+    index("idx_persons_pub_difficulty").on(table.publicationStatus, table.quizDifficulty),
+    index("idx_persons_pub_name").on(table.publicationStatus, table.fullName),
   ]
 );
 
 // ============================================================================
 // LAYER 2: GAME & QUIZ LAYER
 // ============================================================================
-export const personGameMetadata = sqliteTable("person_game_metadata", {
-  personId: text("person_id")
-    .primaryKey()
-    .references(() => persons.id, { onDelete: "cascade" }),
-  lifespan: text("lifespan").notNull(),
-  countrySummary: text("country_summary").notNull(),
-  baseDifficulty: integer("base_difficulty").notNull(),
-  supportedModesJson: text("supported_modes_json").notNull(),
-  eraSortYear: integer("era_sort_year").notNull(),
-  geoMacroRegion: text("geo_macro_region").notNull(),
-  cardRarity: text("card_rarity").notNull(), // Классическая | Редкая | Эпическая | Архивная редкость
-  cardTagline: text("card_tagline").notNull(),
-  detectiveCluesJson: text("detective_clues_json").notNull(),
-  whoAmongThemPrompt: text("who_among_them_prompt").notNull(),
-});
+export const personGameMetadata = sqliteTable(
+  "person_game_metadata",
+  {
+    personId: text("person_id")
+      .primaryKey()
+      .references(() => persons.id, { onDelete: "cascade" }),
+    lifespan: text("lifespan").notNull(),
+    countrySummary: text("country_summary").notNull(),
+    baseDifficulty: integer("base_difficulty").notNull(),
+    supportedModesJson: text("supported_modes_json").notNull(),
+    eraSortYear: integer("era_sort_year").notNull(),
+    geoMacroRegion: text("geo_macro_region").notNull(),
+    cardRarity: text("card_rarity").notNull(), // Классическая | Редкая | Эпическая | Архивная редкость
+    cardTagline: text("card_tagline").notNull(),
+    detectiveCluesJson: text("detective_clues_json").notNull(),
+    whoAmongThemPrompt: text("who_among_them_prompt").notNull(),
+  },
+  (table) => [
+    index("idx_meta_era_sort").on(table.eraSortYear, table.personId),
+    index("idx_meta_rarity").on(table.cardRarity),
+  ]
+);
 
 export const riddles = sqliteTable(
   "riddles",
@@ -84,6 +95,7 @@ export const riddles = sqliteTable(
     index("idx_riddles_person").on(table.personId),
     index("idx_riddles_difficulty").on(table.difficulty),
     index("idx_riddles_pub_status").on(table.publicationStatus),
+    index("idx_riddles_pub_person").on(table.publicationStatus, table.personId),
   ]
 );
 
@@ -162,6 +174,8 @@ export const visualAssets = sqliteTable(
   (table) => [
     index("idx_visual_category").on(table.visualCategory),
     index("idx_visual_readiness").on(table.readinessStatus),
+    index("idx_visual_pub_status").on(table.publicationStatus),
+    index("idx_visual_pub_ready").on(table.publicationStatus, table.readinessStatus),
   ]
 );
 

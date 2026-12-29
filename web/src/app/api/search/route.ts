@@ -1,22 +1,15 @@
 import { NextResponse } from "next/server";
-import { getAllPublishedPersons } from "@/lib/persons-repo";
+import { searchPublishedPersons } from "@/lib/persons-repo";
+import { PUBLIC_READ_CACHE_HEADERS } from "@/lib/http-cache";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const q = (searchParams.get("q") ?? "").trim().toLowerCase();
-
-  const all = await getAllPublishedPersons();
-  const matched = q
-    ? all.filter((p) =>
-        `${p.id} ${p.fullName} ${p.alternativeNames.join(" ")} ${p.profession} ${p.era} ${p.primaryCategory} ${p.birthPlace}`
-          .toLowerCase()
-          .includes(q)
-      )
-    : all.filter((p) => p.visual !== null);
+  const q = (searchParams.get("q") ?? "").trim();
+  const matched = await searchPublishedPersons(q, 12);
 
   return NextResponse.json(
     {
-      items: matched.slice(0, 12).map((p) => ({
+      items: matched.map((p) => ({
         id: p.id,
         fullName: p.fullName,
         profession: p.profession,
@@ -27,10 +20,6 @@ export async function GET(request: Request) {
         thumbSrc: p.visual?.thumbSrc ?? null,
       })),
     },
-    {
-      headers: {
-        "Cache-Control": "public, max-age=60, s-maxage=600, stale-while-revalidate=3600",
-      },
-    }
+    { headers: PUBLIC_READ_CACHE_HEADERS }
   );
 }

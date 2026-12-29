@@ -1,10 +1,10 @@
 import { Users } from "lucide-react";
+import { STATIC_DEMO } from "@/lib/runtime-mode";
 import {
   CATALOG_PAGE_SIZE,
   CATALOG_SORT_KEYS,
   CATEGORY_LIST,
   ERA_ORDER,
-  getAllPublishedPersons,
   getCatalogFacets,
   queryCatalogPage,
   RARITY_ORDER,
@@ -39,9 +39,10 @@ function parseFilters(sp: SP): CatalogFilters {
 }
 
 export default async function PersonalitiesPage({ searchParams }: { searchParams: Promise<SP> }) {
-  const filters = parseFilters(await searchParams);
-  const all = await getAllPublishedPersons();
-  const facets = await getCatalogFacets(all);
+  const filters = STATIC_DEMO
+    ? parseFilters({})
+    : parseFilters(await searchParams);
+  const facets = await getCatalogFacets();
   const firstPage = await queryCatalogPage(
     {
       q: filters.q,
@@ -53,8 +54,7 @@ export default async function PersonalitiesPage({ searchParams }: { searchParams
       sort: filters.sort,
     },
     0,
-    CATALOG_PAGE_SIZE,
-    all
+    CATALOG_PAGE_SIZE
   );
 
   return (

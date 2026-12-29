@@ -13,7 +13,7 @@ import { INVENTIONS_QUIZZES } from "@/lib/rubrics/inventions";
 import { ISRAEL_QUIZZES } from "@/lib/rubrics/israel";
 import { MYTHS_DECKS } from "@/lib/rubrics/myths";
 import { PARASHA_QUIZZES } from "@/lib/rubrics/parasha";
-import { VAYIGASH_30_QUESTIONS } from "@/lib/rubrics/parasha-weekly-30";
+import { VAYECHI_30_QUESTIONS } from "@/lib/rubrics/parasha-weekly-30";
 import { WORDS_QUIZZES } from "@/lib/rubrics/words";
 
 export type RubricAnswerTruth =
@@ -54,7 +54,7 @@ export function getRubricAnswerKeyMap(): ReadonlyMap<string, RubricAnswerTruth> 
   indexChoicePacks(map, "parasha", PARASHA_QUIZZES);
   indexChoicePacks(map, "words", WORDS_QUIZZES);
 
-  for (const q of VAYIGASH_30_QUESTIONS) {
+  for (const q of VAYECHI_30_QUESTIONS) {
     map.set(`parasha|${q.id}`, {
       kind: "choice",
       correctIndex: q.correctIndex,
