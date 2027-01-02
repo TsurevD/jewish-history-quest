@@ -26,7 +26,8 @@ export default async function LeaderboardPage({
   searchParams: Promise<{ mode?: string }>;
 }) {
   const { mode = "all" } = STATIC_DEMO ? { mode: "all" } : await searchParams;
-  const entries = STATIC_DEMO ? [] : await getLeaderboard(mode);
+  const allEntries = STATIC_DEMO ? [] : await getLeaderboard(mode);
+  const entries = allEntries.length < 15 ? [] : allEntries;
   const totalPublishedCards = await getPublishedPersonCount();
 
   return (
@@ -59,7 +60,7 @@ export default async function LeaderboardPage({
         {entries.length === 0 ? (
           <div className="p-10 text-center">
             <p className="font-display text-lg font-semibold text-[var(--color-ink)]">
-              В этом режиме пока нет завершённых рейтинговых партий
+              Общий рейтинг откроется, когда наберётся хотя бы 15 игроков. Пока можно следить за своими баллами и рангом в кабинете.
             </p>
             <Link
               href="/play"

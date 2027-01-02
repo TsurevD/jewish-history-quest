@@ -22,6 +22,8 @@ import type {
   RubricReferenceCard,
 } from "@/lib/rubrics-types";
 import { useRubricProgress } from "@/lib/use-rubric-progress";
+import { GameRulesNote } from "@/components/GameRulesNote";
+import { ResultsActions } from "@/components/ResultsActions";
 
 interface Props {
   rubricSlug?: string;
@@ -265,6 +267,7 @@ export function RubricQuizClient({
             {isSinglePack ? "К квизу и справочнику" : "К раундам и справочнику"}
           </button>
         </div>
+        <ResultsActions scoreLabel={`${score} из ${total}`} detail={activePackTitle} />
       </div>
     );
   }
@@ -273,6 +276,7 @@ export function RubricQuizClient({
   if (activePackTitle && question) {
     return (
       <div ref={quizTopRef} className="mx-auto max-w-3xl scroll-mt-20 space-y-6">
+        {questionIdx === 0 && !answered && <GameRulesNote mode={rubricSlug === "parasha" ? "parasha" : "rubric"} />}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"

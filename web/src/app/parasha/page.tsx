@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { BookOpen, ScrollText, Sparkles } from "lucide-react";
+import { BookOpen, ScrollText } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { RubricQuizClient } from "@/components/RubricQuizClient";
+import { ParashaPlayArea } from "@/components/ParashaPlayArea";
 import { getCurrentWeeklyParasha } from "@/lib/rubrics/parasha";
 import {
   getWeeklyParashaPacks,
@@ -11,9 +12,9 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Недельная глава Торы: 30 вопросов с Раши, Мидрашем и иллюстрациями — Jewish History Quiz",
+  title: "Недельная глава Торы: квиз с объяснениями — Jewish History Quiz",
   description:
-    "Еженедельный иллюстрированный квиз на 30 вопросов целиком по текущей недельной главе Торы (Парашат ха-Шавуа) с комментариями Раши, Мидрашами и Афтарой.",
+    "Квиз по текущей недельной главе Торы с короткими объяснениями.",
 };
 
 export default function ParashaPage() {
@@ -23,63 +24,48 @@ export default function ParashaPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
       <PageHeader
-        eyebrow={`Недельная глава Торы · ${current.hebrewDateRu}`}
+        eyebrow={`Глава недели · ${current.hebrewDateRu}`}
         title={`Глава недели: ${current.nameRu}`}
-        description="30 иллюстрированных вопросов по текущей недельной главе Торы: сюжет, комментарии Раши, Мидраш и Афтара."
+        description="Прочитайте вопрос и выберите ответ. После старта описание главы свернётся, чтобы вопрос был сразу на экране."
       />
 
-      {/* Live This Week's Parasha Card */}
-      <section className="overflow-hidden rounded-3xl border border-[var(--color-brass)]/50 bg-gradient-to-br from-[#101e33] via-[#172a45] to-[#101e33] p-6 text-white shadow-[var(--shadow-card-hover)] sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-400/15 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-amber-200">
-            <ScrollText className="h-3.5 w-3.5" />
-            Глава этой недели · Книга {current.bookRu}
-          </div>
-          <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1 font-mono text-xs text-slate-200">
-            {current.hebrewDateRu}
-          </span>
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 className="font-display text-3xl font-bold text-white sm:text-4xl">
-            {current.nameRu}
-          </h2>
-          <span className="text-sm font-medium text-slate-300">{current.meaning}</span>
-        </div>
-
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-200 sm:text-base">
-          {current.summary}
-        </p>
-
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
-          <div className="rounded-2xl border border-amber-300/25 bg-white/8 p-4 backdrop-blur-sm">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-300">
-              <BookOpen className="h-3.5 w-3.5" />
-              Комментарий Раши
+      <ParashaPlayArea
+        intro={
+          <section className="rounded-3xl border border-[var(--color-border-warm)] bg-white p-6 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-brass-dark)]">
+                <ScrollText className="h-4 w-4" />
+                Глава этой недели · Книга {current.bookRu}
+              </div>
+              <span className="text-sm text-[var(--color-ink-muted)]">{current.hebrewDateRu}</span>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-slate-100">
-              {current.rashiHighlight}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-sky-300/25 bg-white/8 p-4 backdrop-blur-sm">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sky-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              Из Мидраша
+            <h2 className="mt-3 font-display text-3xl font-bold text-[var(--color-ink)]">{current.nameRu}</h2>
+            <p className="mt-1 text-base text-[var(--color-ink-muted)]">{current.meaning}</p>
+            <p className="mt-3 max-w-3xl text-base leading-relaxed text-[var(--color-ink)]">{current.summary}</p>
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
+                <div className="flex items-center gap-1.5 text-sm font-semibold text-[var(--color-ink)]">
+                  <BookOpen className="h-4 w-4" />
+                  Комментарий Раши
+                </div>
+                <p className="mt-2 text-base leading-relaxed text-[var(--color-ink)]">{current.rashiHighlight}</p>
+              </div>
+              <div className="rounded-2xl bg-[var(--color-parchment)] p-4">
+                <div className="text-sm font-semibold text-[var(--color-ink)]">Из Мидраша</div>
+                <p className="mt-2 text-base leading-relaxed text-[var(--color-ink)]">{current.midrashHighlight}</p>
+              </div>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-slate-100">
-              {current.midrashHighlight}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <RubricQuizClient
-        rubricSlug="parasha"
-        rubricTitle={`Глава «${current.nameRu}»`}
-        referenceLabel="Главные идеи, Раши и Мидраш"
-        packs={weeklyPacks}
-        cards={VAYECHI_REFERENCE_CARDS}
-      />
+          </section>
+        }
+      >
+        <RubricQuizClient
+          rubricSlug="parasha"
+          rubricTitle={`Глава «${current.nameRu}»`}
+          referenceLabel="Главные идеи, Раши и Мидраш"
+          packs={weeklyPacks}
+          cards={VAYECHI_REFERENCE_CARDS}
+        />
+      </ParashaPlayArea>
     </div>
   );
 }

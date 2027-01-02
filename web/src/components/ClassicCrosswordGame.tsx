@@ -85,6 +85,12 @@ export function ClassicCrosswordGame() {
   const [activeCell, setActiveCell] = useState<string>(() => keyOf(sortedH[0].row, sortedH[0].col));
   const [activeDir, setActiveDir] = useState<CrosswordDirection>("H");
   const [hydrated, setHydrated] = useState(false);
+  const [wordMode, setWordMode] = useState(false);
+  const [wordDraft, setWordDraft] = useState("");
+
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 640px)").matches) setWordMode(true);
+  }, []);
 
   // Restore saved progress from localStorage
   useEffect(() => {
@@ -472,15 +478,63 @@ export function ClassicCrosswordGame() {
             </div>
           )}
 
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setWordMode(true)}
+              className={`min-h-11 rounded-xl px-4 text-base font-semibold ${wordMode ? "bg-[var(--color-ink)] text-white" : "border border-[var(--color-border-warm)] bg-white"}`}
+            >
+              Слово за словом
+            </button>
+            <button
+              type="button"
+              onClick={() => setWordMode(false)}
+              className={`min-h-11 rounded-xl px-4 text-base font-semibold ${!wordMode ? "bg-[var(--color-ink)] text-white" : "border border-[var(--color-border-warm)] bg-white"}`}
+            >
+              Вся сетка
+            </button>
+          </div>
+
+          {wordMode && activeWord && (
+            <form
+              className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const letters = wordDraft.toUpperCase().replace(/Ё/g, "Е").replace(/[^А-Я]/g, "");
+                const cells = wordCellsMap.get(activeWord.id) ?? [];
+                setValues((prev) => {
+                  const next = { ...prev };
+                  cells.forEach((cell, i) => {
+                    if (letters[i]) next[cell] = letters[i];
+                  });
+                  return next;
+                });
+              }}
+            >
+              <label className="block text-base font-semibold text-[var(--color-ink)]">
+                Впишите слово целиком
+                <input
+                  value={wordDraft}
+                  onChange={(e) => setWordDraft(e.target.value)}
+                  className="mt-2 min-h-12 w-full rounded-xl border border-[var(--color-border-warm)] px-3 text-lg uppercase"
+                  autoCapitalize="characters"
+                />
+              </label>
+              <button type="submit" className="btn-tactile mt-3 inline-flex min-h-12 items-center rounded-xl bg-[var(--color-brass)] px-5 text-base font-semibold text-white">
+                Записать слово
+              </button>
+            </form>
+          )}
+
           {/* 15x15 Grid */}
-          <div className="card-surface overflow-x-auto rounded-3xl p-3 sm:p-5">
+          <div className={`card-surface overflow-x-auto rounded-3xl p-3 sm:p-5 ${wordMode ? "hidden sm:block" : ""}`}>
             <div
               className="mx-auto grid gap-[2px] rounded-xl bg-[#1a283d] p-[3px] shadow-inner"
               style={{
                 gridTemplateColumns: `repeat(${puzzle.cols}, minmax(0, 1fr))`,
                 width: "100%",
                 maxWidth: "580px",
-                minWidth: "440px",
+                minWidth: wordMode ? undefined : "440px",
               }}
             >
               {Array.from({ length: puzzle.rows }).map((_, r) =>

@@ -33,7 +33,7 @@ function parseFilters(sp: SP): CatalogFilters {
     category: pick(one(sp.category), CATEGORY_LIST),
     rarity: pick(one(sp.rarity), RARITY_ORDER),
     difficulty: diff && /^[1-5]$/.test(diff) ? diff : "all",
-    onlyPortraits: one(sp.portrait) === "1",
+    onlyPortraits: one(sp.portrait) !== "0",
     sort: sort && (CATALOG_SORT_KEYS as readonly string[]).includes(sort) ? (sort as CatalogSortKey) : "featured",
   };
 }

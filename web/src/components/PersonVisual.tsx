@@ -1,4 +1,4 @@
-﻿import { Compass, Landmark, Sparkles } from "lucide-react";
+﻿import { Landmark, Sparkles } from "lucide-react";
 import type { CardVisual } from "@/lib/ui-tokens";
 
 interface PersonVisualProps {
@@ -105,7 +105,7 @@ export function PersonVisual({
             src={imgSrc}
             alt={fullName}
             loading={size === "hero" ? "eager" : "lazy"}
-            className="img-zoom h-full w-full object-cover object-top mix-blend-multiply"
+            className="img-zoom h-full w-full object-contain object-top mix-blend-multiply"
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0f1d30]/50 via-[#0f1d30]/15 to-transparent" />
           {size !== "thumb" && (
@@ -174,80 +174,18 @@ export function PersonVisual({
     );
   }
 
-  // Rich illustrated archival era & discipline plate for personalities without individual portraits
-  const accent = ERA_ACCENT[era] ?? "#d89b32";
-  const backdropUrl = pickContextualBackdrop(era, primaryCategory);
-
   return (
     <div
-      className={`card-sheen relative flex w-full flex-col items-center justify-center overflow-hidden ${radius} bg-[#0e1b2e] text-center ${aspectClass} ${
-        isRare && size !== "thumb" ? "foil-rare-ring" : "ring-1 ring-white/10"
-      }`}
+      className={`flex w-full flex-col items-center justify-center overflow-hidden ${radius} bg-[var(--color-parchment)] px-3 text-center ${aspectClass} ring-1 ring-[var(--color-border-warm)]`}
     >
-      {/* Contextual historical engraving / artifact backdrop */}
-      <img
-        src={backdropUrl}
-        alt=""
-        loading="lazy"
-        aria-hidden="true"
-        className="img-zoom pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.34] saturate-[0.85]"
-      />
-      {/* Warm museum vignette + era spotlight */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: `radial-gradient(110% 85% at 50% 10%, ${accent}48, rgba(12, 23, 38, 0.72) 62%, rgba(10, 18, 31, 0.92) 100%)`,
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Double archival filigree border */}
-      {size !== "thumb" && (
-        <div
-          className="pointer-events-none absolute inset-2.5 rounded-xl border"
-          style={{ borderColor: `${accent}66` }}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Foil Monogram Medallion */}
-      <div
-        className={`relative flex items-center justify-center rounded-full border border-white/30 font-display font-bold text-white backdrop-blur-xs ${
-          size === "thumb"
-            ? "h-10 w-10 text-sm"
-            : size === "tile"
-              ? "h-12 w-12 text-lg sm:h-16 sm:w-16 sm:text-2xl"
-              : "h-16 w-16 text-2xl"
-        }`}
-        style={{
-          background: `linear-gradient(145deg, ${accent}, ${accent}bb)`,
-          boxShadow: isRare
-            ? `0 0 0 4px ${accent}40, 0 12px 32px -6px ${accent}`
-            : `0 0 0 4px ${accent}2b, 0 8px 20px -6px rgba(0,0,0,0.6)`,
-        }}
-      >
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white font-display text-xl font-bold text-[var(--color-ink)] ring-1 ring-[var(--color-border-warm)]">
         {getInitials(fullName)}
       </div>
-
       {size !== "thumb" && (
         <>
-          <div
-            className="relative mt-2.5 max-w-[85%] truncate rounded-full bg-black/35 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] backdrop-blur-xs"
-            style={{ color: "#fde68a" }}
-          >
-            {era}
-          </div>
-          <div className="relative mt-1 line-clamp-1 max-w-[85%] text-[11px] font-medium text-white/80 drop-shadow-xs">
-            {primaryCategory}
-          </div>
-          <span
-            className={`pointer-events-none absolute bottom-2.5 left-2.5 items-center gap-1 rounded-full border border-white/15 bg-slate-950/60 px-2 py-0.5 text-[9.5px] font-medium text-amber-100/85 backdrop-blur-md ${
-              size === "tile" ? "hidden sm:inline-flex" : "inline-flex"
-            }`}
-          >
-            <Compass className="h-2.5 w-2.5 text-amber-300" />
-            Гравюра эпохи
-          </span>
+          <p className="mt-3 text-sm font-semibold text-[var(--color-ink)]">{era}</p>
+          <p className="mt-1 line-clamp-2 text-sm text-[var(--color-ink-muted)]">{primaryCategory}</p>
+          <p className="mt-2 text-xs text-[var(--color-ink-muted)]">Подлинного фото в открытом архиве нет</p>
         </>
       )}
     </div>

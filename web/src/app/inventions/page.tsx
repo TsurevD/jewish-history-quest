@@ -6,7 +6,7 @@ import { INVENTIONS_CARDS, INVENTIONS_QUIZZES } from "@/lib/rubrics/inventions";
 export const metadata: Metadata = {
   title: "Изобретено здесь: прорывы и Нобелиаты — Jewish History Quiz",
   description:
-    "USB-флешка, Waze, Google, WhatsApp, капельное орошение, вакцина Солка, джинсы Levi’s, шариковая ручка, кукла Барби и Wi-Fi — каталог прорывов и 3 квиза.",
+    "USB-флешка, Waze, Google, WhatsApp, капельное орошение, вакцина Солка, джинсы Levi’s, шариковая ручка, кукла Барби и Wi-Fi — каталог прорывов и квизы.",
 };
 
 export default function InventionsPage() {
@@ -15,7 +15,7 @@ export default function InventionsPage() {
       <PageHeader
         eyebrow="Спецрубрика · Наука, медицина и технологии"
         title="Изобретено здесь: прорывы и Нобелиаты"
-        description="От медных заклёпок на джинсах и вакцины от полиомиелита до USB-флешки, алгоритма ZIP, Waze и Google — каталог изобретений и 3 квиза."
+        description={`От медных заклёпок на джинсах и вакцины от полиомиелита до USB-флешки, Waze и Google. Ниже ${INVENTIONS_QUIZZES.length} квизов.`}
       />
       <RubricQuizClient
         rubricTitle="Изобретено здесь"

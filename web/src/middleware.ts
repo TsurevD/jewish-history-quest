@@ -29,6 +29,8 @@ const PUBLIC_EXACT = new Set([
   "/myths",
   "/calendar",
   "/inventions",
+  "/help",
+  "/pro",
 ]);
 
 function isPublicCatalogPath(pathname: string): boolean {
@@ -82,6 +84,8 @@ export const config = {
     "/myths",
     "/calendar",
     "/inventions",
+    "/help",
+    "/pro",
     "/api/persons",
     "/api/persons/:path*",
     "/api/search",

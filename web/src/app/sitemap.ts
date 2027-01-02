@@ -30,6 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/myths",
     "/calendar",
     "/inventions",
+    "/help",
+    "/pro",
   ];
   const personIds = await getPublishedPersonIds();
   return [
