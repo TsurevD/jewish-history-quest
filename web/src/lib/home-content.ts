@@ -1,3 +1,5 @@
+import starter from "@/data/starter-riddles.json";
+
 /** Static homepage content. No D1 reads. */
 
 export const HOME_STATS = {
@@ -49,43 +51,21 @@ export interface StarterQuestion {
   photoCaption?: string;
 }
 
-/** Easy, well-known questions for the first visit. Photos never show the answer object. */
-export const STARTER_QUESTIONS: StarterQuestion[] = [
-  {
-    id: "start-usb",
-    topic: "Изобретения",
-    prompt:
-      "Какое повседневное устройство изобрёл в 1999 году израильский инженер Дов Моран после поломки ноутбука перед презентацией?",
-    options: ["Беспроводную мышь", "USB-флешку", "Внешний аккумулятор", "Сенсорный экран"],
-    correctIndex: 1,
-    explanation:
-      "Дов Моран и компания M-Systems сделали карманный USB-накопитель DiskOnKey. Идея появилась, когда перед презентацией сломался ноутбук.",
-    photoSrc: "/media/photo-quiz/israel/02-declaration-1948.webp",
-    photoAlt: "Архивное фото Израиля: торжественное собрание 1948 года",
-    photoCaption: "Архивное фото задаёт место и время. Самого устройства на снимке нет.",
-  },
-  {
-    id: "start-telaviv",
-    topic: "Израиль",
-    prompt: "Какой город вырос на песчаных дюнах у Яффо в начале XX века и стал первым современным еврейским городом?",
-    options: ["Хайфа", "Тель-Авив", "Цфат", "Беэр-Шева"],
-    correctIndex: 1,
-    explanation:
-      "В 1909 году на дюнах севернее Яффо разыграли участки будущего квартала Ахузат-Байт. Из него вырос Тель-Авив.",
-    photoSrc: "/media/photo-quiz/israel/03-tel-aviv-lottery.webp",
-    photoAlt: "Архивная фотография улицы в Тель-Авиве",
-    photoCaption: "Подлинный архивный снимок Тель-Авива.",
-  },
-  {
-    id: "start-herzl",
-    topic: "История",
-    prompt: "Кого считают основателем политического сионизма и автором книги «Еврейское государство»?",
-    options: ["Теодора Герцля", "Давида Бен-Гуриона", "Хаима Вейцмана", "Зеэва Жаботинского"],
-    correctIndex: 0,
-    explanation:
-      "Теодор Герцль в 1896 году издал книгу «Еврейское государство» и в 1897 году созвал Первый сионистский конгресс в Базеле.",
+const HOME_STARTER_PHOTOS: Record<string, Pick<StarterQuestion, "photoSrc" | "photoAlt" | "photoCaption">> = {
+  "JCWC-0348-Q1": {
     photoSrc: "/media/photo-quiz/israel/01-herzl-basel.webp",
     photoAlt: "Студийный портрет Теодора Герцля",
-    photoCaption: "Портрет откроется после ответа, чтобы фото не подсказывало имя.",
+    photoCaption: "Портрет открывается после ответа, чтобы фото не подсказывало имя.",
   },
-];
+};
+
+/** Easy questions about widely known people, taken from difficulty 1–2 catalog riddles. */
+export const STARTER_QUESTIONS: StarterQuestion[] = starter.questions.slice(0, 3).map((question) => ({
+  id: question.riddleId,
+  topic: question.personName,
+  prompt: question.prompt,
+  options: question.options,
+  correctIndex: question.correctIndex,
+  explanation: question.explanation,
+  ...HOME_STARTER_PHOTOS[question.riddleId],
+}));

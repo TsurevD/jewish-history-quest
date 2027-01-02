@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { buildShareText, shareLinks } from "@/lib/share-result";
+import { gaEvent } from "@/lib/gtag";
 
 export function ResultsActions({
   scoreLabel,
@@ -29,6 +30,7 @@ export function ResultsActions({
   const links = shareLinks(text, url);
 
   const share = async () => {
+    gaEvent("quiz_result_shared", { channel: "share" });
     try {
       if (navigator.share) {
         await navigator.share({ title: "Jewish History Quiz", text, url });
@@ -62,6 +64,7 @@ export function ResultsActions({
           </button>
           <a
             href={links.whatsapp}
+            onClick={() => gaEvent("quiz_result_shared", { channel: "whatsapp" })}
             target="_blank"
             rel="noreferrer"
             className="btn-tactile inline-flex min-h-12 items-center justify-center rounded-xl border border-[var(--color-border-warm)] bg-white px-5 text-base font-semibold text-[var(--color-ink)]"
@@ -70,6 +73,7 @@ export function ResultsActions({
           </a>
           <a
             href={links.telegram}
+            onClick={() => gaEvent("quiz_result_shared", { channel: "telegram" })}
             target="_blank"
             rel="noreferrer"
             className="btn-tactile inline-flex min-h-12 items-center justify-center rounded-xl border border-[var(--color-border-warm)] bg-white px-5 text-base font-semibold text-[var(--color-ink)]"
@@ -94,6 +98,7 @@ export function ResultsActions({
           </p>
           <Link
             href="/profile"
+            onClick={() => gaEvent("guest_signup_clicked")}
             className="btn-tactile mt-4 inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--color-brass)] px-5 text-base font-semibold text-white"
           >
             Войти и сохранить прогресс

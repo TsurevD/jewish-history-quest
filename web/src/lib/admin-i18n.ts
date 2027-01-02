@@ -210,6 +210,10 @@ const RU: AdminDictionary = {
       label: "Кампании и уведомления",
       description: "Черновики рассылок и уведомлений с учётом согласия пользователей.",
     },
+    "offer-requests": {
+      label: "Заявки Pro и Квиз-найт",
+      description: "Заявки на Pro и Квиз-найт: имя, контакт, организация и выгрузка CSV.",
+    },
     reports: {
       label: "Отчёты и экспорт",
       description: "Выгрузки CSV/Excel и сохранённые конфигурации отчётов.",
@@ -388,6 +392,10 @@ const EN: AdminDictionary = {
     notifications: {
       label: "Notifications & Campaigns",
       description: "Notification drafts and campaigns respecting explicit user consent.",
+    },
+    "offer-requests": {
+      label: "Pro and Quiz Night requests",
+      description: "Pro and Quiz Night requests with contact details and CSV export.",
     },
     reports: {
       label: "Reports & Export",

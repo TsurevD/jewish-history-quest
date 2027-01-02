@@ -1,5 +1,6 @@
 ﻿import Link from "next/link";
 import { HomeStarterQuiz } from "@/components/HomeStarterQuiz";
+import { HomePlayStartLink } from "@/components/HomePlayStartLink";
 import { HOME_ARCHIVE_PHOTOS, HOME_STATS } from "@/lib/home-content";
 import { getCurrentWeeklyParasha } from "@/lib/rubrics/parasha";
 
@@ -19,12 +20,7 @@ export default function HomePage() {
             Короткий квиз: вопрос и четыре ответа. Можно сыграть прямо сейчас, без регистрации.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <a
-              href="#starter-quiz"
-              className="btn-tactile inline-flex min-h-12 items-center justify-center rounded-xl bg-[var(--color-brass)] px-6 text-base font-semibold text-white"
-            >
-              Сыграть 3 вопроса
-            </a>
+            <HomePlayStartLink />
             <Link
               href="/quiz-night"
               className="inline-flex min-h-12 items-center text-base font-semibold text-[var(--color-brass-dark)] underline underline-offset-4"

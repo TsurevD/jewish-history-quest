@@ -225,6 +225,14 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
                 <img
                   src={pack.coverSrc}
                   alt={pack.title}
+                  loading="lazy"
+                  decoding="async"
+                  width={960}
+                  height={640}
+                  onError={(event) => {
+                    const img = event.currentTarget;
+                    if (img.src.endsWith(".webp")) img.src = img.src.replace(/\.webp$/, ".jpg");
+                  }}
                   className="h-full w-full object-contain object-top"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
@@ -370,6 +378,14 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
           <img
             src={question.imageSrc}
             alt={question.imageAlt}
+            loading={questionIdx === 0 ? "eager" : "lazy"}
+            decoding="async"
+            width={960}
+            height={720}
+            onError={(event) => {
+              const img = event.currentTarget;
+              if (img.src.endsWith(".webp")) img.src = img.src.replace(/\.webp$/, ".jpg");
+            }}
             onClick={() => setZoomOpen(true)}
             className="mx-auto max-h-[420px] w-full cursor-zoom-in object-contain object-top"
           />

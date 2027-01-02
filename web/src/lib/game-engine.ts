@@ -14,6 +14,7 @@ import { trackEvent } from "@/lib/analytics";
 import { getReadyVisualsMap } from "@/lib/media";
 import { ttlCache } from "@/lib/ttl-cache";
 import { sanitizeChoiceOptions } from "@/lib/answer-leak";
+import { preferStarterRiddles } from "@/lib/starter-riddles";
 
 const GAME_CACHE_TTL_MS = 15 * 60 * 1000;
 
@@ -552,7 +553,13 @@ export async function createGameSession(params: {
         ? [...shuffle(easyPool), ...shuffle(harderPool)]
         : shuffle(pool);
     // Prefer at most 1 riddle per historical personality so the same person doesn't repeat in one session
-    const shuffledPool = orderedPool;
+    const guestClassic =
+      !userId &&
+      !isBlitz &&
+      !config.difficulty &&
+      (!config.era || config.era === "all") &&
+      (!config.category || config.category === "all");
+    const shuffledPool = guestClassic ? preferStarterRiddles(orderedPool) : orderedPool;
     const seenPersons = new Set<string>();
     const uniqueByPerson: typeof pool = [];
     const extraRiddles: typeof pool = [];

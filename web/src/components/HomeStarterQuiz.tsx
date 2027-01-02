@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { STARTER_QUESTIONS } from "@/lib/home-content";
+import { gaEvent } from "@/lib/gtag";
 
 const LETTERS = ["А", "Б", "В", "Г"];
 
@@ -15,18 +16,20 @@ export function HomeStarterQuiz() {
 
   const question = questions[index];
   const answered = selected !== null;
-  const showPhoto = Boolean(question.photoSrc) && (question.id !== "start-herzl" || answered);
+  const showPhoto = Boolean(question.photoSrc) && answered;
 
   const progressLabel = useMemo(() => `Вопрос ${Math.min(index + 1, questions.length)} из ${questions.length}`, [index, questions.length]);
 
   const pick = (optionIndex: number) => {
     if (answered || done) return;
+    if (index === 0 && selected === null) gaEvent("home_play_start", { source: "starter_quiz" });
     setSelected(optionIndex);
     if (optionIndex === question.correctIndex) setScore((s) => s + 1);
   };
 
   const next = () => {
     if (index + 1 >= questions.length) {
+      gaEvent("home_starter_completed", { score });
       setDone(true);
       return;
     }
@@ -88,11 +91,11 @@ export function HomeStarterQuiz() {
             <figcaption className="px-3 py-2 text-sm text-[var(--color-ink-muted)]">{question.photoCaption}</figcaption>
           )}
         </figure>
-      ) : (
+      ) : question.photoSrc ? (
         <p className="mt-4 rounded-xl bg-[var(--color-parchment)] px-3 py-3 text-sm text-[var(--color-ink-muted)]">
           Фото откроется после ответа, чтобы снимок не подсказывал имя.
         </p>
-      )}
+      ) : null}
 
       <h2 className="mt-4 font-display text-xl font-bold leading-snug text-[var(--color-ink)] sm:text-2xl">
         {question.prompt}

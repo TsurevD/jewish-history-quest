@@ -352,6 +352,15 @@ export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
     description: "Черновики рассылок и уведомлений с учётом согласия пользователей.",
   },
   {
+    id: "offer-requests",
+    label: "Заявки Pro и Квиз-найт",
+    href: "/admin/offer-requests",
+    group: "system",
+    requiredPermission: "reports:export",
+    status: "live",
+    description: "Заявки на Pro и Квиз-найт: имя, контакт, организация и выгрузка CSV.",
+  },
+  {
     id: "reports",
     label: "Отчёты и экспорт",
     href: "/admin/reports",

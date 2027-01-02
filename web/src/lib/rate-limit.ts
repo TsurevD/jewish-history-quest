@@ -47,6 +47,7 @@ export const RATE_LIMIT_POLICIES = {
   analyticsVisit: { name: "analytics_visit", limit: 20, windowMs: 60 * 1000 },
   analyticsGameEvent: { name: "analytics_game_event", limit: 60, windowMs: 60 * 1000 },
   dailyQuestToday: { name: "daily_quest_today", limit: 30, windowMs: 60 * 1000 },
+  offerRequest: { name: "offer_request", limit: 5, windowMs: 15 * 60 * 1000 },
 } as const satisfies Record<string, RateLimitPolicy>;
 
 function evictExpiredAndBound(now: number) {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProRequestForm } from "@/components/ProRequestForm";
+import { ProPageView } from "@/components/ProPageView";
 
 export const metadata: Metadata = {
   title: "Pro и Квиз-найт — Jewish History Quiz",
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 export default function ProPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <ProPageView />
       <h1 className="font-display text-4xl font-bold text-[var(--color-ink)]">Pro и Квиз-найт</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-[var(--color-ink-muted)]">
         Играть можно бесплатно. Pro — отдельная подписка. Квиз-найт для школы, общины или компании — отдельное предложение.
