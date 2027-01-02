@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Clock, Trophy, Users } from "lucide-react";
+import { QuizNightJoinQr } from "@/components/QuizNightJoinQr";
+import { isAbortError, qnFetch } from "@/lib/quiz-night-client";
 
 interface ScreenSnapshot {
   code: string;
@@ -35,27 +37,31 @@ export function QuizNightScreenClient({ code }: { code: string }) {
   const [data, setData] = useState<ScreenSnapshot | null>(null);
   const [remainingSec, setRemainingSec] = useState(0);
   const [missing, setMissing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const dataRef = useRef<ScreenSnapshot | null>(null);
+  dataRef.current = data;
 
   const load = useCallback(async () => {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 8000);
     try {
-      const res = await fetch(`/api/quiz-night/rooms/${code}?view=screen`, {
-        cache: "no-store",
-        signal: controller.signal,
-      });
+      const res = await qnFetch(`/api/quiz-night/rooms/${code}?view=screen`);
       if (res.status === 404) {
         setMissing(true);
+        setLoadError(null);
         return;
       }
       if (res.ok) {
         setMissing(false);
+        setLoadError(null);
         setData(await res.json());
       }
-    } catch {
-      setMissing(true);
-    } finally {
-      window.clearTimeout(timer);
+    } catch (err) {
+      if (!dataRef.current) {
+        setLoadError(
+          isAbortError(err)
+            ? "Комната не отвечает. Проверьте код и обновите экран."
+            : "Нет связи с комнатой. Проверьте интернет."
+        );
+      }
     }
   }, [code]);
 
@@ -86,7 +92,7 @@ export function QuizNightScreenClient({ code }: { code: string }) {
       <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
         <h1 className="font-display text-3xl font-bold text-[var(--color-ink)]">Комната не найдена</h1>
         <p className="mt-3 text-base leading-relaxed text-[var(--color-ink-muted)]">
-          Код {code} не открыл игру. Проверьте код у ведущего или вернитесь на страницу Квиз-найт.
+          Код {code} не открыл квиз. Такого кода нет или комната уже закрыта. Проверьте код у ведущего.
         </p>
         <a href="/quiz-night" className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-[var(--color-brass)] px-5 text-base font-semibold text-white">
           К странице Квиз-найт
@@ -97,8 +103,20 @@ export function QuizNightScreenClient({ code }: { code: string }) {
 
   if (!data) {
     return (
-      <div className="flex min-h-[75vh] items-center justify-center text-[var(--color-ink)]">
-        Подключаемся к комнате {code}…
+      <div className="flex min-h-[75vh] flex-col items-center justify-center px-4 text-center text-[var(--color-ink)]">
+        <p>{loadError ?? `Подключаемся к комнате ${code}…`}</p>
+        {loadError && (
+          <button
+            type="button"
+            onClick={() => {
+              setLoadError(null);
+              void load();
+            }}
+            className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-[var(--color-brass)] px-5 text-base font-semibold text-white"
+          >
+            Попробовать снова
+          </button>
+        )}
       </div>
     );
   }
@@ -110,7 +128,7 @@ export function QuizNightScreenClient({ code }: { code: string }) {
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
-              Jewish History Quiz · Quiz Night
+              Jewish History Quiz · Квиз-найт
             </div>
             <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
               {data.title}
@@ -144,17 +162,19 @@ export function QuizNightScreenClient({ code }: { code: string }) {
         <div className="mt-8 grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
             {data.status === "lobby" ? (
-              <div className="rounded-3xl border border-white/15 bg-white/5 p-10 text-center">
+              <div className="rounded-3xl border border-white/15 bg-white/5 p-6 text-center sm:p-10">
                 <div className="text-sm uppercase tracking-widest text-amber-300">
-                  Ожидание старта игры
+                  Ожидание старта квиза
                 </div>
                 <h2 className="mt-3 font-display text-4xl font-bold">
-                  Подключайтесь с телефона!
+                  Наведите камеру на QR-код
                 </h2>
                 <p className="mt-3 text-lg text-slate-300">
-                  Откройте раздел <strong>Quiz Night</strong> и введите код{" "}
-                  <span className="font-mono font-bold text-amber-300">{data.code}</span>
+                  Команда попадёт в комнату сразу — останется только вписать название.
                 </p>
+                <div className="mt-6 flex justify-center">
+                  <QuizNightJoinQr code={data.code} size={280} tone="dark" />
+                </div>
                 <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm">
                   <Users className="h-4 w-4 text-amber-300" />
                   Команд в зале: <strong>{data.teams.length}</strong>
@@ -164,7 +184,7 @@ export function QuizNightScreenClient({ code }: { code: string }) {
               <div className="rounded-3xl border border-amber-300/40 bg-amber-400/10 p-10 text-center">
                 <Trophy className="mx-auto h-16 w-16 text-amber-300" />
                 <h2 className="mt-4 font-display text-4xl font-bold">
-                  Итоги Quiz Night!
+                  Итоги квиза!
                 </h2>
                 {data.teams[0] && (
                   <p className="mt-3 text-2xl text-amber-200">
@@ -245,6 +265,16 @@ export function QuizNightScreenClient({ code }: { code: string }) {
 
           {/* Live Standings Column */}
           <div className="lg:col-span-4">
+            {data.status !== "lobby" && data.status !== "finished" && (
+              <div className="mb-5 rounded-3xl border border-white/15 bg-white/5 p-5 text-center">
+                <div className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                  Поздний вход
+                </div>
+                <div className="mt-3 flex justify-center">
+                  <QuizNightJoinQr code={data.code} size={148} tone="dark" />
+                </div>
+              </div>
+            )}
             <div className="rounded-3xl border border-white/15 bg-white/5 p-6">
               <div className="flex items-center gap-2 font-display text-xl font-bold text-amber-200">
                 <Trophy className="h-5 w-5" />

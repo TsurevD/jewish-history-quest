@@ -125,7 +125,7 @@ export function Navbar() {
   // Live Quiz Night rooms (team phone, host console, projector) are focused game
   // clients: the bottom tab bar would cover answer/host controls and a stray tap
   // would leave the game. The header menu stays available.
-  const immersive = /^\/quiz-night\/(play|host|screen)\//.test(pathname);
+  const immersive = /^\/quiz-night\/(play|host|screen)(\/|$)/.test(pathname);
 
   // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {

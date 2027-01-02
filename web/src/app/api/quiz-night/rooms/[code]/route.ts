@@ -15,6 +15,8 @@ import {
   getRoomSnapshot,
   hostCookieName,
   QuizNightPackPayload,
+  readTeamToken,
+  TEAM_TOKEN_HEADER,
   teamCookieName,
   verifyHostAccess,
 } from "@/lib/quiz-night";
@@ -40,18 +42,29 @@ export async function GET(
   }
 
   const cookieStore = await cookies();
-  const identity = await getRequestIdentity();
-  const hostCookie = cookieStore.get(hostCookieName(upper))?.value ?? null;
-  const teamCookie = cookieStore.get(teamCookieName(upper))?.value ?? null;
+  const teamCookie = readTeamToken(
+    cookieStore.get(teamCookieName(upper))?.value,
+    request.headers.get(TEAM_TOKEN_HEADER)
+  );
 
-  const canHost = verifyHostAccess(room, hostCookie, identity.user);
-  const isHost = view === "screen" || view === "team" ? false : canHost;
+  // Team and projector polls skip the session lookup: they never need host data,
+  // and Quiz Night already polls every 2–2.5 s on the free D1 tier.
+  let isHost = false;
+  if (view !== "screen" && view !== "team") {
+    const identity = await getRequestIdentity();
+    const hostCookie = cookieStore.get(hostCookieName(upper))?.value ?? null;
+    isHost = verifyHostAccess(room, hostCookie, identity.user);
+  }
 
   const snapshot = await getRoomSnapshot({
     code: upper,
     isHost,
     teamTokenCookie: teamCookie,
   });
+
+  if (!snapshot) {
+    return NextResponse.json({ error: "Комната не найдена" }, { status: 404 });
+  }
 
   return NextResponse.json(snapshot);
 }

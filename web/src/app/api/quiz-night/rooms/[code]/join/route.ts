@@ -3,14 +3,38 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { db, quizNightRooms, quizNightTeams } from "@/db";
-import { verifySameOriginRequest } from "@/lib/admin-rbac";
+import { shouldUseSecureCookie, verifySameOriginRequest } from "@/lib/admin-rbac";
 import { sha256 } from "@/lib/identity";
-import { teamCookieName } from "@/lib/quiz-night";
+import { cookies } from "next/headers";
+import { readTeamToken, TEAM_TOKEN_HEADER, teamCookieName } from "@/lib/quiz-night";
 
 const joinSchema = z.object({
-  teamName: z.string().min(2, "Название команды от 2 символов").max(40),
+  teamName: z.string().min(2, "Название команды от 2 символов").max(40).optional(),
   captainName: z.string().max(40).optional(),
+  rejoin: z.boolean().optional(),
 });
+
+function teamCookieOptions(request: Request) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: shouldUseSecureCookie(request),
+    path: "/",
+    maxAge: 60 * 60 * 24,
+  };
+}
+
+function jsonWithTeamCookie(
+  request: Request,
+  code: string,
+  token: string,
+  body: Record<string, unknown>,
+  status: number
+) {
+  const res = NextResponse.json(body, { status });
+  res.cookies.set(teamCookieName(code), token, teamCookieOptions(request));
+  return res;
+}
 
 export async function POST(
   request: Request,
@@ -48,7 +72,58 @@ export async function POST(
     );
   }
 
-  const name = parsed.data.teamName.trim();
+  const cookieStore = await cookies();
+  const presentedToken = readTeamToken(
+    cookieStore.get(teamCookieName(upper))?.value,
+    request.headers.get(TEAM_TOKEN_HEADER)
+  );
+
+  if (presentedToken) {
+    const byToken = await db
+      .select()
+      .from(quizNightTeams)
+      .where(
+        and(
+          eq(quizNightTeams.roomCode, upper),
+          eq(quizNightTeams.joinTokenHash, sha256(presentedToken))
+        )
+      )
+      .get();
+    if (byToken) {
+      return jsonWithTeamCookie(
+        request,
+        upper,
+        presentedToken,
+        {
+          teamId: byToken.id,
+          teamName: byToken.name,
+          code: upper,
+          joinToken: presentedToken,
+          rejoined: true,
+        },
+        200
+      );
+    }
+  }
+
+  if (parsed.data.rejoin) {
+    return NextResponse.json(
+      {
+        error:
+          "Не удалось вернуть команду. Откройте ту же ссылку на том же телефоне или зарегистрируйте команду заново.",
+      },
+      { status: 401 }
+    );
+  }
+
+  const name = parsed.data.teamName?.trim() ?? "";
+  if (name.length < 2) {
+    return NextResponse.json(
+      { error: "Укажите название команды (от 2 символов)" },
+      { status: 400 }
+    );
+  }
+
   const existing = await db
     .select()
     .from(quizNightTeams)
@@ -57,7 +132,10 @@ export async function POST(
 
   if (existing) {
     return NextResponse.json(
-      { error: "Команда с таким названием уже зарегистрирована в комнате" },
+      {
+        error:
+          "Команда с таким названием уже в комнате. Если это ваша команда, откройте ссылку в том же браузере, где регистрировались.",
+      },
       { status: 409 }
     );
   }
@@ -77,12 +155,11 @@ export async function POST(
     })
     .run();
 
-  const res = NextResponse.json({ teamId, teamName: name, code: upper }, { status: 201 });
-  res.cookies.set(teamCookieName(upper), joinToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 12,
-  });
-  return res;
+  return jsonWithTeamCookie(
+    request,
+    upper,
+    joinToken,
+    { teamId, teamName: name, code: upper, joinToken },
+    201
+  );
 }

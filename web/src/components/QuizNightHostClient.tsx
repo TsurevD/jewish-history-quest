@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { gaEvent } from "@/lib/gtag";
+import { QuizNightJoinQr } from "@/components/QuizNightJoinQr";
+import { isAbortError, qnFetch } from "@/lib/quiz-night-client";
 import {
   Check,
   ChevronLeft,
@@ -86,13 +88,20 @@ export function QuizNightHostClient({ code }: { code: string }) {
 
   const fetchSnapshot = useCallback(async () => {
     try {
-      const res = await fetch(`/api/quiz-night/rooms/${code}`, { cache: "no-store" });
+      const res = await qnFetch(`/api/quiz-night/rooms/${code}`);
       const json = await res.json();
+      if (res.status === 404) throw new Error("Комната не найдена. Проверьте код.");
       if (!res.ok) throw new Error(json.error || "Ошибка загрузки комнаты");
       setData(json);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Ошибка связи");
+      setError(
+        isAbortError(e)
+          ? "Комната не отвечает. Проверьте код или интернет."
+          : e instanceof Error
+            ? e.message
+            : "Ошибка связи"
+      );
     }
   }, [code]);
 
@@ -122,7 +131,7 @@ export function QuizNightHostClient({ code }: { code: string }) {
   const sendAction = async (payload: Record<string, unknown>) => {
     setBusy(true);
     try {
-      const res = await fetch(`/api/quiz-night/rooms/${code}`, {
+      const res = await qnFetch(`/api/quiz-night/rooms/${code}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -205,7 +214,23 @@ export function QuizNightHostClient({ code }: { code: string }) {
   if (!data) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-12 text-center text-sm text-[var(--color-ink-muted)]">
-        {error ? `Ошибка: ${error}` : "Загрузка пульта ведущего..."}
+        {error ? (
+          <>
+            <p>{error}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                void fetchSnapshot();
+              }}
+              className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-[var(--color-ink)] px-5 text-sm font-semibold text-white"
+            >
+              Попробовать снова
+            </button>
+          </>
+        ) : (
+          "Загрузка пульта ведущего..."
+        )}
       </div>
     );
   }
@@ -249,7 +274,7 @@ export function QuizNightHostClient({ code }: { code: string }) {
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-ink)] p-5 text-white shadow-md">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-amber-300">
-            <span>Пульт ведущего Quiz Night</span>
+            <span>Пульт ведущего квиз-найта</span>
             <span>·</span>
             <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-white">
               {statusLabel}
@@ -605,6 +630,17 @@ export function QuizNightHostClient({ code }: { code: string }) {
 
         {/* Right: Live Teams Scoreboard */}
         <div className="space-y-5 lg:col-span-5">
+          <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-6 text-center shadow-sm">
+            <h2 className="font-display text-lg font-bold text-[var(--color-ink)]">
+              Вход команд по QR
+            </h2>
+            <p className="mt-1 text-xs text-[var(--color-ink-muted)]">
+              Покажите этот код залу или откройте экран проектора. Команде останется только название.
+            </p>
+            <div className="mt-4 flex justify-center">
+              <QuizNightJoinQr code={data.code} size={200} />
+            </div>
+          </div>
           <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 font-display text-lg font-bold text-[var(--color-ink)]">
@@ -619,8 +655,7 @@ export function QuizNightHostClient({ code }: { code: string }) {
 
             {data.teams.length === 0 ? (
               <p className="mt-3 text-xs text-[var(--color-ink-muted)]">
-                Пока нет подключённых команд. Участники могут зайти в раздел{" "}
-                <strong>Quiz Night → Подключиться командой</strong> с кодом{" "}
+                Пока нет подключённых команд. Пусть зал отсканирует QR или откроет ссылку с кодом{" "}
                 <strong className="font-mono">{data.code}</strong>.
               </p>
             ) : (

@@ -75,6 +75,18 @@ export function teamCookieName(code: string) {
   return `jhq_qn_team_${code.toUpperCase()}`;
 }
 
+export const TEAM_TOKEN_HEADER = "x-jhq-qn-team";
+
+export function readTeamToken(
+  cookieValue: string | null | undefined,
+  headerValue: string | null | undefined
+): string | null {
+  const cookie = cookieValue?.trim();
+  if (cookie) return cookie;
+  const header = headerValue?.trim();
+  return header || null;
+}
+
 export async function createQuizNightRoom(params: {
   packId: string;
   title?: string;

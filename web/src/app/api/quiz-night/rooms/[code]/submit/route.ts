@@ -12,7 +12,12 @@ import {
 } from "@/db";
 import { verifySameOriginRequest } from "@/lib/admin-rbac";
 import { sha256 } from "@/lib/identity";
-import { QuizNightPackPayload, teamCookieName } from "@/lib/quiz-night";
+import {
+  QuizNightPackPayload,
+  readTeamToken,
+  TEAM_TOKEN_HEADER,
+  teamCookieName,
+} from "@/lib/quiz-night";
 
 const submitSchema = z.object({
   answerText: z.string().min(1, "Введите ответ").max(300),
@@ -47,7 +52,10 @@ export async function POST(
   }
 
   const cookieStore = await cookies();
-  const teamToken = cookieStore.get(teamCookieName(upper))?.value;
+  const teamToken = readTeamToken(
+    cookieStore.get(teamCookieName(upper))?.value,
+    request.headers.get(TEAM_TOKEN_HEADER)
+  );
   if (!teamToken) {
     return NextResponse.json(
       { error: "Сначала зарегистрируйте команду в комнате" },

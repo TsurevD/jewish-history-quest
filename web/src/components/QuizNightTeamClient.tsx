@@ -1,9 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Clock, Send, Trophy, Users, XCircle } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CheckCircle2, Clock, Send, Trophy, Users, WifiOff, XCircle } from "lucide-react";
 import { gaEvent } from "@/lib/gtag";
+import { PwaInstallHint } from "@/components/PwaInstallHint";
+import {
+  isAbortError,
+  qnFetch,
+  readTeamSession,
+  saveTeamSession,
+  teamAuthHeaders,
+} from "@/lib/quiz-night-client";
 
 interface TeamSnapshot {
   code: string;
@@ -37,47 +45,105 @@ interface TeamSnapshot {
   } | null;
 }
 
+function statusLabel(data: TeamSnapshot) {
+  if (data.status === "lobby") return "Ожидаем начала";
+  if (data.status === "finished") return "Итоги";
+  if (data.revealedAnswer) return "Итоги вопроса";
+  if (data.mySubmission) return "Ответ принят";
+  const n = (data.currentQuestionIndex ?? 0) + 1;
+  return `Вопрос ${n}`;
+}
+
 export function QuizNightTeamClient({ code }: { code: string }) {
   const [data, setData] = useState<TeamSnapshot | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
   const [answerText, setAnswerText] = useState("");
   const [betPoints, setBetPoints] = useState(0);
   const [lastQuestionId, setLastQuestionId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [remainingSec, setRemainingSec] = useState(0);
+  const dataRef = useRef<TeamSnapshot | null>(null);
+  dataRef.current = data;
 
-  // Inline 1-step join state when opening a direct invite link (/quiz-night/play/CODE)
   const [joinTeamName, setJoinTeamName] = useState("");
   const [joinCaptain, setJoinCaptain] = useState("");
+  const [showCaptain, setShowCaptain] = useState(false);
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/quiz-night/rooms/${code}?view=team`, {
-      cache: "no-store",
-    });
-    if (res.status === 404) {
-      setNotFound(true);
-      return;
-    }
-    if (res.ok) {
+    try {
+      const res = await qnFetch(`/api/quiz-night/rooms/${code}?view=team`, {
+        headers: teamAuthHeaders(code),
+      });
+      if (res.status === 404) {
+        setNotFound(true);
+        setLoadError(null);
+        return;
+      }
+      if (!res.ok) {
+        setLoadError("Не удалось открыть комнату. Проверьте код и попробуйте ещё раз.");
+        return;
+      }
       const json: TeamSnapshot = await res.json();
+      setNotFound(false);
+      setLoadError(null);
+      setOffline(false);
       setData(json);
+      if (json.currentTeam) {
+        const stored = readTeamSession(code);
+        if (stored) {
+          saveTeamSession(code, { token: stored.token, teamName: json.currentTeam.name });
+        }
+      }
       if (json.currentQuestion?.id && json.currentQuestion.id !== lastQuestionId) {
         setLastQuestionId(json.currentQuestion.id);
         setAnswerText(json.mySubmission?.answerText ?? "");
         setBetPoints(json.mySubmission?.betPoints ?? 0);
         setMessage(null);
       }
+    } catch (err) {
+      setOffline(true);
+      if (!dataRef.current) {
+        setLoadError(
+          isAbortError(err)
+            ? "Комната не отвечает. Проверьте код или интернет и попробуйте снова."
+            : "Нет связи. Проверьте интернет и попробуйте снова."
+        );
+      }
     }
   }, [code, lastQuestionId]);
 
+  const tryRejoin = useCallback(async () => {
+    const stored = readTeamSession(code);
+    if (!stored) return false;
+    try {
+      const res = await qnFetch(`/api/quiz-night/rooms/${code}/join`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...teamAuthHeaders(code) },
+        body: JSON.stringify({ rejoin: true }),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }, [code]);
+
   useEffect(() => {
-    load();
+    let cancelled = false;
+    (async () => {
+      await tryRejoin();
+      if (!cancelled) await load();
+    })();
     const id = setInterval(load, 2500);
-    return () => clearInterval(id);
-  }, [load]);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [load, tryRejoin]);
 
   useEffect(() => {
     const tick = () => {
@@ -100,9 +166,9 @@ export function QuizNightTeamClient({ code }: { code: string }) {
     setJoining(true);
     setJoinError(null);
     try {
-      const res = await fetch(`/api/quiz-night/rooms/${code}/join`, {
+      const res = await qnFetch(`/api/quiz-night/rooms/${code}/join`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...teamAuthHeaders(code) },
         body: JSON.stringify({
           teamName: joinTeamName.trim(),
           captainName: joinCaptain.trim() || undefined,
@@ -110,10 +176,19 @@ export function QuizNightTeamClient({ code }: { code: string }) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Не удалось подключиться");
+      if (json.joinToken) {
+        saveTeamSession(code, { token: json.joinToken, teamName: json.teamName });
+      }
       gaEvent("quiz_night_team_joined", { game_mode: "quiz_night", room_code: code });
       await load();
     } catch (err) {
-      setJoinError(err instanceof Error ? err.message : "Ошибка входа");
+      setJoinError(
+        isAbortError(err)
+          ? "Сервер не ответил. Проверьте интернет и нажмите ещё раз."
+          : err instanceof Error
+            ? err.message
+            : "Ошибка входа"
+      );
     } finally {
       setJoining(false);
     }
@@ -126,9 +201,9 @@ export function QuizNightTeamClient({ code }: { code: string }) {
     setSubmitting(true);
     setMessage(null);
     try {
-      const res = await fetch(`/api/quiz-night/rooms/${code}/submit`, {
+      const res = await qnFetch(`/api/quiz-night/rooms/${code}/submit`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...teamAuthHeaders(code) },
         body: JSON.stringify({ answerText: val, betPoints }),
       });
       const json = await res.json();
@@ -139,10 +214,16 @@ export function QuizNightTeamClient({ code }: { code: string }) {
         bet_points: betPoints || undefined,
       });
       setAnswerText(val);
-      setMessage("Ответ принят ведущим!");
+      setMessage("Ответ принят");
       await load();
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Ошибка отправки");
+      setMessage(
+        isAbortError(err)
+          ? "Ответ не ушёл — нет связи. Нажмите ещё раз."
+          : err instanceof Error
+            ? err.message
+            : "Ошибка отправки"
+      );
     } finally {
       setSubmitting(false);
     }
@@ -155,14 +236,15 @@ export function QuizNightTeamClient({ code }: { code: string }) {
           <h1 className="font-display text-xl font-bold text-[var(--color-ink)]">
             Комната {code} не найдена
           </h1>
-          <p className="mt-2 text-sm text-[var(--color-ink-muted)]">
-            Проверьте 6-значный код у ведущего или создайте новую комнату.
+          <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+            Такого кода нет или игра уже закрыта. Проверьте 6 символов на экране ведущего
+            и отсканируйте QR ещё раз.
           </p>
           <Link
-            href="/quiz-night"
-            className="btn-tactile mt-4 inline-flex items-center justify-center rounded-full bg-[var(--color-ink)] px-5 py-2.5 text-sm font-semibold text-white"
+            href="/quiz-night/play"
+            className="btn-tactile mt-4 inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--color-ink)] px-5 text-sm font-semibold text-white"
           >
-            Перейти в Quiz Night
+            Ввести другой код
           </Link>
         </div>
       </div>
@@ -171,69 +253,104 @@ export function QuizNightTeamClient({ code }: { code: string }) {
 
   if (!data) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-12 text-center text-sm text-[var(--color-ink-muted)]">
-        Подключение к комнате {code}...
+      <div className="mx-auto max-w-lg px-4 py-12 text-center">
+        <p className="text-sm text-[var(--color-ink-muted)]">
+          {loadError ?? `Подключение к комнате ${code}...`}
+        </p>
+        {loadError && (
+          <button
+            type="button"
+            onClick={() => {
+              setLoadError(null);
+              void load();
+            }}
+            className="btn-tactile mt-4 inline-flex min-h-12 items-center rounded-full bg-[var(--color-ink)] px-5 text-sm font-semibold text-white"
+          >
+            Попробовать снова
+          </button>
+        )}
       </div>
     );
   }
 
-  // Inline 1-step join form right inside /quiz-night/play/CODE
   if (!data.currentTeam) {
     return (
-      <div className="mx-auto max-w-md px-4 py-8">
-        <form onSubmit={handleQuickJoin} className="card-surface rounded-3xl p-6">
+      <div className="mx-auto max-w-md px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <PwaInstallHint />
+        <form onSubmit={handleQuickJoin} className="card-surface rounded-3xl p-5 sm:p-6" aria-labelledby="join-title">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
             <Users className="h-5 w-5" />
           </div>
           <div className="mt-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
-            Комната {data.code} · {data.title}
+            Комната {data.code}
           </div>
-          <h1 className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)]">
-            Быстрый вход команды
+          <h1 id="join-title" className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)]">
+            Вход команды
           </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-ink-muted)]">
-            Введите название вашей команды, чтобы сразу подключиться и отвечать со смартфона.
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+            Код уже подставлен. Напишите название команды — и можно отвечать с телефона.
           </p>
+          <p className="mt-2 text-sm font-medium text-[var(--color-ink)]">{data.title}</p>
 
           {joinError && (
-            <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+            <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">
               {joinError}
             </div>
           )}
 
           <div className="mt-4 space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
+              <label htmlFor="team-name" className="block text-sm font-semibold text-[var(--color-ink)]">
                 Название команды
               </label>
               <input
+                id="team-name"
+                name="teamName"
                 type="text"
                 required
                 minLength={2}
+                maxLength={40}
+                autoFocus
+                autoComplete="organization"
+                enterKeyHint="done"
                 value={joinTeamName}
                 onChange={(e) => setJoinTeamName(e.target.value)}
                 placeholder="Например: Мудрецы Александрии"
-                className="mt-1 h-11 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3.5 text-sm focus:border-[var(--color-brass)] focus:bg-white focus:outline-none"
+                className="mt-1 h-12 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3.5 text-base focus:border-[var(--color-brass)] focus:bg-white focus:outline-none"
               />
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-[var(--color-ink-muted)]">
-                Капитан (опционально)
-              </label>
-              <input
-                type="text"
-                value={joinCaptain}
-                onChange={(e) => setJoinCaptain(e.target.value)}
-                placeholder="Имя капитана"
-                className="mt-1 h-11 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3.5 text-sm focus:border-[var(--color-brass)] focus:bg-white focus:outline-none"
-              />
-            </div>
+            {showCaptain ? (
+              <div>
+                <label htmlFor="captain-name" className="block text-sm font-semibold text-[var(--color-ink)]">
+                  Капитан (по желанию)
+                </label>
+                <input
+                  id="captain-name"
+                  name="captainName"
+                  type="text"
+                  maxLength={40}
+                  autoComplete="name"
+                  value={joinCaptain}
+                  onChange={(e) => setJoinCaptain(e.target.value)}
+                  placeholder="Имя капитана"
+                  className="mt-1 h-12 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3.5 text-base focus:border-[var(--color-brass)] focus:bg-white focus:outline-none"
+                />
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowCaptain(true)}
+                className="min-h-11 text-sm font-semibold text-[var(--color-brass-dark)]"
+              >
+                Добавить имя капитана
+              </button>
+            )}
           </div>
 
           <button
             type="submit"
             disabled={joining || joinTeamName.trim().length < 2}
-            className="btn-tactile mt-5 w-full rounded-full bg-[var(--color-brass)] py-3 text-sm font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
+            className="btn-tactile mt-5 min-h-12 w-full rounded-full bg-[var(--color-brass)] py-3 text-base font-semibold text-white shadow-sm hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
           >
             {joining ? "Подключаем..." : `Войти в комнату ${data.code}`}
           </button>
@@ -243,16 +360,27 @@ export function QuizNightTeamClient({ code }: { code: string }) {
   }
 
   const isTimerUrgent = Boolean(data.timerEndsAt) && remainingSec <= 10 && remainingSec > 0;
+  const timeUp = Boolean(data.timerEndsAt) && remainingSec === 0;
+  const label = statusLabel(data);
 
   return (
-    <div className="mx-auto max-w-xl px-3.5 py-4 sm:px-4 sm:py-6">
-      {/* Team Header */}
+    <div className="mx-auto max-w-xl px-3.5 py-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-4 sm:py-6">
+      <PwaInstallHint />
+      {offline && (
+        <div className="mb-3 flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950">
+          <WifiOff className="h-4 w-4 shrink-0" />
+          Нет связи. Как только интернет вернётся, страница обновится сама.
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--color-ink)] p-4 text-white shadow-md">
         <div className="min-w-0">
           <div className="text-[11px] uppercase tracking-wider text-amber-300">
-            Команда · {data.code}
+            {label} · {data.code}
           </div>
-          <div className="line-clamp-2 break-words font-display text-lg font-bold leading-tight sm:text-xl">{data.currentTeam.name}</div>
+          <div className="line-clamp-2 break-words font-display text-lg font-bold leading-tight sm:text-xl">
+            {data.currentTeam.name}
+          </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <div className="rounded-xl bg-white/10 px-3 py-1.5 text-center">
@@ -261,36 +389,38 @@ export function QuizNightTeamClient({ code }: { code: string }) {
               {data.currentTeam.score}
             </div>
           </div>
-          <div
-            className={`flex items-center gap-1 rounded-xl px-3 py-2 font-mono text-sm font-bold ${
-              isTimerUrgent
-                ? "animate-pulse bg-rose-500/30 text-rose-200 ring-1 ring-rose-400"
-                : "bg-white/10 text-white"
-            }`}
-          >
-            <Clock className="h-4 w-4 text-amber-300" />
-            {remainingSec}с
-          </div>
+          {data.status === "live" && (
+            <div
+              className={`flex min-h-11 items-center gap-1 rounded-xl px-3 py-2 font-mono text-sm font-bold ${
+                isTimerUrgent
+                  ? "animate-pulse bg-rose-500/30 text-rose-200 ring-1 ring-rose-400"
+                  : "bg-white/10 text-white"
+              }`}
+            >
+              <Clock className="h-4 w-4 text-amber-300" />
+              {remainingSec}с
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Room Content */}
       <div className="card-surface mt-4 rounded-3xl p-4 sm:p-5">
         {data.status === "lobby" ? (
           <div className="py-8 text-center">
             <Trophy className="mx-auto h-10 w-10 text-[var(--color-brass)]" />
             <h2 className="mt-3 font-display text-xl font-bold text-[var(--color-ink)]">
-              Вы в игре!
+              Ожидаем начала
             </h2>
-            <p className="mt-1 text-sm text-[var(--color-ink-muted)]">
-              Ожидайте, пока ведущий запустит Раунд 1. Страница обновится автоматически.
+            <p className="mt-1 text-sm leading-relaxed text-[var(--color-ink-muted)]">
+              Вы в игре. Когда ведущий запустит первый вопрос, он появится здесь сам.
+              Можно закрыть вкладку — команда и счёт сохранятся.
             </p>
           </div>
         ) : data.status === "finished" ? (
           <div className="py-8 text-center">
             <Trophy className="mx-auto h-12 w-12 text-amber-600" />
             <h2 className="mt-3 font-display text-2xl font-bold text-[var(--color-ink)]">
-              Игра завершена!
+              Итоги
             </h2>
             <p className="mt-1 text-base text-[var(--color-ink-muted)]">
               Итоговый счёт вашей команды:{" "}
@@ -314,7 +444,7 @@ export function QuizNightTeamClient({ code }: { code: string }) {
                   {data.currentQuestion.hints.map((h) => (
                     <div
                       key={h.step}
-                      className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950"
+                      className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950"
                     >
                       <strong>Улика {h.step}:</strong> {h.text}
                     </div>
@@ -355,7 +485,7 @@ export function QuizNightTeamClient({ code }: { code: string }) {
                       {data.currentQuestion.answer}
                     </div>
                     {data.currentQuestion.explanation && (
-                      <p className="mt-1 text-xs leading-relaxed text-emerald-950/90">
+                      <p className="mt-1 text-sm leading-relaxed text-emerald-950/90">
                         {data.currentQuestion.explanation}
                       </p>
                     )}
@@ -363,25 +493,31 @@ export function QuizNightTeamClient({ code }: { code: string }) {
                 </div>
               ) : (
                 <form onSubmit={(e) => handleSubmit(e)} className="mt-4 space-y-3.5">
+                  {timeUp && (
+                    <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                      Время вышло. Если ведущий ещё принимает ответы, можно отправить сейчас.
+                    </p>
+                  )}
                   {data.currentRound.supportsBetX2 && (
                     <div className="rounded-2xl border border-amber-300 bg-amber-50/70 p-3.5">
-                      <label className="block text-xs font-semibold text-amber-950">
+                      <label htmlFor="bet-points" className="block text-sm font-semibold text-amber-950">
                         Финальная ставка (от 0 до 5 доп. баллов — сгорает при ошибке):{" "}
                         <strong>{betPoints}</strong>
                       </label>
                       <input
+                        id="bet-points"
                         type="range"
                         min={0}
                         max={5}
                         value={betPoints}
                         onChange={(e) => setBetPoints(Number(e.target.value))}
-                        className="mt-2 w-full accent-[var(--color-brass-dark)]"
+                        className="mt-2 h-11 w-full accent-[var(--color-brass-dark)]"
                       />
                     </div>
                   )}
 
                   {data.currentQuestion.options && data.currentQuestion.options.length > 0 ? (
-                    <div className="grid gap-2">
+                    <div className="grid gap-2.5">
                       {data.currentQuestion.options.map((opt, idx) => {
                         const isPicked = data.mySubmission?.answerText === opt;
                         return (
@@ -390,20 +526,20 @@ export function QuizNightTeamClient({ code }: { code: string }) {
                             type="button"
                             disabled={submitting}
                             onClick={() => handleSubmit(undefined, opt)}
-                            className={`btn-tactile flex min-h-[52px] items-center justify-between gap-2 rounded-2xl border px-3.5 py-3 text-left text-sm font-medium ${
+                            className={`btn-tactile flex min-h-14 items-center justify-between gap-2 rounded-2xl border px-3.5 py-3 text-left text-base font-medium ${
                               isPicked
                                 ? "border-[var(--color-brass)] bg-[var(--color-brass-soft)] font-semibold text-[var(--color-ink)] ring-2 ring-[var(--color-brass)]/25"
                                 : "border-[var(--color-border-warm)] bg-white hover:border-[var(--color-brass)]"
                             }`}
                           >
                             <span className="flex items-center gap-2.5">
-                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--color-parchment)] font-mono text-xs font-bold text-[var(--color-ink)]">
+                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-parchment)] font-mono text-sm font-bold text-[var(--color-ink)]">
                                 {["A", "B", "C", "D"][idx]}
                               </span>
                               <span>{opt}</span>
                             </span>
                             {isPicked && (
-                              <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--color-brass-dark)]" />
+                              <CheckCircle2 className="h-5 w-5 shrink-0 text-[var(--color-brass-dark)]" />
                             )}
                           </button>
                         );
@@ -411,17 +547,22 @@ export function QuizNightTeamClient({ code }: { code: string }) {
                     </div>
                   ) : (
                     <>
+                      <label htmlFor="team-answer" className="sr-only">
+                        Ответ команды
+                      </label>
                       <input
+                        id="team-answer"
                         type="text"
                         value={answerText}
                         onChange={(e) => setAnswerText(e.target.value)}
                         placeholder="Введите ответ вашей команды..."
-                        className="h-12 w-full rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-4 text-sm focus:border-[var(--color-brass)] focus:bg-white focus:outline-none"
+                        enterKeyHint="send"
+                        className="h-12 w-full rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-4 text-base focus:border-[var(--color-brass)] focus:bg-white focus:outline-none"
                       />
                       <button
                         type="submit"
                         disabled={submitting || !answerText.trim()}
-                        className="btn-tactile inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-ink)] text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
+                        className="btn-tactile inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-ink)] text-base font-semibold text-white hover:bg-[var(--color-brass-dark)] disabled:opacity-50"
                       >
                         <Send className="h-4 w-4" />
                         {data.mySubmission ? "Обновить ответ" : "Отправить ответ"}
@@ -432,10 +573,11 @@ export function QuizNightTeamClient({ code }: { code: string }) {
               )}
 
               {!data.revealedAnswer && (message || data.mySubmission) && (
-                <div className="mt-4 flex items-center gap-2 rounded-2xl bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
+                <div className="mt-4 flex items-center gap-2 rounded-2xl bg-emerald-50 px-3.5 py-3 text-sm font-medium text-emerald-900">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
                   <span>
-                    {message ?? `Ваш текущий ответ: «${data.mySubmission?.answerText}»`}
+                    {message ?? "Ответ принят"}
+                    {data.mySubmission ? ` · «${data.mySubmission.answerText}»` : ""}
                   </span>
                 </div>
               )}
