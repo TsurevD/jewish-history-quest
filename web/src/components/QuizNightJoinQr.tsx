@@ -73,7 +73,7 @@ export function QuizNightJoinQr({
         )}
       </div>
       {showUrl && origin && (
-        <p className={`mt-3 break-all font-mono text-xs ${muted}`}>
+        <p className={`mt-3 break-all font-mono ${tone === "dark" ? "text-base" : "text-xs"} ${muted}`}>
           {shortPlayUrl(origin, code)}
         </p>
       )}

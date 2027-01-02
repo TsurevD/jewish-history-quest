@@ -244,6 +244,7 @@ CREATE TABLE IF NOT EXISTS quiz_night_rooms (
   hint_step_shown INTEGER NOT NULL DEFAULT 0,
   timer_ends_at TEXT,
   timer_duration_sec INTEGER NOT NULL DEFAULT 45,
+  question_started_at TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -255,6 +256,8 @@ CREATE TABLE IF NOT EXISTS quiz_night_teams (
   captain_name TEXT,
   join_token_hash TEXT NOT NULL,
   score INTEGER NOT NULL DEFAULT 0,
+  color TEXT,
+  emblem TEXT,
   created_at TEXT NOT NULL,
   UNIQUE(room_code, name)
 );
@@ -983,6 +986,20 @@ function ensureReportsSystemHealthAdditiveSchema(sqlite: Database.Database): voi
   `);
 }
 
+function ensureQuizNightAdditiveSchema(sqlite: Database.Database): void {
+  const cols = sqlite.prepare(`PRAGMA table_info(quiz_night_rooms)`).all() as Array<{ name: string }>;
+  if (cols.length > 0 && !cols.some((c) => c.name === "question_started_at")) {
+    sqlite.exec(`ALTER TABLE quiz_night_rooms ADD COLUMN question_started_at TEXT`);
+  }
+  const teamCols = sqlite.prepare(`PRAGMA table_info(quiz_night_teams)`).all() as Array<{ name: string }>;
+  if (teamCols.length > 0 && !teamCols.some((c) => c.name === "color")) {
+    sqlite.exec(`ALTER TABLE quiz_night_teams ADD COLUMN color TEXT`);
+  }
+  if (teamCols.length > 0 && !teamCols.some((c) => c.name === "emblem")) {
+    sqlite.exec(`ALTER TABLE quiz_night_teams ADD COLUMN emblem TEXT`);
+  }
+}
+
 function ensureCatalogReadIndexes(sqlite: Database.Database): void {
   sqlite.exec(`
     CREATE INDEX IF NOT EXISTS idx_persons_pub_era ON persons(publication_status, era);
@@ -1045,6 +1062,7 @@ export function getSqlite(): Database.Database {
     ensureDailyQuestAdditiveSchema(sqlite);
     ensureReportsSystemHealthAdditiveSchema(sqlite);
     ensureDailyQuestAnswersAdditiveSchema(sqlite);
+    ensureQuizNightAdditiveSchema(sqlite);
     ensureCatalogReadIndexes(sqlite);
     globalThis.__jhqSqlite = sqlite;
   }

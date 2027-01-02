@@ -159,6 +159,10 @@ export function Navbar() {
     };
   }, [open]);
 
+  const projector = /^\/quiz-night\/screen(\/|$)/.test(pathname);
+
+  if (projector) return null;
+
   return (
     <>
       <a

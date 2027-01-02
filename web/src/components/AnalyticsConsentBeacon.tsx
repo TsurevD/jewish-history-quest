@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ShieldCheck, X } from "lucide-react";
 
@@ -38,9 +39,12 @@ function pingDailyVisit() {
 }
 
 export function AnalyticsConsentBeacon() {
+  const pathname = usePathname();
+  const hideOnLiveQuiz = /^\/quiz-night\/(play|host|screen)(\/|$)/.test(pathname);
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
+    if (hideOnLiveQuiz) return;
     if (typeof navigator !== "undefined" && navigator.doNotTrack === "1") {
       return;
     }
@@ -50,9 +54,9 @@ export function AnalyticsConsentBeacon() {
     } else if (existing !== "declined") {
       setShowBanner(true);
     }
-  }, []);
+  }, [hideOnLiveQuiz]);
 
-  if (!showBanner) return null;
+  if (hideOnLiveQuiz || !showBanner) return null;
 
   return (
     <aside

@@ -5,9 +5,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, Clock, Send, Trophy, Users, WifiOff, XCircle } from "lucide-react";
 import { gaEvent } from "@/lib/gtag";
 import { PwaInstallHint } from "@/components/PwaInstallHint";
+import { QuizNightTeamMark } from "@/components/QuizNightTeamMark";
+import { QUIZ_NIGHT_COLORS, QUIZ_NIGHT_EMBLEMS } from "@/lib/quiz-night-marks";
 import {
   isAbortError,
   qnFetch,
+  quizNightPollMs,
   readTeamSession,
   saveTeamSession,
   teamAuthHeaders,
@@ -21,7 +24,16 @@ interface TeamSnapshot {
   revealedAnswer: boolean;
   timerEndsAt: string | null;
   timerDurationSec: number;
-  currentTeam: { id: string; name: string; score: number } | null;
+  currentTeam: {
+    id: string;
+    name: string;
+    score: number;
+    place?: number | null;
+    gapToLeader?: number;
+    teamCount?: number;
+    color?: string | null;
+    emblem?: string | null;
+  } | null;
   currentRound: {
     roundNumber: number;
     title: string;
@@ -70,6 +82,8 @@ export function QuizNightTeamClient({ code }: { code: string }) {
 
   const [joinTeamName, setJoinTeamName] = useState("");
   const [joinCaptain, setJoinCaptain] = useState("");
+  const [joinColor, setJoinColor] = useState("navy");
+  const [joinEmblem, setJoinEmblem] = useState("📜");
   const [showCaptain, setShowCaptain] = useState(false);
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
@@ -138,10 +152,17 @@ export function QuizNightTeamClient({ code }: { code: string }) {
       await tryRejoin();
       if (!cancelled) await load();
     })();
-    const id = setInterval(load, 2500);
+    const id = setInterval(() => {
+      if (quizNightPollMs(dataRef.current?.status, "team") > 0) void load();
+    }, 2500);
+    const onVis = () => {
+      if (!document.hidden) void load();
+    };
+    document.addEventListener("visibilitychange", onVis);
     return () => {
       cancelled = true;
       clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
     };
   }, [load, tryRejoin]);
 
@@ -172,6 +193,8 @@ export function QuizNightTeamClient({ code }: { code: string }) {
         body: JSON.stringify({
           teamName: joinTeamName.trim(),
           captainName: joinCaptain.trim() || undefined,
+          color: joinColor,
+          emblem: joinEmblem,
         }),
       });
       const json = await res.json();
@@ -281,9 +304,7 @@ export function QuizNightTeamClient({ code }: { code: string }) {
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-brass-soft)] text-[var(--color-brass-dark)]">
             <Users className="h-5 w-5" />
           </div>
-          <div className="mt-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-brass-dark)]">
-            Комната {data.code}
-          </div>
+          <p className="mt-3 text-sm font-semibold text-[var(--color-brass-dark)]">Комната {data.code}</p>
           <h1 id="join-title" className="mt-1 font-display text-2xl font-bold text-[var(--color-ink)]">
             Вход команды
           </h1>
@@ -319,6 +340,44 @@ export function QuizNightTeamClient({ code }: { code: string }) {
                 className="mt-1 h-12 w-full rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)]/50 px-3.5 text-base focus:border-[var(--color-brass)] focus:bg-white focus:outline-none"
               />
             </div>
+            <fieldset>
+              <legend className="text-sm font-semibold text-[var(--color-ink)]">Цвет команды</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {QUIZ_NIGHT_COLORS.map((color) => (
+                  <button
+                    key={color.id}
+                    type="button"
+                    onClick={() => setJoinColor(color.id)}
+                    className={`h-11 w-11 rounded-xl border-2 ${
+                      joinColor === color.id ? "border-[var(--color-ink)]" : "border-transparent"
+                    }`}
+                    style={{ backgroundColor: color.hex }}
+                    aria-label={color.label}
+                    aria-pressed={joinColor === color.id}
+                  />
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="text-sm font-semibold text-[var(--color-ink)]">Знак команды</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {QUIZ_NIGHT_EMBLEMS.map((emblem) => (
+                  <button
+                    key={emblem}
+                    type="button"
+                    onClick={() => setJoinEmblem(emblem)}
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl border text-xl ${
+                      joinEmblem === emblem
+                        ? "border-[var(--color-ink)] bg-[var(--color-parchment)]"
+                        : "border-[var(--color-border-warm)] bg-white"
+                    }`}
+                    aria-pressed={joinEmblem === emblem}
+                  >
+                    {emblem}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             {showCaptain ? (
               <div>
                 <label htmlFor="captain-name" className="block text-sm font-semibold text-[var(--color-ink)]">
@@ -373,31 +432,44 @@ export function QuizNightTeamClient({ code }: { code: string }) {
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2 rounded-2xl bg-[var(--color-ink)] p-4 text-white shadow-md">
-        <div className="min-w-0">
-          <div className="text-[11px] uppercase tracking-wider text-amber-300">
-            {label} · {data.code}
-          </div>
-          <div className="line-clamp-2 break-words font-display text-lg font-bold leading-tight sm:text-xl">
-            {data.currentTeam.name}
+      <div className="qn-enter flex items-center justify-between gap-2 rounded-2xl border border-[var(--color-border-warm)] bg-white p-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <QuizNightTeamMark
+            name={data.currentTeam.name}
+            color={data.currentTeam.color}
+            emblem={data.currentTeam.emblem}
+          />
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-[var(--color-brass-dark)]">
+              {label} · {data.code}
+            </div>
+            <div className="line-clamp-2 break-words font-display text-lg font-bold leading-tight sm:text-xl">
+              {data.currentTeam.name}
+            </div>
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <div className="rounded-xl bg-white/10 px-3 py-1.5 text-center">
-            <div className="text-[10px] uppercase text-slate-300">Счёт</div>
-            <div className="tabular-nums font-display text-lg font-bold text-amber-200">
+          <div className="rounded-xl bg-[var(--color-parchment)] px-3 py-1.5 text-center">
+            <div className="text-xs text-[var(--color-ink-muted)]">Счёт</div>
+            <div className="tabular-nums font-display text-lg font-bold text-[var(--color-ink)]">
               {data.currentTeam.score}
             </div>
+            {data.currentTeam.place ? (
+              <div className="text-xs text-[var(--color-ink-muted)]">
+                {data.currentTeam.place} место
+                {data.currentTeam.teamCount ? ` из ${data.currentTeam.teamCount}` : ""}
+              </div>
+            ) : null}
           </div>
-          {data.status === "live" && (
+          {data.status === "live" && data.timerEndsAt && (
             <div
               className={`flex min-h-11 items-center gap-1 rounded-xl px-3 py-2 font-mono text-sm font-bold ${
                 isTimerUrgent
                   ? "animate-pulse bg-rose-500/30 text-rose-200 ring-1 ring-rose-400"
-                  : "bg-white/10 text-white"
+                  : "bg-[var(--color-parchment)] text-[var(--color-ink)]"
               }`}
             >
-              <Clock className="h-4 w-4 text-amber-300" />
+              <Clock className="h-4 w-4 text-[var(--color-brass-dark)]" />
               {remainingSec}с
             </div>
           )}
@@ -425,6 +497,15 @@ export function QuizNightTeamClient({ code }: { code: string }) {
             <p className="mt-1 text-base text-[var(--color-ink-muted)]">
               Итоговый счёт вашей команды:{" "}
               <strong className="text-[var(--color-ink)]">{data.currentTeam.score} б.</strong>
+              {data.currentTeam.place ? (
+                <>
+                  {" "}
+                  · {data.currentTeam.place} место
+                  {data.currentTeam.gapToLeader
+                    ? ` · до лидера ${data.currentTeam.gapToLeader} б.`
+                    : " · вы лидируете"}
+                </>
+              ) : null}
             </p>
           </div>
         ) : (

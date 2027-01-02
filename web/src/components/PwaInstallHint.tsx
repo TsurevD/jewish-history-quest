@@ -40,11 +40,9 @@ export function PwaInstallHint() {
     }
     if (isStandalone()) return;
 
+    const phone = window.matchMedia("(max-width: 820px)").matches || isIos();
     setIos(isIos());
-    if (isIos()) {
-      setVisible(true);
-      return;
-    }
+    if (phone) setVisible(true);
 
     const onPrompt = (event: Event) => {
       event.preventDefault();
@@ -92,8 +90,8 @@ export function PwaInstallHint() {
             </p>
           ) : (
             <p className="mt-1 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-              Установите Jewish History Quiz на телефон — страница откроется на весь экран, без
-              строки браузера.
+              В Chrome откройте меню и выберите «Установить приложение» или «На главный экран».
+              Страница откроется на весь экран, как обычное приложение.
             </p>
           )}
           <div className="mt-2.5 flex flex-wrap gap-2">

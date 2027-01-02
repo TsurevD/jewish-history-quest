@@ -7,10 +7,13 @@ import { shouldUseSecureCookie, verifySameOriginRequest } from "@/lib/admin-rbac
 import { sha256 } from "@/lib/identity";
 import { cookies } from "next/headers";
 import { readTeamToken, TEAM_TOKEN_HEADER, teamCookieName } from "@/lib/quiz-night";
+import { normalizeTeamColor, normalizeTeamEmblem } from "@/lib/quiz-night-marks";
 
 const joinSchema = z.object({
   teamName: z.string().min(2, "Название команды от 2 символов").max(40).optional(),
   captainName: z.string().max(40).optional(),
+  color: z.string().max(20).optional(),
+  emblem: z.string().max(8).optional(),
   rejoin: z.boolean().optional(),
 });
 
@@ -151,6 +154,8 @@ export async function POST(
       captainName: parsed.data.captainName?.trim() || null,
       joinTokenHash: sha256(joinToken),
       score: 0,
+      color: normalizeTeamColor(parsed.data.color),
+      emblem: normalizeTeamEmblem(parsed.data.emblem),
       createdAt: new Date().toISOString(),
     })
     .run();

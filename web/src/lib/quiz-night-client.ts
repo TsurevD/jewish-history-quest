@@ -69,6 +69,14 @@ export async function qnFetch(
   }
 }
 
+export function quizNightPollMs(status: string | null | undefined, role: "host" | "screen" | "team") {
+  if (typeof document !== "undefined" && document.hidden) return 0;
+  if (status === "finished") return 0;
+  if (!status) return role === "screen" ? 2000 : 2500;
+  if (status === "lobby") return role === "screen" ? 3000 : 4000;
+  return role === "screen" ? 2000 : 2500;
+}
+
 export function isAbortError(err: unknown) {
   return err instanceof DOMException && err.name === "AbortError";
 }

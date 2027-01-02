@@ -302,6 +302,7 @@ export const quizNightRooms = sqliteTable("quiz_night_rooms", {
   hintStepShown: integer("hint_step_shown").notNull().default(0),
   timerEndsAt: text("timer_ends_at"),
   timerDurationSec: integer("timer_duration_sec").notNull().default(45),
+  questionStartedAt: text("question_started_at"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
@@ -317,6 +318,8 @@ export const quizNightTeams = sqliteTable(
     captainName: text("captain_name"),
     joinTokenHash: text("join_token_hash").notNull(),
     score: integer("score").notNull().default(0),
+    color: text("color"),
+    emblem: text("emblem"),
     createdAt: text("created_at").notNull(),
   },
   (table) => [

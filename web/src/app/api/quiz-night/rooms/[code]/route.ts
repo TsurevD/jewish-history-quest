@@ -60,6 +60,7 @@ export async function GET(
     code: upper,
     isHost,
     teamTokenCookie: teamCookie,
+    includeStats: view === "screen" || isHost,
   });
 
   if (!snapshot) {
@@ -97,6 +98,10 @@ const patchSchema = z.discriminatedUnion("action", [
     action: z.literal("adjust_team_score"),
     teamId: z.string().min(1),
     delta: z.number().int().min(-50).max(50),
+  }),
+  z.object({
+    action: z.literal("kick_team"),
+    teamId: z.string().min(1),
   }),
 ]);
 
@@ -175,6 +180,7 @@ export async function PATCH(
         status: "live",
         timerDurationSec: dur,
         timerEndsAt: null,
+        questionStartedAt: room.questionStartedAt ?? now,
         updatedAt: now,
       })
       .where(eq(quizNightRooms.code, upper))
@@ -202,6 +208,7 @@ export async function PATCH(
         hintStepShown: 1,
         timerEndsAt: null,
         timerDurationSec: dur,
+        questionStartedAt: now,
         updatedAt: now,
       })
       .where(eq(quizNightRooms.code, upper))
@@ -227,6 +234,7 @@ export async function PATCH(
         hintStepShown: 1,
         timerEndsAt: null,
         timerDurationSec: dur,
+        questionStartedAt: now,
         updatedAt: now,
       })
       .where(eq(quizNightRooms.code, upper))
@@ -244,6 +252,7 @@ export async function PATCH(
         hintStepShown: 1,
         timerEndsAt: null,
         timerDurationSec: dur,
+        questionStartedAt: now,
         updatedAt: now,
       })
       .where(eq(quizNightRooms.code, upper))
@@ -282,6 +291,7 @@ export async function PATCH(
         status: "live",
         timerDurationSec: sec,
         timerEndsAt: endsAt,
+        questionStartedAt: room.questionStartedAt ?? now,
         updatedAt: now,
       })
       .where(eq(quizNightRooms.code, upper))
@@ -395,6 +405,19 @@ export async function PATCH(
           }
         }
       }
+    }
+  } else if (act.action === "kick_team") {
+    const team = await db
+      .select()
+      .from(quizNightTeams)
+      .where(eq(quizNightTeams.id, act.teamId))
+      .get();
+    if (team && team.roomCode === upper) {
+      await db
+        .delete(quizNightSubmissions)
+        .where(eq(quizNightSubmissions.teamId, team.id))
+        .run();
+      await db.delete(quizNightTeams).where(eq(quizNightTeams.id, team.id)).run();
     }
   } else if (act.action === "adjust_team_score") {
     const team = await db
