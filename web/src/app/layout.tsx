@@ -5,6 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AnalyticsConsentBeacon } from "@/components/AnalyticsConsentBeacon";
+import { FirstVisitTour } from "@/components/FirstVisitTour";
 import { StaticDemoFetchShim } from "@/components/StaticDemoFetchShim";
 import { STATIC_DEMO } from "@/lib/runtime-mode";
 
@@ -21,9 +22,9 @@ const lora = Lora({
 });
 
 export const metadata: Metadata = {
-  title: "Jewish History Quiz — Верифицированная история и интерактивные квизы",
+  title: "Jewish History Quiz — квиз по еврейской истории и Израилю",
   description:
-    "Образовательная игровая платформа о подтверждённом вкладе еврейских исторических личностей в мировую цивилизацию: биографии, загадки, карта, спецрубрики и квизы.",
+    "Проверьте, как хорошо вы знаете еврейскую историю, культуру и Израиль. Можно сыграть 3 вопроса сразу, без регистрации.",
 };
 
 export const viewport: Viewport = {
@@ -47,6 +48,7 @@ export default function RootLayout({
         <Footer />
         <GoogleAnalytics />
         <AnalyticsConsentBeacon />
+        <FirstVisitTour />
       </body>
     </html>
   );

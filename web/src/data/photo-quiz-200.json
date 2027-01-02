@@ -5,12 +5,12 @@
     "subtitle": "19 реальных фото · Города, крепости и святыни",
     "description": "От Стены Плача и Масады до Цфата, Яффо, Кейсарии, Белого города Тель-Авива и Храма Книги.",
     "badge": "Места и святыни",
-    "coverSrc": "/media/photo-quiz/pla01-western-wall.jpg",
+    "coverSrc": "/media/photo-quiz/pla01-western-wall.webp",
     "timerSeconds": 30,
     "questions": [
       {
         "id": "plac-01",
-        "imageSrc": "/media/photo-quiz/pla01-western-wall.jpg",
+        "imageSrc": "/media/photo-quiz/pla01-western-wall.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "I в. до н. э.",
         "photoLocation": "Иерусалим",
@@ -28,7 +28,7 @@
       },
       {
         "id": "plac-02",
-        "imageSrc": "/media/photo-quiz/pla02-masada.jpg",
+        "imageSrc": "/media/photo-quiz/pla02-masada.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "73 г. н. э.",
         "photoLocation": "Иудейская пустыня",
@@ -46,7 +46,7 @@
       },
       {
         "id": "plac-03",
-        "imageSrc": "/media/photo-quiz/pla03-white-city-tel-aviv.jpg",
+        "imageSrc": "/media/photo-quiz/pla03-white-city-tel-aviv.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1930-е гг.",
         "photoLocation": "Тель-Авив",
@@ -64,7 +64,7 @@
       },
       {
         "id": "plac-04",
-        "imageSrc": "/media/photo-quiz/pla04-tower-of-david.jpg",
+        "imageSrc": "/media/photo-quiz/pla04-tower-of-david.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Античность — Средневековье",
         "photoLocation": "Старый город, Иерусалим",
@@ -82,7 +82,7 @@
       },
       {
         "id": "plac-05",
-        "imageSrc": "/media/photo-quiz/pla05-shrine-of-the-book.jpg",
+        "imageSrc": "/media/photo-quiz/pla05-shrine-of-the-book.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1965 г.",
         "photoLocation": "Иерусалим",
@@ -100,7 +100,7 @@
       },
       {
         "id": "plac-06",
-        "imageSrc": "/media/photo-quiz/pla06-cave-of-the-patriarchs.jpg",
+        "imageSrc": "/media/photo-quiz/pla06-cave-of-the-patriarchs.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "I в. до н. э.",
         "photoLocation": "Хеврон",
@@ -118,7 +118,7 @@
       },
       {
         "id": "plac-07",
-        "imageSrc": "/media/photo-quiz/pla07-safed.jpg",
+        "imageSrc": "/media/photo-quiz/pla07-safed.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XVI в.",
         "photoLocation": "Верхняя Галилея",
@@ -136,7 +136,7 @@
       },
       {
         "id": "plac-08",
-        "imageSrc": "/media/photo-quiz/pla08-jaffa.jpg",
+        "imageSrc": "/media/photo-quiz/pla08-jaffa.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Древний мир",
         "photoLocation": "Тель-Авив — Яффо",
@@ -154,7 +154,7 @@
       },
       {
         "id": "plac-09",
-        "imageSrc": "/media/photo-quiz/pla09-acre-israel.jpg",
+        "imageSrc": "/media/photo-quiz/pla09-acre-israel.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Средние века",
         "photoLocation": "Север Израиля",
@@ -172,7 +172,7 @@
       },
       {
         "id": "plac-10",
-        "imageSrc": "/media/photo-quiz/pla10-caesarea-maritima.jpg",
+        "imageSrc": "/media/photo-quiz/pla10-caesarea-maritima.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "I в. до н. э.",
         "photoLocation": "Средиземное море",
@@ -190,7 +190,7 @@
       },
       {
         "id": "plac-11",
-        "imageSrc": "/media/photo-quiz/pla11-tiberias.jpg",
+        "imageSrc": "/media/photo-quiz/pla11-tiberias.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "20 г. н. э.",
         "photoLocation": "Галилея",
@@ -208,7 +208,7 @@
       },
       {
         "id": "plac-12",
-        "imageSrc": "/media/photo-quiz/pla12-qumran.jpg",
+        "imageSrc": "/media/photo-quiz/pla12-qumran.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1947 г.",
         "photoLocation": "Мёртвое море",
@@ -226,7 +226,7 @@
       },
       {
         "id": "plac-13",
-        "imageSrc": "/media/photo-quiz/pla15-dead-sea.jpg",
+        "imageSrc": "/media/photo-quiz/pla15-dead-sea.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Природный феномен",
         "photoLocation": "Израиль / Иордания",
@@ -244,7 +244,7 @@
       },
       {
         "id": "plac-14",
-        "imageSrc": "/media/photo-quiz/pla16-herodium.jpg",
+        "imageSrc": "/media/photo-quiz/pla16-herodium.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "I в. до н. э.",
         "photoLocation": "Иудейская пустыня",
@@ -262,7 +262,7 @@
       },
       {
         "id": "plac-15",
-        "imageSrc": "/media/photo-quiz/pla17-beit-she-an.jpg",
+        "imageSrc": "/media/photo-quiz/pla17-beit-she-an.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Античность",
         "photoLocation": "Долина Бейт-Шеан",
@@ -280,7 +280,7 @@
       },
       {
         "id": "plac-16",
-        "imageSrc": "/media/photo-quiz/pla18-mount-of-olives-jewish-cemetery.jpg",
+        "imageSrc": "/media/photo-quiz/pla18-mount-of-olives-jewish-cemetery.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Более 3 000 лет",
         "photoLocation": "Иерусалим",
@@ -298,7 +298,7 @@
       },
       {
         "id": "plac-17",
-        "imageSrc": "/media/photo-quiz/pla19-bah-terraces.jpg",
+        "imageSrc": "/media/photo-quiz/pla19-bah-terraces.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XX век",
         "photoLocation": "Хайфа",
@@ -316,7 +316,7 @@
       },
       {
         "id": "plac-18",
-        "imageSrc": "/media/photo-quiz/pla21-hurva-synagogue.jpg",
+        "imageSrc": "/media/photo-quiz/pla21-hurva-synagogue.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XVIII в. / 2010 г.",
         "photoLocation": "Еврейский квартал, Иерусалим",
@@ -334,7 +334,7 @@
       },
       {
         "id": "plac-19",
-        "imageSrc": "/media/photo-quiz/pla22-rachel-s-tomb.jpg",
+        "imageSrc": "/media/photo-quiz/pla22-rachel-s-tomb.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Древность",
         "photoLocation": "Вифлеем",
@@ -358,12 +358,12 @@
     "subtitle": "20 реальных фото · Архитектурные шедевры от Праги до Нью-Йорка",
     "description": "Старейшие и самые величественные синагоги Европы, Америки, Ближнего Востока и Азии.",
     "badge": "Синагоги мира",
-    "coverSrc": "/media/photo-quiz/gre01-old-new-synagogue.jpg",
+    "coverSrc": "/media/photo-quiz/gre01-old-new-synagogue.webp",
     "timerSeconds": 30,
     "questions": [
       {
         "id": "grea-01",
-        "imageSrc": "/media/photo-quiz/gre01-old-new-synagogue.jpg",
+        "imageSrc": "/media/photo-quiz/gre01-old-new-synagogue.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Ок. 1270 г.",
         "photoLocation": "Прага, Чехия",
@@ -381,7 +381,7 @@
       },
       {
         "id": "grea-02",
-        "imageSrc": "/media/photo-quiz/gre02-doh-ny-street-synagogue.jpg",
+        "imageSrc": "/media/photo-quiz/gre02-doh-ny-street-synagogue.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1859 г.",
         "photoLocation": "Будапешт, Венгрия",
@@ -399,7 +399,7 @@
       },
       {
         "id": "grea-03",
-        "imageSrc": "/media/photo-quiz/gre03-portuguese-synagogue-amsterdam.jpg",
+        "imageSrc": "/media/photo-quiz/gre03-portuguese-synagogue-amsterdam.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1675 г.",
         "photoLocation": "Амстердам, Нидерланды",
@@ -417,7 +417,7 @@
       },
       {
         "id": "grea-04",
-        "imageSrc": "/media/photo-quiz/gre04-old-synagogue-krak-w.jpg",
+        "imageSrc": "/media/photo-quiz/gre04-old-synagogue-krak-w.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XV в.",
         "photoLocation": "Краков, Польша",
@@ -435,7 +435,7 @@
       },
       {
         "id": "grea-05",
-        "imageSrc": "/media/photo-quiz/gre05-grand-choral-synagogue.jpg",
+        "imageSrc": "/media/photo-quiz/gre05-grand-choral-synagogue.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1893 г.",
         "photoLocation": "Санкт-Петербург",
@@ -453,7 +453,7 @@
       },
       {
         "id": "grea-06",
-        "imageSrc": "/media/photo-quiz/gre06-great-synagogue-of-florence.jpg",
+        "imageSrc": "/media/photo-quiz/gre06-great-synagogue-of-florence.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1882 г.",
         "photoLocation": "Флоренция, Италия",
@@ -471,7 +471,7 @@
       },
       {
         "id": "grea-07",
-        "imageSrc": "/media/photo-quiz/gre07-great-synagogue-of-rome.jpg",
+        "imageSrc": "/media/photo-quiz/gre07-great-synagogue-of-rome.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1904 г.",
         "photoLocation": "Рим, Италия",
@@ -489,7 +489,7 @@
       },
       {
         "id": "grea-08",
-        "imageSrc": "/media/photo-quiz/gre08-new-synagogue-berlin.jpg",
+        "imageSrc": "/media/photo-quiz/gre08-new-synagogue-berlin.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1866 г.",
         "photoLocation": "Берлин, Германия",
@@ -507,7 +507,7 @@
       },
       {
         "id": "grea-09",
-        "imageSrc": "/media/photo-quiz/gre09-spanish-synagogue-prague.jpg",
+        "imageSrc": "/media/photo-quiz/gre09-spanish-synagogue-prague.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1868 г.",
         "photoLocation": "Прага, Чехия",
@@ -525,7 +525,7 @@
       },
       {
         "id": "grea-10",
-        "imageSrc": "/media/photo-quiz/gre10-eldridge-street-synagogue.jpg",
+        "imageSrc": "/media/photo-quiz/gre10-eldridge-street-synagogue.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1887 г.",
         "photoLocation": "Нижний Ист-Сайд, Нью-Йорк",
@@ -543,7 +543,7 @@
       },
       {
         "id": "grea-11",
-        "imageSrc": "/media/photo-quiz/gre11-central-synagogue-manhattan.jpg",
+        "imageSrc": "/media/photo-quiz/gre11-central-synagogue-manhattan.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1872 г.",
         "photoLocation": "Нью-Йорк, США",
@@ -561,7 +561,7 @@
       },
       {
         "id": "grea-12",
-        "imageSrc": "/media/photo-quiz/gre12-el-ghriba-synagogue.jpg",
+        "imageSrc": "/media/photo-quiz/gre12-el-ghriba-synagogue.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Древняя традиция",
         "photoLocation": "Остров Джерба, Тунис",
@@ -579,7 +579,7 @@
       },
       {
         "id": "grea-13",
-        "imageSrc": "/media/photo-quiz/gre13-paradesi-synagogue.jpg",
+        "imageSrc": "/media/photo-quiz/gre13-paradesi-synagogue.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1568 г.",
         "photoLocation": "Кочин, Индия",
@@ -597,7 +597,7 @@
       },
       {
         "id": "grea-14",
-        "imageSrc": "/media/photo-quiz/gre14-brodsky-choral-synagogue.jpg",
+        "imageSrc": "/media/photo-quiz/gre14-brodsky-choral-synagogue.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1898 г.",
         "photoLocation": "Киев, Украина",
@@ -615,7 +615,7 @@
       },
       {
         "id": "grea-15",
-        "imageSrc": "/media/photo-quiz/gre15-no-yk-synagogue.jpg",
+        "imageSrc": "/media/photo-quiz/gre15-no-yk-synagogue.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1902 г.",
         "photoLocation": "Варшава, Польша",
@@ -633,7 +633,7 @@
       },
       {
         "id": "grea-16",
-        "imageSrc": "/media/photo-quiz/gre16-synagogue-of-el-tr-nsito.jpg",
+        "imageSrc": "/media/photo-quiz/gre16-synagogue-of-el-tr-nsito.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1357 г.",
         "photoLocation": "Толедо, Испания",
@@ -651,7 +651,7 @@
       },
       {
         "id": "grea-17",
-        "imageSrc": "/media/photo-quiz/gre17-great-synagogue-of-plze.jpg",
+        "imageSrc": "/media/photo-quiz/gre17-great-synagogue-of-plze.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1893 г.",
         "photoLocation": "Пльзень, Чехия",
@@ -669,7 +669,7 @@
       },
       {
         "id": "grea-18",
-        "imageSrc": "/media/photo-quiz/gre18-stadttempel.jpg",
+        "imageSrc": "/media/photo-quiz/gre18-stadttempel.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1826 г.",
         "photoLocation": "Вена, Австрия",
@@ -687,7 +687,7 @@
       },
       {
         "id": "grea-19",
-        "imageSrc": "/media/photo-quiz/gre20-bevis-marks-synagogue.jpg",
+        "imageSrc": "/media/photo-quiz/gre20-bevis-marks-synagogue.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1701 г.",
         "photoLocation": "Лондон, Великобритания",
@@ -705,7 +705,7 @@
       },
       {
         "id": "grea-20",
-        "imageSrc": "/media/photo-quiz/gre21-moscow-choral-synagogue.jpg",
+        "imageSrc": "/media/photo-quiz/gre21-moscow-choral-synagogue.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1891 г.",
         "photoLocation": "Москва",
@@ -729,12 +729,12 @@
     "subtitle": "19 реальных фото · 1897–1979",
     "description": "Подлинные документальные кадры: Базельский конгресс, рождение Тель-Авива, Декларация Бальфура, 1948 год, Эллис-Айленд и Кэмп-Дэвид.",
     "badge": "Исторические события",
-    "coverSrc": "/media/photo-quiz/eve01-israeli-declaration-of-independence.jpg",
+    "coverSrc": "/media/photo-quiz/eve01-israeli-declaration-of-independence.webp",
     "timerSeconds": 30,
     "questions": [
       {
         "id": "even-01",
-        "imageSrc": "/media/photo-quiz/eve01-israeli-declaration-of-independence.jpg",
+        "imageSrc": "/media/photo-quiz/eve01-israeli-declaration-of-independence.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "14 мая 1948 г.",
         "photoLocation": "Тель-Авив",
@@ -752,7 +752,7 @@
       },
       {
         "id": "even-02",
-        "imageSrc": "/media/photo-quiz/eve02-first-zionist-congress.jpg",
+        "imageSrc": "/media/photo-quiz/eve02-first-zionist-congress.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1897 г.",
         "photoLocation": "Базель, Швейцария",
@@ -770,7 +770,7 @@
       },
       {
         "id": "even-03",
-        "imageSrc": "/media/photo-quiz/eve03-ahuzat-bayit.jpg",
+        "imageSrc": "/media/photo-quiz/eve03-ahuzat-bayit.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1909 г.",
         "photoLocation": "Дюны у Яффо",
@@ -788,7 +788,7 @@
       },
       {
         "id": "even-04",
-        "imageSrc": "/media/photo-quiz/eve04-balfour-declaration.jpg",
+        "imageSrc": "/media/photo-quiz/eve04-balfour-declaration.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "2 ноября 1917 г.",
         "photoLocation": "Лондон",
@@ -806,7 +806,7 @@
       },
       {
         "id": "even-05",
-        "imageSrc": "/media/photo-quiz/eve06-ellis-island.jpg",
+        "imageSrc": "/media/photo-quiz/eve06-ellis-island.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1892–1924 гг.",
         "photoLocation": "Нью-Йорк",
@@ -824,7 +824,7 @@
       },
       {
         "id": "even-06",
-        "imageSrc": "/media/photo-quiz/eve07-kindertransport.jpg",
+        "imageSrc": "/media/photo-quiz/eve07-kindertransport.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1938–1939 гг.",
         "photoLocation": "Великобритания",
@@ -842,7 +842,7 @@
       },
       {
         "id": "even-07",
-        "imageSrc": "/media/photo-quiz/eve08-paratroopers-at-the-western-wall.jpg",
+        "imageSrc": "/media/photo-quiz/eve08-paratroopers-at-the-western-wall.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Июнь 1967 г.",
         "photoLocation": "Иерусалим",
@@ -860,7 +860,7 @@
       },
       {
         "id": "even-08",
-        "imageSrc": "/media/photo-quiz/eve09-camp-david-accords.jpg",
+        "imageSrc": "/media/photo-quiz/eve09-camp-david-accords.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1978 г.",
         "photoLocation": "США",
@@ -878,7 +878,7 @@
       },
       {
         "id": "even-09",
-        "imageSrc": "/media/photo-quiz/eve10-degania-alef.jpg",
+        "imageSrc": "/media/photo-quiz/eve10-degania-alef.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1910 г.",
         "photoLocation": "Озеро Кинерет",
@@ -896,7 +896,7 @@
       },
       {
         "id": "even-10",
-        "imageSrc": "/media/photo-quiz/eve12-operation-magic-carpet-yemen.jpg",
+        "imageSrc": "/media/photo-quiz/eve12-operation-magic-carpet-yemen.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1949–1950 гг.",
         "photoLocation": "Йемен — Израиль",
@@ -914,7 +914,7 @@
       },
       {
         "id": "even-11",
-        "imageSrc": "/media/photo-quiz/eve13-jewish-legion.jpg",
+        "imageSrc": "/media/photo-quiz/eve13-jewish-legion.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1917–1919 гг.",
         "photoLocation": "Ближний Восток",
@@ -932,7 +932,7 @@
       },
       {
         "id": "even-12",
-        "imageSrc": "/media/photo-quiz/eve14-dreyfus-affair.jpg",
+        "imageSrc": "/media/photo-quiz/eve14-dreyfus-affair.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1894–1906 гг.",
         "photoLocation": "Париж, Франция",
@@ -950,7 +950,7 @@
       },
       {
         "id": "even-13",
-        "imageSrc": "/media/photo-quiz/eve15-warsaw-ghetto-uprising.jpg",
+        "imageSrc": "/media/photo-quiz/eve15-warsaw-ghetto-uprising.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Апрель 1943 г.",
         "photoLocation": "Варшава, Польша",
@@ -968,7 +968,7 @@
       },
       {
         "id": "even-14",
-        "imageSrc": "/media/photo-quiz/eve16-ss-exodus.jpg",
+        "imageSrc": "/media/photo-quiz/eve16-ss-exodus.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1947 г.",
         "photoLocation": "Хайфа",
@@ -986,7 +986,7 @@
       },
       {
         "id": "even-15",
-        "imageSrc": "/media/photo-quiz/eve17-eichmann-trial.jpg",
+        "imageSrc": "/media/photo-quiz/eve17-eichmann-trial.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1961 г.",
         "photoLocation": "Иерусалим",
@@ -1004,7 +1004,7 @@
       },
       {
         "id": "even-16",
-        "imageSrc": "/media/photo-quiz/eve18-operation-entebbe.jpg",
+        "imageSrc": "/media/photo-quiz/eve18-operation-entebbe.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "4 июля 1976 г.",
         "photoLocation": "Уганда / Израиль",
@@ -1022,7 +1022,7 @@
       },
       {
         "id": "even-17",
-        "imageSrc": "/media/photo-quiz/eve19-united-nations-partition-plan-for-palestine.jpg",
+        "imageSrc": "/media/photo-quiz/eve19-united-nations-partition-plan-for-palestine.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1947 г.",
         "photoLocation": "Нью-Йорк",
@@ -1040,7 +1040,7 @@
       },
       {
         "id": "even-18",
-        "imageSrc": "/media/photo-quiz/eve20-habima-theatre.jpg",
+        "imageSrc": "/media/photo-quiz/eve20-habima-theatre.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1917 / 1928 гг.",
         "photoLocation": "Москва — Тель-Авив",
@@ -1058,7 +1058,7 @@
       },
       {
         "id": "even-19",
-        "imageSrc": "/media/photo-quiz/eve21-kibbutz.jpg",
+        "imageSrc": "/media/photo-quiz/eve21-kibbutz.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XX век",
         "photoLocation": "Израиль",
@@ -1082,12 +1082,12 @@
     "subtitle": "18 реальных фото · Прага, Венеция, Краков, Нью-Йорк, Одесса",
     "description": "Исторические еврейские кварталы, кладбища, улицы и культурные центры диаспоры по всему миру.",
     "badge": "Диаспора и города",
-    "coverSrc": "/media/photo-quiz/dia01-josefov.jpg",
+    "coverSrc": "/media/photo-quiz/dia01-josefov.webp",
     "timerSeconds": 30,
     "questions": [
       {
         "id": "dias-01",
-        "imageSrc": "/media/photo-quiz/dia01-josefov.jpg",
+        "imageSrc": "/media/photo-quiz/dia01-josefov.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Средние века",
         "photoLocation": "Прага, Чехия",
@@ -1105,7 +1105,7 @@
       },
       {
         "id": "dias-02",
-        "imageSrc": "/media/photo-quiz/dia02-old-jewish-cemetery-prague.jpg",
+        "imageSrc": "/media/photo-quiz/dia02-old-jewish-cemetery-prague.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XV–XVIII вв.",
         "photoLocation": "Прага, Чехия",
@@ -1123,7 +1123,7 @@
       },
       {
         "id": "dias-03",
-        "imageSrc": "/media/photo-quiz/dia03-venetian-ghetto.jpg",
+        "imageSrc": "/media/photo-quiz/dia03-venetian-ghetto.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1516 г.",
         "photoLocation": "Венеция, Италия",
@@ -1141,7 +1141,7 @@
       },
       {
         "id": "dias-04",
-        "imageSrc": "/media/photo-quiz/dia05-lower-east-side.jpg",
+        "imageSrc": "/media/photo-quiz/dia05-lower-east-side.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Конец XIX — XX в.",
         "photoLocation": "Манхэттен, Нью-Йорк",
@@ -1159,7 +1159,7 @@
       },
       {
         "id": "dias-05",
-        "imageSrc": "/media/photo-quiz/dia06-le-marais.jpg",
+        "imageSrc": "/media/photo-quiz/dia06-le-marais.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XIX–XXI вв.",
         "photoLocation": "Париж, Франция",
@@ -1177,7 +1177,7 @@
       },
       {
         "id": "dias-06",
-        "imageSrc": "/media/photo-quiz/dia08-polin-museum-of-the-history-of-polish-jews.jpg",
+        "imageSrc": "/media/photo-quiz/dia08-polin-museum-of-the-history-of-polish-jews.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "2013 г.",
         "photoLocation": "Варшава, Польша",
@@ -1195,7 +1195,7 @@
       },
       {
         "id": "dias-07",
-        "imageSrc": "/media/photo-quiz/dia10-anne-frank-house.jpg",
+        "imageSrc": "/media/photo-quiz/dia10-anne-frank-house.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1942–1944 гг.",
         "photoLocation": "Амстердам, Нидерланды",
@@ -1213,7 +1213,7 @@
       },
       {
         "id": "dias-08",
-        "imageSrc": "/media/photo-quiz/dia11-odesa.jpg",
+        "imageSrc": "/media/photo-quiz/dia11-odesa.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XIX–XX вв.",
         "photoLocation": "Одесса, Украина",
@@ -1231,7 +1231,7 @@
       },
       {
         "id": "dias-09",
-        "imageSrc": "/media/photo-quiz/dia12-vilnius.jpg",
+        "imageSrc": "/media/photo-quiz/dia12-vilnius.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XVI–XX вв.",
         "photoLocation": "Вильнюс, Литва",
@@ -1249,7 +1249,7 @@
       },
       {
         "id": "dias-10",
-        "imageSrc": "/media/photo-quiz/dia13-thessaloniki.jpg",
+        "imageSrc": "/media/photo-quiz/dia13-thessaloniki.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XV–XX вв.",
         "photoLocation": "Салоники, Греция",
@@ -1267,7 +1267,7 @@
       },
       {
         "id": "dias-11",
-        "imageSrc": "/media/photo-quiz/dia14-kaifeng-jews.jpg",
+        "imageSrc": "/media/photo-quiz/dia14-kaifeng-jews.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XII–XIX вв.",
         "photoLocation": "Кайфэн, Китай",
@@ -1285,7 +1285,7 @@
       },
       {
         "id": "dias-12",
-        "imageSrc": "/media/photo-quiz/dia15-jewish-museum-and-tolerance-center.jpg",
+        "imageSrc": "/media/photo-quiz/dia15-jewish-museum-and-tolerance-center.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "2012 г.",
         "photoLocation": "Москва",
@@ -1303,7 +1303,7 @@
       },
       {
         "id": "dias-13",
-        "imageSrc": "/media/photo-quiz/dia16-yivo.jpg",
+        "imageSrc": "/media/photo-quiz/dia16-yivo.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1925 г.",
         "photoLocation": "Вильно / Нью-Йорк",
@@ -1321,7 +1321,7 @@
       },
       {
         "id": "dias-14",
-        "imageSrc": "/media/photo-quiz/dia17-jewish-town-hall-prague.jpg",
+        "imageSrc": "/media/photo-quiz/dia17-jewish-town-hall-prague.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XVI в.",
         "photoLocation": "Прага, Чехия",
@@ -1339,7 +1339,7 @@
       },
       {
         "id": "dias-15",
-        "imageSrc": "/media/photo-quiz/dia18-worms-synagogue.jpg",
+        "imageSrc": "/media/photo-quiz/dia18-worms-synagogue.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XI в.",
         "photoLocation": "Вормс, Германия",
@@ -1357,7 +1357,7 @@
       },
       {
         "id": "dias-16",
-        "imageSrc": "/media/photo-quiz/dia19-babi-yar.jpg",
+        "imageSrc": "/media/photo-quiz/dia19-babi-yar.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1941 г.",
         "photoLocation": "Киев, Украина",
@@ -1375,7 +1375,7 @@
       },
       {
         "id": "dias-17",
-        "imageSrc": "/media/photo-quiz/dia20-shoes-on-the-danube-bank.jpg",
+        "imageSrc": "/media/photo-quiz/dia20-shoes-on-the-danube-bank.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "2005 г.",
         "photoLocation": "Будапешт, Венгрия",
@@ -1393,7 +1393,7 @@
       },
       {
         "id": "dias-18",
-        "imageSrc": "/media/photo-quiz/dia21-holocaust-memorial-center.jpg",
+        "imageSrc": "/media/photo-quiz/dia21-holocaust-memorial-center.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "2005 г.",
         "photoLocation": "Берлин, Германия",
@@ -1417,12 +1417,12 @@
     "subtitle": "19 реальных фото · Древние свитки, реликвии и традиции",
     "description": "Великий свиток Исайи, Менора у Кнессета, свиток Торы, Каирская гениза, ханукия, шофар, ктуба и древние монеты.",
     "badge": "Артефакты и реликвии",
-    "coverSrc": "/media/photo-quiz/art02-knesset-menorah.jpg",
+    "coverSrc": "/media/photo-quiz/art02-knesset-menorah.webp",
     "timerSeconds": 30,
     "questions": [
       {
         "id": "arti-01",
-        "imageSrc": "/media/photo-quiz/art02-knesset-menorah.jpg",
+        "imageSrc": "/media/photo-quiz/art02-knesset-menorah.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1956 г.",
         "photoLocation": "Иерусалим",
@@ -1440,7 +1440,7 @@
       },
       {
         "id": "arti-02",
-        "imageSrc": "/media/photo-quiz/art03-sefer-torah.jpg",
+        "imageSrc": "/media/photo-quiz/art03-sefer-torah.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Тысячелетняя традиция",
         "photoLocation": "Еврейская традиция",
@@ -1458,7 +1458,7 @@
       },
       {
         "id": "arti-03",
-        "imageSrc": "/media/photo-quiz/art04-hanukkah-menorah.jpg",
+        "imageSrc": "/media/photo-quiz/art04-hanukkah-menorah.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Традиция",
         "photoLocation": "Праздник Ханука",
@@ -1476,7 +1476,7 @@
       },
       {
         "id": "arti-04",
-        "imageSrc": "/media/photo-quiz/art05-shofar.jpg",
+        "imageSrc": "/media/photo-quiz/art05-shofar.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Библейская традиция",
         "photoLocation": "Рош ха-Шана / Йом-Кипур",
@@ -1494,7 +1494,7 @@
       },
       {
         "id": "arti-05",
-        "imageSrc": "/media/photo-quiz/art06-mezuzah.jpg",
+        "imageSrc": "/media/photo-quiz/art06-mezuzah.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Традиция",
         "photoLocation": "Еврейский дом",
@@ -1512,7 +1512,7 @@
       },
       {
         "id": "arti-06",
-        "imageSrc": "/media/photo-quiz/art07-tallit.jpg",
+        "imageSrc": "/media/photo-quiz/art07-tallit.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Традиция",
         "photoLocation": "Синагогальная традиция",
@@ -1530,7 +1530,7 @@
       },
       {
         "id": "arti-07",
-        "imageSrc": "/media/photo-quiz/art08-tefillin.jpg",
+        "imageSrc": "/media/photo-quiz/art08-tefillin.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Традиция",
         "photoLocation": "Утренняя молитва",
@@ -1548,7 +1548,7 @@
       },
       {
         "id": "arti-08",
-        "imageSrc": "/media/photo-quiz/art09-ketubah.jpg",
+        "imageSrc": "/media/photo-quiz/art09-ketubah.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Античность — XXI в.",
         "photoLocation": "Еврейская свадьба",
@@ -1566,7 +1566,7 @@
       },
       {
         "id": "arti-09",
-        "imageSrc": "/media/photo-quiz/art10-cairo-geniza.jpg",
+        "imageSrc": "/media/photo-quiz/art10-cairo-geniza.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "IX–XIX вв.",
         "photoLocation": "Фустат (Каир)",
@@ -1584,7 +1584,7 @@
       },
       {
         "id": "arti-10",
-        "imageSrc": "/media/photo-quiz/art11-aleppo-codex.jpg",
+        "imageSrc": "/media/photo-quiz/art11-aleppo-codex.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "X век",
         "photoLocation": "Тверия / Иерусалим",
@@ -1602,7 +1602,7 @@
       },
       {
         "id": "arti-11",
-        "imageSrc": "/media/photo-quiz/art12-sarajevo-haggadah.jpg",
+        "imageSrc": "/media/photo-quiz/art12-sarajevo-haggadah.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Ок. 1350 г.",
         "photoLocation": "Барселона / Сараево",
@@ -1620,7 +1620,7 @@
       },
       {
         "id": "arti-12",
-        "imageSrc": "/media/photo-quiz/art13-catalan-atlas.jpg",
+        "imageSrc": "/media/photo-quiz/art13-catalan-atlas.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1375 г.",
         "photoLocation": "Мальорка",
@@ -1638,7 +1638,7 @@
       },
       {
         "id": "arti-13",
-        "imageSrc": "/media/photo-quiz/art14-bar-kokhba-revolt-coinage.jpg",
+        "imageSrc": "/media/photo-quiz/art14-bar-kokhba-revolt-coinage.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "132–135 гг. н. э.",
         "photoLocation": "Иудея",
@@ -1656,7 +1656,7 @@
       },
       {
         "id": "arti-14",
-        "imageSrc": "/media/photo-quiz/art15-arch-of-titus.jpg",
+        "imageSrc": "/media/photo-quiz/art15-arch-of-titus.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "81 г. н. э.",
         "photoLocation": "Рим, Италия",
@@ -1674,7 +1674,7 @@
       },
       {
         "id": "arti-15",
-        "imageSrc": "/media/photo-quiz/art16-dreidel.jpg",
+        "imageSrc": "/media/photo-quiz/art16-dreidel.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Традиция",
         "photoLocation": "Праздник Ханука",
@@ -1692,7 +1692,7 @@
       },
       {
         "id": "arti-16",
-        "imageSrc": "/media/photo-quiz/art17-challah.jpg",
+        "imageSrc": "/media/photo-quiz/art17-challah.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Традиция",
         "photoLocation": "Шаббат",
@@ -1710,7 +1710,7 @@
       },
       {
         "id": "arti-17",
-        "imageSrc": "/media/photo-quiz/art18-passover-seder-plate.jpg",
+        "imageSrc": "/media/photo-quiz/art18-passover-seder-plate.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Традиция",
         "photoLocation": "Песах",
@@ -1728,7 +1728,7 @@
       },
       {
         "id": "arti-18",
-        "imageSrc": "/media/photo-quiz/art19-klezmer.jpg",
+        "imageSrc": "/media/photo-quiz/art19-klezmer.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "XIX–XX вв.",
         "photoLocation": "Восточная Европа",
@@ -1746,7 +1746,7 @@
       },
       {
         "id": "arti-19",
-        "imageSrc": "/media/photo-quiz/art21-yad.jpg",
+        "imageSrc": "/media/photo-quiz/art21-yad.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "Традиция",
         "photoLocation": "Синагога",
@@ -1770,12 +1770,12 @@
     "subtitle": "20 реальных фото · Физика, математика, медицина и химия",
     "description": "Альберт Эйнштейн, Нильс Бор, Ричард Фейнман, Лев Ландау, Лиза Мейтнер, Джон фон Нейман, Розалинд Франклин и другие гиганты науки.",
     "badge": "Наука и открытия",
-    "coverSrc": "/media/photo-quiz/nob01-albert-einstein.jpg",
+    "coverSrc": "/media/photo-quiz/nob01-albert-einstein.webp",
     "timerSeconds": 25,
     "questions": [
       {
         "id": "nobe-01",
-        "imageSrc": "/media/photo-quiz/nob01-albert-einstein.jpg",
+        "imageSrc": "/media/photo-quiz/nob01-albert-einstein.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1879–1955",
         "photoLocation": "Германия / США",
@@ -1793,7 +1793,7 @@
       },
       {
         "id": "nobe-02",
-        "imageSrc": "/media/photo-quiz/nob02-niels-bohr.jpg",
+        "imageSrc": "/media/photo-quiz/nob02-niels-bohr.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1885–1962",
         "photoLocation": "Дания",
@@ -1811,7 +1811,7 @@
       },
       {
         "id": "nobe-03",
-        "imageSrc": "/media/photo-quiz/nob03-richard-feynman.jpg",
+        "imageSrc": "/media/photo-quiz/nob03-richard-feynman.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1918–1988",
         "photoLocation": "США",
@@ -1829,7 +1829,7 @@
       },
       {
         "id": "nobe-04",
-        "imageSrc": "/media/photo-quiz/nob04-lev-landau.jpg",
+        "imageSrc": "/media/photo-quiz/nob04-lev-landau.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1908–1968",
         "photoLocation": "СССР",
@@ -1847,7 +1847,7 @@
       },
       {
         "id": "nobe-05",
-        "imageSrc": "/media/photo-quiz/nob05-lise-meitner.jpg",
+        "imageSrc": "/media/photo-quiz/nob05-lise-meitner.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1878–1968",
         "photoLocation": "Австрия / Швеция",
@@ -1865,7 +1865,7 @@
       },
       {
         "id": "nobe-06",
-        "imageSrc": "/media/photo-quiz/nob06-emmy-noether.jpg",
+        "imageSrc": "/media/photo-quiz/nob06-emmy-noether.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1882–1935",
         "photoLocation": "Германия / США",
@@ -1883,7 +1883,7 @@
       },
       {
         "id": "nobe-07",
-        "imageSrc": "/media/photo-quiz/nob07-john-von-neumann.jpg",
+        "imageSrc": "/media/photo-quiz/nob07-john-von-neumann.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1903–1957",
         "photoLocation": "Венгрия / США",
@@ -1901,7 +1901,7 @@
       },
       {
         "id": "nobe-08",
-        "imageSrc": "/media/photo-quiz/nob08-rosalind-franklin.jpg",
+        "imageSrc": "/media/photo-quiz/nob08-rosalind-franklin.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1920–1958",
         "photoLocation": "Великобритания",
@@ -1919,7 +1919,7 @@
       },
       {
         "id": "nobe-09",
-        "imageSrc": "/media/photo-quiz/nob09-paul-ehrlich.jpg",
+        "imageSrc": "/media/photo-quiz/nob09-paul-ehrlich.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1854–1915",
         "photoLocation": "Германия",
@@ -1937,7 +1937,7 @@
       },
       {
         "id": "nobe-10",
-        "imageSrc": "/media/photo-quiz/nob10-jonas-salk.jpg",
+        "imageSrc": "/media/photo-quiz/nob10-jonas-salk.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1914–1995",
         "photoLocation": "США",
@@ -1955,7 +1955,7 @@
       },
       {
         "id": "nobe-11",
-        "imageSrc": "/media/photo-quiz/nob11-selman-waksman.jpg",
+        "imageSrc": "/media/photo-quiz/nob11-selman-waksman.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1888–1973",
         "photoLocation": "Украина / США",
@@ -1973,7 +1973,7 @@
       },
       {
         "id": "nobe-12",
-        "imageSrc": "/media/photo-quiz/nob12-karl-landsteiner.jpg",
+        "imageSrc": "/media/photo-quiz/nob12-karl-landsteiner.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1868–1943",
         "photoLocation": "Австрия / США",
@@ -1991,7 +1991,7 @@
       },
       {
         "id": "nobe-13",
-        "imageSrc": "/media/photo-quiz/nob13-ada-yonath.jpg",
+        "imageSrc": "/media/photo-quiz/nob13-ada-yonath.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1939",
         "photoLocation": "Израиль",
@@ -2009,7 +2009,7 @@
       },
       {
         "id": "nobe-14",
-        "imageSrc": "/media/photo-quiz/nob14-daniel-kahneman.jpg",
+        "imageSrc": "/media/photo-quiz/nob14-daniel-kahneman.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1934–2024",
         "photoLocation": "Израиль / США",
@@ -2027,7 +2027,7 @@
       },
       {
         "id": "nobe-15",
-        "imageSrc": "/media/photo-quiz/nob15-norbert-wiener.jpg",
+        "imageSrc": "/media/photo-quiz/nob15-norbert-wiener.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1894–1964",
         "photoLocation": "США",
@@ -2045,7 +2045,7 @@
       },
       {
         "id": "nobe-16",
-        "imageSrc": "/media/photo-quiz/nob16-j-robert-oppenheimer.jpg",
+        "imageSrc": "/media/photo-quiz/nob16-j-robert-oppenheimer.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1904–1967",
         "photoLocation": "США",
@@ -2063,7 +2063,7 @@
       },
       {
         "id": "nobe-17",
-        "imageSrc": "/media/photo-quiz/nob17-fritz-haber.jpg",
+        "imageSrc": "/media/photo-quiz/nob17-fritz-haber.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1868–1934",
         "photoLocation": "Германия",
@@ -2081,7 +2081,7 @@
       },
       {
         "id": "nobe-18",
-        "imageSrc": "/media/photo-quiz/nob18-gertrude-b-elion.jpg",
+        "imageSrc": "/media/photo-quiz/nob18-gertrude-b-elion.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1918–1999",
         "photoLocation": "США",
@@ -2099,7 +2099,7 @@
       },
       {
         "id": "nobe-19",
-        "imageSrc": "/media/photo-quiz/nob19-rita-levi-montalcini.jpg",
+        "imageSrc": "/media/photo-quiz/nob19-rita-levi-montalcini.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1909–2012",
         "photoLocation": "Италия",
@@ -2117,7 +2117,7 @@
       },
       {
         "id": "nobe-20",
-        "imageSrc": "/media/photo-quiz/nob20-albert-sabin.jpg",
+        "imageSrc": "/media/photo-quiz/nob20-albert-sabin.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1906–1993",
         "photoLocation": "Польша / США",
@@ -2141,12 +2141,12 @@
     "subtitle": "20 реальных фото · Литература и мировая мысль",
     "description": "Шолом-Алейхем, Кафка, Фрейд, Ханна Арендт, Спиноза, Пастернак, Бродский, Башевис-Зингер и Эли Визель.",
     "badge": "Слово и мысль",
-    "coverSrc": "/media/photo-quiz/wri01-sholem-aleichem.jpg",
+    "coverSrc": "/media/photo-quiz/wri01-sholem-aleichem.webp",
     "timerSeconds": 25,
     "questions": [
       {
         "id": "writ-01",
-        "imageSrc": "/media/photo-quiz/wri01-sholem-aleichem.jpg",
+        "imageSrc": "/media/photo-quiz/wri01-sholem-aleichem.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1859–1916",
         "photoLocation": "Украина / США",
@@ -2164,7 +2164,7 @@
       },
       {
         "id": "writ-02",
-        "imageSrc": "/media/photo-quiz/wri02-franz-kafka.jpg",
+        "imageSrc": "/media/photo-quiz/wri02-franz-kafka.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1883–1924",
         "photoLocation": "Прага",
@@ -2182,7 +2182,7 @@
       },
       {
         "id": "writ-03",
-        "imageSrc": "/media/photo-quiz/wri03-sigmund-freud.jpg",
+        "imageSrc": "/media/photo-quiz/wri03-sigmund-freud.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1856–1939",
         "photoLocation": "Вена / Лондон",
@@ -2200,7 +2200,7 @@
       },
       {
         "id": "writ-04",
-        "imageSrc": "/media/photo-quiz/wri04-hannah-arendt.jpg",
+        "imageSrc": "/media/photo-quiz/wri04-hannah-arendt.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1906–1975",
         "photoLocation": "Германия / США",
@@ -2218,7 +2218,7 @@
       },
       {
         "id": "writ-05",
-        "imageSrc": "/media/photo-quiz/wri05-baruch-spinoza.jpg",
+        "imageSrc": "/media/photo-quiz/wri05-baruch-spinoza.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1632–1677",
         "photoLocation": "Амстердам",
@@ -2236,7 +2236,7 @@
       },
       {
         "id": "writ-06",
-        "imageSrc": "/media/photo-quiz/wri06-stefan-zweig.jpg",
+        "imageSrc": "/media/photo-quiz/wri06-stefan-zweig.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1881–1942",
         "photoLocation": "Австрия / Бразилия",
@@ -2254,7 +2254,7 @@
       },
       {
         "id": "writ-07",
-        "imageSrc": "/media/photo-quiz/wri07-marcel-proust.jpg",
+        "imageSrc": "/media/photo-quiz/wri07-marcel-proust.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1871–1922",
         "photoLocation": "Франция",
@@ -2272,7 +2272,7 @@
       },
       {
         "id": "writ-08",
-        "imageSrc": "/media/photo-quiz/wri08-isaac-bashevis-singer.jpg",
+        "imageSrc": "/media/photo-quiz/wri08-isaac-bashevis-singer.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1902–1991",
         "photoLocation": "Польша / США",
@@ -2290,7 +2290,7 @@
       },
       {
         "id": "writ-09",
-        "imageSrc": "/media/photo-quiz/wri09-boris-pasternak.jpg",
+        "imageSrc": "/media/photo-quiz/wri09-boris-pasternak.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1890–1960",
         "photoLocation": "Россия / СССР",
@@ -2308,7 +2308,7 @@
       },
       {
         "id": "writ-10",
-        "imageSrc": "/media/photo-quiz/wri10-osip-mandelstam.jpg",
+        "imageSrc": "/media/photo-quiz/wri10-osip-mandelstam.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1891–1938",
         "photoLocation": "Россия / СССР",
@@ -2326,7 +2326,7 @@
       },
       {
         "id": "writ-11",
-        "imageSrc": "/media/photo-quiz/wri11-joseph-brodsky.jpg",
+        "imageSrc": "/media/photo-quiz/wri11-joseph-brodsky.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1940–1996",
         "photoLocation": "СССР / США",
@@ -2344,7 +2344,7 @@
       },
       {
         "id": "writ-12",
-        "imageSrc": "/media/photo-quiz/wri12-isaac-babel.jpg",
+        "imageSrc": "/media/photo-quiz/wri12-isaac-babel.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1894–1940",
         "photoLocation": "Одесса / СССР",
@@ -2362,7 +2362,7 @@
       },
       {
         "id": "writ-13",
-        "imageSrc": "/media/photo-quiz/wri13-elie-wiesel.jpg",
+        "imageSrc": "/media/photo-quiz/wri13-elie-wiesel.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1928–2016",
         "photoLocation": "Румыния / США",
@@ -2380,7 +2380,7 @@
       },
       {
         "id": "writ-14",
-        "imageSrc": "/media/photo-quiz/wri14-martin-buber.jpg",
+        "imageSrc": "/media/photo-quiz/wri14-martin-buber.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1878–1965",
         "photoLocation": "Австрия / Израиль",
@@ -2398,7 +2398,7 @@
       },
       {
         "id": "writ-15",
-        "imageSrc": "/media/photo-quiz/wri15-hayim-nahman-bialik.jpg",
+        "imageSrc": "/media/photo-quiz/wri15-hayim-nahman-bialik.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1873–1934",
         "photoLocation": "Украина / Израиль",
@@ -2416,7 +2416,7 @@
       },
       {
         "id": "writ-16",
-        "imageSrc": "/media/photo-quiz/wri16-shmuel-yosef-agnon.jpg",
+        "imageSrc": "/media/photo-quiz/wri16-shmuel-yosef-agnon.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1888–1970",
         "photoLocation": "Галиция / Израиль",
@@ -2434,7 +2434,7 @@
       },
       {
         "id": "writ-17",
-        "imageSrc": "/media/photo-quiz/wri17-amos-oz.jpg",
+        "imageSrc": "/media/photo-quiz/wri17-amos-oz.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1939–2018",
         "photoLocation": "Израиль",
@@ -2452,7 +2452,7 @@
       },
       {
         "id": "writ-18",
-        "imageSrc": "/media/photo-quiz/wri18-moses-mendelssohn.jpg",
+        "imageSrc": "/media/photo-quiz/wri18-moses-mendelssohn.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1729–1786",
         "photoLocation": "Германия",
@@ -2470,7 +2470,7 @@
       },
       {
         "id": "writ-19",
-        "imageSrc": "/media/photo-quiz/wri19-heinrich-heine.jpg",
+        "imageSrc": "/media/photo-quiz/wri19-heinrich-heine.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1797–1856",
         "photoLocation": "Германия / Франция",
@@ -2488,7 +2488,7 @@
       },
       {
         "id": "writ-20",
-        "imageSrc": "/media/photo-quiz/wri20-viktor-frankl.jpg",
+        "imageSrc": "/media/photo-quiz/wri20-viktor-frankl.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1905–1997",
         "photoLocation": "Вена",
@@ -2512,12 +2512,12 @@
     "subtitle": "20 реальных фото · Живопись, классика, рок и театр",
     "description": "Марк Шагал, Модильяни, Писсарро, Левитан, Малер, Гершвин, Бернстайн, Мендельсон, Боб Дилан и Леонард Коэн.",
     "badge": "Музыка и искусство",
-    "coverSrc": "/media/photo-quiz/art01-marc-chagall.jpg",
+    "coverSrc": "/media/photo-quiz/art01-marc-chagall.webp",
     "timerSeconds": 25,
     "questions": [
       {
         "id": "art--01",
-        "imageSrc": "/media/photo-quiz/art01-marc-chagall.jpg",
+        "imageSrc": "/media/photo-quiz/art01-marc-chagall.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1887–1985",
         "photoLocation": "Витебск / Франция",
@@ -2535,7 +2535,7 @@
       },
       {
         "id": "art--02",
-        "imageSrc": "/media/photo-quiz/art02-amedeo-modigliani.jpg",
+        "imageSrc": "/media/photo-quiz/art02-amedeo-modigliani.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1884–1920",
         "photoLocation": "Италия / Франция",
@@ -2553,7 +2553,7 @@
       },
       {
         "id": "art--03",
-        "imageSrc": "/media/photo-quiz/art03-camille-pissarro.jpg",
+        "imageSrc": "/media/photo-quiz/art03-camille-pissarro.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1830–1903",
         "photoLocation": "Франция",
@@ -2571,7 +2571,7 @@
       },
       {
         "id": "art--04",
-        "imageSrc": "/media/photo-quiz/art04-isaac-levitan.jpg",
+        "imageSrc": "/media/photo-quiz/art04-isaac-levitan.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1860–1900",
         "photoLocation": "Россия",
@@ -2589,7 +2589,7 @@
       },
       {
         "id": "art--05",
-        "imageSrc": "/media/photo-quiz/art05-gustav-mahler.jpg",
+        "imageSrc": "/media/photo-quiz/art05-gustav-mahler.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1860–1911",
         "photoLocation": "Австрия",
@@ -2607,7 +2607,7 @@
       },
       {
         "id": "art--06",
-        "imageSrc": "/media/photo-quiz/art06-george-gershwin.jpg",
+        "imageSrc": "/media/photo-quiz/art06-george-gershwin.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1898–1937",
         "photoLocation": "США",
@@ -2625,7 +2625,7 @@
       },
       {
         "id": "art--07",
-        "imageSrc": "/media/photo-quiz/art07-leonard-bernstein.jpg",
+        "imageSrc": "/media/photo-quiz/art07-leonard-bernstein.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1918–1990",
         "photoLocation": "США",
@@ -2643,7 +2643,7 @@
       },
       {
         "id": "art--08",
-        "imageSrc": "/media/photo-quiz/art08-felix-mendelssohn.jpg",
+        "imageSrc": "/media/photo-quiz/art08-felix-mendelssohn.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1809–1847",
         "photoLocation": "Германия",
@@ -2661,7 +2661,7 @@
       },
       {
         "id": "art--09",
-        "imageSrc": "/media/photo-quiz/art09-jacques-offenbach.jpg",
+        "imageSrc": "/media/photo-quiz/art09-jacques-offenbach.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1819–1880",
         "photoLocation": "Германия / Франция",
@@ -2679,7 +2679,7 @@
       },
       {
         "id": "art--10",
-        "imageSrc": "/media/photo-quiz/art10-jascha-heifetz.jpg",
+        "imageSrc": "/media/photo-quiz/art10-jascha-heifetz.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1901–1987",
         "photoLocation": "Вильно / США",
@@ -2697,7 +2697,7 @@
       },
       {
         "id": "art--11",
-        "imageSrc": "/media/photo-quiz/art11-itzhak-perlman.jpg",
+        "imageSrc": "/media/photo-quiz/art11-itzhak-perlman.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1945",
         "photoLocation": "Израиль / США",
@@ -2715,7 +2715,7 @@
       },
       {
         "id": "art--12",
-        "imageSrc": "/media/photo-quiz/art12-sarah-bernhardt.jpg",
+        "imageSrc": "/media/photo-quiz/art12-sarah-bernhardt.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1844–1923",
         "photoLocation": "Франция",
@@ -2733,7 +2733,7 @@
       },
       {
         "id": "art--13",
-        "imageSrc": "/media/photo-quiz/art13-bob-dylan.jpg",
+        "imageSrc": "/media/photo-quiz/art13-bob-dylan.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1941",
         "photoLocation": "США",
@@ -2751,7 +2751,7 @@
       },
       {
         "id": "art--14",
-        "imageSrc": "/media/photo-quiz/art14-leonard-cohen.jpg",
+        "imageSrc": "/media/photo-quiz/art14-leonard-cohen.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1934–2016",
         "photoLocation": "Канада",
@@ -2769,7 +2769,7 @@
       },
       {
         "id": "art--15",
-        "imageSrc": "/media/photo-quiz/art15-irving-berlin.jpg",
+        "imageSrc": "/media/photo-quiz/art15-irving-berlin.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1888–1989",
         "photoLocation": "Россия / США",
@@ -2787,7 +2787,7 @@
       },
       {
         "id": "art--16",
-        "imageSrc": "/media/photo-quiz/art16-benny-goodman.jpg",
+        "imageSrc": "/media/photo-quiz/art16-benny-goodman.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1909–1986",
         "photoLocation": "США",
@@ -2805,7 +2805,7 @@
       },
       {
         "id": "art--17",
-        "imageSrc": "/media/photo-quiz/art17-anton-rubinstein.jpg",
+        "imageSrc": "/media/photo-quiz/art17-anton-rubinstein.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1829–1894",
         "photoLocation": "Россия",
@@ -2823,7 +2823,7 @@
       },
       {
         "id": "art--18",
-        "imageSrc": "/media/photo-quiz/art18-cha-m-soutine.jpg",
+        "imageSrc": "/media/photo-quiz/art18-cha-m-soutine.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1893–1943",
         "photoLocation": "Беларусь / Франция",
@@ -2841,7 +2841,7 @@
       },
       {
         "id": "art--19",
-        "imageSrc": "/media/photo-quiz/art19-mark-rothko.jpg",
+        "imageSrc": "/media/photo-quiz/art19-mark-rothko.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1903–1970",
         "photoLocation": "Латвия / США",
@@ -2859,7 +2859,7 @@
       },
       {
         "id": "art--20",
-        "imageSrc": "/media/photo-quiz/art20-arthur-rubinstein.jpg",
+        "imageSrc": "/media/photo-quiz/art20-arthur-rubinstein.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1887–1982",
         "photoLocation": "Польша / США",
@@ -2883,12 +2883,12 @@
     "subtitle": "20 реальных фото · Режиссёры, звёзды и первопроходцы экрана",
     "description": "Хеди Ламарр, Стивен Спилберг, Стэнли Кубрик, Билли Уайлдер, братья Маркс, Барбра Стрейзанд, Молли Пикон и Дзига Вертов.",
     "badge": "Кино и Голливуд",
-    "coverSrc": "/media/photo-quiz/cin01-hedy-lamarr.jpg",
+    "coverSrc": "/media/photo-quiz/cin01-hedy-lamarr.webp",
     "timerSeconds": 25,
     "questions": [
       {
         "id": "cine-01",
-        "imageSrc": "/media/photo-quiz/cin01-hedy-lamarr.jpg",
+        "imageSrc": "/media/photo-quiz/cin01-hedy-lamarr.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1914–2000",
         "photoLocation": "Австрия / США",
@@ -2906,7 +2906,7 @@
       },
       {
         "id": "cine-02",
-        "imageSrc": "/media/photo-quiz/cin02-steven-spielberg.jpg",
+        "imageSrc": "/media/photo-quiz/cin02-steven-spielberg.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1946",
         "photoLocation": "США",
@@ -2924,7 +2924,7 @@
       },
       {
         "id": "cine-03",
-        "imageSrc": "/media/photo-quiz/cin03-stanley-kubrick.jpg",
+        "imageSrc": "/media/photo-quiz/cin03-stanley-kubrick.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1928–1999",
         "photoLocation": "США / Великобритания",
@@ -2942,7 +2942,7 @@
       },
       {
         "id": "cine-04",
-        "imageSrc": "/media/photo-quiz/cin04-billy-wilder.jpg",
+        "imageSrc": "/media/photo-quiz/cin04-billy-wilder.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1906–2002",
         "photoLocation": "Австрия / США",
@@ -2960,7 +2960,7 @@
       },
       {
         "id": "cine-05",
-        "imageSrc": "/media/photo-quiz/cin05-groucho-marx.jpg",
+        "imageSrc": "/media/photo-quiz/cin05-groucho-marx.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1890–1977",
         "photoLocation": "США",
@@ -2978,7 +2978,7 @@
       },
       {
         "id": "cine-06",
-        "imageSrc": "/media/photo-quiz/cin06-barbra-streisand.jpg",
+        "imageSrc": "/media/photo-quiz/cin06-barbra-streisand.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1942",
         "photoLocation": "США",
@@ -2996,7 +2996,7 @@
       },
       {
         "id": "cine-07",
-        "imageSrc": "/media/photo-quiz/cin07-louis-b-mayer.jpg",
+        "imageSrc": "/media/photo-quiz/cin07-louis-b-mayer.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1884–1957",
         "photoLocation": "Беларусь / США",
@@ -3014,7 +3014,7 @@
       },
       {
         "id": "cine-08",
-        "imageSrc": "/media/photo-quiz/cin08-lauren-bacall.jpg",
+        "imageSrc": "/media/photo-quiz/cin08-lauren-bacall.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1924–2014",
         "photoLocation": "США",
@@ -3032,7 +3032,7 @@
       },
       {
         "id": "cine-09",
-        "imageSrc": "/media/photo-quiz/cin09-kirk-douglas.jpg",
+        "imageSrc": "/media/photo-quiz/cin09-kirk-douglas.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1916–2020",
         "photoLocation": "США",
@@ -3050,7 +3050,7 @@
       },
       {
         "id": "cine-10",
-        "imageSrc": "/media/photo-quiz/cin10-natalie-portman.jpg",
+        "imageSrc": "/media/photo-quiz/cin10-natalie-portman.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1981",
         "photoLocation": "Израиль / США",
@@ -3068,7 +3068,7 @@
       },
       {
         "id": "cine-11",
-        "imageSrc": "/media/photo-quiz/cin11-dziga-vertov.jpg",
+        "imageSrc": "/media/photo-quiz/cin11-dziga-vertov.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1896–1954",
         "photoLocation": "Польша / СССР",
@@ -3086,7 +3086,7 @@
       },
       {
         "id": "cine-12",
-        "imageSrc": "/media/photo-quiz/cin12-sergei-eisenstein.jpg",
+        "imageSrc": "/media/photo-quiz/cin12-sergei-eisenstein.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1898–1948",
         "photoLocation": "Россия / СССР",
@@ -3104,7 +3104,7 @@
       },
       {
         "id": "cine-13",
-        "imageSrc": "/media/photo-quiz/cin13-molly-picon.jpg",
+        "imageSrc": "/media/photo-quiz/cin13-molly-picon.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1898–1992",
         "photoLocation": "США",
@@ -3122,7 +3122,7 @@
       },
       {
         "id": "cine-14",
-        "imageSrc": "/media/photo-quiz/cin14-theodore-bikel.jpg",
+        "imageSrc": "/media/photo-quiz/cin14-theodore-bikel.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1924–2015",
         "photoLocation": "Австрия / США",
@@ -3140,7 +3140,7 @@
       },
       {
         "id": "cine-15",
-        "imageSrc": "/media/photo-quiz/cin15-mel-brooks.jpg",
+        "imageSrc": "/media/photo-quiz/cin15-mel-brooks.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1926",
         "photoLocation": "США",
@@ -3158,7 +3158,7 @@
       },
       {
         "id": "cine-16",
-        "imageSrc": "/media/photo-quiz/cin16-woody-allen.jpg",
+        "imageSrc": "/media/photo-quiz/cin16-woody-allen.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1935",
         "photoLocation": "США",
@@ -3176,7 +3176,7 @@
       },
       {
         "id": "cine-17",
-        "imageSrc": "/media/photo-quiz/cin17-paul-newman.jpg",
+        "imageSrc": "/media/photo-quiz/cin17-paul-newman.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1925–2008",
         "photoLocation": "США",
@@ -3194,7 +3194,7 @@
       },
       {
         "id": "cine-18",
-        "imageSrc": "/media/photo-quiz/cin18-dustin-hoffman.jpg",
+        "imageSrc": "/media/photo-quiz/cin18-dustin-hoffman.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1937",
         "photoLocation": "США",
@@ -3212,7 +3212,7 @@
       },
       {
         "id": "cine-19",
-        "imageSrc": "/media/photo-quiz/cin19-roman-polanski.jpg",
+        "imageSrc": "/media/photo-quiz/cin19-roman-polanski.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1933",
         "photoLocation": "Франция / Польша",
@@ -3230,7 +3230,7 @@
       },
       {
         "id": "cine-20",
-        "imageSrc": "/media/photo-quiz/cin20-fanny-brice.jpg",
+        "imageSrc": "/media/photo-quiz/cin20-fanny-brice.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1891–1951",
         "photoLocation": "США",
@@ -3254,12 +3254,12 @@
     "subtitle": "20 реальных фото · Основатели Израиля и мировые деятели",
     "description": "Теодор Герцль, Бен-Гурион, Голда Меир, Хаим Вейцман, Ицхак Рабин, Бенджамин Дизраэли, Януш Корчак и Рут Бейдер Гинзбург.",
     "badge": "Лидеры и герои",
-    "coverSrc": "/media/photo-quiz/lea01-theodor-herzl.jpg",
+    "coverSrc": "/media/photo-quiz/lea01-theodor-herzl.webp",
     "timerSeconds": 25,
     "questions": [
       {
         "id": "lead-01",
-        "imageSrc": "/media/photo-quiz/lea01-theodor-herzl.jpg",
+        "imageSrc": "/media/photo-quiz/lea01-theodor-herzl.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1860–1904",
         "photoLocation": "Австро-Венгрия",
@@ -3277,7 +3277,7 @@
       },
       {
         "id": "lead-02",
-        "imageSrc": "/media/photo-quiz/lea02-david-ben-gurion.jpg",
+        "imageSrc": "/media/photo-quiz/lea02-david-ben-gurion.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1886–1973",
         "photoLocation": "Польша / Израиль",
@@ -3295,7 +3295,7 @@
       },
       {
         "id": "lead-03",
-        "imageSrc": "/media/photo-quiz/lea03-golda-meir.jpg",
+        "imageSrc": "/media/photo-quiz/lea03-golda-meir.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1898–1978",
         "photoLocation": "Киев / Израиль",
@@ -3313,7 +3313,7 @@
       },
       {
         "id": "lead-04",
-        "imageSrc": "/media/photo-quiz/lea04-chaim-weizmann.jpg",
+        "imageSrc": "/media/photo-quiz/lea04-chaim-weizmann.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1874–1952",
         "photoLocation": "Беларусь / Израиль",
@@ -3331,7 +3331,7 @@
       },
       {
         "id": "lead-05",
-        "imageSrc": "/media/photo-quiz/lea05-ze-ev-jabotinsky.jpg",
+        "imageSrc": "/media/photo-quiz/lea05-ze-ev-jabotinsky.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1880–1940",
         "photoLocation": "Одесса",
@@ -3349,7 +3349,7 @@
       },
       {
         "id": "lead-06",
-        "imageSrc": "/media/photo-quiz/lea06-yitzhak-rabin.jpg",
+        "imageSrc": "/media/photo-quiz/lea06-yitzhak-rabin.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1922–1995",
         "photoLocation": "Израиль",
@@ -3367,7 +3367,7 @@
       },
       {
         "id": "lead-07",
-        "imageSrc": "/media/photo-quiz/lea07-menachem-begin.jpg",
+        "imageSrc": "/media/photo-quiz/lea07-menachem-begin.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1913–1992",
         "photoLocation": "Брест / Израиль",
@@ -3385,7 +3385,7 @@
       },
       {
         "id": "lead-08",
-        "imageSrc": "/media/photo-quiz/lea08-shimon-peres.jpg",
+        "imageSrc": "/media/photo-quiz/lea08-shimon-peres.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1923–2016",
         "photoLocation": "Беларусь / Израиль",
@@ -3403,7 +3403,7 @@
       },
       {
         "id": "lead-09",
-        "imageSrc": "/media/photo-quiz/lea09-moshe-dayan.jpg",
+        "imageSrc": "/media/photo-quiz/lea09-moshe-dayan.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1915–1981",
         "photoLocation": "Израиль",
@@ -3421,7 +3421,7 @@
       },
       {
         "id": "lead-10",
-        "imageSrc": "/media/photo-quiz/lea10-benjamin-disraeli.jpg",
+        "imageSrc": "/media/photo-quiz/lea10-benjamin-disraeli.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1804–1881",
         "photoLocation": "Великобритания",
@@ -3439,7 +3439,7 @@
       },
       {
         "id": "lead-11",
-        "imageSrc": "/media/photo-quiz/lea11-janusz-korczak.jpg",
+        "imageSrc": "/media/photo-quiz/lea11-janusz-korczak.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1878–1942",
         "photoLocation": "Польша",
@@ -3457,7 +3457,7 @@
       },
       {
         "id": "lead-12",
-        "imageSrc": "/media/photo-quiz/lea12-hannah-szenes.jpg",
+        "imageSrc": "/media/photo-quiz/lea12-hannah-szenes.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1921–1944",
         "photoLocation": "Венгрия / Израиль",
@@ -3475,7 +3475,7 @@
       },
       {
         "id": "lead-13",
-        "imageSrc": "/media/photo-quiz/lea13-ruth-bader-ginsburg.jpg",
+        "imageSrc": "/media/photo-quiz/lea13-ruth-bader-ginsburg.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1933–2020",
         "photoLocation": "США",
@@ -3493,7 +3493,7 @@
       },
       {
         "id": "lead-14",
-        "imageSrc": "/media/photo-quiz/lea14-alfred-dreyfus.jpg",
+        "imageSrc": "/media/photo-quiz/lea14-alfred-dreyfus.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1859–1935",
         "photoLocation": "Франция",
@@ -3511,7 +3511,7 @@
       },
       {
         "id": "lead-15",
-        "imageSrc": "/media/photo-quiz/lea15-l-on-blum.jpg",
+        "imageSrc": "/media/photo-quiz/lea15-l-on-blum.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1872–1950",
         "photoLocation": "Франция",
@@ -3529,7 +3529,7 @@
       },
       {
         "id": "lead-16",
-        "imageSrc": "/media/photo-quiz/lea16-joseph-trumpeldor.jpg",
+        "imageSrc": "/media/photo-quiz/lea16-joseph-trumpeldor.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1880–1920",
         "photoLocation": "Россия / Израиль",
@@ -3547,7 +3547,7 @@
       },
       {
         "id": "lead-17",
-        "imageSrc": "/media/photo-quiz/lea17-eliezer-ben-yehuda.jpg",
+        "imageSrc": "/media/photo-quiz/lea17-eliezer-ben-yehuda.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1858–1922",
         "photoLocation": "Литва / Иерусалим",
@@ -3565,7 +3565,7 @@
       },
       {
         "id": "lead-18",
-        "imageSrc": "/media/photo-quiz/lea18-henrietta-szold.jpg",
+        "imageSrc": "/media/photo-quiz/lea18-henrietta-szold.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1860–1945",
         "photoLocation": "США / Израиль",
@@ -3583,7 +3583,7 @@
       },
       {
         "id": "lead-19",
-        "imageSrc": "/media/photo-quiz/lea19-edmond-james-de-rothschild.jpg",
+        "imageSrc": "/media/photo-quiz/lea19-edmond-james-de-rothschild.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1845–1934",
         "photoLocation": "Франция",
@@ -3601,7 +3601,7 @@
       },
       {
         "id": "lead-20",
-        "imageSrc": "/media/photo-quiz/lea20-henry-kissinger.jpg",
+        "imageSrc": "/media/photo-quiz/lea20-henry-kissinger.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1923–2023",
         "photoLocation": "Германия / США",
@@ -3625,12 +3625,12 @@
     "subtitle": "20 реальных фото · От джинсов Levi's и шариковой ручки до чемпионов мира",
     "description": "Ливай Страусс, Эмиль Берлинер, Ласло Биро, Вильгельм Стейниц, Михаил Ботвинник, Гарри Каспаров, Юдит Полгар и пионеры технологий.",
     "badge": "Изобретения и спорт",
-    "coverSrc": "/media/photo-quiz/inv01-levi-strauss.jpg",
+    "coverSrc": "/media/photo-quiz/inv01-levi-strauss.webp",
     "timerSeconds": 25,
     "questions": [
       {
         "id": "inve-01",
-        "imageSrc": "/media/photo-quiz/inv01-levi-strauss.jpg",
+        "imageSrc": "/media/photo-quiz/inv01-levi-strauss.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1829–1902",
         "photoLocation": "Германия / США",
@@ -3648,7 +3648,7 @@
       },
       {
         "id": "inve-02",
-        "imageSrc": "/media/photo-quiz/inv02-emile-berliner.jpg",
+        "imageSrc": "/media/photo-quiz/inv02-emile-berliner.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1851–1929",
         "photoLocation": "Германия / США",
@@ -3666,7 +3666,7 @@
       },
       {
         "id": "inve-03",
-        "imageSrc": "/media/photo-quiz/inv03-l-szl-b-r.jpg",
+        "imageSrc": "/media/photo-quiz/inv03-l-szl-b-r.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1899–1985",
         "photoLocation": "Венгрия / Аргентина",
@@ -3684,7 +3684,7 @@
       },
       {
         "id": "inve-04",
-        "imageSrc": "/media/photo-quiz/inv04-l-l-zamenhof.jpg",
+        "imageSrc": "/media/photo-quiz/inv04-l-l-zamenhof.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1859–1917",
         "photoLocation": "Белосток / Варшава",
@@ -3702,7 +3702,7 @@
       },
       {
         "id": "inve-05",
-        "imageSrc": "/media/photo-quiz/inv05-wilhelm-steinitz.jpg",
+        "imageSrc": "/media/photo-quiz/inv05-wilhelm-steinitz.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1836–1900",
         "photoLocation": "Прага / США",
@@ -3720,7 +3720,7 @@
       },
       {
         "id": "inve-06",
-        "imageSrc": "/media/photo-quiz/inv06-emanuel-lasker.jpg",
+        "imageSrc": "/media/photo-quiz/inv06-emanuel-lasker.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1868–1941",
         "photoLocation": "Германия",
@@ -3738,7 +3738,7 @@
       },
       {
         "id": "inve-07",
-        "imageSrc": "/media/photo-quiz/inv07-mikhail-botvinnik.jpg",
+        "imageSrc": "/media/photo-quiz/inv07-mikhail-botvinnik.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1911–1995",
         "photoLocation": "СССР",
@@ -3756,7 +3756,7 @@
       },
       {
         "id": "inve-08",
-        "imageSrc": "/media/photo-quiz/inv08-mikhail-tal.jpg",
+        "imageSrc": "/media/photo-quiz/inv08-mikhail-tal.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1936–1992",
         "photoLocation": "Рига, СССР",
@@ -3774,7 +3774,7 @@
       },
       {
         "id": "inve-09",
-        "imageSrc": "/media/photo-quiz/inv09-garry-kasparov.jpg",
+        "imageSrc": "/media/photo-quiz/inv09-garry-kasparov.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1963",
         "photoLocation": "Баку / Россия",
@@ -3792,7 +3792,7 @@
       },
       {
         "id": "inve-10",
-        "imageSrc": "/media/photo-quiz/inv10-judit-polg-r.jpg",
+        "imageSrc": "/media/photo-quiz/inv10-judit-polg-r.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1976",
         "photoLocation": "Венгрия",
@@ -3810,7 +3810,7 @@
       },
       {
         "id": "inve-11",
-        "imageSrc": "/media/photo-quiz/inv11-gnes-keleti.jpg",
+        "imageSrc": "/media/photo-quiz/inv11-gnes-keleti.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1921–2025",
         "photoLocation": "Венгрия / Израиль",
@@ -3828,7 +3828,7 @@
       },
       {
         "id": "inve-12",
-        "imageSrc": "/media/photo-quiz/inv12-mark-spitz.jpg",
+        "imageSrc": "/media/photo-quiz/inv12-mark-spitz.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1950",
         "photoLocation": "США",
@@ -3846,7 +3846,7 @@
       },
       {
         "id": "inve-13",
-        "imageSrc": "/media/photo-quiz/inv13-paul-reuter.jpg",
+        "imageSrc": "/media/photo-quiz/inv13-paul-reuter.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1816–1899",
         "photoLocation": "Германия / Великобритания",
@@ -3864,7 +3864,7 @@
       },
       {
         "id": "inve-14",
-        "imageSrc": "/media/photo-quiz/inv14-joseph-pulitzer.jpg",
+        "imageSrc": "/media/photo-quiz/inv14-joseph-pulitzer.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1847–1911",
         "photoLocation": "Венгрия / США",
@@ -3882,7 +3882,7 @@
       },
       {
         "id": "inve-15",
-        "imageSrc": "/media/photo-quiz/inv15-est-e-lauder-businesswoman.jpg",
+        "imageSrc": "/media/photo-quiz/inv15-est-e-lauder-businesswoman.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1908–2004",
         "photoLocation": "США",
@@ -3900,7 +3900,7 @@
       },
       {
         "id": "inve-16",
-        "imageSrc": "/media/photo-quiz/inv16-ruth-handler.jpg",
+        "imageSrc": "/media/photo-quiz/inv16-ruth-handler.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1916–2002",
         "photoLocation": "США",
@@ -3918,7 +3918,7 @@
       },
       {
         "id": "inve-17",
-        "imageSrc": "/media/photo-quiz/inv17-sergey-brin.jpg",
+        "imageSrc": "/media/photo-quiz/inv17-sergey-brin.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1973",
         "photoLocation": "СССР / США",
@@ -3936,7 +3936,7 @@
       },
       {
         "id": "inve-18",
-        "imageSrc": "/media/photo-quiz/inv18-mark-zuckerberg.jpg",
+        "imageSrc": "/media/photo-quiz/inv18-mark-zuckerberg.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "род. 1984",
         "photoLocation": "США",
@@ -3954,7 +3954,7 @@
       },
       {
         "id": "inve-19",
-        "imageSrc": "/media/photo-quiz/inv19-david-ricardo.jpg",
+        "imageSrc": "/media/photo-quiz/inv19-david-ricardo.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1772–1823",
         "photoLocation": "Великобритания",
@@ -3972,7 +3972,7 @@
       },
       {
         "id": "inve-20",
-        "imageSrc": "/media/photo-quiz/inv20-harry-houdini.jpg",
+        "imageSrc": "/media/photo-quiz/inv20-harry-houdini.webp",
         "imageAlt": "Историческая фотография",
         "photoYear": "1874–1926",
         "photoLocation": "Будапешт / США",

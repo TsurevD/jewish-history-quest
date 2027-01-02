@@ -47,7 +47,7 @@ const DEFAULT_FILTERS: CatalogFilters = {
   category: "all",
   rarity: "all",
   difficulty: "all",
-  onlyPortraits: false,
+  onlyPortraits: true,
   sort: "featured",
 };
 
@@ -116,7 +116,7 @@ function parseFiltersFromSearch(
     category: pick(get("category"), allowed.categories),
     rarity: pick(get("rarity"), allowed.rarities),
     difficulty: diff && /^[1-5]$/.test(diff) ? diff : "all",
-    onlyPortraits: get("portrait") === "1",
+    onlyPortraits: get("portrait") !== "0",
     sort: sort && (SORT_KEYS as readonly string[]).includes(sort) ? (sort as SortKey) : "featured",
   };
 }
@@ -419,7 +419,7 @@ export function PersonalitiesCatalog({
                 : "text-[var(--color-ink-muted)] hover:bg-white hover:text-[var(--color-ink)]"
             }`}
           >
-            Только с портретом
+            Только с подлинным фото
           </button>
         </div>
       </div>

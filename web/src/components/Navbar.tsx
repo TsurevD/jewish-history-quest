@@ -42,12 +42,11 @@ import { SoundToggleButton } from "@/components/SoundToggleButton";
 type NavItem = { href: string; label: string; icon: LucideIcon; hint?: string };
 
 const PRIMARY_NAV: NavItem[] = [
-  { href: "/", label: "Главная", icon: Home },
-  { href: "/explore", label: "Исследовать", icon: Compass },
+  { href: "/play", label: "Играть", icon: Gamepad2 },
+  { href: "/rubrics", label: "Темы", icon: LayoutGrid },
+  { href: "/photo-quiz", label: "Фото-квиз", icon: Camera },
   { href: "/personalities", label: "Личности", icon: Users },
-  { href: "/map", label: "Карта", icon: MapIcon },
-  { href: "/rubrics", label: "Рубрики", icon: LayoutGrid },
-  { href: "/wheel", label: "Поле чудес", icon: Disc3 },
+  { href: "/quiz-night", label: "Квиз-найт", icon: Trophy },
 ];
 
 /** Compact site map shown in the menu sheet (phones / tablets / small laptops). */
@@ -55,17 +54,18 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Играть",
     items: [
-      { href: "/play", label: "Все игровые режимы", icon: Gamepad2, hint: "Викторина, блиц, детектив" },
-      { href: "/crossword", label: "Кроссворд 15×15", icon: Grid3X3, hint: "23 слова и факты" },
-      { href: "/wheel", label: "Поле чудес", icon: Disc3, hint: "Барабан и буквы" },
-      { href: "/quiz-night", label: "Вечер квизов", icon: Trophy, hint: "Игра для компании" },
+      { href: "/play", label: "Играть", icon: Gamepad2, hint: "Классический квиз и другие игры" },
+      { href: "/photo-quiz", label: "Фото-квиз", icon: Camera, hint: "Вопросы по архивным фото" },
+      { href: "/crossword", label: "Кроссворд", icon: Grid3X3, hint: "Вписать слова по вопросам" },
+      { href: "/wheel", label: "Поле чудес", icon: Disc3, hint: "Угадать слово по буквам" },
+      { href: "/quiz-night", label: "Квиз-найт", icon: Trophy, hint: "Командный вечер на общем экране" },
     ],
   },
   {
     title: "Разделы",
     items: [
       { href: "/rubrics", label: "Все рубрики и игры", icon: LayoutGrid, hint: "Кроссворды, фото, музыка, темы" },
-      { href: "/personalities", label: "Личности", icon: Users, hint: process.env.NEXT_PUBLIC_STATIC_DEMO === "1" ? "400 досье" : "1 200+ досье" },
+      { href: "/personalities", label: "Личности", icon: Users, hint: "Короткие биографии" },
       { href: "/map", label: "Карта мира", icon: MapIcon, hint: "Города и маршруты" },
       { href: "/collection", label: "Коллекция карт", icon: Sparkles, hint: "Редкие карточки" },
       { href: "/explore", label: "Эпохи и темы", icon: Compass, hint: "6 исторических эпох" },
@@ -74,12 +74,11 @@ const MENU_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Аккаунт",
     items: [
-      { href: "/daily-quest", label: "Мой дневной квиз", icon: Calendar, hint: "Персональная программа" },
-      { href: "/profile", label: "Кабинет", icon: User, hint: "Профиль и достижения" },
-      { href: "/leaderboard", label: "Лидеры", icon: BarChart3, hint: "Таблица рейтинга" },
-      ...(process.env.NEXT_PUBLIC_STATIC_DEMO === "1"
-        ? []
-        : [{ href: "/admin", label: "Админ-панель", icon: ShieldCheck, hint: "Модерация" }]),
+      { href: "/daily-quest", label: "Мой дневной квиз", icon: Calendar, hint: "Задания на сегодня" },
+      { href: "/profile", label: "Кабинет", icon: User, hint: "Вход, баллы и ранг" },
+      { href: "/leaderboard", label: "Рейтинг", icon: BarChart3, hint: "Кто набрал больше баллов" },
+      { href: "/help", label: "Помощь", icon: HelpCircle, hint: "Как играть и нужна ли регистрация" },
+      { href: "/pro", label: "Pro", icon: Sparkles, hint: "Подписка и Квиз-найт" },
     ],
   },
 ];
@@ -96,6 +95,25 @@ export function Navbar() {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_STATIC_DEMO === "1") return;
+    let cancelled = false;
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        const role = data?.user?.role;
+        setIsAdmin(role === "admin" || role === "super_admin");
+      })
+      .catch(() => {
+        if (!cancelled) setIsAdmin(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -161,8 +179,8 @@ export function Navbar() {
               <div className="truncate font-display text-[15px] font-bold tracking-tight text-[var(--color-ink)] sm:text-base">
                 Jewish History Quiz
               </div>
-              <div className="hidden whitespace-nowrap text-[10px] font-semibold uppercase tracking-widest text-[var(--color-ink-muted)] sm:block xl:hidden">
-                Архив JCWC · Интерактивные квизы
+              <div className="hidden whitespace-nowrap text-xs font-medium text-[var(--color-ink-muted)] sm:block xl:hidden">
+                Квиз по еврейской истории
               </div>
             </div>
           </Link>
@@ -238,10 +256,17 @@ export function Navbar() {
               <User className="h-3.5 w-3.5" />
             </Link>
 
-            {process.env.NEXT_PUBLIC_STATIC_DEMO === "1" ? null : (
+            <Link
+              href="/pro"
+              className="btn-tactile hidden min-h-11 items-center rounded-full border border-[var(--color-border-warm)] bg-[var(--color-brass-soft)] px-3 text-sm font-semibold text-[var(--color-brass-dark)] lg:inline-flex"
+            >
+              Pro · 35 ₪
+            </Link>
+
+            {isAdmin ? (
             <Link
               href="/admin"
-              className={`btn-tactile hidden h-9 w-9 items-center justify-center rounded-full border lg:inline-flex ${
+              className={`btn-tactile hidden h-11 w-11 items-center justify-center rounded-full border lg:inline-flex ${
                 isActive("/admin")
                   ? "border-[var(--color-brass-dark)] bg-[var(--color-brass)] text-white"
                   : "border-[var(--color-border-warm)] bg-white text-[var(--color-ink-muted)] hover:border-[var(--color-brass)] hover:text-[var(--color-ink)]"
@@ -251,7 +276,7 @@ export function Navbar() {
             >
               <ShieldCheck className="h-4 w-4" />
             </Link>
-            )}
+            ) : null}
 
             {/* Menu trigger: always available below xl (on phones the bottom bar has one too). */}
             <button
@@ -312,6 +337,10 @@ export function Navbar() {
               </button>
 
               {MENU_GROUPS.map((group) => (
+                group.title === "Аккаунт" && isAdmin
+                  ? { ...group, items: [...group.items, { href: "/admin", label: "Админ-панель", icon: ShieldCheck, hint: "Только для администратора" }] }
+                  : group
+              )).map((group) => (
                 <section key={group.title} className="mt-4">
                   <h2 className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brass-dark)]">
                     {group.title}

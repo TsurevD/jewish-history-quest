@@ -83,8 +83,9 @@ export function AuthForms({ guestSessionsCount }: { guestSessionsCount: number }
 
       {guestSessionsCount > 0 && (
         <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-950">
-          У вас уже есть <strong>{guestSessionsCount}</strong> гостевых игровых сессий —
-          они автоматически сохранятся в вашем профиле после входа или регистрации.
+          У вас уже есть <strong>{guestSessionsCount}</strong>{" "}
+          {guestSessionsCount === 1 ? "сыгранная партия" : "сыгранных партий"} без входа.
+          После входа или регистрации они сохранятся в кабинете.
         </div>
       )}
 

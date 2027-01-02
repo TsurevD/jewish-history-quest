@@ -1,16 +1,17 @@
 import Link from "next/link";
-import { BookOpen, ShieldCheck } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 const LINK_GROUPS = [
   {
     title: "Играть",
     links: [
-      { href: "/play", label: "Все игровые режимы" },
-      { href: "/crossword", label: "Кроссворд 15×15" },
-      { href: "/wheel", label: "Поле чудес" },
-      { href: "/quiz-night", label: "Вечер квизов" },
-      { href: "/photo-quiz", label: "Фото-конкурс" },
-      { href: "/myths", label: "Правда или миф" },
+      { href: "/play", label: "Играть" },
+      { href: "/crossword", label: "Кроссворд" },
+      { href: "/wheel", label: "Поле чудес — слово по буквам" },
+      { href: "/quiz-night", label: "Квиз-найт — командный вечер" },
+      { href: "/photo-quiz", label: "Фото-квиз" },
+      { href: "/help", label: "Помощь" },
+      { href: "/pro", label: "Pro и Квиз-найт" },
     ],
   },
   {
@@ -21,7 +22,7 @@ const LINK_GROUPS = [
       { href: "/map", label: "Карта мира" },
       { href: "/collection", label: "Коллекция карточек" },
       { href: "/klezmer", label: "Фонотека клезмеров" },
-      { href: "/about-jcwc", label: "О реестре JCWC" },
+      { href: "/about-jcwc", label: "Откуда биографии" },
     ],
   },
   {
@@ -39,7 +40,7 @@ const LINK_GROUPS = [
 
 export function Footer() {
   return (
-    <footer className="mt-20 bg-[#0d1828] pb-[calc(5rem+env(safe-area-inset-bottom))] text-slate-300 lg:pb-0">
+    <footer className="mt-20 bg-[#132030] pb-[calc(5rem+env(safe-area-inset-bottom))] text-[#E8EEF5] lg:pb-0">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -51,24 +52,20 @@ export function Footer() {
                 Jewish History Quiz
               </span>
             </Link>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
-              Образовательная игровая платформа на базе верифицированного исследовательского{" "}
-              <Link href="/about-jcwc" className="text-slate-300 underline underline-offset-2 hover:text-white">
-                реестра JCWC
+            <p className="mt-4 max-w-md text-base leading-relaxed text-[#D5DEE8]">
+              Квиз про еврейскую историю, культуру и Израиль. Биографии опираются на проверяемые источники.
+              Подробнее — на странице{" "}
+              <Link href="/about-jcwc" className="text-white underline underline-offset-2">
+                откуда взяты биографии
               </Link>
-              . Каждая биография подкреплена проверяемыми источниками, а игровые
-              механики строго отделены от исторического ядра.
+              .
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-              Критерии K1–K5 · Лицензии PD / CC · Маркировка AI
-            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
             {LINK_GROUPS.map((group) => (
               <div key={group.title}>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--color-brass)]">
+                <div className="text-sm font-semibold uppercase tracking-[0.16em] text-[#E8EEF5]">
                   {group.title}
                 </div>
                 <ul className="mt-3 space-y-0.5 text-sm lg:mt-4 lg:space-y-1">
@@ -76,7 +73,7 @@ export function Footer() {
                     <li key={l.href}>
                       <Link
                         href={l.href}
-                        className="inline-block py-1.5 text-slate-400 transition-colors hover:text-white lg:py-0.5"
+                        className="inline-block min-h-11 py-2 text-base text-[#D5DEE8] transition-colors hover:text-white lg:min-h-0 lg:py-1"
                       >
                         {l.label}
                       </Link>
@@ -88,14 +85,13 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-white/15 pt-6 text-sm text-[#D5DEE8] sm:flex-row sm:items-center sm:justify-between">
           <span>
-            © {new Date().getFullYear()} Jewish History Quiz ·{" "}
-            <Link href="/about-jcwc" className="underline-offset-2 transition-colors hover:text-white hover:underline">
-              Исследовательский реестр JCWC
-            </Link>
+            © {new Date().getFullYear()} Jewish History Quiz · Авторский проект Дана Цурева
           </span>
-          <span>Непроверенный контент никогда не публикуется автоматически</span>
+          <Link href="/help" className="underline underline-offset-2 hover:text-white">
+            Помощь: как играть
+          </Link>
         </div>
       </div>
     </footer>

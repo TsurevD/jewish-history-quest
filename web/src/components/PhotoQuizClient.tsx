@@ -19,6 +19,8 @@ import {
 import type { PhotoQuizPack } from "@/lib/photo-quizzes";
 import { gaEvent } from "@/lib/gtag";
 import { useRubricProgress } from "@/lib/use-rubric-progress";
+import { GameRulesNote } from "@/components/GameRulesNote";
+import { ResultsActions } from "@/components/ResultsActions";
 
 const LETTERS = ["A", "B", "C", "D"] as const;
 
@@ -223,7 +225,15 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
                 <img
                   src={pack.coverSrc}
                   alt={pack.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                  decoding="async"
+                  width={960}
+                  height={640}
+                  onError={(event) => {
+                    const img = event.currentTarget;
+                    if (img.src.endsWith(".webp")) img.src = img.src.replace(/\.webp$/, ".jpg");
+                  }}
+                  className="h-full w-full object-contain object-top"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
                 <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm">
@@ -296,7 +306,7 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
           <button
             type="button"
             onClick={() => startPack(activePack)}
-            className="btn-tactile inline-flex items-center gap-2 rounded-xl bg-[var(--color-ink)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
+            className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--color-ink)] px-5 text-base font-semibold text-white"
           >
             <RotateCcw className="h-4 w-4" />
             Пройти ещё раз
@@ -304,11 +314,12 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
           <button
             type="button"
             onClick={() => setActivePack(null)}
-            className="btn-tactile inline-flex items-center gap-2 rounded-xl border border-[var(--color-border-warm)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-ink)] hover:bg-[var(--color-brass-soft)]"
+            className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-xl border border-[var(--color-border-warm)] bg-white px-5 text-base font-semibold text-[var(--color-ink)]"
           >
             Выбрать другой фото-квиз
           </button>
         </div>
+        <ResultsActions scoreLabel={`${score} из ${total}`} detail="Фото-квиз." playAgainHref="/photo-quiz" />
       </div>
     );
   }
@@ -358,6 +369,8 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
         />
       </div>
 
+      {questionIdx === 0 && !answered && <GameRulesNote mode="photo" />}
+
       {/* Question Card */}
       <div className="overflow-hidden rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] shadow-[var(--shadow-card)]">
         {/* Archival Photograph Frame */}
@@ -365,8 +378,16 @@ export function PhotoQuizClient({ packs }: PhotoQuizClientProps) {
           <img
             src={question.imageSrc}
             alt={question.imageAlt}
+            loading={questionIdx === 0 ? "eager" : "lazy"}
+            decoding="async"
+            width={960}
+            height={720}
+            onError={(event) => {
+              const img = event.currentTarget;
+              if (img.src.endsWith(".webp")) img.src = img.src.replace(/\.webp$/, ".jpg");
+            }}
             onClick={() => setZoomOpen(true)}
-            className="mx-auto max-h-[420px] w-full cursor-zoom-in object-contain"
+            className="mx-auto max-h-[420px] w-full cursor-zoom-in object-contain object-top"
           />
           <button
             type="button"

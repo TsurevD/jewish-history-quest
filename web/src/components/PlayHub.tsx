@@ -20,6 +20,9 @@ import {
   playWrongSound,
 } from "@/lib/sound-effects";
 import { gaEvent } from "@/lib/gtag";
+import { GameRulesNote } from "@/components/GameRulesNote";
+import { ResultsActions } from "@/components/ResultsActions";
+import { rulesFor } from "@/lib/game-mode-rules";
 import {
   ArrowDown,
   ArrowRight,
@@ -176,76 +179,62 @@ function splitQuizExplanation(raw: string): { short: string; extra: string | nul
   return { short, extra: hasMore ? text : null };
 }
 
-const MODE_ACCENT: Record<GameMode, { color: string; tint: string; img: string }> = {
+const MODE_ACCENT: Record<GameMode, { color: string; tint: string }> = {
   classic: {
     color: "#c08a2b",
     tint: "rgba(192,138,43,0.12)",
-    img: "/media/derived/webp/quiz_illustrations/JQV-QIZ-0003_tablet_768w.webp",
   },
   blitz: {
     color: "#dc4c3e",
     tint: "rgba(220,76,62,0.14)",
-    img: "/media/derived/webp/mystery_backgrounds/JQV-MYS-0002_tablet_768w.webp",
   },
   daily: {
     color: "#1f8a65",
     tint: "rgba(31,138,101,0.14)",
-    img: "/media/derived/webp/environments/JQV-ENV-0001_tablet_768w.webp",
   },
   detective: {
     color: "#4f6fd1",
     tint: "rgba(79,111,209,0.12)",
-    img: "/media/derived/webp/mystery_backgrounds/JQV-MYS-0003_tablet_768w.webp",
   },
   pilot_quest: {
     color: "#9a5cc7",
     tint: "rgba(154,92,199,0.12)",
-    img: "/media/derived/webp/environments/JQV-ENV-0002_tablet_768w.webp",
   },
   timeline: {
     color: "#2f8f83",
     tint: "rgba(47,143,131,0.12)",
-    img: "/media/derived/webp/illustrations/JQV-ILL-0001_tablet_768w.webp",
   },
   who_among_them: {
     color: "#c9485f",
     tint: "rgba(201,72,95,0.12)",
-    img: "/media/derived/webp/environments/JQV-ENV-0003_tablet_768w.webp",
   },
   geo: {
     color: "#3d8bd6",
     tint: "rgba(61,139,214,0.12)",
-    img: "/media/derived/webp/maps/JQV-MAP-0001_tablet_768w.webp",
   },
   word_search: {
     color: "#b4781f",
     tint: "rgba(180,120,31,0.14)",
-    img: "/media/derived/webp/mystery_backgrounds/JQV-MYS-0001_tablet_768w.webp",
   },
   cryptic_crossword: {
     color: "#6d48b8",
     tint: "rgba(109,72,184,0.14)",
-    img: "/media/derived/webp/mystery_backgrounds/JQV-MYS-0004_tablet_768w.webp",
   },
   investigation: {
     color: "#8b3a2b",
     tint: "rgba(139,58,43,0.14)",
-    img: "/media/derived/webp/environments/JQV-ENV-0004_tablet_768w.webp",
   },
   rebus: {
     color: "#227a6e",
     tint: "rgba(34,122,110,0.14)",
-    img: "/media/derived/webp/quiz_illustrations/JQV-QIZ-0001_tablet_768w.webp",
   },
   satire: {
     color: "#9e472a",
     tint: "rgba(158,71,42,0.14)",
-    img: "/media/derived/webp/quiz_illustrations/JQV-QIZ-0002_tablet_768w.webp",
   },
   truth_or_satire: {
     color: "#2d6a8e",
     tint: "rgba(45,106,142,0.14)",
-    img: "/media/derived/webp/quiz_illustrations/JQV-QIZ-0004_tablet_768w.webp",
   },
 };
 
@@ -909,7 +898,7 @@ export function PlayHub({
               <button
                 type="button"
                 onClick={() => startGame(session.mode)}
-                className="btn-tactile inline-flex items-center gap-2 rounded-full bg-[var(--color-ink)] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-brass-dark)]"
+                className="btn-tactile inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--color-ink)] px-6 text-base font-semibold text-white hover:bg-[var(--color-brass-dark)]"
               >
                 <RotateCcw className="h-4 w-4" />
                 Сыграть ещё раз
@@ -917,25 +906,15 @@ export function PlayHub({
               <button
                 type="button"
                 onClick={exitToLobby}
-                className="btn-tactile rounded-full border border-[var(--color-border-warm)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
+                className="btn-tactile min-h-12 rounded-xl border border-[var(--color-border-warm)] bg-white px-5 text-base font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
               >
-                Другой режим
+                Выбрать другую игру
               </button>
-              <Link
-                href="/profile"
-                className="btn-tactile inline-flex items-center gap-2 rounded-full border border-[var(--color-border-warm)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-ink)] hover:border-[var(--color-brass)]"
-              >
-                <Trophy className="h-4 w-4 text-[var(--color-brass-dark)]" />
-                Достижения и ранг
-              </Link>
-              <Link
-                href="/collection"
-                className="btn-tactile inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-5 py-2.5 text-sm font-semibold text-amber-900 hover:bg-amber-100"
-              >
-                <Sparkles className="h-4 w-4" />
-                Коллекция
-              </Link>
             </div>
+            <ResultsActions
+              scoreLabel={`${session.correctCount} из ${answeredTotal}`}
+              detail={`Счёт ${session.score} баллов.`}
+            />
           </div>
         </div>
       </div>
@@ -1100,6 +1079,8 @@ export function PlayHub({
           })}
         </div>
 
+        {question.index === 0 && !feedback && <GameRulesNote mode={session.mode} />}
+
         {/* Question Surface */}
         <div key={question.questionId} className="animate-enter card-surface rounded-3xl p-4 sm:p-8">
           <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
@@ -1133,15 +1114,17 @@ export function PlayHub({
             </div>
           )}
 
-          {question.visualUrl && (
+          {question.visualUrl && feedback && (
             <div className="mb-3 flex items-center gap-3.5 rounded-2xl border border-[var(--color-border-warm)]/70 bg-[var(--color-parchment)]/45 p-2.5 sm:mb-4">
               <img
                 src={question.visualUrl}
-                alt=""
-                className="h-16 w-16 shrink-0 rounded-xl object-cover shadow-2xs sm:h-20 sm:w-20"
+                alt="Портрет к этому вопросу"
+                width={80}
+                height={80}
+                className="h-20 w-20 shrink-0 rounded-xl object-contain object-top shadow-2xs"
               />
-              <div className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
-                Архивный портрет из верифицированного реестра JCWC
+              <div className="text-sm leading-relaxed text-[var(--color-ink-muted)]">
+                Портрет открыт после ответа, чтобы снимок не подсказывал решение.
               </div>
             </div>
           )}
@@ -1466,200 +1449,85 @@ export function PlayHub({
 
   return (
     <>
-      <PageHeader
-        icon={Gamepad2}
-        eyebrow={
-          process.env.NEXT_PUBLIC_STATIC_DEMO === "1"
-            ? "Игровая арена · 400 личностей и 1 200 загадок"
-            : "Игровая арена · 1 200 личностей и 3 600 загадок"
-        }
-        title="Выберите, как играть"
-        description={`${MODES.length} режимов — от классической викторины и «Блиц-выживания» до детективных досье, ребусов, сатиры и логических кроссвордов.`}
-        backdropSrc="/media/derived/webp/illustrations/JQV-ILL-0006_tablet_768w.webp"
-      />
-      <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8">
-        {/* Compact 1-click quick start & Daily Challenge banner */}
-        <div className="card-sheen relative overflow-hidden rounded-3xl bg-[#0c1726] p-5 text-white shadow-lg sm:p-6">
-          <img
-            src="/media/derived/webp/environments/JQV-ENV-0009_tablet_768w.webp"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity"
-          />
-          <div className="pointer-events-none absolute inset-0 [background-image:radial-gradient(60%_120%_at_0%_0%,rgba(224,171,67,0.32),rgba(12,23,38,0.85)_65%)]" />
-          <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-300/25">
-                <Zap className="h-5 w-5" />
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <h1 className="font-display text-4xl font-bold text-[var(--color-ink)]">Выберите игру</h1>
+        <p className="mt-2 max-w-2xl text-lg leading-relaxed text-[var(--color-ink-muted)]">
+          Для начала достаточно одной игры. Нажмите кнопку — партия стартует сразу. Остальные форматы спрятаны ниже.
+        </p>
+        {loading && <p className="mt-3 text-base text-[var(--color-ink)]">Готовим вопросы…</p>}
+        {error && (
+          <p className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-base text-rose-800">{error}</p>
+        )}
+
+        <div className="mt-6 grid gap-3 md:grid-cols-3">
+          {[
+            { id: "classic" as const, title: "Классический квиз", text: "10 вопросов, 4 ответа, без таймера." },
+            { id: "daily" as const, title: "Испытание дня", text: "7 общих заданий на сегодня." },
+          ].map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              disabled={loading}
+              onClick={() => startGame(mode.id, undefined, true)}
+              className="btn-tactile min-h-28 rounded-2xl border border-[var(--color-border-warm)] bg-white p-5 text-left"
+            >
+              <span className="font-display text-2xl font-bold text-[var(--color-ink)]">{mode.title}</span>
+              <span className="mt-2 block text-base text-[var(--color-ink-muted)]">{mode.text}</span>
+              <span className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[var(--color-brass)] px-4 text-base font-semibold text-white">
+                Начать
               </span>
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-300">
-                  Мгновенный старт · Звук и достижения активны
-                </div>
-                <h2 className="font-display text-lg font-bold leading-snug sm:text-xl">
-                  Сыграйте быструю партию или примите единый вызов дня
-                </h2>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => startGame("daily", undefined, true)}
-                className="btn-tactile inline-flex items-center justify-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-5 py-2.5 text-sm font-semibold text-emerald-100 backdrop-blur-xs hover:bg-emerald-500/35 disabled:opacity-50"
-              >
-                <Calendar className="h-4 w-4 text-emerald-300" />
-                Испытание дня
-              </button>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => startGame("classic", undefined, true)}
-                className="btn-tactile inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--color-brass)] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_10px_30px_-8px_rgba(192,138,43,0.7)] hover:bg-[#d29a35] disabled:opacity-50"
-              >
-                Быстрый старт
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
+            </button>
+          ))}
+          <Link
+            href="/photo-quiz"
+            className="btn-tactile min-h-28 rounded-2xl border border-[var(--color-border-warm)] bg-white p-5"
+          >
+            <span className="font-display text-2xl font-bold text-[var(--color-ink)]">Фото-квиз</span>
+            <span className="mt-2 block text-base text-[var(--color-ink-muted)]">Вопросы по подлинным архивным фото.</span>
+            <span className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[var(--color-brass)] px-4 text-base font-semibold text-white">
+              Открыть
+            </span>
+          </Link>
         </div>
 
-        {/* «Поле чудес» — separate interactive wheel mode */}
-        <Link
-          href="/wheel"
-          onClick={() => playClickSound()}
-          className="btn-tactile group relative flex items-center gap-4 overflow-hidden rounded-3xl border border-[#7a5512]/40 bg-[linear-gradient(120deg,#0f1d30,#1f3a5f_55%,#7a2e2e)] p-4 text-white shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)] sm:p-5"
-        >
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-[#f5d27a] bg-[#0f1d30] text-[#f5d27a] shadow-lg transition-transform duration-700 group-hover:rotate-180">
-            <Disc3 className="h-7 w-7" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="inline-block rounded-full bg-[#f5d27a] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1c1408]">
-              Новый режим
-            </span>
-            <span className="mt-1 block font-display text-lg font-bold sm:text-xl">Поле чудес</span>
-            <span className="block text-[13px] leading-snug text-white/80">
-              Крутите барабан, называйте буквы и отгадывайте фамилии исторических личностей.
-            </span>
-          </span>
-          <ArrowRight className="h-5 w-5 shrink-0 text-[#f5d27a] transition-transform group-hover:translate-x-1" />
-        </Link>
-
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-bold text-[var(--color-ink)]">
-            Все игровые режимы
-          </h2>
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs text-[var(--color-ink-muted)]">{MODES.length} режимов</span>
-            <SoundToggleButton />
-          </div>
-        </div>
-
-        {/* 8 Illustrated Mode Cards with distinct accents */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {MODES.map((m) => {
-            const Icon = m.icon;
-            const active = selectedMode === m.id;
-            const accent = MODE_ACCENT[m.id];
-            return (
+        <details className="mt-8 rounded-2xl border border-[var(--color-border-warm)] bg-white p-4">
+          <summary className="min-h-12 cursor-pointer text-lg font-semibold text-[var(--color-ink)]">
+            Другие игры
+          </summary>
+          <p className="mt-2 text-base text-[var(--color-ink-muted)]">
+            Эти форматы тоже работают. У каждой игры коротко написано, что делать.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {MODES.filter((m) => m.id !== "classic" && m.id !== "daily").map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => {
-                  playClickSound();
                   setSelectedMode(m.id);
+                  startGame(m.id);
                 }}
-                aria-pressed={active}
-                className={`btn-tactile group relative flex flex-col justify-between overflow-hidden rounded-3xl border bg-white text-left transition-shadow ${
-                  active
-                    ? "shadow-[var(--shadow-card-hover)]"
-                    : "border-[var(--color-border-warm)] shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]"
-                }`}
-                style={
-                  active
-                    ? {
-                        borderColor: accent.color,
-                        boxShadow: `0 0 0 3px ${accent.tint}, var(--shadow-card-hover)`,
-                      }
-                    : undefined
-                }
+                className="btn-tactile min-h-20 rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] p-4 text-left"
               >
-                {/* Illustrated Mode Banner */}
-                <div className="card-sheen relative h-26 w-full overflow-hidden bg-[#101e33]">
-                  <img
-                    src={accent.img}
-                    alt=""
-                    loading="lazy"
-                    className="img-zoom h-full w-full object-cover opacity-80"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0c1726]/85 via-[#0c1726]/30 to-transparent" />
-                  <div className="absolute inset-x-4 top-3 flex items-center justify-between gap-2">
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-md ring-1 ring-white/25 backdrop-blur-xs"
-                      style={{ background: accent.color }}
-                    >
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="rounded-full bg-white/92 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--color-ink)] shadow-xs backdrop-blur-md">
-                      {m.tag}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between p-4 pt-3.5">
-                  <div>
-                    <h3 className="font-display text-base font-bold text-[var(--color-ink)] group-hover:text-[var(--color-brass-dark)] sm:text-lg">
-                      {m.title}
-                    </h3>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--color-ink-muted)]">
-                      {m.subtitle}
-                    </p>
-                  </div>
-                  <div className="mt-4 flex flex-col gap-2.5 border-t border-[var(--color-border-warm)]/50 pt-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-[var(--color-ink-muted)]">
-                        {m.rounds}
-                      </span>
-                      <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
-                          active ? "text-white" : "border-[var(--color-border-warm)] text-transparent"
-                        }`}
-                        style={
-                          active ? { background: accent.color, borderColor: accent.color } : undefined
-                        }
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedMode(m.id);
-                        startGame(m.id);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setSelectedMode(m.id);
-                          startGame(m.id);
-                        }
-                      }}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:opacity-90"
-                      style={{ background: accent.color }}
-                    >
-                      <Gamepad2 className="h-3.5 w-3.5" />
-                      Начать квиз
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                </div>
+                <span className="block text-lg font-semibold text-[var(--color-ink)]">{rulesFor(m.id).plainName}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-[var(--color-ink-muted)]">{rulesFor(m.id).rules}</span>
               </button>
-            );
-          })}
-        </div>
+            ))}
+            <Link href="/wheel" className="btn-tactile min-h-20 rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] p-4">
+              <span className="block text-lg font-semibold">Поле чудес — угадать слово по буквам</span>
+              <span className="mt-1 block text-sm text-[var(--color-ink-muted)]">{rulesFor("wheel").rules}</span>
+            </Link>
+            <Link href="/crossword" className="btn-tactile min-h-20 rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] p-4">
+              <span className="block text-lg font-semibold">Кроссворд</span>
+              <span className="mt-1 block text-sm text-[var(--color-ink-muted)]">{rulesFor("crossword").rules}</span>
+            </Link>
+            <Link href="/quiz-night" className="btn-tactile min-h-20 rounded-xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] p-4">
+              <span className="block text-lg font-semibold">Квиз-найт — командный вечер</span>
+              <span className="mt-1 block text-sm text-[var(--color-ink-muted)]">{rulesFor("quiz_night").rules}</span>
+            </Link>
+          </div>
+        </details>
+      </div>
+      <div className="hidden">
 
         {/* Sticky launch bar — primary CTA always in reach */}
         <div className="card-surface sticky bottom-[calc(72px+env(safe-area-inset-bottom))] z-20 rounded-3xl p-2.5 shadow-[0_-8px_32px_-12px_rgba(15,29,48,0.22)] sm:p-5 lg:bottom-4 lg:shadow-[0_-8px_40px_-12px_rgba(15,29,48,0.25)]">

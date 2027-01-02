@@ -13,6 +13,8 @@ import {
 import { trackEvent } from "@/lib/analytics";
 import { getReadyVisualsMap } from "@/lib/media";
 import { ttlCache } from "@/lib/ttl-cache";
+import { sanitizeChoiceOptions } from "@/lib/answer-leak";
+import { preferStarterRiddles } from "@/lib/starter-riddles";
 
 const GAME_CACHE_TTL_MS = 15 * 60 * 1000;
 
@@ -483,7 +485,7 @@ export function sanitizeQuestionForClient(
     prompt: q.prompt,
     intro: q.intro,
     situation: q.situation,
-    options: q.options,
+    options: sanitizeChoiceOptions(q.prompt, q.options),
     clues: q.clues,
     timelineItems: q.timelineItems?.map((item) => ({
       personId: item.personId,
@@ -491,7 +493,9 @@ export function sanitizeQuestionForClient(
       profession: item.profession,
     })),
     maxPoints: q.maxPoints,
-    visualUrl: q.visualUrl ?? null,
+    // Portraits of the person being guessed are withheld until after the answer.
+    visualUrl:
+      q.visualUrl && q.personName && q.correctAnswer === q.personName ? null : q.visualUrl ?? null,
     metaLabel: [q.era, q.category].filter(Boolean).join(" · ") || undefined,
     timeLimitSec: q.timeLimitSec,
   };
@@ -541,8 +545,21 @@ export async function createGameSession(params: {
     const defaultCount = isBlitz ? 15 : 10;
     const maxCap = isBlitz ? 25 : 20;
     const targetCount = Math.min(config.count ?? defaultCount, maxCap);
+    // First questions for a new visit should be easier: difficulty 1–2 first, then the rest.
+    const easyPool = pool.filter((r) => r.difficulty <= 2);
+    const harderPool = pool.filter((r) => r.difficulty > 2);
+    const orderedPool =
+      !config.difficulty && easyPool.length >= 3
+        ? [...shuffle(easyPool), ...shuffle(harderPool)]
+        : shuffle(pool);
     // Prefer at most 1 riddle per historical personality so the same person doesn't repeat in one session
-    const shuffledPool = shuffle(pool);
+    const guestClassic =
+      !userId &&
+      !isBlitz &&
+      !config.difficulty &&
+      (!config.era || config.era === "all") &&
+      (!config.category || config.category === "all");
+    const shuffledPool = guestClassic ? preferStarterRiddles(orderedPool) : orderedPool;
     const seenPersons = new Set<string>();
     const uniqueByPerson: typeof pool = [];
     const extraRiddles: typeof pool = [];

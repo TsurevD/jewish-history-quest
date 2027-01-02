@@ -3,6 +3,7 @@ import { Grid3X3 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { ClassicCrosswordGame } from "@/components/ClassicCrosswordGame";
 import { CLASSIC_CROSSWORD_PUZZLE } from "@/lib/crossword-data";
+import { GameRulesNote } from "@/components/GameRulesNote";
 
 export const metadata: Metadata = {
   title: "Классический кроссворд — Еврейская история, традиции и Израиль | Jewish History Quiz",
@@ -20,6 +21,7 @@ export default function CrosswordPage() {
         description="Разгадывайте слова по горизонтали и вертикали — каждое правильное слово открывает проверенный исторический факт. Прогресс сохраняется автоматически."
       />
 
+      <GameRulesNote mode="crossword" />
       <ClassicCrosswordGame />
     </div>
   );

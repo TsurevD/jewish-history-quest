@@ -57,15 +57,14 @@ export function AnalyticsConsentBeacon() {
   return (
     <aside
       aria-label="Согласие на анонимную статистику"
-      className="fixed bottom-4 right-4 z-40 w-[min(92vw,23rem)] rounded-2xl border border-[#e5decb] bg-white/95 p-3.5 text-xs text-[#0f1d30] shadow-xl backdrop-blur-sm"
+      className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-[#e5decb] bg-white p-3 text-sm text-[#132030] shadow-lg lg:inset-x-auto lg:bottom-4 lg:right-4 lg:w-[min(92vw,24rem)]"
     >
       <div className="flex items-start gap-2.5">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#966819]" />
         <div className="min-w-0 flex-1">
-          <div className="font-semibold">Приватная статистика посещений</div>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-[#46566b]">
-            Мы считаем анонимные визиты без IP, email и отслеживания между сайтами,
-            чтобы улучшать игры и подборки.
+          <div className="font-semibold">Можно считать анонимные визиты?</div>
+          <p className="mt-0.5 text-sm leading-relaxed text-[#3D4C5E]">
+            Без IP и без почты. Это помогает понять, какие игры открывают чаще.
           </p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             <button
@@ -75,7 +74,7 @@ export function AnalyticsConsentBeacon() {
                 setShowBanner(false);
                 pingDailyVisit();
               }}
-              className="rounded-lg bg-[#0f1d30] px-3 py-1.5 text-[11px] font-semibold text-amber-100 hover:bg-[#966819]"
+              className="min-h-11 rounded-lg bg-[#132030] px-4 text-sm font-semibold text-white"
             >
               Разрешить
             </button>
@@ -85,9 +84,9 @@ export function AnalyticsConsentBeacon() {
                 writeConsent("declined");
                 setShowBanner(false);
               }}
-              className="rounded-lg border border-[#e5decb] bg-[#f9f7f2] px-3 py-1.5 text-[11px] font-semibold text-[#46566b] hover:text-[#0f1d30]"
+              className="min-h-11 rounded-lg border border-[#e5decb] bg-[#f9f7f2] px-4 text-sm font-semibold text-[#132030]"
             >
-              Отклонить
+              Не нужно
             </button>
           </div>
         </div>

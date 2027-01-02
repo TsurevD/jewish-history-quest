@@ -34,19 +34,37 @@ interface ScreenSnapshot {
 export function QuizNightScreenClient({ code }: { code: string }) {
   const [data, setData] = useState<ScreenSnapshot | null>(null);
   const [remainingSec, setRemainingSec] = useState(0);
+  const [missing, setMissing] = useState(false);
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/quiz-night/rooms/${code}?view=screen`, {
-      cache: "no-store",
-    });
-    if (res.ok) setData(await res.json());
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    try {
+      const res = await fetch(`/api/quiz-night/rooms/${code}?view=screen`, {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (res.status === 404) {
+        setMissing(true);
+        return;
+      }
+      if (res.ok) {
+        setMissing(false);
+        setData(await res.json());
+      }
+    } catch {
+      setMissing(true);
+    } finally {
+      window.clearTimeout(timer);
+    }
   }, [code]);
 
   useEffect(() => {
     load();
+    if (missing) return;
     const id = setInterval(load, 2000);
     return () => clearInterval(id);
-  }, [load]);
+  }, [load, missing]);
 
   useEffect(() => {
     const tick = () => {
@@ -63,10 +81,24 @@ export function QuizNightScreenClient({ code }: { code: string }) {
     return () => clearInterval(id);
   }, [data?.timerEndsAt, data?.timerDurationSec]);
 
+  if (missing) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
+        <h1 className="font-display text-3xl font-bold text-[var(--color-ink)]">Комната не найдена</h1>
+        <p className="mt-3 text-base leading-relaxed text-[var(--color-ink-muted)]">
+          Код {code} не открыл игру. Проверьте код у ведущего или вернитесь на страницу Квиз-найт.
+        </p>
+        <a href="/quiz-night" className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-[var(--color-brass)] px-5 text-base font-semibold text-white">
+          К странице Квиз-найт
+        </a>
+      </div>
+    );
+  }
+
   if (!data) {
     return (
-      <div className="flex min-h-[75vh] items-center justify-center bg-[#0F1A2C] text-white">
-        Подключение к комнате {code}...
+      <div className="flex min-h-[75vh] items-center justify-center text-[var(--color-ink)]">
+        Подключаемся к комнате {code}…
       </div>
     );
   }
