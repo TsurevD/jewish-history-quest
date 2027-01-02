@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Jewish Quest Visual Studio — Wikidata Routing & Geo-Index Builder.
+Jewish Quiz Visual Studio — Wikidata Routing & Geo-Index Builder.
 
 Builds:
   - data/wikidata_index.json (validated against schema/wikidata_index.schema.json)

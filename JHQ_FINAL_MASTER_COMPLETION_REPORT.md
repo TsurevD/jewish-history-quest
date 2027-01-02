@@ -1,6 +1,6 @@
 # JHQ — Final Master Completion Report
 
-**Project:** Jewish History Quest (JHQ) — `https://jewishquiz.gtags.link`  
+**Project:** Jewish History Quiz (JHQ) — `https://jewishquiz.gtags.link`  
 **Release Date:** 2026-12-21  
 **Production URL:** `https://jewishquiz.gtags.link` (Worker Version **`d9b6cd09-119a-4b67-af0f-15273dcc4376`**, startup `402 ms`)  
 **Production D1:** `jewish-history-quest-db` (`34b6d489-ea5e-422c-aa71-9a6d5bc285b4`, **`47` tables, `89` indexes, `0` FK errors**, `0` pending migrations)  
@@ -13,7 +13,7 @@
 
 | # | Dimension | Status | Verified Evidence (2026-12-21) |
 |---|---|---|---|
-| 1 | **Product Completion** | **DONE** *(within documented scope)* | All UX, My Daily Quest, Game Factory, Moderation, Fact-Checking, Crossword Studio, Reports, System Health, and Admin Command Center modules are **live on both staging and production**. Honest limits preserved: RU-only corpus, 11 standalone formats, `music_quiz` rights-gated, `logic_csp` disabled, auto-send OFF. |
+| 1 | **Product Completion** | **DONE** *(within documented scope)* | All UX, My Daily Quiz, Game Factory, Moderation, Fact-Checking, Crossword Studio, Reports, System Health, and Admin Command Center modules are **live on both staging and production**. Honest limits preserved: RU-only corpus, 11 standalone formats, `music_quiz` rights-gated, `logic_csp` disabled, auto-send OFF. |
 | 2 | **Local Engineering** | **DONE** | `tsc --noEmit` exit `0`; **93 / 93** isolated tests passed (`22/23` files); `next build` exit `0` (`41/41` pages); `opennextjs-cloudflare build` exit `0` (`2.05 MB` gz, `3,546` assets). |
 | 3 | **Workers Runtime** | **VERIFIED** | Live `workerd` verified on both staging (`250 ms` startup) and production (`402 ms` startup, `pingMs=38-46`, zero errors). |
 | 4 | **Staging** | **LIVE** | `https://jewish-history-quest-staging.tsurevdan.workers.dev` — **`55 / 55` live E2E tests passed**. |
@@ -66,7 +66,7 @@
 
 ## 4. Known Honest Limitations & Documented Deferrals
 1. **RU-only verified corpus (`K6`):** EN/HE fallback to RU disclosed cleanly in UI & API.
-2. **11 of 14 Daily Quest formats standalone-only (`K7`)**, `music_quiz` fail-closed pending `audio_assets` rights, `logic_csp` disabled, `externalAutoSendEnabled: false`.
+2. **11 of 14 Daily Quiz formats standalone-only (`K7`)**, `music_quiz` fail-closed pending `audio_assets` rights, `logic_csp` disabled, `externalAutoSendEnabled: false`.
 3. **Legacy `/crossword` (`M9`):** Client bundle exposes static puzzle answers until `GF_SERVER_MODE_CROSSWORD` rollout is authorized.
 4. **CSP `'unsafe-inline'` (`K3`):** Required for Next.js hydration & Tailwind (`'unsafe-eval'` removed in prod; zero `*`).
 5. **`quiz_night_klezmer.json` (`platform.test.ts:14`):** Intentionally untouched (`game-factory-e2e.test.ts:209` asserts validator blocks it).

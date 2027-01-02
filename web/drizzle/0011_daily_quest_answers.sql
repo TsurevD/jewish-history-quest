@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migration 0011: Normalized Daily Quest Answers (M5) & Custom Schedule Days (M1)
+-- Migration 0011: Normalized Daily Quiz Answers (M5) & Custom Schedule Days (M1)
 -- Dialect: SQLite 3 / Cloudflare D1 (strictly additive)
 -- Do NOT wrap in BEGIN/COMMIT — Cloudflare D1 wraps each migration atomically.
 -- Note: ALTER TABLE ADD COLUMN must run via d1_migrations (not re-run manually).

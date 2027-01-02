@@ -17,8 +17,8 @@ export function AdminSystemHealthClient({ data }: { data: HealthData }) {
         </h1>
         <p className="mt-1 text-sm text-[#46566b]">
           {locale === "ru"
-            ? "Живой пинг БД, готовность таблиц миграций, ошибки AI/Game Factory и статус Daily Quest без утечки секретов."
-            : "Uncached live DB ping, migration table readiness, AI/Game Factory failures, and Daily Quest status — zero secrets exposed."}
+            ? "Живой пинг БД, готовность таблиц миграций, ошибки AI/Game Factory и статус Daily Quiz без утечки секретов."
+            : "Uncached live DB ping, migration table readiness, AI/Game Factory failures, and Daily Quiz status — zero secrets exposed."}
         </p>
       </div>
 
@@ -49,7 +49,7 @@ export function AdminSystemHealthClient({ data }: { data: HealthData }) {
           </div>
         </div>
         <div className="rounded-xl border border-[#e5decb] bg-white p-4">
-          <div className="text-xs text-[#46566b]">{locale === "ru" ? "Пакеты дня" : "Daily Quest Today"}</div>
+          <div className="text-xs text-[#46566b]">{locale === "ru" ? "Пакеты дня" : "Daily Quiz Today"}</div>
           <div className="mt-1 font-serif text-2xl font-bold text-[#0f1d30]">
             {data.dailyQuest.todayPackagesGenerated} pkg
           </div>
@@ -95,7 +95,7 @@ export function AdminSystemHealthClient({ data }: { data: HealthData }) {
             ["Game Factory runs failed", data.failures.gameFactoryRunsFailed],
             ["Validation failures", data.failures.validationFailures],
             ["Notification delivery failures", data.failures.notificationDeliveryFailures],
-            ["Today Daily Quest shortfalls", data.dailyQuest.todayPackagesWithShortfall],
+            ["Today Daily Quiz shortfalls", data.dailyQuest.todayPackagesWithShortfall],
           ].map(([lbl, val]) => (
             <div key={String(lbl)} className="flex justify-between py-1 border-b border-[#e5decb]/50 last:border-0">
               <span className="text-[#46566b]">{lbl}</span>

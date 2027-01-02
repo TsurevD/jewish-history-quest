@@ -1,4 +1,4 @@
--- Jewish History Quest — Backend Product Analytics & Monetization Schema (PostgreSQL / Supabase)
+-- Jewish History Quiz — Backend Product Analytics & Monetization Schema (PostgreSQL / Supabase)
 -- Purpose: Source of truth for Acquisition, Engagement, Game Analytics, Retention Cohorts, Quiz Night, and Monetization.
 -- Compatible with JCWC content IDs (person_id: JCWC-XXXX, riddle_id: JCWC-XXXX-Q[1-3]).
 

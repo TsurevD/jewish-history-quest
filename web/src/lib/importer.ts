@@ -577,7 +577,7 @@ export function importCoreDatasets(options?: {
         action: publishedBatches.length > 0 ? "publish" : "import_draft",
         entityType: "batch",
         entityId: batchIds.join(","),
-        summary: `Validated & synced [${batchIds.join(", ")}]: ${personsCount} persons, ${riddlesCount} riddles, ${parsedQuests.length} quests, ${rawVisuals.length} visuals, ${rawQuizNights.length} quiz packs. Draft batches awaiting review: [${draftBatches.join(", ") || "none"}].`,
+        summary: `Validated & synced [${batchIds.join(", ")}]: ${personsCount} persons, ${riddlesCount} riddles, ${parsedQuests.length} quizzes, ${rawVisuals.length} visuals, ${rawQuizNights.length} quiz packs. Draft batches awaiting review: [${draftBatches.join(", ") || "none"}].`,
         createdAt: now,
       })
       .run();

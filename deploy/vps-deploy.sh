@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ==============================================================================
-# Jewish History Quest — One-Command VPS / Cloudflare Production Deploy & Update
+# Jewish History Quiz — One-Command VPS / Cloudflare Production Deploy & Update
 # Usage:
 #   ./deploy/vps-deploy.sh                 # local reverse-proxy bind (127.0.0.1:3000)
 #   ./deploy/vps-deploy.sh cloudflare      # Docker + Cloudflare Tunnel

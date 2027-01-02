@@ -15,7 +15,7 @@ const COPY = {
     addBtn: "Исключить",
   },
   en: {
-    title: "My Daily Quest — Subscription Management (PR 8C)",
+    title: "My Daily Quiz — Subscription Management (PR 8C)",
     subtitle: "Subscription analytics, demand vs verified content capacity, daily packages, and exclusions.",
     exclTitle: "Exclude content from daily packages",
     addBtn: "Exclude",

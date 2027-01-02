@@ -1,4 +1,4 @@
-"""Shared Open AI Model Ecosystem for Jewish History Quest agents."""
+"""Shared Open AI Model Ecosystem for Jewish History Quiz agents."""
 
 from .config import get_db_path, detect_hardware, get_secret_status
 from .registry import ModelRegistry

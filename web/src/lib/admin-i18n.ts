@@ -216,7 +216,7 @@ const RU: AdminDictionary = {
     },
     "system-health": {
       label: "Состояние системы",
-      description: "Живой пинг БД, квота D1, ошибки API/AI-задач и готовность Daily Quest.",
+      description: "Живой пинг БД, квота D1, ошибки API/AI-задач и готовность Daily Quiz.",
     },
     audit: {
       label: "Настройки и аудит",
@@ -378,7 +378,7 @@ const EN: AdminDictionary = {
       description: "Historical sources and factual verification separate from AI confidence.",
     },
     "daily-challenge": {
-      label: "My Daily Quest",
+      label: "My Daily Quiz",
       description: "PR 8A (user subscriptions), PR 8B (Personal Game Director), PR 8C (admin).",
     },
     team: {
@@ -395,7 +395,7 @@ const EN: AdminDictionary = {
     },
     "system-health": {
       label: "System Health",
-      description: "Live DB ping, D1 quota monitoring, API/AI failures and Daily Quest readiness.",
+      description: "Live DB ping, D1 quota monitoring, API/AI failures and Daily Quiz readiness.",
     },
     audit: {
       label: "Settings & Audit Log",

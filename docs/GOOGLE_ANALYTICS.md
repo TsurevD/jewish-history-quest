@@ -1,4 +1,4 @@
-# Google Analytics 4 — Jewish History Quest
+# Google Analytics 4 — Jewish History Quiz
 
 **Measurement ID:** `G-LW09N0F4BZ` (override at build time with `NEXT_PUBLIC_GA_ID`; `NEXT_PUBLIC_GA_ID=off` disables GA).
 

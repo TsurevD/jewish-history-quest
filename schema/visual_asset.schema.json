@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jcwc-database.org/schemas/visual_asset.schema.json",
-  "title": "Jewish History Quest Visual Asset Record",
+  "title": "Jewish History Quiz Visual Asset Record",
   "description": "Strict metadata schema for the Visual Studio layer (Layer 3) with licensing, provenance, deduplication, mobile optimization, and AI-reconstruction transparency.",
   "type": "object",
   "additionalProperties": false,

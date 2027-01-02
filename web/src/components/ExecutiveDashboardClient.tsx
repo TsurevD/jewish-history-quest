@@ -134,7 +134,7 @@ const EXEC_COPY = {
       game_availability: "Доступность игр",
       moderation_backlog: "Очередь модерации",
       verification_coverage: "Верификация досье",
-      daily_capacity: "Ёмкость Daily Quest",
+      daily_capacity: "Ёмкость Daily Quiz",
     } as Record<HealthIndicatorData["id"], string>,
     healthDetails: {
       retention_no_mature_cohort: "Нет когорты возрастом ≥30 дней. Продолжайте сбор данных.",
@@ -238,7 +238,7 @@ const EXEC_COPY = {
       game_availability: "Game Availability",
       moderation_backlog: "Moderation Backlog",
       verification_coverage: "Verification Coverage",
-      daily_capacity: "Daily Quest Capacity",
+      daily_capacity: "Daily Quiz Capacity",
     } as Record<HealthIndicatorData["id"], string>,
     healthDetails: {
       retention_no_mature_cohort: "No cohort ≥30 days old yet. Keep collecting daily activity.",

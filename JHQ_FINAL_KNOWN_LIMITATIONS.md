@@ -21,8 +21,8 @@ Every item below is a verified, honestly disclosed limitation at the end of loca
 
 | # | Limitation | Impact | Planned Resolution |
 |---|---|---|---|
-| **K6** | **RU-only verified historical corpus** | Daily Quest stores `en`/`he` language preferences and displays explicit fallback notice (`RU` delivered). | Ingest & human-verify EN/HE translations before claiming multilingual daily packages. |
-| **K7** | **11 of 14 Daily Quest formats are standalone-only (`M1`)** | Only `quiz`, `blitz`, and `detective` have server-graded Daily Quest adapters. Remaining 11 link to standalone pages without silent substitution. | Add real adapters per format when verified pools & server grading exist. |
+| **K6** | **RU-only verified historical corpus** | Daily Quiz stores `en`/`he` language preferences and displays explicit fallback notice (`RU` delivered). | Ingest & human-verify EN/HE translations before claiming multilingual daily packages. |
+| **K7** | **11 of 14 Daily Quiz formats are standalone-only (`M1`)** | Only `quiz`, `blitz`, and `detective` have server-graded Daily Quiz adapters. Remaining 11 link to standalone pages without silent substitution. | Add real adapters per format when verified pools & server grading exist. |
 | **K8** | **External notifications permanently disabled (`autoSendEnabled: false`)** | Notification drafts & status transitions (`awaiting_approval`, `approved_manual_only`, `cancelled`) work, but no email/Telegram/push is sent automatically. | Integrate approved delivery provider + unsubscribe/consent audit in a future release. |
 | **K9** | **Automated daily rollup cron not configured** | `wrangler.jsonc` has no `triggers.crons`; rollups rebuild via admin trigger. | Add scheduled Worker cron after staging D1 quota measurement. |
 | **K10** | **Leading-wildcard `LIKE '%term%'` for `preferredTopics` (`M1`)** | `EXPLAIN QUERY PLAN` shows `SCAN r | SEARCH p` (primary key join on `persons`). Safe at ~12k riddles, may increase D1 rows read if catalog scales 10×. | Consider FTS5 index or normalized topic tag join table if needed. |

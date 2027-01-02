@@ -1,4 +1,4 @@
-# Jewish History Quest (JHQ) — Phase 2 Remediation Report (P1: H2–H5, M3, M4)
+# Jewish History Quiz (JHQ) — Phase 2 Remediation Report (P1: H2–H5, M3, M4)
 
 **Date:** 2026-12-20  
 **Scope:** Authorized local remediation of **`H2`**, **`H3`**, **`H4`**, **`H5`**, **`M3`**, and **`M4`**.  
@@ -139,7 +139,7 @@ All executed suites create fresh `os.tmpdir()` directories and set `JHQ_DB_PATH`
 
 - **External Cloudflare setup (`UNCONFIGURED`):** Staging D1 database (`jewish-history-quest-staging-db`), staging secrets, and Cloudflare WAF Rate Limiting Rules (Section 4).
 - **Git release baseline (`H6`):** Changes remain intentionally uncommitted pending user authorization.
-- **P2 / P3 items (explicitly deferred):** `M1` (format/language/schedule parity in Daily Quest), `M2` (Daily Quest → `game_answers` integration), `M5` (atomic Daily Quest answers), `M6` (PR 7/8C UI queue parity), `M7` (isolate legacy tests + fix `quiz_night_*.json`), `M8` (`EVENT_ALIAS_MAP`), `M9` (legacy static crossword), `M10` (CSP header + synchronizer CSRF token), `L1`–`L7`.
+- **P2 / P3 items (explicitly deferred):** `M1` (format/language/schedule parity in Daily Quiz), `M2` (Daily Quiz → `game_answers` integration), `M5` (atomic Daily Quiz answers), `M6` (PR 7/8C UI queue parity), `M7` (isolate legacy tests + fix `quiz_night_*.json`), `M8` (`EVENT_ALIAS_MAP`), `M9` (legacy static crossword), `M10` (CSP header + synchronizer CSRF token), `L1`–`L7`.
 - **Note on `M4` UI:** Backend `verify_history` action is fully implemented and enforced; adding a dedicated `verify_history` button in `AdminCrosswordStudioClient.tsx` can follow in P2 UI parity (`M6`) if desired.
 
 ## 10. Safety Confirmation

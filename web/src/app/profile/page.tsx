@@ -352,7 +352,7 @@ export default async function ProfilePage() {
         </Link>
       </div>
 
-      {/* My Daily Quest entry card (PR 8A) */}
+      {/* My Daily Quiz entry card (PR 8A) */}
       <Link
         href="/daily-quest"
         className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--color-brass)]/40 bg-gradient-to-r from-[var(--color-ink)] to-[#1a2f4a] p-5 text-white shadow-sm transition hover:opacity-95"

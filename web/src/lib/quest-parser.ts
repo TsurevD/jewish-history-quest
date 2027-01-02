@@ -36,11 +36,11 @@ export function parsePilotQuestsFromMarkdown(): ParsedPilotQuest[] {
   if (!fs.existsSync(mdPath)) return [];
 
   const raw = fs.readFileSync(mdPath, "utf-8");
-  const blocks = raw.split(/(?=^## Квест \d+\.)/m).slice(1);
+  const blocks = raw.split(/(?=^## Квиз \d+\.)/m).slice(1);
   const results: ParsedPilotQuest[] = [];
 
   for (const block of blocks) {
-    const headerMatch = block.match(/^## Квест (\d+)\.\s*(.+)$/m);
+    const headerMatch = block.match(/^## Квиз (\d+)\.\s*(.+)$/m);
     if (!headerMatch) continue;
 
     const questNumber = Number(headerMatch[1]);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Jewish Quest Visual Studio — Wikidata P109 Signatures Fetcher & P373 Category Hi-Res Scanner.
+Jewish Quiz Visual Studio — Wikidata P109 Signatures Fetcher & P373 Category Hi-Res Scanner.
 
 1. Downloads verified free-licensed historical autographs/signatures (Wikidata P109)
    as reusable Game assets (JQV-GAM-0005+): SVG kept native lossless vector, raster

@@ -10,7 +10,7 @@ Legend: `[x]` verified locally with automated/source evidence · `[ ]` requires 
 - [x] Registration & login (`scrypt` hashing, rate-limited, CSRF-protected)
 - [x] Logout revokes session and clears cookie (`shouldUseSecureCookie(request)`)
 - [x] Google OAuth callback checks verified email (live callback test pending staging `[ ]`)
-- [x] My Daily Quest preference creation & persistence across all 6 frequencies (`daily`, `weekdays`, `weekends`, `3x_week`, `weekly`, `custom`)
+- [x] My Daily Quiz preference creation & persistence across all 6 frequencies (`daily`, `weekdays`, `weekends`, `3x_week`, `weekly`, `custom`)
 - [x] Custom weekday picker (`0..6`) validated (`INVALID_CUSTOM_DAYS` when empty)
 - [x] IANA timezone validation + DST-safe local day computation (`America/New_York`, `Asia/Jerusalem`)
 - [x] Scheduled vs off-day handling + `?preview=1` outside schedule

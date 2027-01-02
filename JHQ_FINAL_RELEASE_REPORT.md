@@ -1,6 +1,6 @@
 # JHQ — Final Release Report
 
-**Project:** Jewish History Quest (JHQ) — `https://jewishquiz.gtags.link`  
+**Project:** Jewish History Quiz (JHQ) — `https://jewishquiz.gtags.link`  
 **Date:** 2026-12-20  
 **HEAD:** `main` at `5119a2f` (12 logical local commits on top of `96de660`; **not pushed**)
 

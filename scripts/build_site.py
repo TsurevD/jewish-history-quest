@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Static site generator for Jewish History Quest (SEO pages, share cards, catalog, Riddle of the Day).
+Static site generator for Jewish History Quiz (SEO pages, share cards, catalog, Riddle of the Day).
 
 Usage:
   python scripts/build_site.py --base-url https://your-domain.example [--limit N] [--no-cards]
@@ -135,7 +135,7 @@ def make_card(rec, meta, portrait: tuple[Path, bool] | None, out: Path, fonts) -
     d.text((60, H - 130), f"{years(rec)} · {rec['era']}", font=fonts["small"], fill=st["accent"])
     geo = meta.get("geo_region_norm") or meta.get("geo_macro_region") or rec.get("country_region") or ""
     d.text((60, H - 95), geo, font=fonts["small"], fill=(200, 208, 225))
-    d.text((60, H - 55), "Jewish History Quest · сыграйте в загадку об этой личности", font=fonts["tiny"], fill=(170, 180, 200))
+    d.text((60, H - 55), "Jewish History Quiz · сыграйте в загадку об этой личности", font=fonts["tiny"], fill=(170, 180, 200))
     # 128-colour palette keeps 1200 cards ~4x smaller with no visible loss for share previews
     img = img.convert("P", palette=Image.ADAPTIVE, colors=128)
     img.save(out, "PNG", optimize=True)
@@ -165,7 +165,7 @@ input,select,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px s
 
 def page_person(rec, meta, riddle, related, portrait_rel, base_url):
     pid = rec["id"]
-    title = f"{rec['full_name']} ({years(rec)}) — {meta['card_tagline']} | Jewish History Quest"
+    title = f"{rec['full_name']} ({years(rec)}) — {meta['card_tagline']} | Jewish History Quiz"
     desc = rec["main_achievement"][:155].rstrip() + ("…" if len(rec["main_achievement"]) > 155 else "")
     url = f"{base_url}/persons/{pid}.html"
     ld = {
@@ -191,7 +191,7 @@ def page_person(rec, meta, riddle, related, portrait_rel, base_url):
 <meta property="og:url" content="{esc(url)}"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../style.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{GA_SNIPPET}</head><body>
-<header class="site"><a href="../index.html">Jewish History Quest</a></header><main>
+<header class="site"><a href="../index.html">Jewish History Quiz</a></header><main>
 <span class="badge">{esc(meta['card_rarity'])}</span>
 <h1>{esc(rec['full_name'])}</h1>
 <p class="meta">{esc(years(rec))} · {esc(rec['profession'])} · {esc(rec['birth_place'])}, {esc(rec['country_region'])}</p>
@@ -219,9 +219,9 @@ def page_index(persons, quiz):
               "t": quiz[r["id"]]["game_metadata"]["card_tagline"]} for r in persons]
     opts = lambda key: "".join(f'<option>{esc(v)}</option>' for v in sorted({i[key] for i in items}))
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Каталог личностей | Jewish History Quest</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Каталог личностей | Jewish History Quiz</title>
 <meta name="description" content="Каталог верифицированных исторических личностей еврейского происхождения: поиск по эпохе, региону и категории.">
-<link rel="stylesheet" href="style.css">{GA_SNIPPET}</head><body><header class="site"><a href="index.html">Jewish History Quest</a> · <a href="daily/index.html">Загадка дня</a></header>
+<link rel="stylesheet" href="style.css">{GA_SNIPPET}</head><body><header class="site"><a href="index.html">Jewish History Quiz</a> · <a href="daily/index.html">Загадка дня</a></header>
 <main><h1>Каталог личностей</h1><p class="meta" id="count"></p>
 <input id="q" placeholder="Поиск по имени или достижению"> <select id="e"><option value="">Все эпохи</option>{opts('e')}</select>
 <select id="g"><option value="">Все регионы</option>{opts('g')}</select><select id="c"><option value="">Все категории</option>{opts('c')}</select>
@@ -259,10 +259,10 @@ def build_daily_pool(persons, quiz, limit=365):
 
 
 DAILY_HTML = """<!doctype html><html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Загадка дня | Jewish History Quest</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Загадка дня | Jewish History Quiz</title>
 <meta name="description" content="Одна историческая загадка в день. Сохраняйте серию и делитесь результатом.">
 <link rel="stylesheet" href="../style.css">__GA_SNIPPET__</head><body>
-<header class="site"><a href="../index.html">Jewish History Quest</a></header><main>
+<header class="site"><a href="../index.html">Jewish History Quiz</a></header><main>
 <h1>Загадка дня <span class="meta" id="num"></span></h1><p class="meta" id="streak"></p>
 <div class="card" id="box"></div><div id="after"></div></main>
 <script src="pool.js"></script><script>
@@ -279,7 +279,7 @@ function finish(ok){const box=$('box');
  $('after').innerHTML='<div class="card"><strong>'+(ok?'Верно!':'Не угадали.')+' Это '+item.name+'.</strong><p>'+item.f+'</p>'+
  '<p><a href="../persons/'+item.p+'.html">Читать о личности</a></p><button id="sh">Поделиться результатом</button> <span id="msg" class="meta"></span>'+
  '<p class="meta">Новая загадка — завтра.</p></div>';
- $('sh').onclick=async()=>{const text='Jewish History Quest · Загадка дня '+'№'+num+' '+(ok?'✅':'❌')+'\\nСерия: '+st.streak+' 🔥\\n'+location.origin+location.pathname+'?utm_source=share&utm_medium=daily&utm_campaign=streak';
+ $('sh').onclick=async()=>{const text='Jewish History Quiz · Загадка дня '+'№'+num+' '+(ok?'✅':'❌')+'\\nСерия: '+st.streak+' 🔥\\n'+location.origin+location.pathname+'?utm_source=share&utm_medium=daily&utm_campaign=streak';
   track('result_shared',{game_mode:'daily',share_channel:navigator.share?'native':'clipboard'});
   try{navigator.share?await navigator.share({text}):await navigator.clipboard.writeText(text);$('msg').textContent='Готово';}catch(e){}}}
 function render(){showStreak();const box=$('box');

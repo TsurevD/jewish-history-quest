@@ -114,7 +114,7 @@ type LabTab = "catalog" | "routing" | "benchmarks" | "playground" | "providers";
 
 const AGENT_LABELS: Record<string, string> = {
   research: "Research Agent",
-  quest: "Quest Agent",
+  quest: "Quiz Agent",
   website: "Website Manager",
   visual: "Visual Studio",
   analytics: "Analytics Agent",

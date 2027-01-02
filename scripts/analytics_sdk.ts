@@ -1,5 +1,5 @@
 /**
- * Jewish History Quest — Dual-Sink Product Analytics SDK (GA4 + Supabase)
+ * Jewish History Quiz — Dual-Sink Product Analytics SDK (GA4 + Supabase)
  *
  * Syncs cleanly with:
  *   - schema/analytics_events.sql (Supabase tables: analytics_users, game_sessions, question_attempts, product_events)

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://jewish-history-quest.local/schema/ai_model.schema.json",
   "title": "AI Model Registry Entry",
-  "description": "Validated record schema for the shared ai_models table used by all five Jewish History Quest agents.",
+  "description": "Validated record schema for the shared ai_models table used by all five Jewish History Quiz agents.",
   "type": "object",
   "required": [
     "model_id",

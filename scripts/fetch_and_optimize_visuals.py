@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Jewish Quest Visual Studio — Archival Fetcher, Deduplicator & Mobile WebP Optimizer.
+Jewish Quiz Visual Studio — Archival Fetcher, Deduplicator & Mobile WebP Optimizer.
 
 - Fetches verified free-licensed images from Wikimedia Commons (via Wikipedia/Commons API).
 - Preserves unmodified originals in assets/originals/<category>/ with SHA-256 deduplication.
@@ -335,10 +335,10 @@ def generate_mystery_backgrounds() -> list[dict[str, Any]]:
                 "linked_quests": quests,
                 "linked_person_ids": [],
                 "visual_category": "Mystery backgrounds",
-                "source_or_model": "Procedural Pillow Renderer (Jewish Quest Visual Studio)",
+                "source_or_model": "Procedural Pillow Renderer (Jewish Quiz Visual Studio)",
                 "generation_prompt": None,
                 "license": "Project-owned (CC0 / MIT procedural asset)",
-                "author": "Jewish Quest Visual Studio",
+                "author": "Jewish Quiz Visual Studio",
                 "source_url": None,
                 "is_ai_reconstruction": False,
                 "verification_status": "verified_archival",
@@ -382,10 +382,10 @@ def generate_reusable_svgs() -> list[dict[str, Any]]:
                 "linked_quests": ["SHARED-CHARACTER-CARDS"],
                 "linked_person_ids": [],
                 "visual_category": "Character cards",
-                "source_or_model": "Vector SVG Design System (Jewish Quest Visual Studio)",
+                "source_or_model": "Vector SVG Design System (Jewish Quiz Visual Studio)",
                 "generation_prompt": None,
                 "license": "Project-owned (MIT)",
-                "author": "Jewish Quest Visual Studio",
+                "author": "Jewish Quiz Visual Studio",
                 "source_url": None,
                 "is_ai_reconstruction": False,
                 "verification_status": "verified_archival",
@@ -428,7 +428,7 @@ def generate_reusable_svgs() -> list[dict[str, Any]]:
         ),
         (
             "JQV-GAM-0003",
-            "Иконка квеста: Исторический компас (географический квест)",
+            "Иконка квиза: Исторический компас (географический квиз)",
             """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <circle cx="64" cy="64" r="56" fill="#1D2D44" stroke="#D4AF37" stroke-width="5"/>
   <circle cx="64" cy="64" r="44" fill="none" stroke="#D4AF37" stroke-width="1.5" stroke-dasharray="4 4"/>
@@ -441,7 +441,7 @@ def generate_reusable_svgs() -> list[dict[str, Any]]:
         ),
         (
             "JQV-GAM-0004",
-            "Иконка квеста: Исторический свиток и лупа (детектив / загадка)",
+            "Иконка квиза: Исторический свиток и лупа (детектив / загадка)",
             """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <rect x="22" y="18" width="64" height="84" rx="8" fill="#F4EBD0" stroke="#8C6D1F" stroke-width="4"/>
   <line x1="34" y1="40" x2="74" y2="40" stroke="#8C6D1F" stroke-width="3"/>
@@ -465,10 +465,10 @@ def generate_reusable_svgs() -> list[dict[str, Any]]:
                 "linked_quests": ["SHARED-UI-ICONS"],
                 "linked_person_ids": [],
                 "visual_category": "Game assets",
-                "source_or_model": "Vector SVG Design System (Jewish Quest Visual Studio)",
+                "source_or_model": "Vector SVG Design System (Jewish Quiz Visual Studio)",
                 "generation_prompt": None,
                 "license": "Project-owned (MIT)",
-                "author": "Jewish Quest Visual Studio",
+                "author": "Jewish Quiz Visual Studio",
                 "source_url": None,
                 "is_ai_reconstruction": False,
                 "verification_status": "verified_archival",
@@ -481,7 +481,7 @@ def generate_reusable_svgs() -> list[dict[str, Any]]:
                 "sha256": hashlib.sha256(raw).hexdigest(),
                 "reuse_tags": ["ui_icon", "svg", "reusable"],
                 "readiness_status": "ready",
-                "notes": "Переиспользуемый UI-элемент платформы Jewish History Quest.",
+                "notes": "Переиспользуемый UI-элемент платформы Jewish History Quiz.",
             }
         )
     return records
@@ -886,7 +886,7 @@ def main() -> int:
                     "source_or_model": "Google Colab — FLUX.1-schnell / SDXL (planned)",
                     "generation_prompt": spec["fallback_ai_prompt"],
                     "license": "AI-generated — project-owned (artistic historical reconstruction)",
-                    "author": "Jewish Quest Visual Studio (Colab AI Pipeline)",
+                    "author": "Jewish Quiz Visual Studio (Colab AI Pipeline)",
                     "source_url": None,
                     "is_ai_reconstruction": True,
                     "verification_status": "needs_generation",
@@ -962,7 +962,7 @@ def main() -> int:
                     "source_or_model": "Google Colab — FLUX.1-schnell / SDXL (planned)",
                     "generation_prompt": spec["fallback_ai_prompt"],
                     "license": "AI-generated — project-owned (artistic historical reconstruction)",
-                    "author": "Jewish Quest Visual Studio (Colab AI Pipeline)",
+                    "author": "Jewish Quiz Visual Studio (Colab AI Pipeline)",
                     "source_url": None,
                     "is_ai_reconstruction": True,
                     "verification_status": "needs_generation",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Jewish Quest Visual Studio — Multi-Museum CC0/PD Ingestion & Portrait Hi-Res Upgrade.
+Jewish Quiz Visual Studio — Multi-Museum CC0/PD Ingestion & Portrait Hi-Res Upgrade.
 
 Adds 10 verified authentic museum artifacts, illustrations, and historical environments
 directly from:
@@ -52,7 +52,7 @@ MUSEUM_ASSETS: list[dict[str, Any]] = [
         "source_url": "https://www.metmuseum.org/art/collection/search",
         "image_url": "https://images.metmuseum.org/CRDImages/cl/web-large/DP-41678-001.jpg",
         "reuse_tags": ["quiz_clue", "astronomy", "astrolabe", "met_museum", "spoiler_free"],
-        "notes": "Подлинная астролябия 1462 г. из коллекции The Met Cloisters (CC0 1.0). Идеальная улика без спойлера для квеста Авраама Закуто.",
+        "notes": "Подлинная астролябия 1462 г. из коллекции The Met Cloisters (CC0 1.0). Идеальная улика без спойлера для квиза Авраама Закуто.",
     },
     {
         "asset_id": "JQV-QIZ-0004",
@@ -94,7 +94,7 @@ MUSEUM_ASSETS: list[dict[str, Any]] = [
         "source_url": "https://www.metmuseum.org/art/collection/search",
         "image_url": "https://images.metmuseum.org/CRDImages/es/web-large/DP108688.jpg",
         "reuse_tags": ["quiz_clue", "medicine", "microscope", "met_museum", "reusable"],
-        "notes": "Музейный латунный микроскоп The Met (CC0 1.0), переиспользуется для медицинских и биологических квестов.",
+        "notes": "Музейный латунный микроскоп The Met (CC0 1.0), переиспользуется для медицинских и биологических квизов.",
     },
     {
         "asset_id": "JQV-QIZ-0006",
@@ -356,7 +356,7 @@ def main() -> int:
                     primary_size = sz
             rec["source_or_model"] = f"Composite Pillow Renderer — {prt['asset_id']} ({prt['source_or_model']})"
             rec["license"] = f"CC / Public domain composite — portrait: {prt['license']}; frame: MIT"
-            rec["author"] = f"Jewish Quest Visual Studio; portrait: {prt['author'][:100]}"
+            rec["author"] = f"Jewish Quiz Visual Studio; portrait: {prt['author'][:100]}"
             rec["source_url"] = prt.get("source_url")
             rec["sha256"] = hashlib.sha256(raw_png).hexdigest()
             rec["derived_versions"] = derived
