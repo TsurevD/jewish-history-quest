@@ -15,6 +15,8 @@ import {
   getRoomSnapshot,
   hostCookieName,
   QuizNightPackPayload,
+  readTeamToken,
+  TEAM_TOKEN_HEADER,
   teamCookieName,
   verifyHostAccess,
 } from "@/lib/quiz-night";
@@ -40,18 +42,30 @@ export async function GET(
   }
 
   const cookieStore = await cookies();
-  const identity = await getRequestIdentity();
-  const hostCookie = cookieStore.get(hostCookieName(upper))?.value ?? null;
-  const teamCookie = cookieStore.get(teamCookieName(upper))?.value ?? null;
+  const teamCookie = readTeamToken(
+    cookieStore.get(teamCookieName(upper))?.value,
+    request.headers.get(TEAM_TOKEN_HEADER)
+  );
 
-  const canHost = verifyHostAccess(room, hostCookie, identity.user);
-  const isHost = view === "screen" || view === "team" ? false : canHost;
+  // Team and projector polls skip the session lookup: they never need host data,
+  // and Quiz Night already polls every 2–2.5 s on the free D1 tier.
+  let isHost = false;
+  if (view !== "screen" && view !== "team") {
+    const identity = await getRequestIdentity();
+    const hostCookie = cookieStore.get(hostCookieName(upper))?.value ?? null;
+    isHost = verifyHostAccess(room, hostCookie, identity.user);
+  }
 
   const snapshot = await getRoomSnapshot({
     code: upper,
     isHost,
     teamTokenCookie: teamCookie,
+    includeStats: view === "screen" || isHost,
   });
+
+  if (!snapshot) {
+    return NextResponse.json({ error: "Комната не найдена" }, { status: 404 });
+  }
 
   return NextResponse.json(snapshot);
 }
@@ -84,6 +98,10 @@ const patchSchema = z.discriminatedUnion("action", [
     action: z.literal("adjust_team_score"),
     teamId: z.string().min(1),
     delta: z.number().int().min(-50).max(50),
+  }),
+  z.object({
+    action: z.literal("kick_team"),
+    teamId: z.string().min(1),
   }),
 ]);
 
@@ -162,6 +180,7 @@ export async function PATCH(
         status: "live",
         timerDurationSec: dur,
         timerEndsAt: null,
+        questionStartedAt: room.questionStartedAt ?? now,
         updatedAt: now,
       })
       .where(eq(quizNightRooms.code, upper))
@@ -189,6 +208,7 @@ export async function PATCH(
         hintStepShown: 1,
         timerEndsAt: null,
         timerDurationSec: dur,
+        questionStartedAt: now,
         updatedAt: now,
       })
       .where(eq(quizNightRooms.code, upper))
@@ -214,6 +234,7 @@ export async function PATCH(
         hintStepShown: 1,
         timerEndsAt: null,
         timerDurationSec: dur,
+        questionStartedAt: now,
         updatedAt: now,
       })
       .where(eq(quizNightRooms.code, upper))
@@ -231,6 +252,7 @@ export async function PATCH(
         hintStepShown: 1,
         timerEndsAt: null,
         timerDurationSec: dur,
+        questionStartedAt: now,
         updatedAt: now,
       })
       .where(eq(quizNightRooms.code, upper))
@@ -269,6 +291,7 @@ export async function PATCH(
         status: "live",
         timerDurationSec: sec,
         timerEndsAt: endsAt,
+        questionStartedAt: room.questionStartedAt ?? now,
         updatedAt: now,
       })
       .where(eq(quizNightRooms.code, upper))
@@ -382,6 +405,19 @@ export async function PATCH(
           }
         }
       }
+    }
+  } else if (act.action === "kick_team") {
+    const team = await db
+      .select()
+      .from(quizNightTeams)
+      .where(eq(quizNightTeams.id, act.teamId))
+      .get();
+    if (team && team.roomCode === upper) {
+      await db
+        .delete(quizNightSubmissions)
+        .where(eq(quizNightSubmissions.teamId, team.id))
+        .run();
+      await db.delete(quizNightTeams).where(eq(quizNightTeams.id, team.id)).run();
     }
   } else if (act.action === "adjust_team_score") {
     const team = await db

@@ -1,7 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Clock, Trophy, Users } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+import { QuizNightJoinQr } from "@/components/QuizNightJoinQr";
+import { QuizNightStandings, type QuizNightStatsView } from "@/components/QuizNightStandings";
+import { QuizNightTeamMark } from "@/components/QuizNightTeamMark";
+import { isAbortError, qnFetch, quizNightPollMs } from "@/lib/quiz-night-client";
+import {
+  playQuizNightCue,
+  readQuizNightSound,
+  writeQuizNightSound,
+} from "@/lib/quiz-night-sound";
 
 interface ScreenSnapshot {
   code: string;
@@ -27,43 +36,72 @@ interface ScreenSnapshot {
     answer: string | null;
     explanation: string | null;
   } | null;
-  teams: Array<{ id: string; name: string; score: number }>;
+  teams: Array<{
+    id: string;
+    name: string;
+    score: number;
+    color?: string | null;
+    emblem?: string | null;
+  }>;
   submissionsCount: number;
+  stats: QuizNightStatsView | null;
 }
 
 export function QuizNightScreenClient({ code }: { code: string }) {
   const [data, setData] = useState<ScreenSnapshot | null>(null);
   const [remainingSec, setRemainingSec] = useState(0);
   const [missing, setMissing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [soundOn, setSoundOn] = useState(true);
+  const dataRef = useRef<ScreenSnapshot | null>(null);
+  const prevTeams = useRef(0);
+  const prevReveal = useRef(false);
+  const prevStatus = useRef<string | null>(null);
+  const warned = useRef(false);
+  dataRef.current = data;
 
   const load = useCallback(async () => {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 8000);
     try {
-      const res = await fetch(`/api/quiz-night/rooms/${code}?view=screen`, {
-        cache: "no-store",
-        signal: controller.signal,
-      });
+      const res = await qnFetch(`/api/quiz-night/rooms/${code}?view=screen`);
       if (res.status === 404) {
         setMissing(true);
+        setLoadError(null);
         return;
       }
       if (res.ok) {
         setMissing(false);
+        setLoadError(null);
         setData(await res.json());
       }
-    } catch {
-      setMissing(true);
-    } finally {
-      window.clearTimeout(timer);
+    } catch (err) {
+      if (!dataRef.current) {
+        setLoadError(
+          isAbortError(err)
+            ? "Комната не отвечает. Проверьте код и обновите экран."
+            : "Нет связи с комнатой. Проверьте интернет."
+        );
+      }
     }
   }, [code]);
 
   useEffect(() => {
+    setSoundOn(readQuizNightSound());
+  }, []);
+
+  useEffect(() => {
     load();
     if (missing) return;
-    const id = setInterval(load, 2000);
-    return () => clearInterval(id);
+    const id = setInterval(() => {
+      if (quizNightPollMs(dataRef.current?.status, "screen") > 0) void load();
+    }, 2000);
+    const onVis = () => {
+      if (!document.hidden) void load();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, [load, missing]);
 
   useEffect(() => {
@@ -81,205 +119,294 @@ export function QuizNightScreenClient({ code }: { code: string }) {
     return () => clearInterval(id);
   }, [data?.timerEndsAt, data?.timerDurationSec]);
 
+  useEffect(() => {
+    if (!data) return;
+    if (data.teams.length > prevTeams.current && prevTeams.current > 0) {
+      playQuizNightCue("join");
+    }
+    prevTeams.current = data.teams.length;
+    if (data.revealedAnswer && !prevReveal.current) playQuizNightCue("reveal");
+    prevReveal.current = data.revealedAnswer;
+    if (data.status === "finished" && prevStatus.current !== "finished") {
+      playQuizNightCue("win");
+    }
+    prevStatus.current = data.status;
+  }, [data]);
+
+  useEffect(() => {
+    if (remainingSec === 10 && data?.timerEndsAt && !warned.current) {
+      warned.current = true;
+      playQuizNightCue("tick");
+    }
+    if (remainingSec > 10) warned.current = false;
+  }, [remainingSec, data?.timerEndsAt]);
+
   if (missing) {
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
         <h1 className="font-display text-3xl font-bold text-[var(--color-ink)]">Комната не найдена</h1>
         <p className="mt-3 text-base leading-relaxed text-[var(--color-ink-muted)]">
-          Код {code} не открыл игру. Проверьте код у ведущего или вернитесь на страницу Квиз-найт.
+          Код {code} не открыл квиз. Такого кода нет или комната уже закрыта. Проверьте код у ведущего.
         </p>
-        <a href="/quiz-night" className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-[var(--color-brass)] px-5 text-base font-semibold text-white">
-          К странице Квиз-найт
-        </a>
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="flex min-h-[75vh] items-center justify-center text-[var(--color-ink)]">
-        Подключаемся к комнате {code}…
+      <div className="flex min-h-[75vh] flex-col items-center justify-center px-4 text-center text-[var(--color-ink)]">
+        <p>{loadError ?? `Подключаемся к комнате ${code}…`}</p>
+        {loadError && (
+          <button
+            type="button"
+            onClick={() => {
+              setLoadError(null);
+              void load();
+            }}
+            className="mt-4 inline-flex min-h-12 items-center rounded-xl bg-[var(--color-ink)] px-5 text-base font-semibold text-white"
+          >
+            Попробовать снова
+          </button>
+        )}
       </div>
     );
   }
 
+  const urgent = Boolean(data.timerEndsAt) && remainingSec <= 10;
+  const stateKey = `${data.status}-${data.currentQuestion?.id ?? "none"}-${data.revealedAnswer ? "reveal" : "ask"}`;
+
   return (
-    <div className="min-h-[82vh] bg-gradient-to-b from-[#0F1A2C] via-[#132238] to-[#1A2D4A] px-4 py-8 text-white sm:px-8">
-      <div className="mx-auto max-w-7xl">
-        {/* Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-5">
+    <div className="min-h-screen bg-[var(--color-parchment)] text-[var(--color-ink)]">
+      <div className="relative overflow-hidden border-b border-[var(--color-border-warm)]">
+        <img
+          src="/media/photo-quiz/israel/02-declaration-1948.webp"
+          alt=""
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.12]"
+        />
+        <div className="relative mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-6 py-5">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-widest text-amber-300">
-              Jewish History Quiz · Quiz Night
-            </div>
-            <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">
-              {data.title}
-            </h1>
+            <p className="text-sm font-semibold text-[var(--color-brass-dark)]">Jewish History Quiz</p>
+            <h1 className="mt-1 font-display text-3xl font-bold sm:text-4xl">{data.title}</h1>
           </div>
-
-          <div className="flex items-center gap-4">
-            <div className="rounded-2xl border border-amber-300/40 bg-amber-400/15 px-5 py-2.5 text-center">
-              <div className="text-[10px] uppercase tracking-wider text-amber-200">
-                Код входа
-              </div>
-              <div className="font-mono text-2xl font-bold tracking-widest text-amber-100">
-                {data.code}
-              </div>
-            </div>
-
-            <div
-              className={`flex items-center gap-2 rounded-2xl border px-5 py-2.5 font-mono text-3xl font-bold ${
-                remainingSec <= 10 && data.timerEndsAt
-                  ? "border-rose-400 bg-rose-500/20 text-rose-200"
-                  : "border-white/20 bg-white/10 text-white"
-              }`}
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !soundOn;
+                setSoundOn(next);
+                writeQuizNightSound(next);
+              }}
+              className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--color-border-warm)] bg-white"
+              aria-label={soundOn ? "Выключить звук" : "Включить звук"}
             >
-              <Clock className="h-6 w-6 text-amber-300" />
-              {remainingSec}с
+              {soundOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+            </button>
+            <div className="rounded-2xl border border-[var(--color-border-warm)] bg-white px-5 py-2 text-center">
+              <div className="text-xs text-[var(--color-ink-muted)]">Код входа</div>
+              <div className="font-mono text-3xl font-bold tracking-widest">{data.code}</div>
             </div>
-          </div>
-        </div>
-
-        {/* Main Screen Body */}
-        <div className="mt-8 grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            {data.status === "lobby" ? (
-              <div className="rounded-3xl border border-white/15 bg-white/5 p-10 text-center">
-                <div className="text-sm uppercase tracking-widest text-amber-300">
-                  Ожидание старта игры
-                </div>
-                <h2 className="mt-3 font-display text-4xl font-bold">
-                  Подключайтесь с телефона!
-                </h2>
-                <p className="mt-3 text-lg text-slate-300">
-                  Откройте раздел <strong>Quiz Night</strong> и введите код{" "}
-                  <span className="font-mono font-bold text-amber-300">{data.code}</span>
-                </p>
-                <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm">
-                  <Users className="h-4 w-4 text-amber-300" />
-                  Команд в зале: <strong>{data.teams.length}</strong>
-                </div>
+            {data.status === "live" && data.timerEndsAt && (
+              <div
+                className={`min-w-[7.5rem] rounded-2xl px-5 py-2 text-center font-display text-5xl font-bold tabular-nums ${
+                  urgent ? "bg-[#8c3a3a] text-white" : "bg-[var(--color-ink)] text-white"
+                }`}
+              >
+                {remainingSec}
               </div>
-            ) : data.status === "finished" ? (
-              <div className="rounded-3xl border border-amber-300/40 bg-amber-400/10 p-10 text-center">
-                <Trophy className="mx-auto h-16 w-16 text-amber-300" />
-                <h2 className="mt-4 font-display text-4xl font-bold">
-                  Итоги Quiz Night!
-                </h2>
-                {data.teams[0] && (
-                  <p className="mt-3 text-2xl text-amber-200">
-                    Победитель: <strong>{data.teams[0].name}</strong> ({data.teams[0].score} б.)
-                  </p>
-                )}
-              </div>
-            ) : (
-              data.currentRound &&
-              data.currentQuestion && (
-                <div className="rounded-3xl border border-white/15 bg-white/5 p-6 sm:p-9">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-amber-300">
-                    <span className="font-semibold uppercase tracking-wider">
-                      Раунд {data.currentRound.roundNumber} · {data.currentRound.title}
-                    </span>
-                    <span>
-                      Вопрос {data.currentQuestionIndex + 1} /{" "}
-                      {data.currentRound.totalQuestionsInRound} · Принято ответов:{" "}
-                      {data.submissionsCount}
-                    </span>
-                  </div>
-
-                  <h2 className="mt-5 font-display text-2xl font-bold leading-snug sm:text-4xl">
-                    {data.currentQuestion.prompt}
-                  </h2>
-
-                  {data.currentQuestion.options && (
-                    <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                      {data.currentQuestion.options.map((opt, idx) => (
-                        <div
-                          key={idx}
-                          className="rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-lg"
-                        >
-                          <span className="mr-2 font-mono font-bold text-amber-300">
-                            {["A", "B", "C", "D"][idx]})
-                          </span>
-                          {opt}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {data.currentQuestion.hints && (
-                    <div className="mt-6 space-y-3">
-                      {data.currentQuestion.hints.map((h) => (
-                        <div
-                          key={h.step}
-                          className="rounded-2xl border border-amber-300/35 bg-amber-400/10 px-5 py-3.5 text-base text-amber-100"
-                        >
-                          <strong className="text-amber-300">
-                            Улика {h.step} ({h.points} б.):
-                          </strong>{" "}
-                          {h.text}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {data.revealedAnswer && data.currentQuestion.answer && (
-                    <div className="mt-7 rounded-2xl border border-emerald-400/50 bg-emerald-500/20 p-6">
-                      <div className="text-xs font-semibold uppercase tracking-widest text-emerald-300">
-                        Правильный ответ
-                      </div>
-                      <div className="mt-1 font-display text-3xl font-bold text-white">
-                        {data.currentQuestion.answer}
-                      </div>
-                      {data.currentQuestion.explanation && (
-                        <p className="mt-2 text-base leading-relaxed text-emerald-100">
-                          {data.currentQuestion.explanation}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )
             )}
           </div>
+        </div>
+      </div>
 
-          {/* Live Standings Column */}
-          <div className="lg:col-span-4">
-            <div className="rounded-3xl border border-white/15 bg-white/5 p-6">
-              <div className="flex items-center gap-2 font-display text-xl font-bold text-amber-200">
-                <Trophy className="h-5 w-5" />
-                Турнирная таблица
+      <div key={stateKey} className="qn-enter mx-auto grid max-w-7xl gap-6 px-6 py-6 lg:grid-cols-12">
+        <div className={data.status === "finished" ? "lg:col-span-12" : "lg:col-span-8"}>
+          {data.status === "lobby" ? (
+            <div className="rounded-3xl border border-[var(--color-border-warm)] bg-white p-8 text-center">
+              <h2 className="font-display text-5xl font-bold">Наведите камеру на QR-код</h2>
+              <p className="mt-3 text-xl text-[var(--color-ink-muted)]">
+                Команда попадёт в комнату сразу. Останется только название.
+              </p>
+              <div className="mt-6 flex justify-center">
+                <QuizNightJoinQr code={data.code} size={300} />
               </div>
-
-              {data.teams.length === 0 ? (
-                <p className="mt-4 text-sm text-slate-300">Ожидаем команды...</p>
-              ) : (
-                <div className="mt-4 space-y-2.5">
-                  {data.teams.map((t, idx) => (
-                    <div
-                      key={t.id}
-                      className={`flex items-center justify-between rounded-2xl px-4 py-3 ${
-                        idx === 0
-                          ? "border border-amber-300/50 bg-amber-400/20"
-                          : "bg-white/10"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-sm font-bold text-amber-300">
-                          #{idx + 1}
-                        </span>
-                        <span className="text-base font-semibold">{t.name}</span>
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                {data.teams.map((team) => (
+                  <div
+                    key={team.id}
+                    className="qn-join flex items-center gap-3 rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-4 py-3 text-left"
+                  >
+                    <QuizNightTeamMark name={team.name} color={team.color} emblem={team.emblem} />
+                    <span className="text-xl font-semibold">{team.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : data.status === "finished" ? (
+            <div className="rounded-3xl border border-[var(--color-border-warm)] bg-white p-8">
+              <h2 className="text-center font-display text-5xl font-bold">Итоги квиза</h2>
+              {data.stats?.standings?.length ? (
+                <div className="mt-6 grid items-end gap-4 sm:grid-cols-3">
+                  {[data.stats.standings[1], data.stats.standings[0], data.stats.standings[2]]
+                    .filter(Boolean)
+                    .map((row) => (
+                      <div
+                        key={row!.teamId}
+                        className={`rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] p-4 text-center ${
+                          row!.place === 1 ? "sm:order-2 sm:pb-8" : row!.place === 2 ? "sm:order-1" : "sm:order-3"
+                        }`}
+                      >
+                        <div className="font-display text-4xl font-bold">{row!.place}</div>
+                        <div className="mt-2 text-xl font-semibold">{row!.name}</div>
+                        <div className="mt-1 text-2xl font-bold">{row!.score} б.</div>
                       </div>
-                      <span className="font-display text-2xl font-bold text-white">
-                        {t.score}
-                      </span>
-                    </div>
-                  ))}
+                    ))}
+                </div>
+              ) : null}
+              {data.stats && (
+                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                  {data.stats.rounds
+                    .filter((round) => round.answered > 0)
+                    .map((round) => (
+                      <div key={round.roundNumber} className="rounded-2xl border border-[var(--color-border-warm)] px-4 py-3">
+                        <div className="font-semibold">
+                          Раунд {round.roundNumber}. {round.title}
+                        </div>
+                        <div className="mt-1 text-sm text-[var(--color-ink-muted)]">
+                          {round.winners.length
+                            ? `Победитель: ${round.winners.join(", ")} · ${round.winnerPoints} б.`
+                            : "Победитель ещё не определён"}
+                          {round.percentCorrect !== null ? ` · верных ${round.percentCorrect}%` : ""}
+                        </div>
+                      </div>
+                    ))}
                 </div>
               )}
             </div>
-          </div>
+          ) : (
+            data.currentRound &&
+            data.currentQuestion && (
+              <div className="rounded-3xl border border-[var(--color-border-warm)] bg-white p-6">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 text-lg text-[var(--color-ink-muted)]">
+                  <span>
+                    Раунд {data.currentRound.roundNumber} · {data.currentRound.title}
+                  </span>
+                  <span>
+                    Вопрос {data.currentQuestionIndex + 1} / {data.currentRound.totalQuestionsInRound}
+                    {" · "}
+                    ответили {data.submissionsCount} из {data.teams.length}
+                  </span>
+                </div>
+                {data.revealedAnswer && data.currentQuestion.answer && (
+                  <div className="mt-5 rounded-2xl border border-emerald-300 bg-emerald-50 p-6">
+                    <div className="text-sm font-semibold text-emerald-900">Правильный ответ</div>
+                    <div className="mt-1 font-display text-5xl font-bold text-emerald-950">
+                      {data.currentQuestion.answer}
+                    </div>
+                    {data.stats?.correctTeams && data.stats.correctTeams.length > 0 && (
+                      <p className="mt-3 text-xl text-emerald-950">
+                        Верно ответили: {data.stats.correctTeams.join(", ")}
+                      </p>
+                    )}
+                  </div>
+                )}
+                <h2 className={`mt-4 font-display font-bold leading-tight ${data.revealedAnswer ? "text-2xl" : "text-3xl sm:text-5xl"}`}>
+                  {data.currentQuestion.prompt}
+                </h2>
+                {data.currentQuestion.options && !data.revealedAnswer && (
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    {data.currentQuestion.options.map((opt, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-2xl border border-[var(--color-border-warm)] bg-[var(--color-parchment)] px-5 py-4 text-2xl"
+                      >
+                        <span className="mr-2 font-bold text-[var(--color-brass-dark)]">
+                          {["A", "B", "C", "D"][idx]}
+                        </span>
+                        {opt}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {data.currentQuestion.hints && (
+                  <div className="mt-6 space-y-3">
+                    {data.currentQuestion.hints.map((h) => (
+                      <div key={h.step} className="rounded-2xl bg-[var(--color-parchment)] px-5 py-3 text-xl">
+                        <strong>Улика {h.step}.</strong> {h.text}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {data.revealedAnswer && data.currentQuestion.explanation && (
+                  <p className="mt-4 line-clamp-3 text-lg leading-relaxed text-[var(--color-ink-muted)]">
+                    {data.currentQuestion.explanation}
+                  </p>
+                )}
+              </div>
+            )
+          )}
         </div>
+
+        <aside className={`lg:col-span-4 ${data.status === "finished" ? "hidden" : ""}`}>
+          {data.status === "live" && !data.revealedAnswer && (
+            <div className="mb-5 rounded-3xl border border-[var(--color-border-warm)] bg-white p-5 text-center">
+              <p className="text-sm font-semibold text-[var(--color-ink-muted)]">Поздний вход</p>
+              <div className="mt-3 flex justify-center">
+                <QuizNightJoinQr code={data.code} size={180} />
+              </div>
+            </div>
+          )}
+          {data.revealedAnswer && data.stats && (
+            <div className="mb-5 rounded-3xl border border-[var(--color-border-warm)] bg-white p-5">
+              <h2 className="font-display text-2xl font-bold">Положение после вопроса</h2>
+              <div className="mt-4">
+                <QuizNightStandings stats={data.stats} />
+              </div>
+            </div>
+          )}
+          <div className={`rounded-3xl border border-[var(--color-border-warm)] bg-white p-5 ${data.revealedAnswer ? "hidden" : ""}`}>
+            <h2 className="font-display text-2xl font-bold">Турнирная таблица</h2>
+            {data.stats?.leader && (
+              <p className="mt-2 text-base text-[var(--color-ink-muted)]">
+                Лидирует {data.stats.leader.name}
+                {data.stats.leader.leadBy > 0 ? ` · отрыв ${data.stats.leader.leadBy} б.` : ""}
+              </p>
+            )}
+            <div className="mt-4 space-y-2">
+              {data.teams.length === 0 ? (
+                <p className="text-[var(--color-ink-muted)]">Ожидаем команды...</p>
+              ) : (
+                (data.stats?.standings ?? data.teams.map((team, idx) => ({
+                  place: idx + 1,
+                  teamId: team.id,
+                  name: team.name,
+                  score: team.score,
+                }))).map((row) => {
+                  const team = data.teams.find((t) => t.id === row.teamId);
+                  return (
+                    <div
+                      key={row.teamId}
+                      className="qn-join flex items-center justify-between rounded-2xl border border-[var(--color-border-warm)] px-3 py-2"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="w-6 font-mono text-sm font-bold text-[var(--color-brass-dark)]">
+                          {row.place}
+                        </span>
+                        <QuizNightTeamMark
+                          name={row.name}
+                          color={team?.color}
+                          emblem={team?.emblem}
+                          size="sm"
+                        />
+                        <span className="text-lg font-semibold">{row.name}</span>
+                      </div>
+                      <span className="font-display text-2xl font-bold">{row.score}</span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   );

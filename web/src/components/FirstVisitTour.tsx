@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const STORAGE_KEY = "jhq_first_visit_tour_v1";
@@ -20,17 +21,22 @@ const STEPS = [
 ];
 
 export function FirstVisitTour() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
+  const skipTour = /^\/quiz-night\/(play|host|screen)(\/|$)/.test(pathname);
 
   useEffect(() => {
+    if (skipTour) return;
     try {
       if (window.localStorage.getItem(STORAGE_KEY) === "1") return;
       setOpen(true);
     } catch {
       // If storage is blocked, skip the tour rather than nag.
     }
-  }, []);
+  }, [skipTour]);
+
+  if (skipTour) return null;
 
   const close = () => {
     try {

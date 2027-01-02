@@ -75,6 +75,18 @@ export function teamCookieName(code: string) {
   return `jhq_qn_team_${code.toUpperCase()}`;
 }
 
+export const TEAM_TOKEN_HEADER = "x-jhq-qn-team";
+
+export function readTeamToken(
+  cookieValue: string | null | undefined,
+  headerValue: string | null | undefined
+): string | null {
+  const cookie = cookieValue?.trim();
+  if (cookie) return cookie;
+  const header = headerValue?.trim();
+  return header || null;
+}
+
 export async function createQuizNightRoom(params: {
   packId: string;
   title?: string;
@@ -117,6 +129,7 @@ export async function createQuizNightRoom(params: {
       hintStepShown: 0,
       timerEndsAt: null,
       timerDurationSec: firstTimer,
+      questionStartedAt: null,
       createdAt: now,
       updatedAt: now,
     })
@@ -145,10 +158,128 @@ export function verifyHostAccess(
   return false;
 }
 
+export interface QuizNightSubmissionRow {
+  id: string;
+  teamId: string;
+  roundNumber: number;
+  questionId: string;
+  answerText: string;
+  betPoints: number;
+  isCorrect: boolean | null;
+  pointsAwarded: number;
+  submittedAt: string;
+}
+
+export function answerSeconds(submittedAt: string, startedAt: string | null | undefined) {
+  if (!startedAt) return null;
+  const ms = new Date(submittedAt).getTime() - new Date(startedAt).getTime();
+  if (!Number.isFinite(ms)) return null;
+  return Math.max(0, Math.round(ms / 1000));
+}
+
+export function buildQuizNightStats(params: {
+  pack: QuizNightPackPayload;
+  teams: Array<{ id: string; name: string; score: number }>;
+  submissions: QuizNightSubmissionRow[];
+  currentRoundNumber: number | null;
+  currentQuestionId: string | null;
+  questionStartedAt: string | null;
+}) {
+  const teamName = new Map(params.teams.map((t) => [t.id, t.name]));
+  const ranked = [...params.teams].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "ru"));
+  const leader = ranked[0] ?? null;
+  const runnerUp = ranked[1] ?? null;
+
+  const rounds = params.pack.rounds.map((round) => {
+    const roundSubs = params.submissions.filter((s) => s.roundNumber === round.round_number);
+    const teamRows = params.teams.map((team) => {
+      const mine = roundSubs.filter((s) => s.teamId === team.id);
+      const graded = mine.filter((s) => s.isCorrect !== null);
+      const correct = mine.filter((s) => s.isCorrect === true).length;
+      return {
+        teamId: team.id,
+        name: team.name,
+        points: mine.reduce((sum, s) => sum + s.pointsAwarded, 0),
+        answered: mine.length,
+        correct,
+        graded: graded.length,
+      };
+    });
+    const sorted = [...teamRows].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, "ru"));
+    const topPoints = sorted[0]?.points ?? 0;
+    const winners = sorted.filter((t) => t.points === topPoints && (topPoints > 0 || t.answered > 0));
+    const graded = roundSubs.filter((s) => s.isCorrect !== null);
+    const correct = graded.filter((s) => s.isCorrect === true).length;
+    return {
+      roundNumber: round.round_number,
+      title: round.title,
+      questionsCount: round.questions.length,
+      teams: sorted,
+      winners: winners.map((w) => w.name),
+      winnerPoints: winners.length ? topPoints : 0,
+      percentCorrect: graded.length ? Math.round((correct / graded.length) * 100) : null,
+      answered: roundSubs.length,
+    };
+  });
+
+  const currentSubs = params.currentQuestionId
+    ? params.submissions.filter((s) => s.questionId === params.currentQuestionId)
+    : [];
+  const currentGraded = currentSubs.filter((s) => s.isCorrect !== null);
+  const currentCorrect = currentGraded.filter((s) => s.isCorrect === true);
+  const timed = currentSubs
+    .map((s) => ({
+      teamId: s.teamId,
+      name: teamName.get(s.teamId) ?? "Команда",
+      seconds: answerSeconds(s.submittedAt, params.questionStartedAt),
+      submittedAt: s.submittedAt,
+      isCorrect: s.isCorrect,
+    }))
+    .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt));
+  const fastestPool = (currentCorrect.length ? currentCorrect : currentSubs)
+    .map((s) => ({
+      name: teamName.get(s.teamId) ?? "Команда",
+      seconds: answerSeconds(s.submittedAt, params.questionStartedAt),
+      submittedAt: s.submittedAt,
+    }))
+    .sort((a, b) => a.submittedAt.localeCompare(b.submittedAt));
+
+  const currentRound = rounds.find((r) => r.roundNumber === params.currentRoundNumber) ?? null;
+
+  return {
+    answeredCount: currentSubs.length,
+    teamCount: params.teams.length,
+    questionPercentCorrect: currentGraded.length
+      ? Math.round((currentCorrect.length / currentGraded.length) * 100)
+      : null,
+    fastest: fastestPool[0] ?? null,
+    leader: leader
+      ? {
+          teamId: leader.id,
+          name: leader.name,
+          score: leader.score,
+          leadBy: runnerUp ? leader.score - runnerUp.score : leader.score,
+        }
+      : null,
+    standings: ranked.map((team, index) => ({
+      place: index + 1,
+      teamId: team.id,
+      name: team.name,
+      score: team.score,
+      gapToLeader: leader ? leader.score - team.score : 0,
+    })),
+    rounds,
+    currentRound,
+    currentAnswers: timed,
+    correctTeams: currentCorrect.map((s) => teamName.get(s.teamId) ?? "Команда"),
+  };
+}
+
 export async function getRoomSnapshot(params: {
   code: string;
   isHost: boolean;
   teamTokenCookie: string | null;
+  includeStats?: boolean;
 }) {
   const code = params.code.toUpperCase();
   const room = await db
@@ -176,6 +307,8 @@ export async function getRoomSnapshot(params: {
       name: quizNightTeams.name,
       captainName: quizNightTeams.captainName,
       score: quizNightTeams.score,
+      color: quizNightTeams.color,
+      emblem: quizNightTeams.emblem,
       joinTokenHash: quizNightTeams.joinTokenHash,
     })
     .from(quizNightTeams)
@@ -183,12 +316,24 @@ export async function getRoomSnapshot(params: {
     .orderBy(desc(quizNightTeams.score))
     .all();
 
-  let currentTeam: { id: string; name: string; score: number } | null = null;
+  let currentTeam: {
+    id: string;
+    name: string;
+    score: number;
+    color: string | null;
+    emblem: string | null;
+  } | null = null;
   if (params.teamTokenCookie) {
     const hash = sha256(params.teamTokenCookie);
     const found = teams.find((t) => t.joinTokenHash === hash);
     if (found) {
-      currentTeam = { id: found.id, name: found.name, score: found.score };
+      currentTeam = {
+        id: found.id,
+        name: found.name,
+        score: found.score,
+        color: found.color,
+        emblem: found.emblem,
+      };
     }
   }
 
@@ -200,22 +345,60 @@ export async function getRoomSnapshot(params: {
       : question.hints.slice(0, Math.max(1, room.hintStepShown))
     : undefined;
 
-  const submissions = question
+  const includeStats = Boolean(params.includeStats || params.isHost);
+  const submissions = includeStats
     ? await db
         .select()
         .from(quizNightSubmissions)
-        .where(
-          and(
-            eq(quizNightSubmissions.roomCode, code),
-            eq(quizNightSubmissions.questionId, question.id)
-          )
-        )
+        .where(eq(quizNightSubmissions.roomCode, code))
         .all()
+    : question
+      ? await db
+          .select()
+          .from(quizNightSubmissions)
+          .where(
+            and(
+              eq(quizNightSubmissions.roomCode, code),
+              eq(quizNightSubmissions.questionId, question.id)
+            )
+          )
+          .all()
+      : [];
+
+  const currentSubmissions = question
+    ? submissions.filter((s) => s.questionId === question.id)
     : [];
 
   const mySubmission = currentTeam
-    ? submissions.find((s) => s.teamId === currentTeam!.id) ?? null
+    ? currentSubmissions.find((s) => s.teamId === currentTeam!.id) ?? null
     : null;
+
+  const stats = includeStats
+    ? buildQuizNightStats({
+        pack,
+        teams: teams.map((t) => ({ id: t.id, name: t.name, score: t.score })),
+        submissions: submissions.map((s) => ({
+          id: s.id,
+          teamId: s.teamId,
+          roundNumber: s.roundNumber,
+          questionId: s.questionId,
+          answerText: s.answerText,
+          betPoints: s.betPoints,
+          isCorrect: s.isCorrect,
+          pointsAwarded: s.pointsAwarded,
+          submittedAt: s.submittedAt,
+        })),
+        currentRoundNumber: round?.round_number ?? null,
+        currentQuestionId: question?.id ?? null,
+        questionStartedAt: room.questionStartedAt ?? null,
+      })
+    : null;
+
+  const rankedTeams = [...teams].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "ru"));
+  const currentPlace = currentTeam
+    ? rankedTeams.findIndex((t) => t.id === currentTeam.id) + 1
+    : null;
+  const leaderScore = rankedTeams[0]?.score ?? 0;
 
   const teamNameById = new Map(teams.map((t) => [t.id, t.name]));
 
@@ -230,8 +413,16 @@ export async function getRoomSnapshot(params: {
     hintStepShown: room.hintStepShown,
     timerEndsAt: room.timerEndsAt,
     timerDurationSec: room.timerDurationSec,
+    questionStartedAt: room.questionStartedAt ?? null,
     isHost: params.isHost,
-    currentTeam,
+    currentTeam: currentTeam
+      ? {
+          ...currentTeam,
+          place: currentPlace,
+          gapToLeader: Math.max(0, leaderScore - currentTeam.score),
+          teamCount: teams.length,
+        }
+      : null,
     roundsSummary: pack.rounds.map((r, idx) => ({
       index: idx,
       roundNumber: r.round_number,
@@ -274,10 +465,12 @@ export async function getRoomSnapshot(params: {
       name: t.name,
       captainName: t.captainName,
       score: t.score,
+      color: t.color,
+      emblem: t.emblem,
     })),
-    submissionsCount: submissions.length,
+    submissionsCount: currentSubmissions.length,
     submissions: params.isHost
-      ? submissions.map((s) => ({
+      ? currentSubmissions.map((s) => ({
           id: s.id,
           teamId: s.teamId,
           teamName: teamNameById.get(s.teamId) ?? "Команда",
@@ -285,7 +478,22 @@ export async function getRoomSnapshot(params: {
           betPoints: s.betPoints,
           isCorrect: s.isCorrect,
           pointsAwarded: s.pointsAwarded,
+          submittedAt: s.submittedAt,
+          answerSeconds: answerSeconds(s.submittedAt, room.questionStartedAt),
         }))
+      : null,
+    stats: stats
+      ? {
+          answeredCount: stats.answeredCount,
+          teamCount: stats.teamCount,
+          questionPercentCorrect: stats.questionPercentCorrect,
+          fastest: stats.fastest,
+          leader: stats.leader,
+          standings: stats.standings,
+          rounds: stats.rounds,
+          currentRound: stats.currentRound,
+          correctTeams: params.isHost || room.revealedAnswer ? stats.correctTeams : [],
+        }
       : null,
     mySubmission: mySubmission
       ? {

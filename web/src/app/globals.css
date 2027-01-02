@@ -122,6 +122,29 @@ select {
   animation: routeProgress 1.1s ease-in-out infinite;
 }
 
+@keyframes qnEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.qn-enter {
+  animation: qnEnter 280ms var(--ease-out-strong) both;
+}
+.qn-join {
+  animation: qnEnter 320ms var(--ease-out-strong) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .qn-enter,
+  .qn-join {
+    animation: none;
+  }
+}
+
 .font-display {
   font-family: var(--font-serif);
   letter-spacing: -0.015em;

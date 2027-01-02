@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Lora } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { SiteFooter } from "@/components/SiteFooter";
+import { PwaRegister } from "@/components/PwaRegister";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AnalyticsConsentBeacon } from "@/components/AnalyticsConsentBeacon";
 import { FirstVisitTour } from "@/components/FirstVisitTour";
@@ -25,13 +26,27 @@ export const metadata: Metadata = {
   title: "Jewish History Quiz — квиз по еврейской истории и Израилю",
   description:
     "Проверьте, как хорошо вы знаете еврейскую историю, культуру и Израиль. Можно сыграть 3 вопроса сразу, без регистрации.",
+  applicationName: "Jewish History Quiz",
+  appleWebApp: {
+    capable: true,
+    title: "Jewish History Quiz",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   // Keep pinch-zoom available (accessibility); iOS focus-zoom is prevented via 16px inputs in globals.css.
-  themeColor: "#f9f7f2",
+  themeColor: "#132030",
 };
 
 export default function RootLayout({
@@ -43,9 +58,10 @@ export default function RootLayout({
     <html lang="ru" className={`${inter.variable} ${lora.variable}`}>
       <body className="flex min-h-screen flex-col">
         {STATIC_DEMO ? <StaticDemoFetchShim /> : null}
+        <PwaRegister />
         <Navbar />
         <main id="main-content" className="flex-1">{children}</main>
-        <Footer />
+        <SiteFooter />
         <GoogleAnalytics />
         <AnalyticsConsentBeacon />
         <FirstVisitTour />

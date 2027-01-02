@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { gaEvent } from "@/lib/gtag";
+import { QuizNightJoinQr } from "@/components/QuizNightJoinQr";
 import {
   Bell,
   Camera,
@@ -235,11 +236,6 @@ export function QuizNightLobby({
     if (status === "finished") return "Завершена";
     return "Лобби";
   };
-
-  const qrInviteUrl =
-    qrCodeRoom && typeof window !== "undefined"
-      ? `${window.location.origin}/quiz-night/play/${qrCodeRoom}`
-      : "";
 
   return (
     <div className="space-y-8">
@@ -682,21 +678,9 @@ export function QuizNightLobby({
               {qrCodeRoom}
             </div>
 
-            {qrInviteUrl && (
-              <div className="mx-auto mt-5 inline-block rounded-2xl border border-[var(--color-border-warm)] bg-white p-3 shadow-sm">
-                <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(
-                    qrInviteUrl
-                  )}`}
-                  alt={`QR-код для входа в комнату ${qrCodeRoom}`}
-                  className="h-60 w-60"
-                />
-              </div>
-            )}
-
-            <p className="mt-4 break-all font-mono text-xs text-[var(--color-ink-muted)]">
-              {qrInviteUrl}
-            </p>
+            <div className="mt-5 flex justify-center">
+              <QuizNightJoinQr code={qrCodeRoom} size={260} />
+            </div>
 
             <button
               type="button"
