@@ -16,7 +16,7 @@ import { ttlCache } from "@/lib/ttl-cache";
 import { sanitizeChoiceOptions } from "@/lib/answer-leak";
 import { preferStarterRiddles } from "@/lib/starter-riddles";
 
-const GAME_CACHE_TTL_MS = 15 * 60 * 1000;
+const GAME_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 export type GameMode =
   | "classic"

@@ -17,7 +17,18 @@ const entries = new Map<string, CacheEntry<unknown>>();
 const inflight = new Map<string, { epoch: number; promise: Promise<unknown> }>();
 const persistedKeys = new Set<string>();
 
-const EDGE_CACHE_ORIGIN = "https://jhq-d1-cache.internal";
+const DEFAULT_EDGE_CACHE_ORIGIN = "https://jewishquiz.gtags.link";
+const EDGE_CACHE_PATH_PREFIX = "/__d1-cache/";
+
+/** Zone hostname used as the Cache API key origin. `.internal` hosts are not persisted. */
+export function getEdgeCacheOrigin(): string {
+  const raw = (process.env.JHQ_CACHE_ORIGIN || DEFAULT_EDGE_CACHE_ORIGIN).trim();
+  return raw.replace(/\/+$/, "") || DEFAULT_EDGE_CACHE_ORIGIN;
+}
+
+export function edgeCacheRequestUrl(key: string): string {
+  return `${getEdgeCacheOrigin()}${EDGE_CACHE_PATH_PREFIX}${encodeURIComponent(key)}`;
+}
 
 function isCacheEnabled(): boolean {
   if (process.env.JHQ_DISABLE_CACHE === "1") return false;
@@ -32,7 +43,7 @@ function getEdgeCache(): Cache | null {
 }
 
 function edgeRequest(key: string): Request {
-  return new Request(`${EDGE_CACHE_ORIGIN}/${encodeURIComponent(key)}`);
+  return new Request(edgeCacheRequestUrl(key));
 }
 
 async function readEdgeCache<T>(key: string): Promise<T | undefined> {

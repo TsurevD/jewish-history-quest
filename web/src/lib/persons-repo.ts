@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { and, asc, eq, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, lt, ne, sql, type SQL } from "drizzle-orm";
 import { db, persons, personGameMetadata, riddles } from "@/db";
 import { getReadyVisualsMap, ResolvedVisual } from "@/lib/media";
 import { STATIC_DEMO } from "@/lib/runtime-mode";
@@ -12,7 +12,8 @@ import {
 import { ttlCache } from "@/lib/ttl-cache";
 import type { CardVisual, CatalogItem } from "@/lib/ui-tokens";
 
-const CATALOG_CACHE_TTL_MS = 15 * 60 * 1000;
+/** Stable catalog snapshots stay cached for 6h; admin mutations call invalidateCatalogCaches(). */
+export const CATALOG_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 export type { CardVisual, CatalogItem } from "@/lib/ui-tokens";
 
@@ -297,7 +298,7 @@ export async function getPublishedPersonIds(): Promise<string[]> {
       .select({ id: persons.id })
       .from(persons)
       .where(eq(persons.publicationStatus, "published"))
-      .orderBy(asc(persons.id))
+      .orderBy(asc(persons.fullName))
       .all();
     return rows.map((r) => r.id);
   });
@@ -399,21 +400,11 @@ export async function listPublishedPersons(
 }
 
 async function loadNeighbor(
-  current: { id: string; eraSortYear: number; fullName: string },
+  current: { id: string; fullName: string },
   direction: "prev" | "next"
 ): Promise<{ id: string; fullName: string; era: string } | null> {
-  const yearExpr = sql<number>`coalesce(${personGameMetadata.eraSortYear}, 0)`;
-  const before = sql`(
-    ${yearExpr} < ${current.eraSortYear}
-    OR (${yearExpr} = ${current.eraSortYear} AND ${persons.fullName} < ${current.fullName})
-    OR (${yearExpr} = ${current.eraSortYear} AND ${persons.fullName} = ${current.fullName} AND ${persons.id} < ${current.id})
-  )`;
-  const after = sql`(
-    ${yearExpr} > ${current.eraSortYear}
-    OR (${yearExpr} = ${current.eraSortYear} AND ${persons.fullName} > ${current.fullName})
-    OR (${yearExpr} = ${current.eraSortYear} AND ${persons.fullName} = ${current.fullName} AND ${persons.id} > ${current.id})
-  )`;
-
+  // Indexed 1-row lookup on idx_persons_pub_name (publication_status, full_name).
+  // No metadata join and no ORDER BY expression, so D1 does not build a temp B-tree.
   const row = await db
     .select({
       id: persons.id,
@@ -421,40 +412,57 @@ async function loadNeighbor(
       era: persons.era,
     })
     .from(persons)
-    .leftJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
     .where(
       and(
         eq(persons.publicationStatus, "published"),
-        ne(persons.id, current.id),
-        direction === "prev" ? before : after
+        direction === "prev"
+          ? lt(persons.fullName, current.fullName)
+          : gt(persons.fullName, current.fullName)
       )
     )
-    .orderBy(
-      direction === "prev" ? sql`${yearExpr} DESC` : sql`${yearExpr} ASC`,
-      direction === "prev" ? sql`${persons.fullName} DESC` : asc(persons.fullName),
-      direction === "prev" ? sql`${persons.id} DESC` : asc(persons.id)
-    )
+    .orderBy(direction === "prev" ? desc(persons.fullName) : asc(persons.fullName))
     .limit(1)
     .get();
 
   return row ?? null;
 }
 
-async function loadRelatedPersons(detail: PersonListItem): Promise<PersonListItem[]> {
-  const { byPersonId } = await getReadyVisualsMap();
-  const rows = await db
+async function loadRelatedPersonRows(
+  detail: PersonListItem,
+  by: "era" | "category",
+  limit: number
+): Promise<PersonListRow[]> {
+  const match =
+    by === "era"
+      ? eq(persons.era, detail.era)
+      : eq(persons.primaryCategory, detail.primaryCategory);
+  return db
     .select(personListColumns)
     .from(persons)
     .leftJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
     .where(
-      and(
-        eq(persons.publicationStatus, "published"),
-        ne(persons.id, detail.id),
-        or(eq(persons.era, detail.era), eq(persons.primaryCategory, detail.primaryCategory))
-      )
+      and(eq(persons.publicationStatus, "published"), match, ne(persons.id, detail.id))
     )
-    .limit(80)
+    .limit(limit)
     .all();
+}
+
+async function loadRelatedPersons(detail: PersonListItem): Promise<PersonListItem[]> {
+  const { byPersonId } = await getReadyVisualsMap();
+  // Two indexed LIMIT 8 lookups. A single OR on era/category makes SQLite walk
+  // every published row on idx_persons_pub_name instead of using era/category indexes.
+  const [eraRows, categoryRows] = await Promise.all([
+    loadRelatedPersonRows(detail, "era", 8),
+    loadRelatedPersonRows(detail, "category", 8),
+  ]);
+
+  const seenRows = new Set<string>();
+  const rows: PersonListRow[] = [];
+  for (const row of [...eraRows, ...categoryRows]) {
+    if (seenRows.has(row.id)) continue;
+    seenRows.add(row.id);
+    rows.push(row);
+  }
 
   const scored = rows
     .map((row) => toPersonListItem(row, byPersonId.get(row.id) ?? null))
@@ -477,7 +485,7 @@ async function loadRelatedPersons(detail: PersonListItem): Promise<PersonListIte
     .from(persons)
     .leftJoin(personGameMetadata, eq(persons.id, personGameMetadata.personId))
     .where(and(eq(persons.publicationStatus, "published"), ne(persons.id, detail.id)))
-    .orderBy(asc(personGameMetadata.eraSortYear), asc(persons.fullName))
+    .orderBy(asc(persons.fullName))
     .limit(12)
     .all();
 
@@ -500,7 +508,9 @@ async function loadPublishedPersonById(id: string): Promise<{
   if (STATIC_DEMO) {
     const detail = getStaticDemoPerson(id);
     if (!detail) return null;
-    const orderedAll = await getAllPublishedPersons();
+    const orderedAll = [...(await getAllPublishedPersons())].sort(
+      (a, b) => a.fullName.localeCompare(b.fullName, "ru") || a.id.localeCompare(b.id)
+    );
     const currentIdx = orderedAll.findIndex((item) => item.id === id);
     const prevItem = currentIdx > 0 ? orderedAll[currentIdx - 1] : null;
     const nextItem =
